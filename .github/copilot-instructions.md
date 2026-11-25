@@ -1,5 +1,16 @@
 # Sheyda Panel repository instructions
 
+## Specification authority
+
+- `.github/instructions/TRD.instructions.md`
+- `.github/instructions/App-Flow.instructions.md`
+- `.github/instructions/TDD.instructions.md`
+- `.github/instructions/Implementation-Plan.instructions.md`
+- `IMPLEMENTATION_STATUS.md`
+- `REQUIREMENTS_TRACEABILITY.md`
+- `DECISIONS.md`
+- `TEST_MATRIX.md`
+
 ## Project authority
 
 For framework work, treat these files as coordinated specifications:
