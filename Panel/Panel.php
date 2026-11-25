@@ -9,6 +9,11 @@ use Sheyda\Panel\Panel\Submission\PanelSubmissionProcessor;
 use Sheyda\Panel\Panel\Renderer\PanelRenderer;
 use Sheyda\Panel\Panel\Search\PanelSearch;
 use Sheyda\Panel\Panel\Storage\AutomaticOptionStorage;
+use Sheyda\Panel\Panel\Update\UpdateManager;
+use Sheyda\Panel\Panel\Migration\MigrationManager;
+use Sheyda\Panel\Panel\CSS\CssCompiler;
+use Sheyda\Panel\Panel\CSS\CssAssetStorage;
+use Sheyda\Panel\Panel\ImportExport\PanelImportExport;
 
 class Panel {
 
@@ -18,6 +23,10 @@ class Panel {
 	private $submission_processor;
 	private $search;
 	private $renderer;
+	private $update_manager;
+	private $migration_manager;
+	private $css_compiler;
+	private $import_export;
 
 	public function __construct( array $args ) {
 		foreach ( array( 'name', 'page_title', 'menu_title', 'menu_slug' ) as $required ) {
@@ -50,6 +59,11 @@ class Panel {
 		$this->submission_processor = new PanelSubmissionProcessor( $this );
 		$this->renderer = new PanelRenderer( $this );
 		$this->search = new PanelSearch( $this );
+		$this->update_manager = new UpdateManager();
+		$option_name = isset( $this->args['options_name'] ) ? $this->args['options_name'] : '';
+		$this->migration_manager = new MigrationManager( $this->update_manager, new AutomaticOptionStorage( $option_name ) );
+		$this->css_compiler = new CssCompiler( new CssAssetStorage() );
+		$this->import_export = new PanelImportExport( $this );
 	}
 
 	public function get_name() {
@@ -141,6 +155,34 @@ class Panel {
 			$storage->write( $existing, $language );
 		}
 		return true;
+	}
+
+	public function add_migration( $target_version, $callback ) {
+		return $this->update_manager->add_migration( $target_version, $callback );
+	}
+
+	public function migration_manager() {
+		return $this->migration_manager;
+	}
+
+	public function css_compiler() {
+		return $this->css_compiler;
+	}
+
+	public function import_export() {
+		return $this->import_export;
+	}
+
+	public function compile_css( array $rules, $language = '', $site_id = null ) {
+		if ( empty( $rules ) ) {
+			return false;
+		}
+		$css = $this->css_compiler->compile( $rules );
+		if ( '' === $css ) {
+			return false;
+		}
+		$storage = new CssAssetStorage();
+		return $storage->write( $this->get_name(), $css, $language, $site_id );
 	}
 
 	public function add_section( array $args ) {

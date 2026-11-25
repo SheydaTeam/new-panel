@@ -1,9 +1,9 @@
 # Implementation Status
 
 - **Audit date:** 2026-11-25
-- **Current phase:** Phase 3 - Panel Engine
-- **Status:** Phase 3 core local implementation and mixed-Panel gate passed
-- **Implementation state:** Mixed hierarchy, shared form/renderer, language Option storage, submission processor, Custom callback dispatch, sidebar/search helpers, reset API, and AJAX controller are implemented. WordPress/browser acceptance remains pending.
+- **Current phase:** Phase 4 - Additional Features
+- **Status:** Phase 4 core migration, CSS, locale, and Import/Export local gate passed
+- **Implementation state:** Migration/Update integration, locale/storage foundations, CSS aggregation/minification/storage, and Automatic-only Import/Export preview/apply are implemented. WordPress, multisite, WPML/Polylang, and browser acceptance remain pending.
 
 ## Specification Sources
 
@@ -46,7 +46,7 @@ The authoritative requirements and traceability links are documented in `REQUIRE
 - Every built-in Component unit test and browser acceptance test
 - WordPress admin/browser verification for mixed Page rendering and shared AJAX
 - Multisite and full multilingual Option fallback integration
-- Reset, search, migration, import/export, CSS compiler, and templates
+- WordPress migration/Import/Export runtime integration
 
 ## Existing Reusable Implementations
 
@@ -74,6 +74,12 @@ The authoritative requirements and traceability links are documented in `REQUIRE
 - `Panel/Renderer/PanelRenderer.php`: shared form, sidebar, and Page rendering
 - `Panel/Search/PanelSearch.php`: server-side Panel metadata search
 - `Panel/Ajax/PanelSaveController.php`: authenticated Panel-wide save dispatch
+- `Panel/Update/UpdateManager.php`: migration discovery and explicit transition integration
+- `Panel/Migration/MigrationManager.php`: sequential in-memory migration and atomic persistence
+- `Panel/Localization/LocaleManager.php`: locale, filename, and direction detection
+- `Panel/CSS/CssCompiler.php`: normalized CSS aggregation and minification
+- `Panel/CSS/CssAssetStorage.php`: site/language/Panel isolated CSS file storage
+- `Panel/ImportExport/PanelImportExport.php`: metadata, preview, rollback, URL conversion, and Automatic-only export/import
 - `assets/libs/vendor/`: bundled Coloris, Persian Datepicker, Ace, Swapy, Dropzone, and jQuery UI distributions
 - `Drafts/Components/`: prepared HTML for the documented component inventory
 - `Drafts/sidebar.html`, `Drafts/page-part.html`, `Drafts/header.html`, `Drafts/main.html`: reusable panel UI structure
@@ -120,6 +126,7 @@ The authoritative requirements and traceability links are documented in `REQUIRE
 | `php tests/Phase2ComponentTest.php` | Passed; built-in registry, falsey values, PHP Condition fixtures, and cycle detection |
 | `node tests/Phase2ParityTest.js` | Passed; JavaScript shared Condition fixtures |
 | `php tests/Phase3PanelTest.php` | Passed; mixed Panel rendering, storage names, shared form, Custom dispatch, and per-Page results |
+| `php tests/Phase4AdditionalTest.php` | Passed; migration, language fallback, CSS golden output, CSS storage, export/import metadata, skips, URL preview, and backup |
 | `find . -path './Libs/vendor' -prune -o -name '*.php' -print0 \| xargs -0 -n1 php -l` | Passed on PHP 8.3.6 for existing and Phase 1/2 PHP files |
 
 ## Phase Gate

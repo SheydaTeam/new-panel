@@ -11,6 +11,7 @@ No formal test suite is established. No result below is claimed passed unless it
 | Phase 2 core | Built-in registry, falsey value resolution, Condition fixtures, cycle detection | `php tests/Phase2ComponentTest.php` | PHP 8.3.6 CLI | Passed |
 | Phase 2 JavaScript parity | Shared JSON Condition fixtures | `node tests/Phase2ParityTest.js` | Node.js | Passed |
 | Phase 3 mixed Panel | Mixed Automatic/Custom Pages, shared form, storage, callbacks | `php tests/Phase3PanelTest.php` | PHP 8.3.6 CLI | Passed |
+| Phase 4 migration/CSS/import | Migration, language fallback, CSS golden output, metadata, preview, skips, URL conversion, backup | `php tests/Phase4AdditionalTest.php` | PHP 8.3.6 CLI | Passed |
 | Phase 2 local libraries | Bundled distributables and license files under `assets/libs/vendor` | File inventory and package metadata | Local files | 15 files present; runtime not executed |
 | PHP 7.4 | Full framework compatibility | Not run; no framework suite/runtime matrix configured | PHP 7.4 | Not Executed |
 | PHP 8.0 | Full framework compatibility | Not configured | PHP 8.0 | Not Executed |

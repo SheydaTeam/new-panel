@@ -35,3 +35,12 @@
 - **Selected resolution:** Added local distributables for Coloris, Persian Datepicker, Ace, Swapy, Dropzone, and jQuery UI under `assets/libs/vendor`, with package license files where available. Runtime/browser lifecycle integration remains pending.
 - **Rationale:** TRD/TDD prohibit external runtime dependencies and require local bundled assets.
 - **Affected files:** `Core/Application.php`, `assets/js/backend/*`, `Components/BuiltInComponents.php`, future asset records
+
+## DEC-005 - Update subsystem integration boundary
+
+- **Document reference:** TDD 9.2-9.4
+- **Exact issue:** TDD defers the detailed Panel Update file layout and expressly prohibits inventing an Update convention.
+- **Available choices:** Invent a file convention or provide the documented integration point only.
+- **Selected resolution:** Implemented `UpdateManager` as an explicit in-memory migration registration/discovery API and `MigrationManager` integration. No update-file filesystem convention was invented.
+- **Rationale:** This satisfies the known integration contract while deferring file-layout details that the specification does not provide.
+- **Affected files:** `Panel/Update/UpdateManager.php`, `Panel/Migration/MigrationManager.php`, `Panel/Panel.php`

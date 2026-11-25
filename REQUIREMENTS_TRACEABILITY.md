@@ -61,7 +61,7 @@
 | TDD-8-option | Concrete language-specific WordPress Option storage | TDD 8 | `Panel/Storage/AutomaticOptionStorage.php` | Option tests | Tested |
 | TDD-8-value-resolution | Saved > explicit value > default > empty/null | TDD 8.3 | Component Engine | Value resolution fixtures | Not Started |
 | TDD-8-reset | Reset scope and Repeater default behavior | TDD 8.4 | Reset subsystem/storage | Reset tests | Not Started |
-| TDD-9-migration | Migration lifecycle and atomic writes | TDD 9 | Migration/Update | Migration tests | Not Started |
+| TDD-9-migration | Migration lifecycle and atomic writes | TDD 9 | `Panel/Migration/MigrationManager.php`, `Panel/Update/UpdateManager.php` | Migration tests | Tested |
 | TDD-10-interface | ComponentInterface/AbstractComponent | TDD 10.2 | `Components/ComponentInterface.php`, `AbstractComponent.php` | Contract tests | Tested |
 | TDD-10-render-context | Component lifecycle/render context | TDD 10.1, 10.3 | Component Engine/Renderer | Render context tests | Not Started |
 | TDD-10-names | DOM ID/name/path distinction | TDD 10.5 | Component Engine/Renderer | Name/DOM ID tests | Not Started |
@@ -82,7 +82,7 @@
 | TDD-11-auto-evaluator | Automatic server state/protection | TDD 11.8, 11.11 | Component Engine/PhpEvaluator | Protected-value tests | Not Started |
 | TDD-11-custom-evaluator | Optional Custom PHP evaluator use | TDD 11.9 | Public evaluator API | Custom callback tests | Not Started |
 | TDD-11-parity | JS/PHP fixture parity | TDD 11.10 | Both evaluators/fixtures | Parity suite | Not Started |
-| TDD-12-i18n | Language Options, i18n, multisite | TDD 12 | Option/asset/render subsystems | Language/multisite tests | Not Started |
+| TDD-12-i18n | Language Options, i18n, multisite | TDD 12 | `Panel/Localization/LocaleManager.php`, `AutomaticOptionStorage.php` | Language/multisite tests | In Progress |
 | TDD-13-button | Button Component | TDD 13.1 | `Components/BuiltInComponents.php` | Component fixture | In Progress |
 | TDD-13-switch | Switch/Toggle Component | TDD 13.2 | `Components/Switch/SwitchComponent.php` | Component fixture | Not Started |
 | TDD-13-input | Input Component | TDD 13.3 | `Components/Input/InputComponent.php` | Component fixture | Not Started |
@@ -107,9 +107,9 @@
 | TDD-13-divider | Divider Component | TDD 13.22 | `Components/Divider/*` | Component fixture | Not Started |
 | TDD-13-editor | Text Editor Component | TDD 13.23 | `Components/TextEditor/*` | Dynamic Repeater/editor tests | Not Started |
 | TDD-13-future | Future extensible Component types | TDD 13.24 | Global/Panel registry | Extension tests | Not Started |
-| TDD-14-css | CSS Compiler/Dynamic CSS | TDD 14 | `Panel/CSS/*`, Asset Storage | CSS fixtures | Not Started |
+| TDD-14-css | CSS Compiler/Dynamic CSS | TDD 14 | `Panel/CSS/CssCompiler.php`, `CssAssetStorage.php` | CSS fixtures | Tested |
 | TDD-15-search | Search indexing/navigation | TDD 15 | `Panel/Search/*` | Search fixtures | Not Started |
-| TDD-16-import-export | JSON Import/Export/URL conversion | TDD 16 | `Panel/ImportExport/*` | Import/export fixtures | Not Started |
+| TDD-16-import-export | JSON Import/Export/URL conversion | TDD 16 | `Panel/ImportExport/PanelImportExport.php` | Import/export fixtures | Tested |
 | TDD-17-ajax | AJAXFactory and shared save action | TDD 17 | `AJAX.php`, `Panel/Ajax/*` | AJAX tests | Not Started |
 | TDD-18-standalone | Standalone Component rendering | TDD 18 | `Core/Application.php`, `Components/ComponentEngine.php` | Standalone rendering tests | In Progress |
 | TDD-19-form | Future Form Engine reuse | TDD 19 | Component Engine contracts | Architecture tests | Not Started |
