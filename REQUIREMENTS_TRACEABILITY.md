@@ -48,27 +48,27 @@
 
 | ID | Requirement/Subsystem | Source | Implementation File/Class | Tests | Status |
 |---|---|---|---|---|---|
-| TDD-3-app | Application and initialization | TDD 3.1-3.3 | `Core/Application.php`, `Init.php` | Bootstrap idempotency | Not Started |
-| TDD-4-manager | Panel Manager and duplicate names | TDD 4.2 | `Panel/PanelManager.php` | Duplicate registration tests | Not Started |
-| TDD-4-registry-global | Global Component Registry | TDD 4.3 | `Components/ComponentRegistry.php` | Registry tests | Not Started |
-| TDD-4-registry-panel | Panel-local registry inheritance/precedence | TDD 4.3-4.4 | `Panel/ComponentManager.php` | Scope/precedence tests | Not Started |
-| TDD-5-panel | Panel configuration and hooks | TDD 5 | `Panel/Panel.php`, Hooks | Panel config/hook tests | Not Started |
-| TDD-6-pagepart | Page hierarchy and Page Part contract | TDD 6 | Section/Page/PagePart classes | Hierarchy tests | Not Started |
-| TDD-6-ids | ID uniqueness/path token validation | TDD 6.5 | Hierarchy and duplicate-ID validators | ID tests | Not Started |
-| TDD-7-auto | Automatic Page rendering | TDD 7.1 | Automatic Page/Renderer | Automatic tests | Not Started |
-| TDD-7-custom | Custom Page callback/data ownership | TDD 7.2 | Custom Page/Submission | Custom tests | Not Started |
-| TDD-7-shared-form | Shared form and mixed Page submission | TDD 7.5 | Renderer/Submission Processor | Shared form tests | Not Started |
-| TDD-8-option | Concrete language-specific WordPress Option storage | TDD 8 | `Panel/Storage/AutomaticOptionStorage.php` | Option tests | Not Started |
+| TDD-3-app | Application and initialization | TDD 3.1-3.3 | `Core/Application.php`, `Init.php` | Bootstrap idempotency | Tested |
+| TDD-4-manager | Panel Manager and duplicate names | TDD 4.2 | `Panel/PanelManager.php` | Duplicate registration tests | Tested |
+| TDD-4-registry-global | Global Component Registry | TDD 4.3 | `Components/ComponentRegistry.php` | Registry tests | Tested |
+| TDD-4-registry-panel | Panel-local registry inheritance/precedence | TDD 4.3-4.4 | `Panel/ComponentManager.php` | Scope/precedence tests | Tested |
+| TDD-5-panel | Panel configuration and hooks | TDD 5 | `Panel/Panel.php`, `Core/Hooks.php` | Panel config/hook tests | Tested |
+| TDD-6-pagepart | Page hierarchy and Page Part contract | TDD 6 | `Panel/Section.php`, `Panel/Page.php`, `Panel/PagePart.php` | Hierarchy tests | Tested |
+| TDD-6-ids | ID uniqueness/path token validation | TDD 6.5 | `Core/Utils.php`, hierarchy classes | ID tests | Tested |
+| TDD-7-auto | Automatic Page rendering | TDD 7.1 | `Panel/Renderer/PanelRenderer.php` | Automatic tests | In Progress |
+| TDD-7-custom | Custom Page callback/data ownership | TDD 7.2 | Custom Page callbacks/Submission Processor | Custom tests | Tested |
+| TDD-7-shared-form | Shared form and mixed Page submission | TDD 7.5 | `PanelRenderer.php`, `PanelSubmissionProcessor.php` | Shared form tests | Tested |
+| TDD-8-option | Concrete language-specific WordPress Option storage | TDD 8 | `Panel/Storage/AutomaticOptionStorage.php` | Option tests | Tested |
 | TDD-8-value-resolution | Saved > explicit value > default > empty/null | TDD 8.3 | Component Engine | Value resolution fixtures | Not Started |
 | TDD-8-reset | Reset scope and Repeater default behavior | TDD 8.4 | Reset subsystem/storage | Reset tests | Not Started |
 | TDD-9-migration | Migration lifecycle and atomic writes | TDD 9 | Migration/Update | Migration tests | Not Started |
-| TDD-10-interface | ComponentInterface/AbstractComponent | TDD 10.2 | `Components/ComponentInterface.php`, `AbstractComponent.php` | Contract tests | Not Started |
+| TDD-10-interface | ComponentInterface/AbstractComponent | TDD 10.2 | `Components/ComponentInterface.php`, `AbstractComponent.php` | Contract tests | Tested |
 | TDD-10-render-context | Component lifecycle/render context | TDD 10.1, 10.3 | Component Engine/Renderer | Render context tests | Not Started |
 | TDD-10-names | DOM ID/name/path distinction | TDD 10.5 | Component Engine/Renderer | Name/DOM ID tests | Not Started |
 | TDD-10-common-attrs | Common Component attributes/i18n | TDD 10.6-10.7 | AbstractComponent/Engine | Attribute/i18n tests | Not Started |
 | TDD-10-sanitize-validation | Separate sanitize/validate pipeline | TDD 10.8 | Sanitization/Validation/Engine | Security validation tests | Not Started |
 | TDD-10-errors | Component field error mapping | TDD 10.9 | Engine/result presenter | Error path tests | Not Started |
-| TDD-10-assets | Asset declarations/dedup/version/conflicts | TDD 10.10 | `Panel/Assets/AssetManager.php` | Asset unit tests | Not Started |
+| TDD-10-assets | Asset declarations/dedup/version/conflicts | TDD 10.10 | `Panel/Assets/AssetManager.php` | Asset unit tests | In Progress |
 | TDD-10-lazy | Heavy Component lazy initialization | TDD 10.11 | Asset/JS Component lifecycle | Browser tests | Not Started |
 | TDD-10-nested | Nested Component support | TDD 10.12 | Component Engine | Nested render tests | Not Started |
 | TDD-10-repeater | UUIDv4, sorting, and storage | TDD 10.13, 10.15 | Repeater Component/JS | Repeater tests | Not Started |
@@ -78,12 +78,12 @@
 | TDD-11-paths | Repeater and navigation path resolution | TDD 11.4 | PathResolver | Path fixtures | Not Started |
 | TDD-11-deps | Dependency graph/cycle detection | TDD 11.5 | DependencyAnalyzer | Cycle fixtures | Not Started |
 | TDD-11-js | JS independent channel evaluator | TDD 11.6 | JS Condition Engine | Browser/parity tests | Not Started |
-| TDD-11-pure-evaluator | Pure PHP public evaluator API | TDD 11.7 | `PhpEvaluator.php` | PHP unit fixtures | Not Started |
+| TDD-11-pure-evaluator | Pure PHP public evaluator API | TDD 11.7 | `Panel/Condition/PhpEvaluator.php` | PHP unit fixtures | In Progress |
 | TDD-11-auto-evaluator | Automatic server state/protection | TDD 11.8, 11.11 | Component Engine/PhpEvaluator | Protected-value tests | Not Started |
 | TDD-11-custom-evaluator | Optional Custom PHP evaluator use | TDD 11.9 | Public evaluator API | Custom callback tests | Not Started |
 | TDD-11-parity | JS/PHP fixture parity | TDD 11.10 | Both evaluators/fixtures | Parity suite | Not Started |
 | TDD-12-i18n | Language Options, i18n, multisite | TDD 12 | Option/asset/render subsystems | Language/multisite tests | Not Started |
-| TDD-13-button | Button Component | TDD 13.1 | `Components/Action/Button.php` | Component fixture | Not Started |
+| TDD-13-button | Button Component | TDD 13.1 | `Components/BuiltInComponents.php` | Component fixture | In Progress |
 | TDD-13-switch | Switch/Toggle Component | TDD 13.2 | `Components/Switch/SwitchComponent.php` | Component fixture | Not Started |
 | TDD-13-input | Input Component | TDD 13.3 | `Components/Input/InputComponent.php` | Component fixture | Not Started |
 | TDD-13-select | Select Component | TDD 13.4 | `Components/Select/SelectComponent.php` | Component fixture | Not Started |
@@ -111,11 +111,11 @@
 | TDD-15-search | Search indexing/navigation | TDD 15 | `Panel/Search/*` | Search fixtures | Not Started |
 | TDD-16-import-export | JSON Import/Export/URL conversion | TDD 16 | `Panel/ImportExport/*` | Import/export fixtures | Not Started |
 | TDD-17-ajax | AJAXFactory and shared save action | TDD 17 | `AJAX.php`, `Panel/Ajax/*` | AJAX tests | Not Started |
-| TDD-18-standalone | Standalone Component rendering | TDD 18 | Application/Component Engine | Standalone rendering tests | Not Started |
+| TDD-18-standalone | Standalone Component rendering | TDD 18 | `Core/Application.php`, `Components/ComponentEngine.php` | Standalone rendering tests | In Progress |
 | TDD-19-form | Future Form Engine reuse | TDD 19 | Component Engine contracts | Architecture tests | Not Started |
 | TDD-20-template | Panel/Page/Part/templates | TDD 20 | `Templates/*` | Template tests | Not Started |
 | TDD-24-docs | API docs and executable examples | TDD 24 | Documentation/examples | Example smoke tests | Not Started |
-| PLAN-1 | Phase 1 Core Architecture | Implementation-Plan 3.1, 6 | Core/registry/component contract | Phase 1 matrix | Not Started |
+| PLAN-1 | Phase 1 Core Architecture | Implementation-Plan 3.1, 6 | Core/registry/component contract | Phase 1 matrix | Tested |
 | PLAN-2 | Phase 2 Component Engine | Implementation-Plan 3.1, 6 | Component subsystems | Phase 2 matrix | Not Started |
 | PLAN-3 | Phase 3 Panel Engine | Implementation-Plan 3.1, 6 | Panel/submission/templates | Phase 3 matrix | Not Started |
 | PLAN-4 | Phase 4 Additional Features | Implementation-Plan 3.1, 6 | Import/CSS/migration/i18n | Phase 4 matrix | Not Started |

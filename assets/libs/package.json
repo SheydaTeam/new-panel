@@ -1,5 +1,11 @@
 {
   "dependencies": {
-    "mj-css-framework": "^1.2.3"
+    "@melloware/coloris": "^0.25.2",
+    "ace-builds": "^1.45.2",
+    "dropzone": "^6.3.5",
+    "jquery-ui-dist": "^1.13.3",
+    "mj-css-framework": "^1.2.3",
+    "persian-datepicker": "^1.2.0",
+    "swapy": "^1.0.5"
   }
 }

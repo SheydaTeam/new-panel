@@ -17,3 +17,21 @@
 - **Selected resolution:** Preserve all documented requirements and treat implementation as blocked only by missing code/tooling, not by an ambiguous architecture.
 - **Rationale:** The documents consistently mandate the namespace, page type split, shared engine/form, concrete Option storage, phase order, and no Service Container/StorageInterface.
 - **Affected files:** None; applies to all implementation work
+
+## DEC-003 - Phase 1 standalone engine scope
+
+- **Document reference:** TDD 18; Implementation-Plan 3.1 Phase 1
+- **Exact issue:** Phase 1 requires the global registry and a Component engine foundation, but Component-specific behavior belongs in Phase 2.
+- **Available choices:** Implement a complete first Component now or provide only the Phase 1 rendering contract.
+- **Selected resolution:** Added a registry-backed standalone engine foundation that accepts registered Component classes and normalizes base arguments. No Component-specific implementation was added in Phase 1.
+- **Rationale:** This preserves the dependency order: the registry and engine entry point exist, while schemas, rendering types, sanitization, and assets remain Phase 2 work.
+- **Affected files:** `Components/ComponentEngine.php`, `Panel/Panel.php`
+
+## DEC-004 - Local third-party Component libraries
+
+- **Document reference:** TDD 10.10-10.11, 13.6, 13.10-13.11, 13.17-13.20
+- **Exact issue:** The repository has Select2 and draft JavaScript only. It does not contain local copies of the referenced Coloris, Persian Datepicker, Swapy, Ace, Dropzone, or jQuery UI libraries.
+- **Available choices:** Vendor external/CDN dependencies contrary to the specification, download and locally vendor dependencies, or remain blocked.
+- **Selected resolution:** Added local distributables for Coloris, Persian Datepicker, Ace, Swapy, Dropzone, and jQuery UI under `assets/libs/vendor`, with package license files where available. Runtime/browser lifecycle integration remains pending.
+- **Rationale:** TRD/TDD prohibit external runtime dependencies and require local bundled assets.
+- **Affected files:** `Core/Application.php`, `assets/js/backend/*`, `Components/BuiltInComponents.php`, future asset records

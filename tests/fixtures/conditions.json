@@ -1,0 +1,9 @@
+[
+	{"name":"strict_boolean","definition":{"relation":"AND","conditions":[{"name":"enabled","operator":"===","value":true}]},"values":{"enabled":true},"expected":true},
+	{"name":"numeric_normalized","definition":{"name":"count","operator":">","value":2},"values":{"count":3},"expected":true},
+	{"name":"numeric_string_equal","definition":{"name":"count","operator":"==","value":3},"values":{"count":"3"},"expected":true},
+	{"name":"zero_not_empty","definition":{"name":"count","operator":"not_empty"},"values":{"count":0},"expected":true},
+	{"name":"false_not_empty","definition":{"name":"enabled","operator":"not_empty"},"values":{"enabled":false},"expected":true},
+	{"name":"missing_is_set","definition":{"name":"missing","operator":"is_set"},"values":{},"expected":false},
+	{"name":"nested_or","definition":{"relation":"AND","conditions":[{"relation":"OR","conditions":[{"name":"mode","operator":"===","value":"custom"},{"name":"status","operator":"in","value":["active","pending"]}]}]},"values":{"mode":"custom","status":"inactive"},"expected":true}
+]

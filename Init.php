@@ -34,7 +34,9 @@ if( !defined( 'SHEYDA_IS_LOCAL' ) ) {
 	define( 'SHEYDA_IS_LOCAL', !empty( $_SERVER['SERVER_NAME'] ) && $_SERVER['SERVER_NAME'] == 'localhost' );
 }
 
-if( class_exists( "Sheyda\Panel\Panel" ) ) return;
+if ( class_exists( '\\Sheyda\\Panel\\Init' ) ) {
+	return;
+}
 
 class Init {
 	public static function init() {
@@ -42,6 +44,8 @@ class Init {
 
 		include( SHEYDA_DIR . "Libs/vendor/autoload.php" );
 		include( SHEYDA_DIR . "Includes.php" );
+		Includes::main();
+		Core\Application::instance()->init();
 	}
 
 	private static function i18n() {

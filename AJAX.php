@@ -118,7 +118,6 @@ class AJAXFactory {
 	 * @return \Sheyda\AJAX|false Returns the newly created Panel instance if successful, or false if arguments are invalid.
 	 */
 	public static function register( $args ) {
-		if( !wp_doing_ajax() ) return;
 		if( !Utils::check_requires( $args, ['action', 'class'] ) ) return new \WP_Error( 'sheyda_add_ajax_error', __( 'Missing required in add ajax action', 'sheyda' ) );
 
 		$default_action = [
@@ -137,8 +136,7 @@ class AJAXFactory {
 		
 		$ajax = new $args['class']( $action );
 		$ajax->set_request_data();
-
-		if( empty( $ajax->data['action'] ) || empty( self::$actions[$ajax->data['action']] ) ) return;
+		if( empty( $ajax->data['action'] ) ) return;
 
 		Utils::show_errors();
 
@@ -156,7 +154,7 @@ class AJAXFactory {
 			add_action( "wp_ajax_nopriv_sheyda_{$action['action']}", [$ajax, $action['function']] );
 		}
 
-		$actions[$action['action']] = $ajax;
+		self::$actions[$action['action']] = $ajax;
 		return $ajax;
 	}
 

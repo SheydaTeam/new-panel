@@ -6,6 +6,12 @@ No formal test suite is established. No result below is claimed passed unless it
 |---|---|---|---|---|
 | PHP syntax | Existing project PHP 7.4-compatible syntax | `find . -path './Libs/vendor' -prune -o -name '*.php' -print0 \| xargs -0 -n1 php -l` | PHP 8.3.6 | Passed for existing project PHP |
 | Composer | Locked dependencies/autoload | `cd Libs && composer install --no-interaction --no-progress` | Composer; PHP 8.3.6 | Passed |
+| Composer PSR-4 | Generate `Sheyda\Panel\` autoload | `cd Libs && composer dump-autoload --no-interaction` | Composer; PHP 8.3.6 | Passed |
+| Phase 1 core | Idempotency, registries, duplicate Panel, hierarchy, hooks, template | `php tests/Phase1CoreTest.php` | PHP 8.3.6 CLI | Passed |
+| Phase 2 core | Built-in registry, falsey value resolution, Condition fixtures, cycle detection | `php tests/Phase2ComponentTest.php` | PHP 8.3.6 CLI | Passed |
+| Phase 2 JavaScript parity | Shared JSON Condition fixtures | `node tests/Phase2ParityTest.js` | Node.js | Passed |
+| Phase 3 mixed Panel | Mixed Automatic/Custom Pages, shared form, storage, callbacks | `php tests/Phase3PanelTest.php` | PHP 8.3.6 CLI | Passed |
+| Phase 2 local libraries | Bundled distributables and license files under `assets/libs/vendor` | File inventory and package metadata | Local files | 15 files present; runtime not executed |
 | PHP 7.4 | Full framework compatibility | Not run; no framework suite/runtime matrix configured | PHP 7.4 | Not Executed |
 | PHP 8.0 | Full framework compatibility | Not configured | PHP 8.0 | Not Executed |
 | PHP 8.1 | Full framework compatibility | Not configured | PHP 8.1 | Not Executed |

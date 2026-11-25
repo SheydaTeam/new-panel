@@ -1,9 +1,9 @@
 # Implementation Status
 
 - **Audit date:** 2026-11-25
-- **Current phase:** Phase 0 - repository and specification audit
-- **Status:** Audit complete; no Phase 1 implementation started
-- **Implementation state:** Existing repository is a bootstrap scaffold, not the specified framework
+- **Current phase:** Phase 3 - Panel Engine
+- **Status:** Phase 3 core local implementation and mixed-Panel gate passed
+- **Implementation state:** Mixed hierarchy, shared form/renderer, language Option storage, submission processor, Custom callback dispatch, sidebar/search helpers, reset API, and AJAX controller are implemented. WordPress/browser acceptance remains pending.
 
 ## Specification Sources
 
@@ -28,27 +28,24 @@ The authoritative requirements and traceability links are documented in `REQUIRE
 - Tracking-file setup
 
 ## In Progress
-
-- No implementation work is in progress.
+- Phase 1 verification is complete for available local runtimes.
+- WordPress integration verification is pending; no wp-env or test WordPress instance is configured.
 
 ## Blocked
 
-- Phase 1 cannot proceed from a complete baseline until the missing framework foundations are implemented.
-- Vendor directory is ignored and absent from the initially checked-out repository, but it can be restored with Composer.
+- Vendor directory is ignored and restored locally by Composer; it must not be committed or edited.
 - No formal test runner, WordPress test environment, or CI configuration exists.
 - No readme.txt, plugin license file, or WordPress.org packaging metadata is present.
 - The repository contains no root copies of the four specification Markdown files.
+ - PHP 7.4/WordPress integration execution is unavailable in the current runtime.
 
 ## Not Started
-
-- Core `Application`, idempotent initialization, and explicit global registration
-- Panel Manager and duplicate-name diagnostics
-- Global and Panel-local Component Registry
-- `ComponentInterface`, `AbstractComponent`, schema, and renderer
-- Hook system and core exceptions
-- Component Engine, conditions, Repeaters, assets, and built-ins
-- Panel hierarchy, mixed Page types, outer form, and submission processor
-- Automatic Option storage and language/multisite behavior
+- Production-quality markup and attributes for every built-in Component
+- Complete JS/PHP Condition path parity for Repeaters and `@page` navigation
+- Full lazy initialization and Text Editor dynamic Repeater lifecycle
+- Every built-in Component unit test and browser acceptance test
+- WordPress admin/browser verification for mixed Page rendering and shared AJAX
+- Multisite and full multilingual Option fallback integration
 - Reset, search, migration, import/export, CSS compiler, and templates
 
 ## Existing Reusable Implementations
@@ -59,6 +56,25 @@ The authoritative requirements and traceability links are documented in `REQUIRE
 - `Utils.php`: bridge to `MJ\Whitebox\Utils`
 - `Utils/Users.php`: bridge to Whitebox users utility
 - `PublicScripts.php`: centralized framework asset enqueue entry point
+- `Core/Application.php`: idempotent framework application singleton and explicit global registration
+- `Core/Hooks.php`: slash-namespaced WordPress action/filter wrapper
+- `Core/Utils.php`: path-ID and escaping helpers
+- `Components/ComponentInterface.php`, `Components/AbstractComponent.php`: exact base Component contract
+- `Components/ComponentRegistry.php`, `Components/ComponentEngine.php`: global registry and standalone engine foundation
+- `Panel/ComponentManager.php`: panel-local registry inheritance and override precedence
+- `Panel/PanelManager.php`: Panel registration, lookup, menu lifecycle, and duplicate conflict notices
+- `Panel/Panel.php`, `Section.php`, `Page.php`, `PagePart.php`, `ComponentDefinition.php`: core hierarchy
+- `Panel/Renderer/TemplateRenderer.php`: template output boundary
+- `Components/BuiltInComponents.php`: canonical built-in Component registry implementations
+- `Components/RepeaterUuid.php`: UUIDv4 generation and persistent row normalization
+- `Panel/Condition/PhpEvaluator.php`: pure PHP Condition evaluator
+- `Panel/Assets/AssetManager.php`: deduplication and version conflict foundation
+- `Panel/Storage/AutomaticOptionStorage.php`: concrete language-specific WordPress Option storage
+- `Panel/Submission/PanelSubmissionProcessor.php`: mixed Page submission and per-Page results
+- `Panel/Renderer/PanelRenderer.php`: shared form, sidebar, and Page rendering
+- `Panel/Search/PanelSearch.php`: server-side Panel metadata search
+- `Panel/Ajax/PanelSaveController.php`: authenticated Panel-wide save dispatch
+- `assets/libs/vendor/`: bundled Coloris, Persian Datepicker, Ace, Swapy, Dropzone, and jQuery UI distributions
 - `Drafts/Components/`: prepared HTML for the documented component inventory
 - `Drafts/sidebar.html`, `Drafts/page-part.html`, `Drafts/header.html`, `Drafts/main.html`: reusable panel UI structure
 - `assets/scss/sheyda.scss` and `assets/css/sheyda.min.css`: existing UI source/compiled CSS
@@ -70,8 +86,8 @@ The authoritative requirements and traceability links are documented in `REQUIRE
 
 | Area | Defect | Impact | Source |
 |---|---|---|---|
-| `Init.php` | Framework include guard checks `Sheyda\Panel\Panel` instead of a bootstrap-specific initialized class | Repeat initialization may not be reliably protected | TDD 3.3; Implementation-Plan 6 |
-| `Includes.php` | `main()` is declared but never called from `Init.php` | Existing utility/AJAX includes are not loaded through normal bootstrap | TDD 3.3 |
+| `Init.php` | Bootstrap now loads through Composer and calls the idempotent application initializer | WordPress runtime verification remains pending | TDD 3.3; Implementation-Plan 6 |
+| `Includes.php` | `main()` is now called from `Init.php` | Utility/AJAX loading behavior still needs WordPress integration verification | TDD 3.3 |
 | `AJAX.php` | `register()` checks `self::$actions` but never writes it and writes a separate `$actions` local | AJAX registrations are not retained or discoverable | TDD 17; existing AJAXFactory contract |
 | `AJAX.php` | Registration is conditional on `wp_doing_ajax()` | An AJAX action cannot follow normal static registration conventions on plugins_loaded/admin_init | TDD 17 |
 | `PublicScripts.php` | References paths/handles not present in `assets/` (`frontend/sheyda.min.css`, `js/sheyda.js`, `css/icons.min.css`) | Enqueue calls can target missing assets | Asset reuse/implementation audit |
@@ -95,6 +111,19 @@ The authoritative requirements and traceability links are documented in `REQUIRE
 - TDD: Sections 3-25
 - Implementation-Plan: Sections 2-7
 
-## Next Action
+## Tests Run
 
-**Exact Phase 1 task to begin:** implement the idempotent Core `Application` initialization and explicit framework bootstrap first, repairing `Init.php` to load dependencies and framework initialization once, before Panel Manager or registries. This is the first item in Implementation-Plan Phase 1.
+| Command | Result |
+|---|---|
+| `cd Libs && composer dump-autoload --no-interaction` | Passed; PSR-4 autoload for `Sheyda\Panel\` generated |
+| `php tests/Phase1CoreTest.php` | Passed; idempotency, registries, duplicate Panel behavior, hierarchy, hooks, and template renderer |
+| `php tests/Phase2ComponentTest.php` | Passed; built-in registry, falsey values, PHP Condition fixtures, and cycle detection |
+| `node tests/Phase2ParityTest.js` | Passed; JavaScript shared Condition fixtures |
+| `php tests/Phase3PanelTest.php` | Passed; mixed Panel rendering, storage names, shared form, Custom dispatch, and per-Page results |
+| `find . -path './Libs/vendor' -prune -o -name '*.php' -print0 \| xargs -0 -n1 php -l` | Passed on PHP 8.3.6 for existing and Phase 1/2 PHP files |
+
+## Phase Gate
+
+**Phase 1 complete.**
+
+**Phase 2 partial:** the local PHP/JS foundation and built-in registry exist, and the local fixtures pass. The phase cannot be marked fully complete until production Component markup/validation, complete Repeaters, local third-party libraries, lazy initialization, and browser tests are implemented.
