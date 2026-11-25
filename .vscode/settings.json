@@ -1,0 +1,30 @@
+{
+	"cSpell.words": [
+		"aminator",
+		"chideman",
+		"falsable",
+		"fullwidth",
+		"iconpicker",
+		"inputcolor",
+		"inputemail",
+		"inputhidden",
+		"inputnumber",
+		"inputpassword",
+		"inputprice",
+		"inputtext",
+		"inputurl",
+		"newtab",
+		"searchinput"
+	],
+	"liveSassCompile.settings.formats": [
+		{
+			"format": "compressed",
+			"extensionName": ".min.css",
+			"savePathReplacementPairs": {
+				"/assets/scss/components": "/assets/css/components",
+				"/assets/scss/general": "/assets/css",
+				"/assets/scss": "/assets/css",
+			}
+		}
+	]
+}

@@ -1,0 +1,1 @@
+{"version":3,"sourceRoot":"","sources":["../scss/sheyda.scss"],"names":[],"mappings":"AACC,gBACC,aACA,eACA,eACA,QACA,gBACA,WACA","sourcesContent":[".sheyda {\n\t&_overlay {\n\t\tdisplay: none;\n\t\tcursor: pointer;\n\t\tposition: fixed;\n\t\tinset: 0;\n\t\tbackground: #000;\n\t\topacity: .5;\n\t\tz-index: 10;\n\t}\n}"]}

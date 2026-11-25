@@ -1,0 +1,7 @@
+{
+    "require": {
+        "mjkhajeh/wporm": "*",
+        "mjkhajeh/whitebox": "*",
+        "mjkhajeh/logger": "*"
+    }
+}

@@ -1,0 +1,14 @@
+{
+	"__": {
+		"scope": "php",
+		"prefix": "__",
+		"body": ["__( '$1', 'sheyda' );"],
+		"description": "__ for sheyda"
+	},
+	"_e": {
+		"scope": "php",
+		"prefix": "_e",
+		"body": ["_e( '$1', 'sheyda' );"],
+		"description": "_e for sheyda"
+	}
+}
