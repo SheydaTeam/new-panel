@@ -5,6 +5,9 @@ use Sheyda\Panel\Components\ComponentRegistry;
 use Sheyda\Panel\Components\ComponentEngine;
 use Sheyda\Panel\Panel\PanelManager;
 use Sheyda\Panel\Panel\Renderer\TemplateRenderer;
+use Sheyda\Panel\Extensions\ExtensionRegistry;
+use Sheyda\Panel\DynamicTags\DynamicTagRegistry;
+use Sheyda\Panel\MetaBox\MetaBoxExtension;
 
 class Application {
 
@@ -15,6 +18,9 @@ class Application {
 	private $component_engine;
 	private $renderer;
 	private $hooks;
+	private $extensions;
+	private $dynamic_tags;
+	private $metabox;
 
 	private function __construct() {}
 
@@ -38,6 +44,9 @@ class Application {
 		$this->panel_manager = new PanelManager();
 		$this->component_engine = new ComponentEngine( $this->global_registry );
 		$this->renderer = new TemplateRenderer();
+		$this->extensions = new ExtensionRegistry();
+		$this->dynamic_tags = new DynamicTagRegistry();
+		$this->metabox = new MetaBoxExtension();
 		$this->initialized = true;
 
 		if ( function_exists( 'add_action' ) ) {
@@ -82,5 +91,21 @@ class Application {
 
 	public function hooks() {
 		return $this->hooks;
+	}
+
+	public function extensions() {
+		return $this->extensions;
+	}
+
+	public function dynamic_tags() {
+		return $this->dynamic_tags;
+	}
+
+	public function metabox() {
+		return $this->metabox;
+	}
+
+	public function component_engine_for_registry( ComponentRegistry $registry ) {
+		return new ComponentEngine( $registry );
 	}
 }

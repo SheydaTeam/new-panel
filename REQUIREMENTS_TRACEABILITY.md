@@ -111,8 +111,8 @@
 | TDD-15-search | Search indexing/navigation | TDD 15 | `Panel/Search/*` | Search fixtures | Not Started |
 | TDD-16-import-export | JSON Import/Export/URL conversion | TDD 16 | `Panel/ImportExport/PanelImportExport.php` | Import/export fixtures | Tested |
 | TDD-17-ajax | AJAXFactory and shared save action | TDD 17 | `AJAX.php`, `Panel/Ajax/*` | AJAX tests | Not Started |
-| TDD-18-standalone | Standalone Component rendering | TDD 18 | `Core/Application.php`, `Components/ComponentEngine.php` | Standalone rendering tests | In Progress |
-| TDD-19-form | Future Form Engine reuse | TDD 19 | Component Engine contracts | Architecture tests | Not Started |
+| TDD-18-standalone | Standalone Component rendering | TDD 18 | `Core/Application.php`, `Components/ComponentEngine.php` | Standalone rendering tests | Tested |
+| TDD-19-form | Future Form Engine reuse | TDD 19 | `Form/Form.php`, Component Engine contracts | Architecture tests | Tested |
 | TDD-20-template | Panel/Page/Part/templates | TDD 20 | `Templates/*` | Template tests | Not Started |
 | TDD-24-docs | API docs and executable examples | TDD 24 | Documentation/examples | Example smoke tests | Not Started |
 | PLAN-1 | Phase 1 Core Architecture | Implementation-Plan 3.1, 6 | Core/registry/component contract | Phase 1 matrix | Tested |

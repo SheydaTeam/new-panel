@@ -44,3 +44,12 @@
 - **Selected resolution:** Implemented `UpdateManager` as an explicit in-memory migration registration/discovery API and `MigrationManager` integration. No update-file filesystem convention was invented.
 - **Rationale:** This satisfies the known integration contract while deferring file-layout details that the specification does not provide.
 - **Affected files:** `Panel/Update/UpdateManager.php`, `Panel/Migration/MigrationManager.php`, `Panel/Panel.php`
+
+## DEC-006 - Phase 5 scoped foundations
+
+- **Document reference:** TRD 2.14; TDD 18-19
+- **Exact issue:** The specifications permit standalone Components and future Form/Meta Box integrations but do not fully specify Dynamic Tags or WP-CLI products.
+- **Available choices:** Invent full speculative features or implement only reusable foundations.
+- **Selected resolution:** Implemented standalone rendering, an independent Form foundation, extension/Dynamic Tag registries, Meta Box context, Debug, and Documentation. Left WP-CLI commands unimplemented and documented as an explicit future integration boundary.
+- **Rationale:** This follows scope control and reuses the existing Engine without adding speculative persistence or service/container architecture.
+- **Affected files:** `Form/`, `Extensions/`, `DynamicTags/`, `MetaBox/`, `Debug/`, `Documentation/`, `WPCLI/README.md`
