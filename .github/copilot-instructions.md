@@ -75,7 +75,7 @@ Automatic and Custom Pages share Component rendering, assets, navigation, condit
 
 ## Key repository conventions
 
-- Use `Sheyda\Panel` for all new framework namespaces. The legacy `SheydaPanel` namespace exists only in the current scaffold and should not be copied into the target framework.
+- Use `Sheyda\Panel` for all new framework namespaces. The legacy `Sheyda\Panel` namespace exists only in the current scaffold and should not be copied into the target framework.
 - The required hierarchy is `Client > Panel > Section > Page > Page Part > Components`. Do not add Subsections or store Section/Page Part IDs in Automatic settings paths.
 - Page IDs and Component IDs are stable identity and storage tokens. Validate them against `^[A-Za-z0-9_-]+$`; dots and punctuation are reserved path syntax.
 - Component identity is unique across the complete Page, including nested definitions. A Page Part Toggle uses the reserved `_page_parts` key and is not a Component ID.

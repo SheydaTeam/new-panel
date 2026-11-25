@@ -1,5 +1,5 @@
 <?php
-namespace SheydaPanel;
+namespace Sheyda\Panel;
 
 abstract class AJAX {
 	public $data = [];

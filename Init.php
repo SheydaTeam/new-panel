@@ -12,7 +12,7 @@ Requires PHP: 7.4
 Requires at least: 6.0
 Tested up to: 7.1
 */
-namespace SheydaPanel;
+namespace Sheyda\Panel;
 
 if( !defined( 'SHEYDA_DIR' ) ) {
 	define( 'SHEYDA_DIR', trailingslashit( plugin_dir_path( __FILE__ ) ) );
@@ -34,7 +34,7 @@ if( !defined( 'SHEYDA_IS_LOCAL' ) ) {
 	define( 'SHEYDA_IS_LOCAL', !empty( $_SERVER['SERVER_NAME'] ) && $_SERVER['SERVER_NAME'] == 'localhost' );
 }
 
-if( class_exists( "SheydaPanel\Panel" ) ) return;
+if( class_exists( "Sheyda\Panel\Panel" ) ) return;
 
 class Init {
 	public static function init() {

@@ -1,5 +1,5 @@
 <?php
-namespace SheydaPanel\Utils;
+namespace Sheyda\Panel\Utils;
 
 use MJ\Whitebox\Utils\Users as WhiteboxUsers;
 
