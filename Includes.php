@@ -1,7 +1,7 @@
 <?php
-namespace SheydaPanel;
+namespace Sheyda\Panel;
 
-if( class_exists( "SheydaPanel\Includes" ) ) return;
+if( class_exists( "Sheyda\Panel\Includes" ) ) return;
 
 class Includes {
 	public static function main() {

@@ -1,5 +1,5 @@
 <?php
-namespace SheydaPanel;
+namespace Sheyda\Panel;
 
 class PublicScripts {
 	public static function sheyda() {

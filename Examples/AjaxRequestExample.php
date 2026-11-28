@@ -1,9 +1,9 @@
 <?php
-namespace SheydaPanel\AJAX;
+namespace Sheyda\Panel\AJAX;
 
-use SheydaPanel\AJAX;
-use SheydaPanel\AJAXFactory;
-use SheydaPanel\Utils;
+use Sheyda\Panel\AJAX;
+use Sheyda\Panel\AJAXFactory;
+use Sheyda\Panel\Utils;
 
 class Notices extends AJAX {
 	public function get_notices() {

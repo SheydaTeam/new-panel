@@ -52,16 +52,16 @@
         },
         {
             "name": "mjkhajeh/whitebox",
-            "version": "v2.16.0.0",
+            "version": "v2.16.0.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/mjkhajeh/whitebox.git",
-                "reference": "a07de80360f56103b9885d5ffa58ae1ca49b022d"
+                "reference": "58154862c21dcb962b46c645cada77eeef20ffac"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/mjkhajeh/whitebox/zipball/a07de80360f56103b9885d5ffa58ae1ca49b022d",
-                "reference": "a07de80360f56103b9885d5ffa58ae1ca49b022d",
+                "url": "https://api.github.com/repos/mjkhajeh/whitebox/zipball/58154862c21dcb962b46c645cada77eeef20ffac",
+                "reference": "58154862c21dcb962b46c645cada77eeef20ffac",
                 "shasum": ""
             },
             "require": {
@@ -86,9 +86,9 @@
             "description": "Tools",
             "support": {
                 "issues": "https://github.com/mjkhajeh/whitebox/issues",
-                "source": "https://github.com/mjkhajeh/whitebox/tree/v2.16.0.0"
+                "source": "https://github.com/mjkhajeh/whitebox/tree/v2.16.0.1"
             },
-            "time": "2026-11-21T22:29:10+00:00"
+            "time": "2026-11-28T15:50:47+00:00"
         },
         {
             "name": "mjkhajeh/wporm",

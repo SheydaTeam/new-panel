@@ -1,0 +1,133 @@
+# Verification matrix
+
+**Bootstrap baseline · 2026-11-29.** Run commands from the plugin root unless specified. Results apply to the audited working tree and local dependency versions. Each [traceability row](REQUIREMENTS_TRACEABILITY.md) has a stable case ID, an implementation target, and a suite ID from this matrix. The shipped project has no configured first-party PHPUnit, WP integration, JS or browser runner and no CI workflow. Add exact suite commands here as the runners become available.
+
+## Executed checks
+
+| Check | Command or procedure | Observed outcome |
+|---|---|---|
+| First-party PHP syntax | `find . -path './Libs/vendor' -prune -o -name '*.php' -print0` piped to `xargs -0 -n1 php8.3 -l` | All 7 passed PHP 8.3.6 syntax checks, including the example. |
+| Installed dependency syntax | Enumerated `Path('Libs/vendor').rglob('*.php')` in Python and ran `php8.3 -l <file>` via subprocess for each | All 104 parsed on 8.3.6. |
+| JS syntax | `node --check assets/js/backend/panel.js` and `node --check assets/libs/select2/select2.min.js` | Both exited 0 with Node v26.9.0. Browser behavior is untested. |
+| Composer manifest | `composer --working-dir=Libs --no-plugins validate --no-check-publish --no-interaction` | Exit 0 with warnings for missing license and three unbounded direct constraints. |
+| Locked dependency platform requirements | `php8.3 /usr/local/bin/composer --working-dir=Libs --no-plugins check-platform-reqs --lock`; also ran via default `composer` | Satisfied on PHP 8.3.6 and default CLI PHP 8.5.13. The latter is outside the requested product range. |
+| Plugin namespace discovery | `findFile()` comparison below, installed vs regenerated autoloader | Installed loader maps Whitebox and local Utils. Regenerated loader maps Whitebox only. AJAXFactory has no direct mapping in either. The expected clean-load mapping is missing. |
+| Repeated entry inclusion | PHP 8.3 command below with hook registration stub | **Failed**, exit 255. PHP reported “Cannot declare class Sheyda\\Panel\\Init, because the name is already in use” at Init.php line 39. |
+| First AJAX action registration | Isolated PHP 8.3 probe below with local WordPress 7.1.5 hook library and a no-op test action | **Failed**, exit 1, `registered=0 hook=0`. No HTTP request, WordPress boot, database or plugin activation was involved. |
+| Environment | `command -v` for php7.4, php8.0, php8.1, php8.2, php8.3, phpunit, phpcs, wp, docker; inspected adjacent WP core version file | Of the requested PHP minors only php8.3 was on PATH. No listed test/standards/WP-CLI/container executables on PATH. Adjacent core reports 7.1.5, minimum PHP 7.4. |
+| Source inventory | `git ls-files`, `rg --files --hidden -g '!.git'`, explicit ignored vendor inspection, per-file HTML tag/asset inspection, manifest/lock/loader and target-path comparison | 76 tracked baseline files, seven first-party PHP files, 43 Component HTML files in 16 directories, six shell/field drafts. Local Select2 JS/CSS found. See status for broken/missing paths. |
+
+The repeat-include failure is baseline evidence for CORE-01. The loader comparison covers BASE-03 and the factory probe covers SAVE-02. Each still needs its positive acceptance test after implementation.
+
+**Tracking integrity check.** A Python check verified all five deliverables, their relative links and section anchors, exact allowed traceability statuses, 208 unique case IDs, all 24 required built-ins, 42 referenced suite IDs and 17 decision IDs. These counts include planned and future work.
+
+### Reproduce the bootstrap failure
+
+```sh
+php8.3 -d display_errors=0 -r 'define("SHEYDA_DIR", getcwd()."/"); define("SHEYDA_URI", "local/"); function add_action(...$args) {} include "Init.php"; include "Init.php";'
+```
+
+### Reproduce the loader comparison
+
+The copy isolates generated files from the working tree and uses the installed dependencies. This is an offline autoloader regeneration check.
+
+```sh
+check_loader='
+$l = require $argv[1];
+foreach (["MJ\\Whitebox\\Utils","Sheyda\\Panel\\Utils","Sheyda\\Panel\\AJAXFactory"] as $class) {
+    echo $class, " ", ($l->findFile($class) ? "mapped" : "unmapped"), PHP_EOL;
+}'
+php8.3 -r "$check_loader" Libs/vendor/autoload.php
+audit_copy=$(mktemp -d)
+mkdir "$audit_copy/Libs"
+cp Libs/composer.json Libs/composer.lock "$audit_copy/Libs/"
+cp -R Libs/vendor "$audit_copy/Libs/"
+cp Utils.php "$audit_copy/"
+composer --working-dir="$audit_copy/Libs" --no-plugins dump-autoload --no-scripts
+php8.3 -r "$check_loader" "$audit_copy/Libs/vendor/autoload.php"
+```
+
+### Reproduce the factory registration check
+
+```sh
+php8.3 <<'PHP'
+<?php
+require '../../../wp-includes/plugin.php';
+define('SHEYDA_DEV', false);
+define('SHEYDA_VERSION', 'audit');
+function wp_doing_ajax() { return true; }
+require 'Libs/vendor/autoload.php';
+require 'Utils.php';
+require 'AJAX.php';
+class AuditAction extends Sheyda\Panel\AJAX {
+    public function audit() {}
+}
+$_POST = ['action' => 'sheyda_audit'];
+Sheyda\Panel\AJAXFactory::register(['action' => 'audit', 'class' => AuditAction::class, 'guest' => false]);
+printf("registered=%d hook=%d\n", count(Sheyda\Panel\AJAXFactory::get_actions()), has_action('wp_ajax_sheyda_audit'));
+exit(has_action('wp_ajax_sheyda_audit') ? 0 : 1);
+PHP
+```
+
+## Compatibility execution grid
+
+Target PHP 7.4–8.3 under TRD §§1.1, 5.4 and Plan §6. For each supported WordPress release line from the header's 6.0 minimum through 7.1, track the installed patch version and applicable PHP combinations, single site plus Multisite. Record upstream-incompatible combinations explicitly when establishing CI.
+
+| PHP | Syntax | Bootstrap, Core and Component tests | Full WordPress integration, single site / Multisite |
+|---|---|---|---|
+| 7.4 | Not run · executable unavailable | Not run | Not run |
+| 8.0 | Not run · executable unavailable | Not run | Not run |
+| 8.1 | Not run · executable unavailable | Not run | Not run |
+| 8.2 | Not run · executable unavailable | Not run | Not run |
+| 8.3.6 | 7 project and 104 dependency files parsed | Repeat-include failed. Core/Component suites not run. | Full integration not run. Isolated WP hook probe failed. |
+
+Exercise WordPress's native locale with neither plugin, WPML alone, and Polylang alone. Include default/alternate languages, LTR/RTL, two sites with identical Panel and Option names, two clients with separate Panels, a duplicate-name client, and mixed Page types. Every combination is pending runtime evidence.
+
+## Planned suites
+
+All suites below are **not run as acceptance suites**. Files or commands for these targets can be established with their phases. Use the named case IDs in the requirements ledger as fixture/test names. PHP unit cases can use isolated values and explicit dependencies. WordPress cases require a disposable installation and database; browser cases require rendered Pages and packaged local assets.
+
+| Suite | Layer and phase | Acceptance evidence to collect |
+|---|---|---|
+| AUDIT | Documentation, bootstrap and each handoff | Verify cited documents, per-type coverage, decision references, case and suite IDs. Record real commands and changed scope. |
+| COMPAT | Release matrix, P1 onward | Run syntax and normal client entry points on all five PHP minors and declared WP releases. Check APIs unavailable on older PHP as well as syntax. |
+| PACKAGE | WPCS, WordPress.org and clean install | Run WPCS and plugin checks when configured, validate readme/headers/license, local dependencies with source and notices, clean zip installation and activation on WP without Composer/npm on the target. Inspect vendor package contents and exclude development artifacts. |
+| BOOT | PHP + WP, P1 | Load entry twice, call Application init twice, regenerate autoload, start from plugin and theme consumers. Count hooks, handles and registrations. Check deferred work. |
+| CORE | PHP/WP, P1 | Valid/invalid types, scope inheritance, remove/override isolation, lookups, duplicate Panel notices once per unchanged conflict and Whitebox falsey/null behavior. |
+| HOOK | WP actions/filters, P1–3 | Assert names, timing, argument counts, filtered HTML and per-Page results for the four mandatory contracts and documented extension hooks. |
+| PANEL | WP, P3 | Register top/submenus, capability/admin bar, hierarchy and identifier scopes; reject duplicate/invalid definitions only in their scope. Render root/Part fields and verify metadata/lookups. |
+| NAV | Browser, P3 | Switch existing containers, no reload, expand a Section, hidden active/default fallback and no-Page state; controls in hidden Pages still submit. |
+| UI | Render/DOM and visual review, P2–3 | Compare draft-based wrappers to renderer, generated labels/IDs/errors, Page Part header, overridden template data, responsive RTL/LTR and final toolbox position. |
+| COMPONENT | PHP unit + rendered control, P1–2 | Run TYPE-01 through TYPE-24 separately. For every type use TYPE-00 as the common test, plus its own per-row inputs and expected behavior in the [Component inventory](REQUIREMENTS_TRACEABILITY.md#built-in-components). Test the actual normalized type, explicit/falsey/default values, local assets, both Page contexts and standalone rendering where applicable. |
+| SELECT | WP, P2 | Exercise each of the 17 providers, static options, optgroups, custom provider/permission checks, AJAX action, single/multiple return types and local Select2. |
+| SAN | PHP unit, P2 | Default vs custom sanitizer, independent validation, preserved values bypass sanitizer, failed controller retains prior/default effective value. |
+| VALID | PHP unit, P2 | Built-in constraint boundaries and invalid shapes, then optional callback. Verify structured paths, successes and rejection without writes. |
+| JS | JS and browser, P2–3 | Test registration and dependent updates, lazy first visibility and disposal, nested/dynamic editor placeholders and synchronization, no duplicate listeners after navigation/move. |
+| NEST | PHP + browser, P2–4 | Add, duplicate, move, remove and reset nested rows. Check UUID generation ownership, exact name/order in request, stored array, reload, export and import. Move a live editor without losing input. |
+| ASSET | WP queues/browser, P2 | Collect before enqueue, same handle/source newest version, source alias dependency, handle conflict, late print, local/core only. Assert unrelated screens and frontend opt-in behavior. |
+| PATH | Shared PHP/JS fixtures, P2 | Page-root, sibling/current, multiple ancestor levels, wildcards, empty matches and navigation-only @page. Resolve concrete UUID errors after moves. |
+| GRAPH | PHP + JS, P2 | Detect self, pair, longer and scoped cycles, unknown references and cycle-chain error data. Stable topological order, invalid binding suppressed in Custom JS, navigation outside Component graph. |
+| PURE | PHP unit, P2 | Call all six static evaluator APIs directly with caller data/context only. Assert no input mutation or request/storage access and exact result/error shape. |
+| PARITY | Same fixtures in JS and PHP, P2 | Run every §11.2 operator, strict vs normalized nested values, missing/null/false/0/whitespace, invalid operands, AND/OR, wildcard any/all, inherited state and three channels independently. Compare each engine with expected results/errors. |
+| PRESERVE | PHP + WP, P2–3 | In topological order, invalid controllers use prior/default state. Hidden Part preserves Toggle, visible Toggle off protects children, static readonly and nested protected values survive attempted changes. |
+| AJAX | WP action dispatch, P3–4 | Verify public factory register/get/unregister through hooks and first client dispatch. One shared Save with existing response conventions and separately scoped Reset/Import/Export. |
+| SEC | WP and output inspection, P2–4 | Nonce/capability denial on protected operations, correct scope/identity and no side effects. Check context escaping, media access, safe CSS paths/protocols, local asset enforcement and secret omission. |
+| STORE | WP Options, P3–4 | Key-existence and typed empty values; one language Option, Page-root and nested paths, reserved metadata, moved Part membership, untouched failed/unsubmitted Pages and write count. |
+| SAVE | WP integration, P3 | Submit mixed Pages once. Count Automatic processing and Option writes, verify independent results, unchanged vs failure, invalid markers/unknown Page IDs and field-error paths. |
+| CUSTOM | PHP + WP, P2–3 | Assert explicit render values, arbitrary HTML-only Page, no automatic PHP evaluation/value pipeline. Callback sees raw request, trusted context, exact true/WP_Error/other/skipped and independent persistence. |
+| RESET | WP integration, P3 | Every scope, untouched siblings, Part Toggle, defaults vs initial value (D04), fresh nested UUIDs, min exception and Client-owned Custom Reset. |
+| SEARCH | Browser, P3 | Search all supported metadata and safe live values across mixed Pages. Test hidden targets, expander/scroll/highlight, keyboard/empty state and clear restores navigation. |
+| E2E | Browser + WP database, P3–4 | Open authorized mixed Panel, count one form/Nonce and network Save, edit an inactive Page, fail another Page, verify report, field focus and persisted results after reload. Exercise Reset and confirmed Import in later phases. |
+| A11Y | Keyboard/browser, P2–3 | Test sidebar, Tabs, selects, dialogs, Repeater alternative to dragging, visible focus, assistive visibility, error association and labels for icon-only controls. |
+| PERF | WP instrumentation, P1–4 | Count reads by Panel/site/locale, writes only on changes, migrations once per request, no activation CSS, deduplicated assets and deferred heavy JS. |
+| LOCALE | WPML, Polylang, native WP, P4 | Empty vs missing Option, no read-side initialization, partial first save copies fallback, independent subsequent edits, scoped Reset, distinct admin/content locale, stable IDs and translated presentation. |
+| MULTI | WP network, P4 | Same names on two sites, network activation and switch_to_blog/restore within a request. Check Option, cache, upload directory, CSS and cleanup boundaries. |
+| MIGRATE | WP + controlled migration fixtures, P4 | Older/equal/newer schema, missing intermediate files, explicit reverse only, ordered in-memory results, no partial writes on failure, retry and correct metadata. |
+| CSS | PHP unit, P4 | Scalar/structured mappings, callback/empty/WP_Error, defaults, numeric zero, selector/media aggregation, precedence and exact minified output. |
+| CSSFILE | WP uploads and filesystem, P4 | No install artifact, changed relevant values/force only, atomic replace, last valid output on error, deterministic hashes, scoped cleanup and locale fallback. |
+| EXPORT | WP JSON integration, P4 | Metadata and locale filename, individual scopes, Component defaults separated, secrets excluded/warn on opt-in, exact ordered Repeater keys and metadata-complete backups. |
+| IMPORT | WP JSON and preview UI, P4 | Metadata, size, identity and locale validation, compatible subset on older destination, adapters, selective apply, default opt-in, confirm, path-level results and rollback. Include Custom extension exclusion. |
+| URL | PHP + preview UI, P4 | Conversion off by default; preview from/to across known URL fields and nested rows. Non-URL text remains intact. Apply only after confirmation. |
+| DOC | API contract and interactive docs, P1–5 | Compare exact signatures, argument/error shapes, hooks, configuration, generators and working examples with TDD §§24–24.5.4. |
+| EXAMPLE | Actual plugin/theme clients, final examples | Execute mixed theme, arbitrary-HTML plugin, Panel-local extension, migration, nested Conditions, standalone render, Reset and Import/Export/CSS examples. |
+| FUTURE | Extensibility, P5 when prioritized | Reuse shared Engine from Form/Meta Box or other consumer without Panel storage, and verify each implemented optional tool independently. |
