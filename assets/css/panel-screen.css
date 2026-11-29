@@ -1,0 +1,26 @@
+/* Shared Panel shell, based on the prepared header, sidebar, Page Part and toolbox. */
+.sheyda-panel-screen { --sheyda-panel-accent: #ac4f00; max-width: 96rem; }
+.sheyda-panel-screen [hidden] { display: none !important; }
+.sheyda-panel-screen .shp_header-wrap, .sheyda-panel-screen .shp_page_part-head,
+.sheyda-panel-screen .shp_toolbox-container { display:flex; gap:1rem; align-items:center; flex-wrap:wrap; }
+.sheyda-panel-screen .shp_header-wrap { padding-block:1.25rem; justify-content:space-between; }
+.sheyda-panel-screen .shp_header-search-wrap { display:flex; gap:.5rem; align-items:center; }
+.sheyda-panel-body { display:flex; align-items:flex-start; gap:1.5rem; }
+.sheyda-panel-body .shp_menu { flex:0 1 16rem; }
+.sheyda-panel-body .shp_content { flex:1; min-width:0; }
+.sheyda-panel-body .shp_menu-item-title-wrap, .sheyda-panel-body .shp_menu-item-sub-item {
+	display:block; width:100%; border:0; text-align:start; padding:.65rem 1rem; background:transparent; cursor:pointer; }
+.sheyda-panel-body .shp_menu-item-title-wrap { font-weight:600; }
+.sheyda-panel-active-section > .shp_menu-item-title-wrap { color:var(--sheyda-panel-accent); }
+.sheyda-panel-body .shp_menu-item-sub-wrap { padding-inline-start:1rem; }
+.sheyda-panel-body [aria-current=page] { color:var(--sheyda-panel-accent); background:#fff; border-inline-start:3px solid; }
+.sheyda-panel-body .shp_page_part, .sheyda-panel-page-root:not(:empty) { margin-block:1rem; padding:1rem; background:white; border-radius:.75rem; }
+.sheyda-panel-body .shp_page_part-head { justify-content:space-between; }
+.sheyda-panel-body .shp_page_part-head-info { display:flex; gap:.65rem; align-items:center; }
+.sheyda-panel-screen .shp_toolbox { position:sticky; bottom:0; padding:1rem; background:#fff; border-block-start:1px solid #ddd; z-index:2; }
+.sheyda-panel-screen [data-search-results] { max-height:18rem; overflow:auto; margin-block-end:1rem; }
+.sheyda-panel-screen [data-search-results] button { display:block; padding:.45rem; text-align:start; }
+.sheyda-panel-screen :focus-visible, .sheyda-panel-highlight { outline:2px solid var(--sheyda-panel-accent); outline-offset:2px; }
+@media (max-width:720px) { .sheyda-panel-body { display:block; } }
+
+.sheyda-panel-body fieldset.shp_page_part-body { border:0; padding:0; margin:0; min-inline-size:0; }

@@ -1,4 +1,4 @@
-name: Core and Component Engine
+name: Core, Component and Panel Engines
 on: [push, pull_request]
 
 permissions:
@@ -35,6 +35,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Build local Component libraries
+        working-directory: panel/assets/libs
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
       - name: Run shared JavaScript fixtures
         working-directory: panel
         run: node tests/components/parity.js

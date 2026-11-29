@@ -1,8 +1,21 @@
 # Sheyda Panel implementation status
 
-**2026-11-29 · Phase 2 Component Engine complete.** Phase 1 and Phase 2 acceptance passed locally on WordPress 7.1.5, PHP 7.4.3 and PHP 8.3.6. Phase 3 is pending.
+**2026-11-29 · Phase 3 Panel Engine complete.** The Core and Component gates passed again before handoff. Phase 4 is pending.
 
 ## Current handoff
+
+| State | Source requirements and affected files | Verification |
+|---|---|---|
+| Completed | TRD §§2.1–2.4, 2.13, App-Flow §§2–5, TDD §§5–7, 20, 24. `Panel/Panel.php`, `Panel/{Section,Page,PagePart,Renderer}/` and `Templates/` implement mixed Pages, menu entry, one shared form and template overrides. | A real theme and test plugin registered Panels. Chrome switched Pages without reloading and submitted controls on inactive and navigation-hidden Pages. |
+| Completed | TRD §§2.2–2.4, 2.7, 2.12, App-Flow §§6–8, 12, TDD §§7.5, 8, 17. `AJAX.php`, `Panel/Ajax/PanelActions.php`, `Panel/Submission/PanelSubmissionProcessor.php` and `Panel/Storage/` handle authenticated Save and Reset. | Real Options and callbacks verified one write, rejected writes, unchanged values, independent outcomes, nested UUID order, five Reset scopes and language fallback. |
+| Completed | TRD §§2.10, 5.1–5.2, App-Flow §§3, 9, 12, TDD §§6.6, 11, 15. `assets/js/backend/{components,screen}.js` connects navigation, Search, the Part Toggle and result presentation to the shared Component Engine. | Browser assertions cover focus, keyboard Search, safe live values, hidden targets, raw Client fields and Component-level errors. |
+| Corrected Phase 2 prerequisite | TDD §§10.10, 13 and Plan §4. The local Component libraries used in the previous gate were ignored by Git, and CI could not reproduce them. `assets/libs/{package.json,package-lock.json,build.mjs}` and the CI build step restore the pinned files and licenses. | A build into an empty directory produced all 272 runtime/library files with exactly the hashes of the previously tested copies. Both PHP suites and Chrome passed using the rebuilt files. |
+| Verified | Implementation Plan §3.1, §6 P1–3. PHP 7.4.3 and 8.3.6, WordPress 7.1.5. | Each runtime passed 102 Core, 304 Component and 53 Panel assertions, plus standalone checks for 24 types. PHP 8.3 also passed 9 native HTTP, 19 Panel browser and 32 Component browser checks. [Commands and results](TEST_MATRIX.md) |
+| Remaining | Implementation Plan §3.1 P4, TDD §§8–9, 12, 14, 16. No outstanding Phase 3 blocker. | The next phase owns JSON Import/Export, migrations, live multilingual/Multisite integration and the CSS compiler. Phase 3 supplies the post-persistence CSS change hook. D07 remains open for downstream migration discovery. |
+
+Public contracts and the runnable theme example are in the [Panel Engine API](docs/panel-engine.md) and [MixedPanel.php](Examples/MixedPanel.php). The [requirements ledger](REQUIREMENTS_TRACEABILITY.md) distinguishes this gate from downstream work.
+
+## Phase 2 handoff at the start of Phase 3
 
 | State | Source requirements and implementation | Evidence |
 |---|---|---|

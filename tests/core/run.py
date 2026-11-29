@@ -1,4 +1,4 @@
-"""Run Core and Component acceptance against a private WordPress install and socket-only MariaDB."""
+"""Run Core, Component and Panel acceptance against a private WordPress install and socket-only MariaDB."""
 import argparse
 import getpass
 import os
@@ -19,8 +19,10 @@ def provision_site(site, core, socket):
     site.mkdir()
     for name in ("wp-load.php", "wp-settings.php"):
         shutil.copyfile(core / name, site / name)
+    # Native HTTP entry points use __DIR__ to find wp-load.php. Their physical
+    # paths must belong to the disposable site as well as their URLs.
     for name in ("wp-admin", "wp-includes"):
-        (site / name).symlink_to(core / name, target_is_directory=True)
+        shutil.copytree(core / name, site / name)
     content = site / "wp-content"
     plugins = content / "plugins"
     theme = content / "themes" / "core-client"
@@ -111,11 +113,19 @@ def run(args):
                                env=env, check=True)
             subprocess.run([args.php, str(HERE.parent / "components" / "acceptance.php"), str(site)], check=True)
             subprocess.run([args.php, str(HERE.parent / "components" / "frontend.php"), str(site)], check=True)
+            with (site / "wp-content/themes/core-client/functions.php").open("a") as theme:
+                theme.write("require_once WP_PLUGIN_DIR . '/sheyda-panel/Examples/MixedPanel.php';\n")
+            shutil.copyfile(HERE.parent / "panel" / "client.php", site / "wp-content/mu-plugins/panel-client.php")
+            subprocess.run([args.php, str(HERE.parent / "panel" / "acceptance.php"), str(site)], check=True)
             if args.browser:
                 sys.dont_write_bytecode = True
+                sys.path.insert(0, str(HERE.parent / "panel"))
+                from panel_http import package_runtime, run_panel_browser
+                package_runtime(site)
                 sys.path.insert(0, str(HERE.parent / "components"))
                 from browser import browser_test
                 browser_test(site, args.php, args.browser, tmp / "browser-profile")
+                run_panel_browser(site, args.php, args.browser, tmp / "panel-profile")
         finally:
             daemon.terminate()
             daemon.wait(timeout=30)

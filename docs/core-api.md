@@ -80,3 +80,5 @@ The result contains `&lt;Acme&gt;`. The Renderer returns the captured HTML to th
 | `save_after( Panel $panel, array $page_results, array $save_context ): void` | `sheyda/panel/{name}/save/after` action, `($panel, $page_results, $save_context)` | After all processed Pages have a status entry keyed by Page ID. |
 
 An action ignores callback returns. A filter passes each callback's result to the next. For example, `add_filter( 'sheyda/panel/acme_theme/component/after_render', 'acme_wrap_control', 10, 4 )` invokes the Client's four-argument function with the current HTML. Dispatch itself neither saves values nor registers assets.
+
+The [Panel Engine API](panel-engine.md) documents the menu, runtime hierarchy and authenticated Save and Reset that consume these Core contracts.

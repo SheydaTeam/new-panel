@@ -179,7 +179,7 @@ Only Automatic Pages use Framework-managed storage. All Automatic Page values fo
 
 Each site in WordPress Multisite has isolated settings. Language-specific Options are independent; when a language Option has not yet been initialized, the default-language settings provide the fallback according to the initialization rules in `TDD.md`.
 
-Reset is Framework-managed for Automatic Pages. Reset restores declared defaults; a Repeater is rebuilt to exactly its non-empty default rows with fresh UUIDv4 keys, or cleared when it has no default rows. Custom Page Reset is entirely Client-owned.
+Reset is Framework-managed for Automatic Pages. Reset restores declared defaults; a Repeater is rebuilt to exactly its non-empty default rows with fresh UUIDv4 keys, or cleared when it has no default rows. Custom Page Reset is entirely Client-owned. Scoped Automatic Reset preserves settings outside the target. The reset result must survive a reload when a Component also has an explicit first-use value.
 
 Panel software version and settings schema version are separate. Automatic settings migrations are selected through the Panel Update system and run using the Migration Manager's rules. Custom Page data migrations are Client-owned.
 

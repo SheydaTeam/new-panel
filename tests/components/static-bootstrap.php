@@ -13,3 +13,6 @@ if ( ! defined( 'WP_CONTENT_DIR' ) ) {
 if ( ! defined( 'WPINC' ) ) {
 	define( 'WPINC', 'wp-includes' );
 }
+if ( ! defined( 'DB_NAME' ) ) {
+	define( 'DB_NAME', 'static_analysis' );
+}

@@ -1,5 +1,7 @@
 # Local Component libraries
 
+For a fresh checkout, run `npm --prefix assets/libs ci --ignore-scripts` and `npm --prefix assets/libs run build` from the plugin root. Include the generated library directories and licenses in the plugin release. The optional build argument is an alternate output directory for verifying a clean distribution. WordPress loads the built copies locally. The build uses the lockfile and applies the two compatibility changes described below.
+
 The runtime uses files in this distribution and WordPress core registrations. The bundled upstream copies and their redistributable license texts are listed below.
 
 | Directory | Release and upstream | Local changes |

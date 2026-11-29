@@ -822,7 +822,7 @@ In Automatic Mode the framework resolves the saved Option value and injects it i
 
 ### 8.4. Reset behavior
 
-Reset must remove saved values so Components resolve to their defaults again. It must not set every field to an arbitrary empty string or zero.
+Reset removes saved values within the selected scope wherever an absent key resolves to the declared default or typed empty value. If an explicit first-use `value` would shadow that result on reload, store the reset value. Preserve the UUID keys of reconstructed default Repeater rows across subsequent reads. See D04 and D05 in [Decisions](DECISIONS.md).
 
 Support resetting the complete Panel and, where exposed by the API, a Section, Page, Page Part, or individual Component. Reset must only affect the selected scope. Resetting a Section resets its Automatic Pages; Custom Pages are excluded unless the Client explicitly provides a Custom reset callback. Resetting a Page Part resets its child Components and its framework-managed Part Toggle state.
 
@@ -1890,7 +1890,7 @@ When reading settings:
 3. If the language-specific Option exists, use it as that language's settings array. Do not merge individual missing keys from the default-language Option; missing Component keys resolve through their `value`/`default` rules.
 4. When the User performs the first save in a language whose Option does not yet exist, initialize that language's Option by copying the current default-language settings array, then apply the accepted changes from the current request. This prevents a partial first save from making all other inherited settings disappear. After this first save, the language-specific Option is independent.
 5. A read-only fallback must not create or update the language-specific Option. Only an explicit save or Reset operation may initialize it.
-6. Reset in a non-default language must create/keep a language-specific Option containing its framework metadata/initialization marker but no saved Component values, so that the language does not fall back to the default-language values after Reset. Components then resolve to their own `value`/`default` values.
+6. Reset creates or retains the language-specific Option and its initialization marker. Preserve values outside the chosen scope, starting from the effective language tree. Within the scope, apply §8.4, including materialized defaults and fresh default Repeater rows. A whole-Panel Reset covers every registered Automatic Page. Subsequent reads use that language’s initialized Option.
 
 If WPML and Polylang are not active, use the WordPress current/default language context.
 
@@ -2756,7 +2756,9 @@ Templates are located inside the `Templates/` directory.
 - Allow a Client to override a template through a documented mechanism without editing framework files.
 - Escape values at the output boundary.
 
-The existing sidebar draft should be updated to show Sections with their Pages underneath. Page Parts are not sidebar items; they appear inside Page content.
+The bundled sidebar follows the Section and Page hierarchy of the prepared draft. Page Parts are not sidebar items; they appear inside Page content.
+The [Panel Engine API](docs/panel-engine.md) lists template keys, prepared variables, the per-Panel template filter and the Search provider contract. The [mixed theme example](Examples/MixedPanel.php) exercises these Page APIs.
+
 ## 24. Final Documentation and Examples
 
 After the framework and Panel implementation are complete, create interactive documentation using HTML, CSS, and JavaScript. The documentation page must include generators/builders for Panels, Sections, Pages, Page Parts, and Components.
@@ -2879,28 +2881,11 @@ public function submit(
 );
 ```
 
-Example call from the existing AJAX Controller after its normal Nonce/capability checks:
+The shared AJAX handler first verifies the Panel-bound nonce, capability, completion marker and array envelope. It calls the processor once with the original Page map. The processor obtains the current user, site and settings language from WordPress and unslashes only an Automatic Page's values at its processing boundary.
 
 ```php
-$payload = isset( $_POST['sheyda_panel_submission'] )
-    ? wp_unslash( $_POST['sheyda_panel_submission'] )
-    : array();
-
-$submitted_pages = isset( $payload['pages'] ) && is_array( $payload['pages'] )
-    ? $payload['pages']
-    : array();
-
-$result = $panel->submission_processor()->submit(
-    $submitted_pages,
-    array(
-        'panel'    => $panel->get_name(),
-        'user_id'  => get_current_user_id(),
-        'site_id'  => get_current_blog_id(),
-        'language' => determine_locale(),
-    )
-);
-
-// Return $result through the existing AJAXFactory response convention.
+$pages = $_POST['sheyda_panel_submission']['pages']; // Envelope checked by PanelActions::save().
+$result = $panel->submission_processor()->submit( $pages, array( 'wp_slashed' => true ) );
 ```
 
 The processor validates and processes Automatic Pages independently, writes successful Automatic Page values in one update to the Panel Option, and dispatches `save_callback` for every registered Custom Page with a valid presence marker, regardless of Section/Page navigation visibility. The processor does not parse or process Custom Page values; those callbacks read raw `$_POST` and own all data handling. It returns a result map keyed by Page ID. It must not report global success if any submitted Page fails. Since a WordPress Option and arbitrary Client callbacks do not share a transaction, partial success is permitted and must be reported exactly.

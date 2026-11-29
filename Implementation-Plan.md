@@ -136,6 +136,9 @@ Do not bypass a dependency by writing a second implementation for a later featur
 - Test asset de-duplication, version conflict handling, and lazy initialization.
 
 ### Phase 3
+
+The [mixed Panel integration and browser checks](tests/panel) run through `tests/core/run.py`. The [test matrix](TEST_MATRIX.md) records the executed gate.
+
 - Test Automatic and Custom Pages in the same Panel document.
 - Verify there is exactly one outer form and one Panel-wide submission.
 - Verify inactive Page controls remain submitted.

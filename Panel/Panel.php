@@ -7,6 +7,11 @@ use Sheyda\Panel\Core\Application;
 use Sheyda\Panel\Core\Exceptions\RegistrationException;
 use Sheyda\Panel\Core\Registry;
 use Sheyda\Panel\Panel\Component\ComponentEngine;
+use Sheyda\Panel\Panel\Section\Section;
+use Sheyda\Panel\Panel\Page\Page;
+use Sheyda\Panel\Panel\Renderer\PanelRenderer;
+use Sheyda\Panel\Panel\Submission\PanelSubmissionProcessor;
+use Sheyda\Panel\Panel\Storage\OptionStorage;
 use Sheyda\Panel\Utils\Identity;
 
 /** A Client's named Panel configuration and its independent Component scope. */
@@ -17,6 +22,14 @@ final class Panel {
 	/** @var Registry */
 	private $components;
 	private $engine;
+	private $sections         = array();
+	private $pages            = array();
+	private $invalid_sections = array();
+	private $invalid_pages    = array();
+	private $notices          = array();
+	private $view;
+	private $processor;
+	private $storage;
 
 	/**
 	 * Construct a Panel without registering hooks or reading settings.
@@ -35,6 +48,13 @@ final class Panel {
 			'menu_slug'       => sanitize_key( $name ),
 			'menu_capability' => 'manage_options',
 			'menu_parent'     => '',
+			'menu_icon'       => '',
+			'menu_position'   => null,
+			'admin_bar'       => false,
+			'sidebar'         => true,
+			'default_page'    => '',
+			'version'         => '',
+			'schema_version'  => 1,
 		);
 		foreach ( array( 'page_title', 'menu_title', 'menu_slug', 'menu_capability' ) as $key ) {
 			if ( array_key_exists( $key, $args ) && ( ! is_string( $args[ $key ] ) || '' === trim( $args[ $key ] ) ) ) {
@@ -44,8 +64,22 @@ final class Panel {
 		if ( sanitize_key( $this->args['menu_slug'] ) !== $this->args['menu_slug'] ) {
 			throw new RegistrationException( 'Invalid WordPress menu slug.' );
 		}
+		foreach ( array( 'menu_parent', 'menu_icon', 'default_page' ) as $key ) {
+			if ( ! is_string( $this->args[ $key ] ) ) {
+				throw new RegistrationException( 'Expected a string for Panel argument: ' . $key );
+			}
+		}
+		if ( ! is_bool( $this->args['admin_bar'] ) || ! is_int( $this->args['schema_version'] ) ||
+			( ! is_bool( $this->args['sidebar'] ) && ! is_array( $this->args['sidebar'] ) ) ||
+			( isset( $args['menu_position'] ) && ! is_numeric( $args['menu_position'] ) ) ||
+			( isset( $args['i18n'] ) && ! is_array( $args['i18n'] ) ) ) {
+			throw new RegistrationException( 'Invalid Panel settings. Check admin_bar, schema_version, sidebar, menu_position and i18n.' );
+		}
 		$this->components = Application::instance()->components()->for_panel();
-		$this->engine = new ComponentEngine( $this->components, Application::instance()->assets(), $this );
+		$this->engine     = new ComponentEngine( $this->components, Application::instance()->assets(), $this );
+		$this->view       = new PanelRenderer( $this );
+		$this->storage    = new OptionStorage( $this );
+		$this->processor  = new PanelSubmissionProcessor( $this, $this->storage );
 	}
 
 	/**
@@ -74,6 +108,125 @@ final class Panel {
 	}
 
 	public function render_component( $type, array $args = array(), array $context = array() ): string {
-		return $this->engine->render( $type, $args, $context );
+		return $this->view->component( $type, $args, $context );
+	}
+
+	public function registration_error( string $message, string $page = '' ): \WP_Error {
+		$this->notices[ $page ][] = $message;
+		return new \WP_Error( 'invalid_registration', $message );
+	}
+	public function notices(): array {
+		$all = $this->notices;
+		foreach ( $this->pages as $id => $page ) {
+			$all[ $id ] = array_merge( $all[ $id ] ?? array(), $page->field_notices() );
+		}
+		return array_filter( $all );
+	}
+	public function add_section( array $args ) {
+		$id = $args['id'] ?? '';
+		if ( ! Identity::is_valid( $id ) || ! is_string( $args['label'] ?? null ) || '' === trim( $args['label'] ) ) {
+			return $this->registration_error( __( 'A Section requires a path-safe ID and a label.', 'sheyda' ) );
+		}
+		if ( isset( $this->sections[ $id ] ) || isset( $this->invalid_sections[ $id ] ) ) {
+			foreach ( $this->pages as $key => $page ) {
+				if ( $page->get_section()->get_id() === $id ) {
+					unset( $this->pages[ $key ] );
+				}
+			}
+			unset( $this->sections[ $id ] );
+			$this->invalid_sections[ $id ] = true;
+			/* translators: %s: stable registration ID. */
+			return $this->registration_error( sprintf( __( 'Duplicate Section ID: %s.', 'sheyda' ), $id ) );
+		}
+		$this->sections[ $id ] = new Section( $this, $args );
+		return $this->sections[ $id ];
+	}
+	public function get_sections(): array {
+		return $this->sections;
+	}
+	public function get_section( $id ) {
+		return Identity::is_valid( $id ) ? ( $this->sections[ $id ] ?? null ) : null;
+	}
+	public function register_page( Section $section, array $args ) {
+		$id = $args['id'] ?? '';
+		if ( $this->get_section( $section->get_id() ) !== $section || ! Identity::is_valid( $id ) || in_array( $id, array( '__sheyda_panel_meta', '_page_parts', '__page_present', '__sheyda_panel_order' ), true ) ) {
+			return $this->registration_error( __( 'Invalid Page or owning Section ID.', 'sheyda' ) );
+		}
+		if ( isset( $this->pages[ $id ] ) || isset( $this->invalid_pages[ $id ] ) ) {
+			unset( $this->pages[ $id ] );
+			$this->invalid_pages[ $id ] = true;
+			/* translators: %s: stable registration ID. */
+			return $this->registration_error( sprintf( __( 'Duplicate Page ID: %s.', 'sheyda' ), $id ) );
+		}
+		$type = $args['type'] ?? '';
+		if ( ! in_array( $type, array( 'automatic', 'custom' ), true ) || ! is_string( $args['title'] ?? null ) || '' === trim( $args['title'] ) ) {
+			/* translators: %s: stable registration ID. */
+			return $this->registration_error( sprintf( __( 'Page %s requires a title and a valid type.', 'sheyda' ), $id ) );
+		}
+		if ( array_key_exists( 'get_values_callback', $args ) || ( 'custom' === $type && ( ! is_callable( $args['render_callback'] ?? null ) || ( isset( $args['save_callback'] ) && ! is_callable( $args['save_callback'] ) ) ) ) ) {
+			/* translators: %s: stable registration ID. */
+			return $this->registration_error( sprintf( __( 'Check the registered callbacks for Page %s.', 'sheyda' ), $id ) );
+		}
+		if ( 'automatic' === $type && ( ! is_string( $this->args['options_name'] ?? null ) || '' === trim( $this->args['options_name'] ) ) ) {
+			/* translators: %s: stable registration ID. */
+			return $this->registration_error( sprintf( __( 'Configure a Panel options_name for Automatic Page %s.', 'sheyda' ), $id ) );
+		}
+		if ( ! is_array( $args['parts'] ?? array() ) || count( array_filter( $args['parts'] ?? array(), 'is_array' ) ) !== count( $args['parts'] ?? array() ) ) {
+			/* translators: %s: stable registration ID. */
+			return $this->registration_error( sprintf( __( 'Page %s requires an array of Page Part definitions.', 'sheyda' ), $id ) );
+		}
+		$page               = new Page( $this, $section, $args );
+		$this->pages[ $id ] = $page;
+		foreach ( $args['parts'] ?? array() as $part ) {
+			$page->add_part( $part );
+		}
+		return $page;
+	}
+	public function get_pages(): array {
+		return $this->pages;
+	}
+	public function get_page( $id ) {
+		return Identity::is_valid( $id ) ? ( $this->pages[ $id ] ?? null ) : null;
+	}
+	public function submission_processor(): PanelSubmissionProcessor {
+		return $this->processor;
+	}
+	public function storage(): OptionStorage {
+		return $this->storage;
+	}
+	public function render_page_part( $part_or_id, callable $content_callback, array $args = array(), array $context = array() ): string {
+		return $this->view->part( $part_or_id, $content_callback, $args, $context );
+	}
+	public function render_sidebar( array $args = array() ): string {
+		return $this->view->sidebar( $args );
+	}
+	public function render(): void {
+		if ( ! current_user_can( $this->args['menu_capability'] ) ) {
+			wp_die( esc_html__( 'You cannot access this Panel.', 'sheyda' ), '', array( 'response' => 403 ) );
+		}
+		echo $this->view->document();
+	}
+	public function register_menu(): void {
+		$a = $this->args;
+		if ( '' === $a['menu_parent'] ) {
+			add_menu_page( $a['page_title'], $a['menu_title'], $a['menu_capability'], $a['menu_slug'], array( $this, 'render' ), $a['menu_icon'], $a['menu_position'] );
+		} else {
+			add_submenu_page( $a['menu_parent'], $a['page_title'], $a['menu_title'], $a['menu_capability'], $a['menu_slug'], array( $this, 'render' ) );
+		}
+	}
+	public function admin_bar( $bar ): void {
+		if ( $this->args['admin_bar'] && current_user_can( $this->args['menu_capability'] ) ) {
+			$bar->add_node(
+				array(
+					'id'    => 'sheyda-panel-' . $this->get_name(),
+					'title' => esc_html( $this->args['menu_title'] ),
+					'href'  => get_admin_url( null, $this->menu_path() ),
+				)
+			);
+		}
+	}
+	private function menu_path(): string {
+		$parent = $this->args['menu_parent'];
+		return add_query_arg( 'page', $this->args['menu_slug'], $parent && false !== strpos( $parent, '.php' ) ? $parent : 'admin.php' );
 	}
 }

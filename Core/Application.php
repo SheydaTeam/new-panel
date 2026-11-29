@@ -27,8 +27,8 @@ final class Application {
 
 	private function __construct() {
 		$this->components = Registry::base( Catalog::TYPES );
-		$this->assets = new AssetManager();
-		$this->engine = new ComponentEngine( $this->components, $this->assets );
+		$this->assets     = new AssetManager();
+		$this->engine     = new ComponentEngine( $this->components, $this->assets );
 		$this->panels     = new PanelManager( new Renderer( dirname( __DIR__ ) . '/Templates' ) );
 	}
 
@@ -48,6 +48,9 @@ final class Application {
 			return;
 		}
 		$this->initialized = true;
+		if ( wp_doing_ajax() ) {
+			\Sheyda\Panel\Panel\Ajax\PanelActions::register();
+		}
 		add_action( 'admin_notices', array( $this->panels, 'display_notices' ) );
 		if ( did_action( 'init' ) ) {
 			$this->load_translations();

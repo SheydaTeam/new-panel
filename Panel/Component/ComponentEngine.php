@@ -189,6 +189,11 @@ final class ComponentEngine {
 
 	/** Render a complete definition list with one dependency graph and resolved value tree. */
 	public function render_many( array $definitions, array $context = array() ): string {
+		return implode( '', $this->render_fields( $definitions, $context ) );
+	}
+
+	/** Render the complete Page graph once. The empty key holds configuration notices. */
+	public function render_fields( array $definitions, array $context = array() ): array {
 		$ctx                          = $this->context( $context );
 		list( $definitions, $issues ) = ( new Definitions( $this, $ctx['locale'] ) )->prepare( $definitions );
 		while ( $definitions ) {
@@ -211,16 +216,16 @@ final class ComponentEngine {
 			}
 			$definitions = $remaining;
 		}
-		$html = '';
+		$html = array( '' => '' );
 		foreach ( $issues as $message ) {
-			$html .= $this->notice( $message, $ctx );
+			$html[''] .= $this->notice( $message, $ctx );
 		}
 		$ctx['values'] = 'automatic' === $ctx['mode'] ? $this->effective_values( $definitions, $ctx['values'] ?? array(), $ctx ) : array();
 		foreach ( $definitions as $args ) {
-			$type      = $args['type'];
-			$field_ctx = array( 'part_id' => $args['part_id'] ?? null ) + $ctx;
-			$args      = Definition::arguments( $args );
-			$html     .= $this->render( $type, $args, $field_ctx );
+			$type                = $args['type'];
+			$field_ctx           = array( 'part_id' => $args['part_id'] ?? null ) + $ctx;
+			$args                = Definition::arguments( $args );
+			$html[ $args['id'] ] = $this->render( $type, $args, $field_ctx );
 		}
 		return $html;
 	}
@@ -333,6 +338,7 @@ final class ComponentEngine {
 			'repeater'         => $ctx['repeater'] ?? null,
 			'parent_repeaters' => $ctx['parent_repeaters'] ?? array(),
 			'part'             => $ctx['part_id'] ?? null,
+			'searchable'       => ! empty( $a['searchable'] ),
 		);
 		if ( 'none' !== $value_type && ( null === $value || is_bool( $value ) || is_numeric( $value ) && ! is_string( $value ) ) ) {
 			$data['initialScalar'] = $value;

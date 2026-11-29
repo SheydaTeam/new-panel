@@ -1,5 +1,21 @@
 {
   "dependencies": {
-    "mj-css-framework": "^1.2.3"
+    "@melloware/coloris": "0.25.2",
+    "ace-builds": "1.39.1",
+    "dropzone": "6.3.5",
+    "mj-css-framework": "^1.2.3",
+    "persian-date": "1.1.0",
+    "persian-datepicker": "1.2.0",
+    "select2": "4.1.0-rc.0",
+    "swapy": "1.0.5"
+  },
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "overrides": {
+    "persian-datepicker": {
+      "persian-date": "1.1.0"
+    }
   }
 }

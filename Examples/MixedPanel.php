@@ -1,0 +1,126 @@
+<?php
+/** Include from a theme's functions.php after loading the framework's Init.php. */
+namespace Sheyda\Panel\Examples;
+
+use Sheyda\Panel\Core\Application;
+use Sheyda\Panel\Panel\Panel;
+
+defined( 'ABSPATH' ) || exit;
+
+final class MixedPanel {
+	public static function register(): void {
+		$panel = new Panel(
+			array(
+				'name'         => 'theme_brand',
+				'page_title'   => __( 'Brand settings', 'sheyda' ),
+				'menu_title'   => __( 'Brand', 'sheyda' ),
+				'options_name' => 'theme_brand_settings',
+				'default_page' => 'appearance',
+			)
+		);
+		if ( is_wp_error( Application::instance()->panel_manager()->register( $panel ) ) ) {
+			return;
+		}
+		$brand      = $panel->add_section(
+			array(
+				'id'    => 'brand',
+				'label' => __( 'Brand', 'sheyda' ),
+			)
+		);
+		$appearance = $brand->add_page(
+			array(
+				'id'    => 'appearance',
+				'type'  => 'automatic',
+				'title' => __( 'Appearance', 'sheyda' ),
+			)
+		);
+		$appearance->add_component(
+			'input',
+			array(
+				'id'      => 'brand_name',
+				'label'   => __( 'Brand name', 'sheyda' ),
+				'default' => '',
+			)
+		);
+
+		$tools  = $panel->add_section(
+			array(
+				'id'    => 'tools',
+				'label' => __( 'Tools', 'sheyda' ),
+			)
+		);
+		$client = $tools->add_page(
+			array(
+				'id'              => 'connection',
+				'type'            => 'custom',
+				'title'           => __( 'Connection', 'sheyda' ),
+				'render_callback' => array( self::class, 'render' ),
+				'save_callback'   => array( self::class, 'save' ),
+			)
+		);
+		$part   = $client->add_part(
+			array(
+				'id'       => 'endpoint',
+				'icon'     => 'dashicons dashicons-admin-links',
+				'title'    => __( 'Endpoint', 'sheyda' ),
+				'subtitle' => __( 'Connection settings for this theme.', 'sheyda' ),
+				'toggle'   => true,
+			)
+		);
+		$part->add_component(
+			'input',
+			array(
+				'id'         => 'url',
+				'input_type' => 'url',
+				'label'      => __( 'Service URL', 'sheyda' ),
+			)
+		);
+	}
+
+	public static function render( $panel, $page, $context ): string {
+		$saved = get_option( 'theme_brand_connection', array() );
+		$html  = '<label>' . esc_html__( 'Connection note', 'sheyda' ) . '<input name="theme_brand_note" value="' . esc_attr( $saved['note'] ?? '' ) . '"></label>';
+		return $html . $panel->render_page_part(
+			'endpoint',
+			static function () use ( $panel, $page, $saved ) {
+				return $panel->render_component( $page->get_component_definition( 'url' ), array( 'value' => $saved['url'] ?? '' ) );
+			},
+			array( 'value' => $saved['enabled'] ?? false ),
+			$context
+		);
+	}
+
+	public static function save( $panel, $page, $context ) {
+		// The shared AJAX handler has already authenticated the user and the Panel.
+		$raw  = wp_unslash( $_POST['sheyda_panel_submission']['pages'][ $page->get_id() ] );
+		$note = $_POST['theme_brand_note'] ?? '';
+		if ( ! is_string( $note ) || ! in_array( $raw['_page_parts']['endpoint'] ?? null, array( '0', '1' ), true ) ) {
+			return new \WP_Error( 'invalid_connection', __( 'Check the connection settings.', 'sheyda' ) );
+		}
+		$previous = get_option( 'theme_brand_connection', array() );
+		$next     = array(
+			'enabled' => '1' === $raw['_page_parts']['endpoint'],
+			'note'    => sanitize_text_field( wp_unslash( $note ) ),
+			'url'     => $previous['url'] ?? '',
+		);
+		if ( $next['enabled'] ) {
+			$url = $raw['url'] ?? '';
+			if ( ! is_string( $url ) || ! wp_http_validate_url( $url ) ) {
+				return new \WP_Error(
+					'invalid_url',
+					__( 'Enter a valid service URL.', 'sheyda' ),
+					array(
+						'component_id' => 'url',
+						'reason'       => 'invalid_url',
+					)
+				);
+			}
+			$next['url'] = esc_url_raw( $url );
+		}
+		if ( $next === $previous || update_option( 'theme_brand_connection', $next, false ) ) {
+			return true;
+		}
+		return new \WP_Error( 'connection_write_failed', __( 'WordPress could not save the connection.', 'sheyda' ) );
+	}
+}
+add_action( 'after_setup_theme', array( MixedPanel::class, 'register' ) );

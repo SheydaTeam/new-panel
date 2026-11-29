@@ -197,7 +197,7 @@ flowchart TD
 
 1. User selects Panel, Section, Page, Page Part, or Component Reset scope.
 2. Framework verifies Nonce and capability.
-3. Framework removes saved values in the selected Automatic scope so normal default resolution runs again.
+3. Framework restores the declared defaults or typed empty values in the selected Automatic scope. Where a first-use value would otherwise reappear, it saves the reset value. Other scopes and languages retain their settings.
 4. Repeater with non-empty defaults is rebuilt with exactly the default row count and fresh UUIDv4 row keys. Repeater without default rows becomes empty even when its normal `min` would otherwise prevent removal.
 5. Framework updates the Option and regenerates relevant CSS/clears caches.
 

@@ -187,6 +187,6 @@ ob_start();
 echo '<!doctype html><html><head><meta charset="utf-8"><title>Component acceptance</title></head><body><form id="form"><section id="page" hidden>' . $html . '</section></form><pre id="out"></pre>';
 do_action( 'admin_footer', '' );
 do_action( 'admin_print_footer_scripts' );
-echo '<script src="/wp-content/plugins/sheyda-panel/tests/components/browser.js"></script></body></html>';
+echo '<script src="/fixture.js"></script></body></html>';
 $markup = str_replace( array( 'http://example.test', 'http:\/\/example.test' ), '', ob_get_clean() );
 file_put_contents( $argv[1] . '/fixture.html', $markup );

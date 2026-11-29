@@ -3,14 +3,29 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
+from urllib.parse import urlsplit
+import shutil
 import subprocess
 
 class QuietHandler(SimpleHTTPRequestHandler):
+    def send_head(self):
+        # This server only returns the generated document, its driver and static media.
+        path = urlsplit(self.path).path
+        filename = Path(self.translate_path(path)).resolve()
+        if (not filename.is_relative_to(Path(self.directory).resolve())
+                or not filename.is_file()
+                or (path not in ("/fixture.html", "/fixture.js") and
+                    filename.suffix.lower() not in {".js", ".css", ".png", ".jpg", ".gif", ".svg", ".woff", ".woff2", ".ttf", ".ico"})):
+            self.send_error(404)
+            return None
+        return super().send_head()
+
     def log_message(self, *args):
         pass
 
 def browser_test(site, php, executable, profile):
     subprocess.run([php, str(Path(__file__).with_name('browser.php')), str(site)], check=True)
+    shutil.copyfile(Path(__file__).with_name("browser.js"), site / "fixture.js")
     with ThreadingHTTPServer(('127.0.0.1', 0), partial(QuietHandler, directory=str(site))) as server:
         thread = Thread(target=server.serve_forever, daemon=True)
         thread.start()

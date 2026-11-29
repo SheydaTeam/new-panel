@@ -187,6 +187,20 @@
 			if (graph && !graph.has(b.path.join('.'))) graph.set(b.path.join('.'), []);
 		}
 		for (const [id, graph] of graphs) analyses.set(id, conditions.analyze(graph));
+		for (const [el, part] of parts) {
+			if (!part.page || !el.isConnected) continue;
+			try {
+				const show = !part.condition || conditions.evaluate(part.condition,
+					values[part.panel]?.[part.page] || dict(), {page_id: part.page});
+				if (el.hidden === show) el.hidden = !show;
+				const body = el.querySelector(':scope > [data-part-body]');
+				if (body) body.disabled = !show || !part.enabled();
+				delete el.dataset.sheydaDiagnostic;
+			} catch (e) {
+				el.dataset.sheydaDiagnostic = e.message;
+				el.hidden = true;
+			}
+		}
 		for (const el of all) {
 			const m = meta(el),
 				tree = values[m.panel][m.page],
@@ -293,11 +307,14 @@
 				)
 					throw new Error('unknown_navigation_path');
 				const show = conditions.evaluate(n.definition, { pages }, ctx);
+				delete el.dataset.sheydaDiagnostic;
 				for (const target of [el, ...n.targets]) if (target.hidden === show) target.hidden = !show;
 			} catch (e) {
 				el.dataset.sheydaDiagnostic = e.message;
+				for (const target of [el, ...n.targets]) target.hidden = true;
 			}
 		}
+		document.dispatchEvent(new Event('sheyda:conditions-updated'));
 	}
 	let pending = false;
 	function schedule() {

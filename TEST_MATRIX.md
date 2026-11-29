@@ -1,5 +1,29 @@
 # Verification matrix
 
+## Phase 3 execution · 2026-11-29
+
+| Command from the plugin root | Observed result |
+|---|---|
+| `python3 tests/core/run.py --php /tmp/sheyda-focal.yRJfA1lC/php74` | PHP 7.4.3-4ubuntu2.29 and WordPress 7.1.5. Core stages 81 + 6 + 5 + 10, 304 Component assertions, 24 standalone type/asset checks and 53 Panel assertions passed. |
+| `python3 tests/core/run.py --php php8.3 --browser google-chrome` | PHP 8.3.6 and WordPress 7.1.5. Same PHP assertions passed. Chrome passed 32 Component assertions and 19 Panel admin assertions. Nine native admin-AJAX checks passed. |
+| `node tests/components/parity.js` | 44 shared evaluator fixtures, four shared state fixtures and three JS graph assertions passed. |
+| `git ls-files -coz --exclude-standard -- '*.php' \| xargs -0 -n1 php8.3 -l` and the same with the PHP 7.4 binary | All 86 tracked/new first-party PHP files parsed on each runtime. |
+| `WORDPRESS_ROOT=/var/www/html/sheyda /tmp/sheyda-phase2-analysis/vendor/bin/phpstan analyse -c tests/components/phpstan.neon --memory-limit=1G --no-progress --debug` | PHPStan level 4 targeting PHP 7.4 passed with zero errors. |
+| `git ls-files -m -o -z --exclude-standard -- '*.php' \| xargs -0 /tmp/sheyda-phase2-analysis/vendor/bin/phpcs --standard=WordPress-Core --exclude=WordPress.Files.FileName,WordPress.NamingConventions.ValidHookName` | Passed for 26 changed/new PHP files. The two exceptions preserve the required Composer file names and documented slash-based hook names. |
+| `rg --files assets/js/backend tests/core tests/panel tests/components -g '*.mjs' -g '*.js' -0 \| xargs -0 -n1 node --check` and `git diff --check` | All 11 JavaScript files parsed. The whitespace check passed. |
+
+The local library build was also verified. `npm --prefix assets/libs ci --ignore-scripts --no-audit --no-fund` installed nine locked packages. `npm --prefix assets/libs run build -- "$asset_stage"` built into an empty temporary directory. SHA-256 comparison found 272 files with identical names and contents to the libraries from the previous gate. The standard `npm --prefix assets/libs run build` regenerated the working copies used in both final acceptance runs. The build script passed `node --check assets/libs/build.mjs`.
+
+The private test site uses physically copied WordPress core files and a socket-only MariaDB instance. The browser uses its own profile and loopback server. The Panel suite calls the plugin through WordPress's real admin screen and AJAX endpoints.
+
+- **Registration and rendering.** Theme and plugin registration, top-level and submenu entry, admin-bar capability, Page/Part ownership, nested lookup, notices, duplicate placements, template overrides, all Pages in one document, one form/Save/nonce and unique rendered IDs.
+- **Persistence and ownership.** Read-only render, accepted controlling values, protected Part state, a single Option write for multiple Pages, unchanged saves, rejected writes, existing failed values, independent Custom callbacks and raw input, UUID order, in-Page and summary errors, and reload from both owners.
+- **Reset.** All five scopes, fresh nested UUIDs, empty Repeaters below min, first-use value versus declared default, removal of redundant and nested keys, display-only fields, Part Toggle state, alternate-language fallback and scoped initialization. Locale tests supply the WPML hook with a controlled locale.
+- **Navigation and Search.** Visible default, hidden active Page fallback, live values, provider metadata, arbitrary hidden targets, password exclusion, keyboard focus, restoration after clearing, and shared submission from a navigation-hidden Section.
+- **Authentication.** Successful Save and Reset, invalid nonce, a subscriber with a valid nonce, rejected Reset, incomplete form and unregistered Page ID. The legacy AJAX Client example also rejects a missing required ID and successfully dismisses a notice through its own authenticated action.
+
+PHP 8.0–8.2, other WordPress releases and hosted CI were not executed locally. The gate used single-site WordPress. Installed WPML/Polylang, Multisite, migrations, Import/Export and generated CSS file behavior have separate Phase 4 checks.
+
 ## Phase 2 execution · 2026-11-29
 
 | Command from plugin root | Actual result |
