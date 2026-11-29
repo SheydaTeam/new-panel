@@ -4,13 +4,13 @@ All class names below are relative to `Sheyda\Panel`. Call these APIs inside Wor
 
 ## Initialize and register
 
-WordPress loads the plugin entry, or a Client includes the framework's `Init.php`. A plugin Client can register at `plugins_loaded` and an active theme can register at `after_setup_theme`. The first copy with a readable Composer loader initializes Core. An incomplete copy queues a dependency notice for users with `activate_plugins`. A subsequent complete copy clears that notice.
+WordPress loads the plugin entry, or a Client includes the framework's `Init.php`. Register plugin and theme Panels on WordPress `init` at the default priority (10). The framework sets up its textdomains at priority 1. Build translated labels inside the callback because `__()` and `esc_html__()` can trigger just-in-time loading. Merely attaching the callback is safe during plugin or theme file inclusion. The first copy with a readable Composer loader initializes Core. An incomplete copy queues a dependency notice for users with `activate_plugins`. A subsequent complete copy clears that notice.
 
 ```php
 use Sheyda\Panel\Core\Application;
 use Sheyda\Panel\Panel\Panel;
 
-add_action( 'after_setup_theme', static function () {
+add_action( 'init', static function () {
     $app   = Application::instance();
     $panel = new Panel( array( 'name' => 'acme_theme', 'page_title' => 'Acme Settings' ) );
     $owner = $app->panel_manager()->register( $panel );

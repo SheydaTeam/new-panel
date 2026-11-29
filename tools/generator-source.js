@@ -123,7 +123,7 @@ defined( 'ABSPATH' ) || exit;
 				}
 			}
 		}
-		return pluginHeader('Panel', root.id) + `add_action( 'plugins_loaded', static function () {
+		return pluginHeader('Panel', root.id) + `add_action( 'init', static function () {
     if ( ! defined( 'SHEYDA_PANEL_FILE' ) ) {
         return;
     }
@@ -202,7 +202,7 @@ ${fields.join('\n')}
         }
     }
 };
-add_action( 'plugins_loaded', static function () use ( $box ) {
+add_action( 'init', static function () use ( $box ) {
     if ( defined( 'SHEYDA_PANEL_FILE' ) ) {
         add_action( ${quote('add_meta_boxes_' + root.postType)}, array( $box, 'register' ) );
         add_action( ${quote('save_post_' + root.postType)}, array( $box, 'save' ) );
@@ -213,7 +213,7 @@ add_action( 'plugins_loaded', static function () use ( $box ) {
 	function build(mode, root) {
 		if (mode === 'standalone') {
 			const config = fieldConfig(root, new Set());
-			const php = '$component = ' + literal(config) + ';\n\necho \\Sheyda\\Panel\\Core\\Application::instance()->component_engine()->render(\n    $component[\'type\'],\n    $component[\'args\']\n);\n';
+			const php = '// Inside your settings page render callback, after WordPress init.\n$component = ' + literal(config) + ';\n\necho \\Sheyda\\Panel\\Core\\Application::instance()->component_engine()->render(\n    $component[\'type\'],\n    $component[\'args\']\n);\n';
 			return {php, json: JSON.stringify(config, null, 2) + '\n', file: root.id};
 		}
 		return {php: mode === 'panel' ? panelSource(root) : metaSource(root), file: `sheyda-${mode}-${root.id.toLowerCase()}`};

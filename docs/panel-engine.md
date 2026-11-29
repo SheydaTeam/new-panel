@@ -2,7 +2,7 @@
 
 For a source checkout, install PHP dependencies from `Libs/composer.lock`, then install and build the locked browser libraries before opening the admin screen. [Library build instructions](../assets/libs/COMPONENT-LIBRARIES.md)
 
-A theme registers at `after_setup_theme`. A plugin can register at `plugins_loaded`. Register the same definitions on normal and AJAX requests so the server can resolve every Page from the same Panel. The runnable theme example registers two Sections, renders a Custom Page Part next to an arbitrary input, and saves the Client data in a separate Option. [MixedPanel.php](../Examples/MixedPanel.php)
+Themes and plugins register Panels on WordPress `init`, normally at priority 10. Evaluate translated titles and labels inside that callback. Register the same definitions on normal and AJAX requests so the server can resolve every Page from the same Panel. The runnable theme example registers two Sections, renders a Custom Page Part next to an arbitrary input, and saves the Client data in a separate Option. [MixedPanel.php](../Examples/MixedPanel.php)
 
 ## Registration and lookup
 

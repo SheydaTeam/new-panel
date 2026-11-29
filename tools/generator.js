@@ -197,7 +197,7 @@
 		const json = single && $('format').value === 'json';
 		$('copy').textContent = json ? 'Copy JSON' : 'Copy PHP';
 		$('instructions').textContent = single ?
-			'Use the config and PHP render example in your own settings page. The host supplies the current value, form, save handler and any interactive scripts.' :
+			'Use the config and PHP example in your settings page’s render callback, after WordPress init. The host supplies the current value, form, save handler and any interactive scripts.' :
 			'Activate Sheyda Panel, then upload this ZIP under Plugins → Add New → Upload Plugin and activate it. ' + (mode === 'panel' ? 'Open the generated menu to edit and save the Automatic Pages.' : 'Open the chosen post type in the editor. The box uses native Form controls and saves to post metadata.');
 		try {
 			output = generator.build(mode, roots[mode]);

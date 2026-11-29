@@ -204,4 +204,4 @@ final class MixedPanel {
 		return new \WP_Error( 'connection_write_failed', __( 'WordPress could not save the connection.', 'sheyda-panel' ) );
 	}
 }
-add_action( 'after_setup_theme', array( MixedPanel::class, 'register' ) );
+add_action( 'init', array( MixedPanel::class, 'register' ) );

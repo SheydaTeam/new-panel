@@ -23,13 +23,13 @@ Open [the HTML generator](tools/generator.html) from the checkout or extracted f
 2. Choose **Download plugin ZIP**. With Sheyda Panel active, upload and activate the generated ZIP through **Plugins → Add New → Upload Plugin**.
 3. Open your new menu, edit a field, click **Save settings** and reload. The generated Pages use Automatic storage. Keep the Panel, Page and field IDs stable when you update the design.
 
-Choose **Standalone Component** for a field in an existing settings screen. Download its JSON config, or open **View generated output** and copy the PHP render example into your host form. You can supply its current value in `$component['args']['value']` before rendering. The host handles saving and any enhanced widget scripts.
+Choose **Standalone Component** for a field in an existing settings screen. Download its JSON config, or open **View generated output** and copy the PHP render example into your host form. You can supply its current value in `$component['args']['value']` before rendering. Run the snippet inside the settings screen’s render callback. The host handles saving and any enhanced widget scripts.
 
 Choose **Meta Box** to build a group of native controls for an existing post type. Download and activate its plugin, open a post of that type, and use the editor’s normal **Update** or **Save** action. The generated plugin uses the framework Form builder and saves its validated values in post metadata.
 
 ## 2. Register your first Panel in PHP
 
-Create `wp-content/plugins/site-bulletin/site-bulletin.php` with the following contents. This small plugin owns the Panel definition. Registering on `plugins_loaded` makes the same definition available when WordPress displays the screen and when it receives the save request.
+Create `wp-content/plugins/site-bulletin/site-bulletin.php` with the following contents. This small plugin owns the Panel definition. Register on WordPress `init` so translation calls such as `__()` run after the framework sets up its textdomains. This hook runs for both the settings screen and its AJAX save request.
 
 ```php
 <?php
@@ -43,7 +43,7 @@ use Sheyda\Panel\Panel\Panel;
 
 defined( 'ABSPATH' ) || exit;
 
-add_action( 'plugins_loaded', static function () {
+add_action( 'init', static function () {
     if ( ! defined( 'SHEYDA_PANEL_FILE' ) ) {
         return;
     }
@@ -84,5 +84,5 @@ On an Automatic Page, the framework sanitizes, validates and saves the field. In
 ## Where to go next
 
 - **Add a custom Component.** The reading-density example extends `AbstractComponent` directly, renders a native select, and validates its three allowed values. The guide shows how to register the type in your Panel and use it on a Page. [ReadingDensity.php](Examples/ReadingDensity.php) · [Registration walkthrough](docs/component-engine.md#register-a-custom-component)
-- **Register a Panel from a theme.** The mixed theme example uses `after_setup_theme` to register Automatic and Custom Pages in the same Panel. Both use the shared Save button. On a Custom Page, your callbacks render the content and own loading, validation and persistence. [MixedPanel.php](Examples/MixedPanel.php)
+- **Register a Panel from a theme.** The mixed theme example uses `init` to register Automatic and Custom Pages in the same Panel. Both use the shared Save button. On a Custom Page, your callbacks render the content and own loading, validation and persistence. [MixedPanel.php](Examples/MixedPanel.php)
 - **Explore the API.** Open the offline developer reference in a browser for Component schemas, registration builders and runnable examples. [Developer reference](docs/index.html)

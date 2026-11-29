@@ -3191,7 +3191,7 @@ This is the required reference implementation for a theme settings Panel. It dem
 use Sheyda\Panel\Core\Application;
 use Sheyda\Panel\Panel\Panel;
 
-add_action( 'plugins_loaded', 'my_theme_register_settings_panel', 20 );
+add_action( 'init', 'my_theme_register_settings_panel', 20 );
 
 function my_theme_register_settings_panel() {
     $application = Application::instance();
@@ -3790,7 +3790,7 @@ This example demonstrates the exact Custom Page ownership boundary:
 use Sheyda\Panel\Core\Application;
 use Sheyda\Panel\Panel\Panel;
 
-add_action( 'plugins_loaded', 'my_plugin_register_panel', 20 );
+add_action( 'init', 'my_plugin_register_panel', 20 );
 
 function my_plugin_register_panel() {
     $application = Application::instance();

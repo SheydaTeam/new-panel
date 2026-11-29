@@ -5,7 +5,7 @@
 	const catalog = window.SheydaComponentCatalog;
 	const reserved = ['__sheyda_panel_meta', '_page_parts', '__page_present', '__sheyda_panel_order'];
 	const destinations = {
-		Panel: 'Use inside the Client registration hook after the framework has loaded.',
+		Panel: 'Place this in a WordPress init callback (default priority 10). Build translated labels inside that callback.',
 		Section: 'Insert after registering the owning $panel.',
 		Page: 'Insert after registering $section. Automatic Pages require options_name on the owning Panel.',
 		'Page Part': 'Insert after registering $page. On a Custom Page, place the Part in its render callback.',

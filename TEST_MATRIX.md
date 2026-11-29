@@ -1,5 +1,9 @@
 # Verification matrix
 
+## Textdomain timing · 2026-11-30
+
+The packaged WordPress and Chrome suite passed on WordPress 6.7.12 / PHP 7.4.3 and WordPress 7.1.5 / PHP 8.3.6 with `python3 tests/core/run.py --php <cli> --wordpress <core> --package dist/sheyda-panel.zip --browser google-chrome`. The native suite also passed on WordPress 6.0.19 / PHP 7.4.3. A must-use test plugin watches both framework domains before normal plugins load, requests the public loader early, and supplies a real test language pack. The theme registered with its translated title. The generated Panel and Meta Box ZIPs installed, ran through their save checks, and the standalone snippet rendered without an early translation lookup. [Translation timing fixture](tests/core/translation-timing.php)
+
 ## Offline HTML generator
 
 | Command | Observed outcome |

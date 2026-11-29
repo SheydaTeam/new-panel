@@ -2,7 +2,7 @@
 
 ## Standalone field
 
-After WordPress loads the framework, a Client can call the shared base renderer directly. Supply a path-safe instance ID when the same logical field appears in several places in one document. The host owns the form tag, nonce, authorization, value retrieval and persistence.
+Call the shared base renderer from the host's render callback, after WordPress `init`. Rendering a Component can translate its labels or validation messages. Supply a path-safe instance ID when the same logical field appears in several places in one document. The host owns the form tag, nonce, authorization, value retrieval and persistence.
 
 ```php
 $app = \Sheyda\Panel\Core\Application::instance();

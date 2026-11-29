@@ -57,15 +57,15 @@ final class Application {
 			\Sheyda\Panel\Panel\Ajax\PanelActions::register();
 		}
 		add_action( 'admin_notices', array( $this->panels, 'display_notices' ) );
-		if ( did_action( 'init' ) ) {
-			$this->load_translations();
-		} else {
-			add_action( 'init', array( $this, 'load_translations' ), 1 );
-		}
+		$this->load_translations();
 	}
 
-	/** Load the project and Whitebox text domains at the WordPress init stage. */
+	/** Register the project's translation path and load Whitebox at WordPress init or later. */
 	public function load_translations(): void {
+		if ( ! did_action( 'init' ) ) {
+			add_action( 'init', array( $this, 'load_translations' ), 1 );
+			return;
+		}
 		load_plugin_textdomain( 'sheyda-panel', false, dirname( plugin_basename( SHEYDA_PANEL_FILE ) ) . '/languages' );
 		load_textdomain( 'mj-whitebox', dirname( SHEYDA_PANEL_FILE ) . '/Libs/vendor/mjkhajeh/whitebox/languages/mj-whitebox-' . get_locale() . '.mo' );
 	}

@@ -20,6 +20,7 @@ if ( 'cli' !== PHP_SAPI || empty( $argv[1] ) ) {
 $_SERVER['HTTP_HOST']   = 'example.test';
 $_SERVER['REQUEST_URI'] = '/wp-admin/';
 define( 'WP_ADMIN', true );
+define( 'SHEYDA_PANEL_TEST_I18N', true );
 if ( 'debug-off' === ( $argv[2] ?? '' ) ) {
 	define( 'SHEYDA_DEV', false );
 }
@@ -40,6 +41,7 @@ $app    = Application::instance();
 $theme  = $app->panel_manager()->get( 'theme_brand' );
 $plugin = $app->panel_manager()->get( 'plugin_delivery' );
 $check( $theme && $plugin, 'Both normal plugin and theme lifecycles registered their Panel' );
+$check( 'Translated brand settings' === $theme->get_args()['page_title'], 'Theme Panel registration uses the active WordPress translation catalog at init' );
 if ( ! SHEYDA_DEV ) {
 	$check( 'debug_unavailable' === Inspector::page( $theme, 'appearance' )->get_error_code(), 'Disabled inspector rejects administrator access' );
 	echo "Phase 5: debug-disabled administrator check passed\n";
