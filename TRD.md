@@ -25,7 +25,7 @@ The project will be published on [WordPress.org](https://wordpress.org/) as a pl
 ### 1.1. Platform and compatibility requirements
 
 - Minimum supported PHP version: **PHP 7.4**.
-- Supported PHP versions: **PHP 7.4 through PHP 8.3**, inclusive.
+- Supported PHP versions: **PHP 7.4 through PHP 8.5**, inclusive.
 - The implementation must not use syntax or APIs that require PHP 8.0 or later when an equivalent PHP 7.4-compatible implementation is available. In particular, do not use union types, `mixed` type declarations, constructor property promotion, named arguments, attributes, `match`, or the null-safe operator.
 - Use PHP 7.4-compatible type declarations and PHPDoc where a value may have multiple types.
 - The framework must be fully OOP.
@@ -283,7 +283,7 @@ The architecture should permit a future standalone Form Engine, frontend forms, 
 
 ### 5.4. Testing and compatibility
 
-- Test the minimum supported PHP version, PHP 7.4, and every supported PHP minor version through PHP 8.3.
+- Test the minimum supported PHP version, PHP 7.4, and every supported PHP minor version through PHP 8.5.
 - Test supported WordPress versions according to the plugin's declared compatibility range.
 - Test RTL and LTR.
 - Test WPML and Polylang independently, and test behavior when neither is installed.

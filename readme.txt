@@ -13,6 +13,8 @@ Build WordPress settings panels with automatic settings pages, custom pages and 
 
 Sheyda Panel is a framework for theme and plugin developers. A client registers a panel and chooses its menu location and capability. Each panel submits its pages together. Automatic pages store settings in a site-local WordPress option. A custom page's save callback owns its data.
 
+The framework supports PHP 7.4 through 8.5.
+
 == Installation ==
 
 1. Install the built sheyda-panel ZIP using Plugins > Add New > Upload Plugin.
@@ -24,6 +26,8 @@ Sheyda Panel is a framework for theme and plugin developers. A client registers 
 Sheyda Team licenses its original plugin code, documentation and UI under the GNU General Public License, version 2 or any later version. See LICENSE for the terms. Bundled third-party works retain their own notices and licenses.
 
 Local browser libraries, their exact versions, sources, build instructions and modifications are listed in assets/libs/COMPONENT-LIBRARIES.md. This includes Swapy under GPL version 3. Composer dependency versions and source references are in Libs/composer.lock. The MJ libraries and PSR Log are MIT-licensed. Their notices accompany the installed code. Geographic data attribution and license terms are in Components/Select/data/COPYRIGHT and LICENSE.
+
+The bundled WPORM 4.6.0.0 SchemaBuilder constructor declares its optional database connection explicitly nullable for PHP 8.4 and 8.5. Composer applies this change during installation and packaging.
 
 == Changelog ==
 

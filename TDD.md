@@ -14,7 +14,7 @@
 
 This document is the technical source of truth for the Sheyda Panel & Framework architecture, classes, interfaces, APIs, storage schema, processing algorithms, Component definitions, Conditions, Assets, CSS compilation, AJAX integration, and executable usage examples. Product outcomes are defined by `TRD.md`; ordered runtime behavior is illustrated in `App-Flow.md`; phase order is defined in `Implementation-Plan.md`.
 
-All code examples must remain compatible with PHP 7.4 through PHP 8.3. Where an example illustrates a contract rather than an already implemented class, it must be treated as the required target API and implemented consistently.
+All code examples must remain compatible with PHP 7.4 through PHP 8.5. Where an example illustrates a contract rather than an already implemented class, it must be treated as the required target API and implemented consistently.
 
 ## 2. Definitions and Shared Terminology
 
@@ -4204,7 +4204,7 @@ When implementing this specification:
 1. Inspect the existing project files before creating new classes or utilities. Reuse existing HTML/CSS/JS component drafts and existing Whitebox/Utils functionality where appropriate. (toolbox.html will show end of the file and it's float on the page)
 2. Preserve the current visual design unless a functional or accessibility issue requires a change.
 3. Implement the architecture and shared Component Engine before implementing every Component type.
-4. Use PHP 7.4-compatible syntax throughout the codebase and test against PHP 7.4 through PHP 8.3.
+4. Use PHP 7.4-compatible syntax throughout the codebase and test against PHP 7.4 through PHP 8.5.
 5. Do not introduce a Service Container, Dependency Injection Container, or generic `StorageInterface`.
 6. Do not make Components depend directly on Panel storage. Components must remain reusable outside Panel.
 7. Do not duplicate Component implementations for Automatic and Custom modes.

@@ -16,7 +16,7 @@ This document defines the implementation order. It does not introduce a second a
 
 ## 2. Mandatory implementation constraints
 
-- Minimum PHP is 7.4; supported range is PHP 7.4 through PHP 8.3.
+- Minimum PHP is 7.4; supported range is PHP 7.4 through PHP 8.5.
 - All namespaces begin with `Sheyda\Panel`.
 - Do not implement a Service Container or generic `StorageInterface`.
 - Automatic Page persistence uses the concrete WordPress Option storage implementation.

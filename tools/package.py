@@ -28,7 +28,8 @@ def distribution():
                 add(file.relative_to(ROOT))
 
     for name in ("Init.php", "Includes.php", "Utils.php", "PublicScripts.php", "AJAX.php",
-                 "LICENSE", "readme.txt", "TDD.md", "Libs/composer.json", "Libs/composer.lock"):
+                 "LICENSE", "readme.txt", "TDD.md", "Libs/composer.json", "Libs/composer.lock",
+                 "Libs/WpormCompatibility.php"):
         add(name)
     for name in ("Core", "Components", "Panel", "Form", "Debug", "Utils", "Templates", "Examples"):
         tree(name, lambda path: path.suffix == ".php")
@@ -66,7 +67,7 @@ def build(output):
                 shutil.copyfile(ROOT / file, destination)
             version = re.search(r'^ \* Version: (.+)$', (stage / "Init.php").read_text(), re.M)[1]
             subprocess.run(["composer", "--working-dir=" + str(stage / "Libs"), "dump-autoload",
-                            "--no-dev", "--no-plugins", "--no-scripts", "--quiet"], check=True,
+                            "--no-dev", "--no-plugins", "--quiet"], check=True,
                            env=dict(os.environ, COMPOSER_ROOT_VERSION=version, COMPOSER_DISABLE_NETWORK="1"))
             # Build from the lockfile installation. Include every required bundle, mode, theme and license.
             subprocess.run(["node", str(ROOT / "assets/libs/build.mjs"), str(stage / "assets/libs")], check=True)

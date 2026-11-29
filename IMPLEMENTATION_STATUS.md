@@ -1,5 +1,9 @@
 # Sheyda Panel implementation status
 
+## PHP 8.5 support · 2026-11-30
+
+The framework supports PHP 7.4 through 8.5. Composer and the ZIP builder apply the WPORM constructor correction. PHP 8.4.28 and 8.5.13 passed the native single-site and Multisite suites on all 12 tested WordPress release lines. The rebuilt ZIP also passed the PHP 8.5.13 browser and generator tests on WordPress 7.1.5. WordPress 6.0–6.5 emitted upstream core deprecations on the new PHP versions. The release issues in the November 29 audit are still open. [Compatibility evidence](TEST_MATRIX.md#php-85-support--2026-11-30)
+
 ## Final integration and release gate · 2026-11-29
 
 **Release on hold.** The installable 1.0.0.0 candidate passed 60 native WordPress/PHP combinations. The final ledger records 182 tested requirements, 11 blocked requirements or verification items, and 15 explicitly deferred integrations. [Requirement-level evidence](REQUIREMENTS_TRACEABILITY.md) · [Executed commands and outcomes](TEST_MATRIX.md)

@@ -101,6 +101,8 @@ final class Acceptance {
 		self::check( 10 === has_action( 'admin_notices', array( $manager, 'display_notices' ) ), 'manager notice is attached' );
 		self::check( class_exists( \Sheyda\Panel\AJAXFactory::class ) && class_exists( \Sheyda\Panel\Utils\Users::class ), 'legacy Composer autoload' );
 		self::check( class_exists( \MJ\WPORM\Events\Created::class ), 'vendor multi-class autoload preserved' );
+		self::check( ( new \MJ\WPORM\SchemaBuilder() )->hasTable( 'options' ), 'WPORM schema builder uses the global connection by default' );
+		self::check( ( new \MJ\WPORM\SchemaBuilder( $wpdb ) )->hasTable( 'posts' ), 'WPORM schema builder accepts an explicit connection' );
 		\Sheyda\Panel\Includes::main();
 		\Sheyda\Panel\Includes::main();
 		self::check( class_exists( \MJ\Whitebox\Utils::class ), 'explicit legacy includes remain repeatable' );

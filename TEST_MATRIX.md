@@ -1,5 +1,17 @@
 # Verification matrix
 
+## PHP 8.5 support · 2026-11-30
+
+| Executed check | Result |
+|---|---|
+| `composer --working-dir=Libs validate --strict`, `install --no-dev --prefer-dist`, `dump-autoload --no-dev --no-plugins`, and `php8.5 /usr/local/bin/composer --working-dir=Libs check-platform-reqs --no-dev` | The manifest and platform checks passed. A clean, offline install of the four locked packages corrected WPORM. Repeating the dump left its source byte-identical. Packaging a checkout installed with `--no-scripts` produced the same corrected WPORM file inside the ZIP. |
+| `<php> -d error_reporting=-1 -d display_errors=stderr -d log_errors=0 -l <file>` on all project and bundled dependency PHP files | 223 files passed on each of PHP 7.4.3, 8.0.30, 8.1.34, 8.2.36, 8.3.6, 8.4.28 and 8.5.13 with zero diagnostics. Before correction the upstream constructor emitted a deprecation even though lint exited successfully. CI now checks diagnostic output. |
+| `python3 tests/core/run.py --php <cli> --wordpress <core>` | All 24 combinations of PHP 8.4.28 and 8.5.13 with the project's 12 WordPress releases (6.0.19 through 7.1.5) passed, including single site, Multisite and the two WPORM constructor checks. The minimum PHP 7.4.3 also passed on WordPress 7.1.5. WordPress 6.0.19 through 6.5.15 emitted core deprecations. No framework deprecations appeared in these runs. [Per-version results](tests/release/results/compatibility.tsv) |
+| `python3 tools/package.py`, then `python3 tests/core/run.py --php php8.5 --package dist/sheyda-panel.zip --browser google-chrome --polylang <polylang-3.7.3.zip>` | WordPress 7.1.5 installed, activated, deactivated and upgraded the ZIP. All 24 Component types, 44 shared Condition fixtures, admin browser and AJAX checks, generated Panel and Meta Box plugin saves, standalone PHP/JSON, Polylang and two-site Multisite passed. Two builds from this checkout produced the same 499-file ZIP (SHA-256 `8af4af0414f73dacf8cf5b3a40155f1859908e7e4413892cecd244416935f4dd`). |
+| `php8.5 <phpunit.phar> --do-not-cache-result --bootstrap Libs/vendor/autoload.php tests/release/IdentityTest.php`, `WORDPRESS_ROOT=<core> php8.5 <phpstan.phar> analyse -c tests/components/phpstan.neon --memory-limit=1G --no-progress --debug`, and `python3 docs/build/generate.py --php php8.5 --check` | PHPUnit passed two tests and 13 assertions. PHPStan 2.3.7 reported zero errors with the configured PHP 7.4 language target. The generated developer reference matched its sources. |
+
+These are local runs. The GitHub Actions workflow now includes both new PHP minors.
+
 ## Textdomain timing · 2026-11-30
 
 The packaged WordPress and Chrome suite passed on WordPress 6.7.12 / PHP 7.4.3 and WordPress 7.1.5 / PHP 8.3.6 with `python3 tests/core/run.py --php <cli> --wordpress <core> --package dist/sheyda-panel.zip --browser google-chrome`. The native suite also passed on WordPress 6.0.19 / PHP 7.4.3. A must-use test plugin watches both framework domains before normal plugins load, requests the public loader early, and supplies a real test language pack. The theme registered with its translated title. The generated Panel and Meta Box ZIPs installed, ran through their save checks, and the standalone snippet rendered without an early translation lookup. [Translation timing fixture](tests/core/translation-timing.php)

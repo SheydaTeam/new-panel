@@ -4,7 +4,7 @@ Sheyda Panel lets a WordPress plugin or theme add its own settings screen to the
 
 ## 1. Install the framework
 
-Use WordPress 6.0 or later with PHP 7.4–8.3. If you have the built `sheyda-panel.zip`, go to **Plugins → Add New → Upload Plugin**, choose the ZIP, click **Install Now**, and activate **Sheyda Panel**. The ZIP includes the PHP dependencies and local browser assets. Your plugin or theme adds the menu when it registers a Panel.
+Use WordPress 6.0 or later with PHP 7.4–8.5. If you have the built `sheyda-panel.zip`, go to **Plugins → Add New → Upload Plugin**, choose the ZIP, click **Install Now**, and activate **Sheyda Panel**. The ZIP includes the PHP dependencies and local browser assets. Your plugin or theme adds the menu when it registers a Panel.
 
 If you’re starting from a source checkout, run these commands from the repository root with Composer, Node.js, npm and Python 3 installed. Then upload `dist/sheyda-panel.zip` as described above.
 

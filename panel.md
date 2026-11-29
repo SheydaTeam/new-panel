@@ -15,7 +15,7 @@ The project will be published on [WordPress.org](https://wordpress.org/) as a pl
 ### 1.1. Platform and compatibility requirements
 
 - Minimum supported PHP version: **PHP 7.4**.
-- Supported PHP versions: **PHP 7.4 through PHP 8.3**, inclusive.
+- Supported PHP versions: **PHP 7.4 through PHP 8.5**, inclusive.
 - The implementation must not use syntax or APIs that require PHP 8.0 or later when an equivalent PHP 7.4-compatible implementation is available. In particular, do not use union types, `mixed` type declarations, constructor property promotion, named arguments, attributes, `match`, or the null-safe operator.
 - Use PHP 7.4-compatible type declarations and PHPDoc where a value may have multiple types.
 - The framework must be fully OOP.
@@ -2885,7 +2885,7 @@ The existing sidebar draft should be updated to show Sections with their Pages u
 
 ### 22.4. Testing and compatibility
 
-- Test the minimum supported PHP version, PHP 7.4, and every supported PHP minor version through PHP 8.3.
+- Test the minimum supported PHP version, PHP 7.4, and every supported PHP minor version through PHP 8.5.
 - Test supported WordPress versions according to the plugin's declared compatibility range.
 - Test RTL and LTR.
 - Test WPML and Polylang independently, and test behavior when neither is installed.
@@ -4425,7 +4425,7 @@ When implementing this specification:
 1. Inspect the existing project files before creating new classes or utilities. Reuse existing HTML/CSS/JS component drafts and existing Whitebox/Utils functionality where appropriate. (toolbox.html will show end of the file and it's float on the page)
 2. Preserve the current visual design unless a functional or accessibility issue requires a change.
 3. Implement the architecture and shared Component Engine before implementing every Component type.
-4. Use PHP 7.4-compatible syntax throughout the codebase and test against PHP 7.4 through PHP 8.3.
+4. Use PHP 7.4-compatible syntax throughout the codebase and test against PHP 7.4 through PHP 8.5.
 5. Do not introduce a Service Container, Dependency Injection Container, or generic `StorageInterface`.
 6. Do not make Components depend directly on Panel storage. Components must remain reusable outside Panel.
 7. Do not duplicate Component implementations for Automatic and Custom modes.

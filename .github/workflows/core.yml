@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ['7.4', '8.0', '8.1', '8.2', '8.3']
+        php: ['7.4', '8.0', '8.1', '8.2', '8.3', '8.4', '8.5']
         wordpress: ['6.0.19', '6.1.17', '6.2.16', '6.3.15', '6.4.15', '6.5.15', '6.6.12', '6.7.12', '6.8.13', '6.9.12', '7.0.9', '7.1.5']
     steps:
       - uses: actions/checkout@v4
@@ -34,7 +34,12 @@ jobs:
           composer install --no-interaction --prefer-dist --no-dev
       - name: Check every project and dependency PHP file
         working-directory: panel
-        run: find . -type f -name '*.php' -print0 | xargs -0 -n1 php -l
+        run: |
+          diagnostics="$RUNNER_TEMP/php-lint.log"
+          result=0
+          find . -type f -name '*.php' -print0 | xargs -0 -n1 php -d error_reporting=-1 -d display_errors=stderr -d log_errors=0 -l > /dev/null 2>"$diagnostics" || result=$?
+          cat "$diagnostics"
+          [[ "$result" == 0 && ! -s "$diagnostics" ]]
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -75,7 +80,7 @@ jobs:
         working-directory: panel
         run: |
           browser_args=()
-          if [[ "${{ matrix.php }}" == "8.3" && "${{ matrix.wordpress }}" == "7.1.5" ]]; then
+          if [[ "${{ matrix.php }}" =~ ^8\.(3|5)$ && "${{ matrix.wordpress }}" == "7.1.5" ]]; then
             python3 tools/package.py
             browser_args=(--browser google-chrome --package dist/sheyda-panel.zip)
           fi
