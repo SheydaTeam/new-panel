@@ -8,6 +8,7 @@
 namespace Sheyda\Panel\Tests\Panel;
 
 use Sheyda\Panel\Core\Application;
+use Sheyda\Panel\Examples\ReadingDensity;
 use Sheyda\Panel\Panel\Panel;
 use Sheyda\Panel\Panel\Storage\Reset;
 
@@ -252,15 +253,29 @@ ob_start();
 $example->render();
 $example_html = ob_get_clean();
 $check( 2 === count( $example->get_sections() ) && false !== strpos( $example_html, 'name="theme_brand_note"' ) && false !== strpos( $example_html, 'data-part="endpoint"' ), 'real mixed theme example renders during its normal lifecycle' );
+$check( ReadingDensity::class === $example->components()->resolve( 'reading_density' ) && ! $p->components()->has( 'reading_density' ), 'Custom reading density type is registered only in the theme Panel' );
+$check( preg_match( '~<select\b[^>]*name="sheyda_panel_submission\[pages\]\[appearance\]\[density\]"[^>]*>(.*?)</select>~s', $example_html, $density_select ) && preg_match( '~<option value="comfortable" selected\b~', $density_select[1] ), 'Reading density renders a named control with the declared default selected' );
 $_POST['theme_brand_note']                               = 'Theme text';
 $_POST['sheyda_panel_submission']['pages']['connection'] = $m + array( '_page_parts' => array( 'endpoint' => '0' ) );
 $example_report = $example->submission_processor()->submit(
 	array(
-		'appearance' => $m + array( 'brand_name' => 'Display' ),
+		'appearance' => $m + array(
+			'brand_name' => 'Display',
+			'density'    => ' SPACIOUS ',
+		),
 		'connection' => $_POST['sheyda_panel_submission']['pages']['connection'],
 	)
 );
 $check( $example_report['success'] && 'Display' === get_option( 'theme_brand_settings' )['appearance']['brand_name'] && 'Theme text' === get_option( 'theme_brand_connection' )['note'], 'example round-trip with two storage owners' );
+$check( 'spacious' === get_option( 'theme_brand_settings' )['appearance']['density'], 'Automatic Page saves the canonical density key' );
+foreach ( array(
+	'invalid_density'      => 'unknown',
+	'invalid_density_type' => array( 'compact' ),
+) as $error_code => $invalid_density ) {
+	$result = $example->submission_processor()->submit( array( 'appearance' => $m + array( 'density' => $invalid_density ) ) );
+	$error  = $result['pages']['appearance']['errors'][0];
+	$check( ! $result['success'] && $error_code === $error['code'] && 'density' === $error['field_path'] && 'spacious' === get_option( 'theme_brand_settings' )['appearance']['density'], 'Invalid density reports the field error and preserves the saved value' );
+}
 
 $override = static function ( $root, $name, $panel ) use ( $example ) {
 	return $example === $panel && 'automatic-page' === $name ? __DIR__ . '/templates' : $root;

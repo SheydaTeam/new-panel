@@ -12,6 +12,7 @@ use Sheyda\Panel\Panel\Panel;
 
 defined( 'ABSPATH' ) || exit;
 require_once __DIR__ . '/BrandInput.php';
+require_once __DIR__ . '/ReadingDensity.php';
 
 /** Register a mixed Automatic and Custom Page example for a theme Client. */
 final class MixedPanel {
@@ -31,6 +32,7 @@ final class MixedPanel {
 			return;
 		}
 		$panel->components()->extend( 'input', BrandInput::class );
+		$panel->components()->register( 'reading_density', ReadingDensity::class );
 		$brand      = $panel->add_section(
 			array(
 				'id'    => 'brand',
@@ -53,6 +55,14 @@ final class MixedPanel {
 			)
 		);
 
+		$appearance->add_component(
+			'reading_density',
+			array(
+				'id'      => 'density',
+				'label'   => __( 'Reading density', 'sheyda-panel' ),
+				'default' => 'comfortable',
+			)
+		);
 		$appearance->add_component(
 			'color',
 			array(

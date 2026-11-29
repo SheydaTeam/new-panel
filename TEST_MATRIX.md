@@ -1,5 +1,12 @@
 # Verification matrix
 
+## Custom reading density example
+
+| Command | Observed outcome |
+|---|---|
+| `python3 tests/core/run.py --php php8.3` and the same command with the local PHP 7.4 CLI | Both suites passed on WordPress 7.1.5 with PHP 8.3.6 and 7.4.3. The 65 Panel assertions include Panel-local registration, the named select and its default, canonical storage, and preservation after an unknown key or array submission. |
+| `python3 docs/build/generate.py --check --php php8.3` | The offline reference matched the guide and example sources. |
+
 ## Final integration · 2026-11-29
 
 All database and browser runs used disposable WordPress installations. The release used local PHP CLIs, an isolated MariaDB socket for each job, and Chrome on loopback. The supplied project installation served only as a source for WordPress 7.1.5 core files.

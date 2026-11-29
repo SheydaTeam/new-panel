@@ -431,6 +431,24 @@ echo Application::instance()-&gt;component_engine()-&gt;render(
 </table>
 <p>Extend a concrete class such as <code>Components\Input\InputComponent</code> and call <code>$panel-&gt;components()-&gt;extend('input', MyInput::class)</code>. For independent implementations use <code>register</code> for a new type or <code>override</code> for an existing type. Remove a Panel type with <code>unregister</code>. The base catalog and other Panels retain their own definitions. A value-bearing extension implements its sanitizer and validator as well as its canonical value type and renderer. See the <a href="#component-registries">Core registry contract</a>.</p>
 <p>A Select provider registered with <code>Components\Select\Providers::register(string $id, callable $provider)</code> receives the configured <code>data_args</code> and returns option data. Providers implement their own access checks. Configured providers take precedence over static options. An AJAX Select sends its configured action, request data, search term and page to WordPress admin AJAX. The Client registers and authorizes that action. A multiple AJAX Select accepts an array of returned option values.</p>
+<h3 id="register-a-custom-component">Register a custom Component</h3>
+<p>The <a href="../Examples/ReadingDensity.php">ReadingDensity class</a> extends <code>AbstractComponent</code> directly. It renders a native select with <code>Html::control()</code>, which supplies the field name, DOM ID and accessibility attributes. Its sanitizer trims and lowercases a submitted string. Its validator accepts the stable keys <code>compact</code>, <code>comfortable</code> and <code>spacious</code> in every locale.</p>
+<p>Copy <code>ReadingDensity.php</code> alongside your Client registration file. Load the class and register its type before adding a field to your Automatic Page, as in the <a href="../Examples/MixedPanel.php">mixed theme example</a>.</p>
+<pre><code class="language-php">use Sheyda\Panel\Examples\ReadingDensity;
+
+require_once __DIR__ . '/ReadingDensity.php';
+
+$panel-&gt;components()-&gt;register( 'reading_density', ReadingDensity::class );
+$appearance-&gt;add_component(
+    'reading_density',
+    array(
+        'id'      =&gt; 'density',
+        'label'   =&gt; __( 'Reading density', 'sheyda-panel' ),
+        'default' =&gt; 'comfortable',
+    )
+);
+</code></pre>
+<p>With the example theme loaded, open <strong>Brand → Appearance</strong>, choose a density and save. The Automatic Page stores the selected key at <code>appearance.density</code> in the Panel settings.</p>
 <h2 id="processing-and-conditions">Processing and Conditions</h2>
 <p>Automatic processing maps relative HTML names to the registered storage IDs. A custom sanitizer receives <code>($raw, $args, $context)</code> and returns a canonical value or <code>WP_Error</code>. The default structural and security checks and declared validation rules run before an optional <code>validation_callback($sanitized, $args, $context)</code>. That callback must return true or a <code>WP_Error</code>. Errors carry Page, logical Component, full row path and reason. Failed controller values never unlock a dependent. Hidden, disabled and read-only settings preserve their previous values or declared defaults.</p>
 <p>Repeaters submit a parallel <code>__sheyda_panel_order</code> tree under the Page payload. Each Repeater's <code>order</code> is a JSON array of its exact keys. Nested order maps descend through <code>rows[uuid]</code>. The engine uses this metadata to represent order and intentional deletion, including an empty list. Only field values enter the resulting settings tree. Page Part membership is passed as <code>part_id</code> on a definition, with trusted <code>parts</code> configuration in the context. The Part's condition and Toggle have independent effects. Navigation uses its own bindings.</p>
@@ -893,6 +911,7 @@ use Sheyda\Panel\Panel\Panel;
 
 defined( &#x27;ABSPATH&#x27; ) || exit;
 require_once __DIR__ . &#x27;/BrandInput.php&#x27;;
+require_once __DIR__ . &#x27;/ReadingDensity.php&#x27;;
 
 /** Register a mixed Automatic and Custom Page example for a theme Client. */
 final class MixedPanel {
@@ -912,6 +931,7 @@ final class MixedPanel {
 			return;
 		}
 		$panel-&gt;components()-&gt;extend( &#x27;input&#x27;, BrandInput::class );
+		$panel-&gt;components()-&gt;register( &#x27;reading_density&#x27;, ReadingDensity::class );
 		$brand      = $panel-&gt;add_section(
 			array(
 				&#x27;id&#x27;    =&gt; &#x27;brand&#x27;,
@@ -934,6 +954,14 @@ final class MixedPanel {
 			)
 		);
 
+		$appearance-&gt;add_component(
+			&#x27;reading_density&#x27;,
+			array(
+				&#x27;id&#x27;      =&gt; &#x27;density&#x27;,
+				&#x27;label&#x27;   =&gt; __( &#x27;Reading density&#x27;, &#x27;sheyda-panel&#x27; ),
+				&#x27;default&#x27; =&gt; &#x27;comfortable&#x27;,
+			)
+		);
 		$appearance-&gt;add_component(
 			&#x27;color&#x27;,
 			array(
@@ -1076,6 +1104,91 @@ final class MixedPanel {
 	}
 }
 add_action( &#x27;after_setup_theme&#x27;, array( MixedPanel::class, &#x27;register&#x27; ) );
+</code></pre></details>
+<details><summary>ReadingDensity.php</summary><pre><code>&lt;?php
+/**
+ * A custom Component for a theme&#x27;s reading density setting.
+ *
+ * @package SheydaPanel
+ */
+
+namespace Sheyda\Panel\Examples;
+
+use Sheyda\Panel\Components\AbstractComponent;
+use Sheyda\Panel\Components\Html;
+
+/** Render a native select and store its selected density as a string. */
+final class ReadingDensity extends AbstractComponent {
+	/** Return the type used when registering the Component on a Panel. */
+	public function get_type(): string {
+		return &#x27;reading_density&#x27;;
+	}
+
+	/**
+	 * Return the canonical type of the stored value.
+	 *
+	 * @param array $args Normalized Component arguments.
+	 * @return string
+	 */
+	public function get_value_type( array $args = array() ): string {
+		return &#x27;string&#x27;;
+	}
+
+	/** Return translated captions keyed by their stable storage values. */
+	private function choices(): array {
+		return array(
+			&#x27;compact&#x27;     =&gt; __( &#x27;Compact&#x27;, &#x27;sheyda-panel&#x27; ),
+			&#x27;comfortable&#x27; =&gt; __( &#x27;Comfortable&#x27;, &#x27;sheyda-panel&#x27; ),
+			&#x27;spacious&#x27;    =&gt; __( &#x27;Spacious&#x27;, &#x27;sheyda-panel&#x27; ),
+		);
+	}
+
+	/**
+	 * Render the control inside the framework&#x27;s labeled field wrapper.
+	 *
+	 * @param array $args    Normalized Component arguments.
+	 * @param mixed $value   Resolved field value.
+	 * @param array $context Current field identity, form name and Condition state.
+	 * @return string
+	 */
+	public function render( array $args, $value, array $context = array() ): string {
+		$html = &#x27;&lt;select&#x27; . Html::control( $args, $context ) . &#x27;&gt;&#x27;;
+		foreach ( $this-&gt;choices() as $key =&gt; $caption ) {
+			$html .= &#x27;&lt;option value=&quot;&#x27; . esc_attr( $key ) . &#x27;&quot;&#x27; . selected( $value === $key, true, false ) . &#x27;&gt;&#x27; . esc_html( $caption ) . &#x27;&lt;/option&gt;&#x27;;
+		}
+		return $html . &#x27;&lt;/select&gt;&#x27;;
+	}
+
+	/**
+	 * Normalize a submitted string before checking its membership.
+	 *
+	 * @param mixed $value   Unslashed submitted value.
+	 * @param array $args    Normalized Component arguments.
+	 * @param array $context Current field context.
+	 * @return string|\WP_Error
+	 */
+	public function sanitize( $value, array $args, array $context = array() ) {
+		if ( ! is_string( $value ) ) {
+			return new \WP_Error( &#x27;invalid_density_type&#x27;, __( &#x27;Choose a single reading density.&#x27;, &#x27;sheyda-panel&#x27; ) );
+		}
+		return strtolower( trim( $value ) );
+	}
+
+	/**
+	 * Accept only a key offered by the control.
+	 *
+	 * @param mixed $value   Sanitized value.
+	 * @param array $args    Normalized Component arguments.
+	 * @param array $context Current field context.
+	 * @return bool|\WP_Error
+	 */
+	public function validate( $value, array $args, array $context = array() ) {
+		if ( ! is_string( $value ) || ! isset( $this-&gt;choices()[ $value ] ) ) {
+			return new \WP_Error( &#x27;invalid_density&#x27;, __( &#x27;Choose one of the listed reading densities.&#x27;, &#x27;sheyda-panel&#x27; ) );
+		}
+		return true;
+	}
+}
 </code></pre></details>
 <details><summary>BrandInput.php</summary><pre><code>&lt;?php
 /**

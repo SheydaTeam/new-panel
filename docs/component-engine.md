@@ -69,6 +69,30 @@ Extend a concrete class such as `Components\Input\InputComponent` and call `$pan
 
 A Select provider registered with `Components\Select\Providers::register(string $id, callable $provider)` receives the configured `data_args` and returns option data. Providers implement their own access checks. Configured providers take precedence over static options. An AJAX Select sends its configured action, request data, search term and page to WordPress admin AJAX. The Client registers and authorizes that action. A multiple AJAX Select accepts an array of returned option values.
 
+### Register a custom Component
+
+The [ReadingDensity class](../Examples/ReadingDensity.php) extends `AbstractComponent` directly. It renders a native select with `Html::control()`, which supplies the field name, DOM ID and accessibility attributes. Its sanitizer trims and lowercases a submitted string. Its validator accepts the stable keys `compact`, `comfortable` and `spacious` in every locale.
+
+Copy `ReadingDensity.php` alongside your Client registration file. Load the class and register its type before adding a field to your Automatic Page, as in the [mixed theme example](../Examples/MixedPanel.php).
+
+```php
+use Sheyda\Panel\Examples\ReadingDensity;
+
+require_once __DIR__ . '/ReadingDensity.php';
+
+$panel->components()->register( 'reading_density', ReadingDensity::class );
+$appearance->add_component(
+    'reading_density',
+    array(
+        'id'      => 'density',
+        'label'   => __( 'Reading density', 'sheyda-panel' ),
+        'default' => 'comfortable',
+    )
+);
+```
+
+With the example theme loaded, open **Brand → Appearance**, choose a density and save. The Automatic Page stores the selected key at `appearance.density` in the Panel settings.
+
 ## Processing and Conditions
 
 Automatic processing maps relative HTML names to the registered storage IDs. A custom sanitizer receives `($raw, $args, $context)` and returns a canonical value or `WP_Error`. The default structural and security checks and declared validation rules run before an optional `validation_callback($sanitized, $args, $context)`. That callback must return true or a `WP_Error`. Errors carry Page, logical Component, full row path and reason. Failed controller values never unlock a dependent. Hidden, disabled and read-only settings preserve their previous values or declared defaults.

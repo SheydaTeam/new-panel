@@ -73,7 +73,7 @@ def generate(php):
         api.append(f'<details><summary>{html.escape(name)}</summary>' + ''.join(entries) + '</details>')
     articles.append('<section id="signatures"><h2>Public method signatures</h2>' + ''.join(api) + '</section>')
     examples = []
-    for filename in ('MixedPanel.php', 'BrandInput.php', 'PluginPanel.php', 'PostCredit.php'):
+    for filename in ('MixedPanel.php', 'ReadingDensity.php', 'BrandInput.php', 'PluginPanel.php', 'PostCredit.php'):
         source = (ROOT / 'Examples' / filename).read_text()
         examples.append(f'<details><summary>{filename}</summary><pre><code>{html.escape(source)}</code></pre></details>')
     links = ''.join(f'<li><a href="#{anchor}">{html.escape(label)}</a></li>' for label, anchor in TOPICS)
