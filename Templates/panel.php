@@ -3,31 +3,36 @@
 defined( 'ABSPATH' ) || exit;
 $a            = $data['args'];
 $labels       = array(
-	'invalidCondition' => __( 'Check the visibility condition for', 'sheyda' ),
-	'searchSettings'   => __( 'Search settings', 'sheyda' ),
-	'saveSettings'     => __( 'Save settings', 'sheyda' ),
-	'resetScope'       => __( 'Reset scope', 'sheyda' ),
-	'reset'            => __( 'Reset', 'sheyda' ),
-	'search'           => __( 'Search', 'sheyda' ),
-	'noPages'          => __( 'No Pages are available.', 'sheyda' ),
-	'empty'            => __( 'No matching results.', 'sheyda' ),
-	'hidden'           => __( 'Hidden', 'sheyda' ),
-	'saved'            => __( 'Saved', 'sheyda' ),
-	'unchanged'        => __( 'Unchanged', 'sheyda' ),
-	'skipped'          => __( 'Skipped', 'sheyda' ),
-	'failed'           => __( 'Failed', 'sheyda' ),
-	'partial'          => __( 'Some Pages could not be saved.', 'sheyda' ),
-	'success'          => __( 'Settings saved.', 'sheyda' ),
-	'failure'          => __( 'The settings could not be saved.', 'sheyda' ),
-	'confirm'          => __( 'Restore defaults for the selected scope? Other unsaved edits will be lost on reload.', 'sheyda' ),
-	'panel'            => __( 'Entire Panel', 'sheyda' ),
+	'invalidCondition'  => __( 'Check the visibility condition for', 'sheyda' ),
+	'searchSettings'    => __( 'Search settings', 'sheyda' ),
+	'saveSettings'      => __( 'Save settings', 'sheyda' ),
+	'resetScope'        => __( 'Reset scope', 'sheyda' ),
+	'reset'             => __( 'Reset', 'sheyda' ),
+	'search'            => __( 'Search', 'sheyda' ),
+	'noPages'           => __( 'No Pages are available.', 'sheyda' ),
+	'empty'             => __( 'No matching results.', 'sheyda' ),
+	'hidden'            => __( 'Hidden', 'sheyda' ),
+	'saved'             => __( 'Saved', 'sheyda' ),
+	'unchanged'         => __( 'Unchanged', 'sheyda' ),
+	'skipped'           => __( 'Skipped', 'sheyda' ),
+	'failed'            => __( 'Failed', 'sheyda' ),
+	'partial'           => __( 'Some Pages could not be saved.', 'sheyda' ),
+	'success'           => __( 'Settings saved.', 'sheyda' ),
+	'failure'           => __( 'The settings could not be saved.', 'sheyda' ),
+	'confirm'           => __( 'Restore defaults for the selected scope? Other unsaved edits will be lost on reload.', 'sheyda' ),
+	'panel'             => __( 'Entire Panel', 'sheyda' ),
+	'source'            => __( 'Export source', 'sheyda' ),
+	'target'            => __( 'Import destination', 'sheyda' ),
+	'panel_version'     => __( 'Panel version', 'sheyda' ),
+	'schema_version'    => __( 'Settings schema', 'sheyda' ),
+	'framework_version' => __( 'Framework version', 'sheyda' ),
 );
 $translations = $a['i18n'][ $data['locale'] ] ?? array();
 if ( is_array( $translations ) ) {
 	$labels = array_replace( $labels, array_intersect_key( array_filter( $translations, 'is_string' ), $labels ) );
 }
 ?>
-<div class="wrap shp_container sheyda-panel-screen" data-panel="<?php echo esc_attr( $a['name'] ); ?>" data-default="<?php echo esc_attr( $a['default_page'] ); ?>" data-labels="<?php echo esc_attr( wp_json_encode( $labels ) ); ?>" data-search-entries="<?php echo esc_attr( wp_json_encode( $data['search'] ) ); ?>">
+<div class="wrap shp_container sheyda-panel-screen" dir="<?php echo is_rtl() ? 'rtl' : 'ltr'; ?>" data-panel="<?php echo esc_attr( $a['name'] ); ?>" data-default="<?php echo esc_attr( $a['default_page'] ); ?>" data-labels="<?php echo esc_attr( wp_json_encode( $labels ) ); ?>" data-search-entries="<?php echo esc_attr( wp_json_encode( $data['search'] ) ); ?>">
 	<header class="shp_header shp_header-wrap">
 		<h1 class="shp_header-name-title"><?php echo esc_html( $a['page_title'] ); ?></h1>
 		<label class="shp_header-search-wrap"><span><?php echo esc_html( $labels['searchSettings'] ); ?></span>
@@ -78,4 +83,32 @@ if ( is_array( $translations ) ) {
 		</div></div>
 		<input type="hidden" name="sheyda_panel_complete" value="1">
 	</form>
+	<?php if ( $data['transfer_scopes'] || $data['transfer_extension'] ) : ?>
+	<details data-transfer data-finished="<?php esc_attr_e( 'Import complete.', 'sheyda' ); ?>" data-locale="<?php echo esc_attr( $data['locale'] ); ?>">
+		<summary><?php esc_html_e( 'Import, export and backup', 'sheyda' ); ?></summary>
+		<label><?php esc_html_e( 'Select one or more settings scopes', 'sheyda' ); ?> <select data-transfer-scope multiple required size="4">
+			<option value='{"scope":"panel"}' selected><?php echo esc_html( $labels['panel'] ); ?></option>
+			<?php foreach ( $data['transfer_scopes'] as $item ) : ?>
+			<option value="<?php echo esc_attr( wp_json_encode( $item[1] ) ); ?>"><?php echo esc_html( $item[0] ); ?></option>
+			<?php endforeach; ?>
+		</select></label>
+		<label><input type="checkbox" data-defaults> <?php esc_html_e( 'Include declared defaults on export or apply file defaults as saved values on import', 'sheyda' ); ?></label>
+		<p><?php esc_html_e( 'Exports and backups can contain credentials explicitly marked exportable. Store downloads securely.', 'sheyda' ); ?></p>
+		<button type="button" data-transfer-op="export"><?php esc_html_e( 'Download export', 'sheyda' ); ?></button>
+		<button type="button" data-transfer-op="backup"><?php esc_html_e( 'Back up all Automatic settings', 'sheyda' ); ?></button>
+		<p><label><?php esc_html_e( 'JSON file (2 MiB maximum)', 'sheyda' ); ?> <input type="file" data-file accept=".json,application/json"></label></p>
+		<label><input type="checkbox" data-language>
+		<?php
+			/* translators: %s: selected destination locale. */
+			echo esc_html( sprintf( __( 'Allow a different file language to be imported into %s', 'sheyda' ), $data['locale'] ) );
+		?>
+			</label>
+		<label><input type="checkbox" data-convert> <?php esc_html_e( 'Convert URLs', 'sheyda' ); ?></label>
+		<label><?php esc_html_e( 'From URL or domain', 'sheyda' ); ?> <input data-from disabled></label>
+		<label><?php esc_html_e( 'To URL or domain', 'sheyda' ); ?> <input data-to disabled></label>
+		<button type="button" data-transfer-op="import_preview"><?php esc_html_e( 'Preview import', 'sheyda' ); ?></button>
+		<div data-transfer-report role="status" aria-live="polite"></div>
+		<button type="button" data-transfer-op="import_apply" hidden><?php esc_html_e( 'Confirm preview and apply changes', 'sheyda' ); ?></button>
+	</details>
+	<?php endif; ?>
 </div>

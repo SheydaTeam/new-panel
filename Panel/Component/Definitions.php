@@ -48,7 +48,7 @@ final class Definitions {
 		if ( null === $definition ) {
 			throw new RegistrationException( 'Unknown Component ID: ' . $id );
 		}
-		return $this->replace( $id, $definition->get_type(), $changes + $definition->get_args() );
+		return $this->replace( $id, $definition->get_type(), $changes + $definition->base_args() );
 	}
 
 	public function remove( string $id ): void {

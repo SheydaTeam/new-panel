@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import zipfile
 
 
 HERE = Path(__file__).resolve().parent
@@ -117,6 +118,7 @@ def run(args):
                 theme.write("require_once WP_PLUGIN_DIR . '/sheyda-panel/Examples/MixedPanel.php';\n")
             shutil.copyfile(HERE.parent / "panel" / "client.php", site / "wp-content/mu-plugins/panel-client.php")
             subprocess.run([args.php, str(HERE.parent / "panel" / "acceptance.php"), str(site)], check=True)
+            subprocess.run([args.php, str(HERE.parent / "features" / "acceptance.php"), str(site)], check=True)
             if args.browser:
                 sys.dont_write_bytecode = True
                 sys.path.insert(0, str(HERE.parent / "panel"))
@@ -126,6 +128,23 @@ def run(args):
                 from browser import browser_test
                 browser_test(site, args.php, args.browser, tmp / "browser-profile")
                 run_panel_browser(site, args.php, args.browser, tmp / "panel-profile")
+            features = HERE.parent / "features"
+            if args.polylang:
+                with zipfile.ZipFile(args.polylang) as archive:
+                    archive.extractall(site / "wp-content/plugins")
+                for step in ("activate", "verify"):
+                    subprocess.run([args.php, str(features / "polylang-live.php"), str(site), step], check=True)
+            subprocess.run([args.php, str(features / "network.php"), str(site), "install"], check=True)
+            config = site / "wp-config.php"
+            constants = """define( 'MULTISITE', true );
+define( 'SUBDOMAIN_INSTALL', false );
+define( 'DOMAIN_CURRENT_SITE', 'example.test' );
+define( 'PATH_CURRENT_SITE', '/' );
+define( 'SITE_ID_CURRENT_SITE', 1 );
+define( 'BLOG_ID_CURRENT_SITE', 1 );
+"""
+            config.write_text(config.read_text().replace("require ABSPATH", constants + "require ABSPATH"))
+            subprocess.run([args.php, str(features / "network.php"), str(site), "verify"], check=True)
         finally:
             daemon.terminate()
             daemon.wait(timeout=30)
@@ -137,4 +156,5 @@ if __name__ == "__main__":
                         help="WordPress core directory (only read wp-admin, wp-includes and bootstrap files)")
     parser.add_argument("--php", default="php", help="PHP CLI with mysqli")
     parser.add_argument("--browser", help="Chrome executable for the Component DOM and WordPress editor suite")
+    parser.add_argument("--polylang", type=Path, help="Optional official Polylang release zip for live provider checks")
     run(parser.parse_args())

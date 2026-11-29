@@ -870,7 +870,7 @@ If the stored schema version is **higher** than the Panel's target `schema_versi
 
 The Panel has an Update subsystem alongside its Migration system. The Update subsystem is responsible for discovering/selecting the appropriate update/migration files. The detailed file layout and documentation for this Update subsystem will be supplied separately and must be followed when provided. Until then, expose a clear integration point; do not invent a conflicting update-file convention.
 
-Migration callbacks must be deterministic and should be safe to retry if the final Option write fails.
+Migration callbacks must be deterministic and should be safe to retry if the final Option write fails. The exact Update selection hook, record shape and return contract are in the [implemented public API](docs/additional-features.md#settings-versions-and-update-providers).
 
 ### 9.3. Registering migrations
 
@@ -1889,7 +1889,7 @@ When reading settings:
 2. If that entire language-specific Option does not exist, use the default-language Option as the initial/fallback settings array.
 3. If the language-specific Option exists, use it as that language's settings array. Do not merge individual missing keys from the default-language Option; missing Component keys resolve through their `value`/`default` rules.
 4. When the User performs the first save in a language whose Option does not yet exist, initialize that language's Option by copying the current default-language settings array, then apply the accepted changes from the current request. This prevents a partial first save from making all other inherited settings disappear. After this first save, the language-specific Option is independent.
-5. A read-only fallback must not create or update the language-specific Option. Only an explicit save or Reset operation may initialize it.
+5. A read-only fallback must not create or update the language-specific Option. An explicit Save, Reset or confirmed Import with accepted Automatic values may initialize it. A selective first Import starts from the effective fallback tree and preserves values outside the selection (§16.3).
 6. Reset creates or retains the language-specific Option and its initialization marker. Preserve values outside the chosen scope, starting from the effective language tree. Within the scope, apply §8.4, including materialized defaults and fresh default Repeater rows. A whole-Panel Reset covers every registered Automatic Page. Subsequent reads use that language’s initialized Option.
 
 If WPML and Polylang are not active, use the WordPress current/default language context.
@@ -4166,7 +4166,7 @@ The Application-level Component Engine accessor used in this example must resolv
 
 #### 24.5.2. Import/Export, URL conversion, and CSS output
 
-For the Automatic theme example, the framework's built-in tools are exposed by the Automatic template. The Programmer must be able to configure the behavior through Panel arguments/hooks, but must not implement another JSON format or another settings writer.
+The [mixed theme example](Examples/MixedPanel.php) and [public transfer and CSS API](docs/additional-features.md) accompany this workflow. For the Automatic theme example, the framework's built-in tools are exposed on the Panel screen. The Programmer must be able to configure the behavior through Panel arguments/hooks, but must not implement another JSON format or another settings writer.
 
 The expected workflow is:
 

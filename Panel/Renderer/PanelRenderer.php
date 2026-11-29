@@ -196,6 +196,47 @@ final class PanelRenderer {
 		}
 		return $this->template( 'automatic-page', compact( 'root', 'parts' ) );
 	}
+	private function transfer_scopes(): array {
+		$items = array();
+		foreach ( $this->panel->get_sections() as $section ) {
+			$pages = array_intersect_key( $this->panel->automatic_pages(), $section->get_pages() );
+			if ( ! $pages ) {
+				continue;
+			}
+			$label   = $section->get_args()['label'];
+			$items[] = array(
+				$label,
+				array(
+					'scope' => 'section',
+					'id'    => $section->get_id(),
+				),
+			);
+			foreach ( $pages as $page ) {
+				$owner   = array( 'page_id' => $page->get_id() );
+				$prefix  = $label . ' › ' . $page->get_title();
+				$items[] = array( $prefix, array( 'scope' => 'page' ) + $owner );
+				foreach ( $page->get_parts() as $part ) {
+					$items[] = array(
+						$prefix . ' › ' . $part->get_args()['title'],
+						array(
+							'scope' => 'part',
+							'id'    => $part->get_id(),
+						) + $owner,
+					);
+				}
+				foreach ( \Sheyda\Panel\Condition\DependencyAnalyzer::nodes( $page->get_component_definitions() ) as $node ) {
+					$items[] = array(
+						$prefix . ' › ' . implode( '.', $node['path'] ),
+						array(
+							'scope' => 'component',
+							'id'    => $node['args']['id'],
+						) + $owner,
+					);
+				}
+			}
+		}
+		return $items;
+	}
 	public function document(): string {
 		$panel             = $this->panel;
 		$a                 = $panel->get_args();
@@ -208,13 +249,18 @@ final class PanelRenderer {
 				Libraries::runtime(),
 				array(
 					Libraries::asset( 'sheyda-panel-screen', 'assets/js/backend/screen.js', 'script', SHEYDA_PANEL_VERSION, array( 'sheyda-panel-components' ) ),
+					Libraries::asset( 'sheyda-panel-transfer', 'assets/js/backend/transfer.js', 'script', SHEYDA_PANEL_VERSION, array( 'sheyda-panel-screen' ) ),
 					Libraries::asset( 'sheyda-panel-screen-css', 'assets/css/panel-screen.css', 'style', SHEYDA_PANEL_VERSION ),
 				)
 			)
 		);
-		$pages    = array();
-		$snapshot = null;
-		$notices  = $panel->notices();
+		$pages     = array();
+		$snapshot  = null;
+		$notices   = $panel->notices();
+		$css_error = $panel->css()->diagnostic( $context['language'] );
+		if ( $css_error ) {
+			$notices[''][] = $css_error;
+		}
 		foreach ( $panel->get_pages() as $id => $page ) {
 			$this->placed            = array();
 			$this->placed_parts      = array();
@@ -239,7 +285,7 @@ final class PanelRenderer {
 			} catch ( \Throwable $exception ) {
 				$rendered         = false;
 				$html             = '';
-				$notices[ $id ][] = __( 'This Page could not render. Check its configuration and the callback that returns its inner HTML.', 'sheyda' );
+				$notices[ $id ][] = $exception instanceof \Sheyda\Panel\Panel\Migration\MigrationException ? $exception->getMessage() : __( 'This Page could not render. Check its configuration and the callback that returns its inner HTML.', 'sheyda' );
 			} finally {
 				$this->context = array();
 			}
@@ -258,14 +304,16 @@ final class PanelRenderer {
 		return $this->template(
 			'panel',
 			array(
-				'args'     => $a,
-				'pages'    => $pages,
-				'sidebar'  => $sidebar,
-				'notices'  => $notices,
-				'nonce'    => wp_create_nonce( 'sheyda-panel-' . $panel->get_name() . '-' . $context['language'] ),
-				'locale'   => $context['locale'],
-				'ajax_url' => admin_url( 'admin-ajax.php' ),
-				'search'   => apply_filters( 'sheyda/panel/' . $panel->get_name() . '/search/entries', array(), $panel, $context ),
+				'args'               => $a,
+				'pages'              => $pages,
+				'sidebar'            => $sidebar,
+				'notices'            => $notices,
+				'nonce'              => wp_create_nonce( 'sheyda-panel-' . $panel->get_name() . '-' . $context['language'] ),
+				'locale'             => $context['locale'],
+				'ajax_url'           => $panel->storage()->ajax_url(),
+				'transfer_scopes'    => $this->transfer_scopes(),
+				'transfer_extension' => has_filter( 'sheyda/panel/' . $panel->get_name() . '/transfer/export' ),
+				'search'             => apply_filters( 'sheyda/panel/' . $panel->get_name() . '/search/entries', array(), $panel, $context ),
 			)
 		);
 	}

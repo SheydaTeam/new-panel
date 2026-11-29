@@ -80,7 +80,10 @@ def run_panel_browser(site, php, executable, profile):
             client_action = {"action": "sheyda_dismiss_notice", "nonce": admin["notice_nonce"]}
             assert not post(admin, client_action, 200)["success"]
             assert post(admin, dict(client_action, id="17"), 200)["data"]["dismissed"] == 17
-            print("Panel HTTP: 9 authenticated AJAX checks passed", flush=True)
+            for operation in ("export", "import_preview", "import_apply"):
+                assert not post(subscriber, {"action": "sheyda_panel_" + operation}, 403)["success"]
+                assert not post(admin, {"action": "sheyda_panel_" + operation, "nonce": "invalid"}, 403)["success"]
+            print("Panel HTTP: 15 authenticated AJAX checks passed", flush=True)
             with subprocess.Popen([executable, "--headless", "--disable-gpu", "--disable-dev-shm-usage",
                                    "--disable-background-networking", "--disable-extensions",
                                    "--remote-debugging-address=127.0.0.1", "--remote-debugging-port=0",

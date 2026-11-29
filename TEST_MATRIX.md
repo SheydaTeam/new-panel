@@ -1,5 +1,27 @@
 # Verification matrix
 
+## Phase 4 execution · 2026-11-29
+
+| Command from the plugin root | Actual result |
+|---|---|
+| `python3 tests/core/run.py --php /tmp/sheyda-focal.yRJfA1lC/php74 --polylang /tmp/sheyda-phase4-polylang.zip` | PHP 7.4.3-4ubuntu2.29, WordPress 7.1.5. Passed 81 + 6 + 5 + 10 Core, 304 Component, 53 Panel, 69 Phase 4, 3 installed Polylang 3.7.3 and 12 assertions across two Multisite sites. All 24 standalone types and their asset queues passed. |
+| `python3 tests/core/run.py --php php8.3 --browser google-chrome --polylang /tmp/sheyda-phase4-polylang.zip` | PHP 8.3.6, WordPress 7.1.5. Same PHP, Polylang and Multisite results. Additionally passed 32 Component browser, 19 Panel browser, 8 transfer browser and 15 native admin-AJAX checks. |
+| `node tests/components/parity.js` | Passed 44 JS Condition fixtures, four shared state fixtures and three dependency graph assertions. Both PHP runs exercised the shared inputs. |
+| `git ls-files -coz --exclude-standard -- '*.php' \| xargs -0 -n1 php8.3 -l` and the equivalent with the private PHP 7.4 binary | All 102 first-party PHP files parsed on each interpreter. |
+| `WORDPRESS_ROOT=/var/www/html/sheyda /tmp/sheyda-phase2-analysis/vendor/bin/phpstan analyse -c tests/components/phpstan.neon --memory-limit=1G --no-progress --debug` | PHPStan level 4 targeting PHP 7.4. Zero errors. |
+| `git ls-files -m -o -z --exclude-standard -- '*.php' \| xargs -0 /tmp/sheyda-phase2-analysis/vendor/bin/phpcs --standard=WordPress-Core --exclude=WordPress.Files.FileName,WordPress.NamingConventions.ValidHookName` | All 32 changed/new PHP files passed WordPress-Core with the existing documented PSR-4 filename and slash-hook exclusions. |
+| `rg --files assets/js/backend tests/core tests/panel tests/components -g '*.mjs' -g '*.js' -0 \| xargs -0 -n1 node --check` and `git diff --check` | All 12 JavaScript files parsed. The whitespace check passed. |
+
+The runner uses a disposable WordPress core copy, a private MariaDB database and an optional temporary browser profile. The Multisite stage installs a real two-site network. Its fixture registers German as an available locale for the second site's WordPress settings update. The optional `--polylang` argument takes a local official release zip. Without the archive, the runner still exercises the controlled provider fixtures and the network. WPML was exercised through its WordPress filters. An installed licensed WPML run is still outstanding.
+
+| Phase 4 cases | Executed evidence |
+|---|---|
+| Versions and migration | `tests/features/{acceptance,edges,migration}.php`. Equal schema despite software update, unversioned settings, malformed metadata, missing intermediate step/file, failed callback, rejected write, retry, one final update and exact reverse file. |
+| Locale and site identity | `tests/features/{acceptance,polylang-live,network}.php` and Panel Reset cases. Default Option fallback, scoped initialization by confirmation, stable field Names/IDs, independent locale data, locale-specific filenames, switched-site native language and restoration of site-local settings/indexes. |
+| CSS compiler and storage | `tests/features/{acceptance,edges,network}.php`, `tests/components/contracts.php` and `tests/panel/acceptance.php`. Exact golden output, typed empty/default values, structured source, responsive override, callback error, SHA-256 version, path changes, atomic index failure recovery, empty output and unrelated migration with no previous file. |
+| JSON, compatibility and URL conversion | `tests/features/{acceptance,edges}.php`. Scoped projection, separate defaults, nested UUID order, missing and incompatible items, newer source Framework, adapter and migration, full backup, custom-only transfer, secret masking, explicit cross-language selection, URL path and authority, stale receipt, invalid input and failed final write. |
+| Real admin workflow | `tests/panel/{panel_http.py,browser.mjs}`. Authenticated downloads, upload preview, settings changes invalidating confirmation, one explicit apply and persistence after reload. The final browser run includes the correction for the hidden form field named `action` shadowing the DOM form property. |
+
 ## Phase 3 execution · 2026-11-29
 
 | Command from the plugin root | Observed result |
@@ -138,13 +160,13 @@ Target PHP 7.4–8.3 under TRD §§1.1, 5.4 and Plan §6. For each supported Wor
 
 | PHP | Syntax | Bootstrap, Core and Component tests | Full WordPress integration, single site / Multisite |
 |---|---|---|---|
-| 7.4.3 | 68 project files parsed (P2), 104 dependency files parsed (P1) | 102 Core and 304 Component assertions passed | Single site 7.1.5 Core, Components and frontend queues passed. Broader integration and Multisite pending. |
+| 7.4.3 | 102 first-party files parsed (P4), 104 dependency files parsed (P1) | 102 Core and 304 Component assertions passed | WordPress 7.1.5 single site and two-site Multisite passed, including 53 Panel, 69 Phase 4, 3 installed Polylang and 12 network assertions. |
 | 8.0 | CI configured, not executed | Not run | Not run |
 | 8.1 | CI configured, not executed | Not run | Not run |
 | 8.2 | CI configured, not executed | Not run | Not run |
-| 8.3.6 | 68 project files parsed (P2), 104 dependency files parsed (P1) | 102 Core and 304 Component assertions passed | Single site 7.1.5 Core, Components and frontend queues passed. Broader integration and Multisite pending. |
+| 8.3.6 | 102 first-party files parsed (P4), 104 dependency files parsed (P1) | 102 Core and 304 Component assertions passed | WordPress 7.1.5 single site and two-site Multisite passed, including 53 Panel, 69 Phase 4, 3 installed Polylang and 12 network assertions. |
 
-Exercise WordPress's native locale with neither plugin, WPML alone, and Polylang alone. Include default/alternate languages, LTR/RTL, two sites with identical Panel and Option names, two clients with separate Panels, a duplicate-name client, and mixed Page types. The multi-language, Multisite and mixed-Page combinations are pending.
+Exercise WordPress's native locale with neither plugin, WPML alone, and Polylang alone. Include default/alternate languages, LTR/RTL, two sites with identical Panel and Option names, two clients with separate Panels, a duplicate-name client, and mixed Page types. The Phase 4 runs cover mixed Pages, native site switching and installed Polylang. Installed WPML, broader browser accessibility, other WordPress releases and hosted CI remain unverified.
 
 ## Planned suites
 

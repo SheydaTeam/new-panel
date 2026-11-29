@@ -31,7 +31,7 @@ class ButtonComponent extends BuiltinComponent {
 		$url      = $link ? esc_url_raw( $args['url'] ?? '' ) : null;
 		$locked   = $disabled || ! empty( $context['state']['readonly'] );
 		$tag      = $link ? 'a' : 'button';
-		$icon     = '<i aria-hidden="true" class="' . esc_attr( $args['icon'] ?? '' ) . '"></i>';
+		$icon     = '<i aria-hidden="true" class="sheyda-panel-icon-' . esc_attr( $args['icon_position'] ) . ' ' . esc_attr( $args['icon'] ?? '' ) . '"></i>';
 		$text     = '<span class="shp_button-text">' . esc_html( '' !== $args['label'] ? $args['label'] : $args['id'] ) . '</span>';
 		$attrs    = array(
 			'id'                   => $context['dom_id'],

@@ -6,10 +6,12 @@ namespace Sheyda\Panel\Panel\Component;
 final class Definition {
 	private $type;
 	private $args;
+	private $base;
 
-	public function __construct( string $type, array $args ) {
+	public function __construct( string $type, array $args, ?array $base = null ) {
 		$this->type = $type;
 		$this->args = $args;
+		$this->base = $base ?? $args;
 	}
 
 	public function get_type(): string {
@@ -19,9 +21,13 @@ final class Definition {
 	public function get_args(): array {
 		return $this->args;
 	}
-	/** Encode a registered type separately from its Button/Notice presentation subtype. */
+	/** Preserve untranslated base attributes when another locale renders the same definition. */
+	public function base_args(): array {
+		return $this->base;
+	}
+	/** Keep the registered type separate from a Button/Notice presentation subtype. */
 	public function record(): array {
-		$record = $this->args;
+		$record = $this->base;
 		if ( isset( $record['type'] ) ) {
 			$record['args'] = array( 'type' => $record['type'] );
 		}

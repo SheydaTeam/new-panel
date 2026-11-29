@@ -195,7 +195,7 @@ Panel software version and settings schema version are separate. Automatic setti
 - Export filenames and JSON metadata identify the exported locale.
 - In Multisite, each site's Panel settings and generated CSS are isolated; no site reads or writes another site's settings.
 
-The complete integration behavior is documented in `TDD.md`.
+The multilingual behavior is specified in [TDD §12](TDD.md#12-rtl-ltr-wpml-polylang-and-multisite). The [Client API](docs/additional-features.md) describes settings initialization, generated assets and transfers.
 
 ### 2.9. Assets and Dynamic CSS requirements
 

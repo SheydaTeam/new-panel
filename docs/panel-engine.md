@@ -82,6 +82,6 @@ The example provider assumes the Custom callback emitted an element with `id="br
 | `page/{id}/save/after`, `page/{id}/save/failed` | Action `( $page, $result, $context )` when the Page outcome is known. An intentionally skipped Page receives the successful-outcome action with its skipped status. |
 | `save/after` | Action `( $panel, $page_results, $context )` after all results are known. |
 | `reset/before`, `reset/after` | Actions `( $panel, $target, $context )` before applying an Automatic Reset and after successful persistence. |
-| `css/changed` | Action `( $panel, $context )` after a successful write changes a CSS-bound Automatic input. The compiler and generated-file lifecycle are scheduled in Phase 4. |
+| `css/changed` | Action `( $panel, $context )` after a successful write changes a CSS-bound Automatic input. The compiler attempts publication under the writer lock before this notification. See the [generated CSS API](additional-features.md#css-output). |
 
 For exact executed commands and environments, see the [test matrix](../TEST_MATRIX.md).

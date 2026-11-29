@@ -37,6 +37,21 @@ try {
 	console.log(
 		'Panel browser: ' + result.result.value + ' assertions passed in the WordPress admin screen',
 	);
+	const transfer = await command('Runtime.evaluate', {
+		expression: '(' + exerciseTransfer.toString() + ')()', awaitPromise: true, returnByValue: true,
+	});
+	assert.ok(!transfer.exceptionDetails, transfer.exceptionDetails?.exception?.description);
+	assert.equal(transfer.result.value, 6);
+	await command('Runtime.evaluate', {expression: "document.querySelector('[data-transfer-op=import_apply]').click()"});
+	for (let i = 0; i < 120; i++) {
+		try {
+			if (await read("document.querySelector('[data-transfer-report]')?.textContent.includes('Import complete.')")) break;
+		} catch { /* Navigation replaces the old execution context. */ }
+		await delay(100);
+	}
+	assert.ok(await read("document.querySelector('[data-transfer-report]')?.textContent.includes('Import complete.')"));
+	assert.ok(await read("Array.from(document.querySelectorAll('[data-sheyda-input]')).some(input => input.value === 'Imported through Chrome')"));
+	console.log('Transfer browser: 8 assertions passed for download, preview, confirmation and reload');
 } finally {
 	socket.close();
 }
@@ -180,5 +195,45 @@ async function exercise() {
 		'reload reflects both owners',
 	);
 	window.fetch = fetchOriginal;
+	return n;
+}
+
+
+async function exerciseTransfer() {
+	const tools = document.querySelector('[data-transfer]');
+	tools.open = true;
+	const el = (selector) => tools.querySelector(selector);
+	let n = 0;
+	function check(ok, label) { if (!ok) throw Error(label); n++; }
+	async function operation(op) {
+		el('[data-transfer-op=' + op + ']').click();
+		for (let i = 0; i < 160 && tools.hasAttribute('aria-busy'); i++)
+			await new Promise(resolve => setTimeout(resolve, 40));
+	}
+	const downloads = [];
+	const click = HTMLAnchorElement.prototype.click;
+	HTMLAnchorElement.prototype.click = function() { downloads.push({name: this.download, blob: fetch(this.href).then(r => r.json())}); };
+	try {
+		await operation('export');
+		await operation('backup');
+	} finally { HTMLAnchorElement.prototype.click = click; }
+	check(downloads.length === 2 && downloads[0].name.endsWith('-en_US.json'), 'export locale filename: ' + el('[data-transfer-report]').textContent);
+	const doc = await downloads[0].blob, backup = await downloads[1].blob;
+	check(backup.metadata.format === doc.metadata.format && backup.metadata.php_version && !backup.settings.custom, 'metadata-bearing Automatic backup');
+	check(doc.settings.general.title === 'Needle live value', 'export reflects saved value');
+	doc.settings.general.title = 'Imported through Chrome';
+	const files = new DataTransfer();
+	files.items.add(new File([JSON.stringify(doc)], downloads[0].name, {type: 'application/json'}));
+	const input = el('[data-file]');
+	input.files = files.files;
+	input.dispatchEvent(new Event('change', {bubbles: true}));
+	await operation('import_preview');
+	const apply = el('[data-transfer-op=import_apply]');
+	check(!apply.hidden && el('[data-transfer-report]').textContent.includes('Imported through Chrome'), 'multipart preview');
+	el('[data-defaults]').click();
+	check(apply.hidden, 'changed options invalidate consent');
+	el('[data-defaults]').click();
+	await operation('import_preview');
+	check(!apply.hidden, 'fresh preview enables explicit apply');
 	return n;
 }

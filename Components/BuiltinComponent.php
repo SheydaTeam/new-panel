@@ -42,37 +42,46 @@ abstract class BuiltinComponent extends AbstractComponent {
 			if ( ! is_array( $mapping ) || ! preg_match( '/\A[a-z][a-z0-9-]*\z/', $property ) ) {
 				continue;
 			}
-			$source = $mapping['source'] ?? 'value';
-			$item   = $value;
-			if ( 'value' !== $source ) {
-				if ( ! is_string( $source ) || ! is_array( $value ) ) {
+			$variants = array( $mapping );
+			foreach ( $mapping['responsive'] ?? array() as $query => $variant ) {
+				$variants[] = array( 'media_query' => $query ) + $variant + $mapping;
+			}
+			foreach ( $variants as $variant ) {
+				$source = $variant['source'] ?? 'value';
+				$item   = 'value' === $source ? $value : ( is_string( $source ) && is_array( $value ) ? ( \Sheyda\Panel\Condition\Path::matches( $value, explode( '.', $source ) )[0] ?? null ) : null );
+				if ( null === $item || '' === $item ) {
+					$item = $variant['fallback'] ?? null;
+				}
+				if ( isset( $variant['formatter'] ) ) {
+					$item = $variant['formatter']( $item, $args, $context );
+				}
+				if ( ! is_scalar( $item ) || '' === $item ) {
 					continue;
 				}
-				$item = \Sheyda\Panel\Condition\Path::matches( $value, explode( '.', $source ) )[0] ?? null;
-			}
-			if ( ! is_scalar( $item ) || '' === $item ) {
-				continue;
-			}
-			$unit = $mapping['unit'] ?? ( is_numeric( $item ) ? ( $args['unit_type'] ?? '' ) : '' );
-			if ( ! in_array( $unit, array( '', 'px', '%', 'em', 'rem', 'vh', 'vw' ), true ) ) {
-				continue;
-			}
-			$formatted = ( $mapping['prefix'] ?? '' ) . ( is_bool( $item ) ? (int) $item : $item ) . $unit . ( $mapping['suffix'] ?? '' );
-			if ( ! preg_match( '/\A[\w\s#.%(),+\/-]+\z/u', $formatted ) || preg_match( '/(?:url|expression)\s*\(/i', $formatted ) || '' === safecss_filter_attr( $property . ':' . $formatted ) ) {
-				continue;
-			}
-			$media = $mapping['media_query'] ?? null;
-			if ( null !== $media && ( ! is_string( $media ) || ! preg_match( '/\A[ a-z0-9():.%-]+\z/i', $media ) ) ) {
-				continue;
-			}
-			foreach ( (array) ( $mapping['selector'] ?? $args['selector'] ?? array() ) as $selector ) {
-				if ( ! is_string( $selector ) || ! preg_match( '/\A[ a-zA-Z0-9_#.,:>+~*()\[\]="\'-]+\z/', $selector ) ) {
+				$format = $variant['format'] ?? 'raw';
+				if ( 'url' === $format ) {
+					if ( ! \Sheyda\Panel\Panel\Assets\CSSRules::url( $item ) ) {
+						continue;
+					}
+					$item = 'url("' . $item . '")';
+				} elseif ( 'number' === $format && ! is_numeric( $item ) || 'color' === $format && true !== ( new ColorPicker\ColorPickerComponent() )->validate( $item, array() ) || ! in_array( $format, array( 'number', 'color', 'raw' ), true ) ) {
 					continue;
 				}
-				$key                                        = $selector . '|' . $media;
-				$rules[ $key ]['selector']                  = $selector;
-				$rules[ $key ]['media_query']               = $media;
-				$rules[ $key ]['declarations'][ $property ] = $formatted;
+				$unit = $variant['unit'] ?? ( is_numeric( $item ) ? ( $args['unit_type'] ?? '' ) : '' );
+				if ( ! in_array( $unit, array( '', 'px', '%', 'em', 'rem', 'vh', 'vw' ), true ) || '' !== $unit && ! is_numeric( $item ) ) {
+					continue;
+				}
+				$formatted = ( $variant['prefix'] ?? '' ) . ( is_bool( $item ) ? (int) $item : $item ) . $unit . ( $variant['suffix'] ?? '' );
+				if ( ! \Sheyda\Panel\Panel\Assets\CSSRules::value( $property, $formatted ) ) {
+					continue;
+				}
+				$media = $variant['media_query'] ?? null;
+				foreach ( (array) ( $variant['selector'] ?? $args['selector'] ?? array() ) as $selector ) {
+					$key                                        = $selector . '|' . $media;
+					$rules[ $key ]['selector']                  = $selector;
+					$rules[ $key ]['media_query']               = $media;
+					$rules[ $key ]['declarations'][ $property ] = $formatted;
+				}
 			}
 		}
 		return array_values( $rules );

@@ -99,9 +99,12 @@ final class Reset {
 		$ctx     = $storage->context();
 		return $storage->locked(
 			function () use ( $pages, $scope, $target, $storage, $ctx ) {
-				$snapshot = $storage->snapshot( $ctx['language'] );
-				$next     = $snapshot['values'];
-				$prefix   = 'sheyda/panel/' . $this->panel->get_name() . '/reset/';
+				$snapshot = $storage->prepare( $storage->raw_snapshot( $ctx['language'] ), $ctx );
+				if ( is_wp_error( $snapshot ) ) {
+					return $snapshot;
+				}
+				$next   = $snapshot['values'];
+				$prefix = 'sheyda/panel/' . $this->panel->get_name() . '/reset/';
 				do_action( $prefix . 'before', $this->panel, $target, $ctx );
 				foreach ( $pages as $id => $page ) {
 						$defs      = $page->get_component_definitions();

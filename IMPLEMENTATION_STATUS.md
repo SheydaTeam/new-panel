@@ -1,8 +1,22 @@
 # Sheyda Panel implementation status
 
-**2026-11-29 · Phase 3 Panel Engine complete.** The Core and Component gates passed again before handoff. Phase 4 is pending.
+**2026-11-29 · Phase 4 Additional Features implemented.** The Phase 1–3 regression suites and the Phase 4 acceptance checks passed on WordPress 7.1.5 under PHP 7.4.3 and 8.3.6. Phase 5 is pending.
 
 ## Current handoff
+
+| State | Requirement and implementation | Observed result |
+|---|---|---|
+| Completed | TDD §§8–9, 24.3.5, TRD §2.7, App-Flow §11. `Panel/{Update,Migration}/`, `Panel/Panel.php` and `Panel/Storage/OptionStorage.php` implement version metadata, exact transition selection, in-memory steps and a single commit. | Missing files, missing upgrades, invalid returns, a refused final write, retry, equal version and an explicit reverse transition were exercised. Reads of fallback data and transfer previews performed no initialization. |
+| Completed | TRD §2.8, TDD §§10.7, 12. `OptionStorage`, Component definitions, the Panel template and Component styles resolve the content language, preserve stable field identity and use native direction. | Native WordPress and installed Polylang 3.7.3 passed. WPML filters were exercised with controlled language metadata. Two real Multisite sites used the same Panel/Option names and distinct settings, locales, CSS, caches and confirmation receipts. |
+| Completed | TRD §2.9, TDD §14, Plan §5 step 7. `Panel/Assets/{CSSCompiler,CSSRules,AssetStorage}.php` and `Components/BuiltinComponent.php` generate and publish CSS through the existing Automatic settings writer. | Golden minified output, scalar and structured values, defaults, false/zero, override precedence, media rules, failed callbacks, refused index updates, cleanup and no initial file passed. An unrelated schema migration leaves a fresh CSS directory untouched. |
+| Completed | TRD §2.11, App-Flow §10, TDD §§12.4, 16, 24.5.2. `Panel/ImportExport/`, `Panel/Ajax/PanelActions.php`, `Templates/panel.php` and `assets/js/backend/transfer.js` implement scoped JSON, defaults, backup, compatible subset preview, URL conversion and confirmed application. | Native HTTP and Chrome exercised authorization, downloads, multipart preview, confirmation invalidation and persisted values after reload. Fixtures checked multi-selection, nested defaults with saved row identities, sensitive exclusions, rollback and independent Client extensions. |
+| Verified | Plan §§4–6 P1–4. `tests/core/run.py`, `tests/features/`, Component and Panel suites. | Each PHP runtime passed 102 Core, 304 Component, 53 Panel, 69 Phase 4, 3 installed Polylang and 12 two-site assertions, plus 24 standalone Component types. PHP 8.3 also passed 32 Component browser, 19 Panel browser, 8 transfer browser and 15 native AJAX checks. |
+| External evidence | D07 leaves the external Update file convention with its owner. A licensed WPML installation, the intermediate PHP versions, other WordPress releases and hosted CI were unavailable or unexecuted in this run. | The transition interface and a real selected file are tested. A deployment with WPML should repeat content-language/locale, AJAX and fallback checks with its licensed distribution. |
+| Next | No open defect from the executed Phase 4 gate. Release compatibility and full accessibility review remain tracked separately. Plan §3.1 P5 begins with the Form Engine. | Phase 5 implementation remains pending. |
+
+See the [public API and Client examples](docs/additional-features.md), [verification commands and limits](TEST_MATRIX.md), [requirements ledger](REQUIREMENTS_TRACEABILITY.md) and [decisions D07, D13, D25–D27](DECISIONS.md).
+
+## Phase 3 handoff at the start of Phase 4
 
 | State | Source requirements and affected files | Verification |
 |---|---|---|

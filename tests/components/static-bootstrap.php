@@ -16,3 +16,7 @@ if ( ! defined( 'WPINC' ) ) {
 if ( ! defined( 'DB_NAME' ) ) {
 	define( 'DB_NAME', 'static_analysis' );
 }
+
+if ( ! defined( 'DAY_IN_SECONDS' ) ) {
+	define( 'DAY_IN_SECONDS', 86400 );
+}

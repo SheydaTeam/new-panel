@@ -13,6 +13,10 @@ use Sheyda\Panel\Panel\Renderer\PanelRenderer;
 use Sheyda\Panel\Panel\Submission\PanelSubmissionProcessor;
 use Sheyda\Panel\Panel\Storage\OptionStorage;
 use Sheyda\Panel\Utils\Identity;
+use Sheyda\Panel\Panel\Update\Update;
+use Sheyda\Panel\Panel\Migration\MigrationManager;
+use Sheyda\Panel\Panel\Assets\CSSCompiler;
+use Sheyda\Panel\Panel\ImportExport\Transfer;
 
 /** A Client's named Panel configuration and its independent Component scope. */
 final class Panel {
@@ -30,6 +34,10 @@ final class Panel {
 	private $view;
 	private $processor;
 	private $storage;
+	private $update;
+	private $migrations;
+	private $css;
+	private $transfer;
 
 	/**
 	 * Construct a Panel without registering hooks or reading settings.
@@ -38,8 +46,8 @@ final class Panel {
 	 * @throws RegistrationException For incompatible configuration. The manager diagnoses invalid names at registration.
 	 */
 	public function __construct( array $args ) {
-		if ( array_key_exists( 'mode', $args ) || array_key_exists( 'page_query_arg', $args ) ) {
-			throw new RegistrationException( 'Page types and navigation cannot be configured through a Panel mode or page_query_arg.' );
+		if ( array_key_exists( 'mode', $args ) || array_key_exists( 'page_query_arg', $args ) || array_key_exists( 'direction', $args ) ) {
+			throw new RegistrationException( 'Page types, navigation and direction cannot be configured through mode, page_query_arg or direction.' );
 		}
 		$name       = isset( $args['name'] ) && is_string( $args['name'] ) ? $args['name'] : '';
 		$this->args = $args + array(
@@ -69,7 +77,7 @@ final class Panel {
 				throw new RegistrationException( 'Expected a string for Panel argument: ' . $key );
 			}
 		}
-		if ( ! is_bool( $this->args['admin_bar'] ) || ! is_int( $this->args['schema_version'] ) ||
+		if ( ! is_bool( $this->args['admin_bar'] ) || ! is_int( $this->args['schema_version'] ) || $this->args['schema_version'] < 0 || ! is_string( $this->args['version'] ) ||
 			( ! is_bool( $this->args['sidebar'] ) && ! is_array( $this->args['sidebar'] ) ) ||
 			( isset( $args['menu_position'] ) && ! is_numeric( $args['menu_position'] ) ) ||
 			( isset( $args['i18n'] ) && ! is_array( $args['i18n'] ) ) ) {
@@ -79,6 +87,10 @@ final class Panel {
 		$this->engine     = new ComponentEngine( $this->components, Application::instance()->assets(), $this );
 		$this->view       = new PanelRenderer( $this );
 		$this->storage    = new OptionStorage( $this );
+		$this->update     = new Update( $this );
+		$this->migrations = new MigrationManager( $this, $this->update );
+		$this->css        = new CSSCompiler( $this );
+		$this->transfer   = new Transfer( $this );
 		$this->processor  = new PanelSubmissionProcessor( $this, $this->storage );
 	}
 
@@ -190,6 +202,26 @@ final class Panel {
 	}
 	public function submission_processor(): PanelSubmissionProcessor {
 		return $this->processor;
+	}
+	public function add_migration( int $target, callable $callback ): void {
+		$this->update->add( $target, $callback );
+	}
+	public function migrations(): MigrationManager {
+		return $this->migrations;
+	}
+	public function css(): CSSCompiler {
+		return $this->css;
+	}
+	public function transfer(): Transfer {
+		return $this->transfer;
+	}
+	public function automatic_pages(): array {
+		return array_filter(
+			$this->pages,
+			static function ( $page ) {
+				return 'automatic' === $page->get_type();
+			}
+		);
 	}
 	public function storage(): OptionStorage {
 		return $this->storage;

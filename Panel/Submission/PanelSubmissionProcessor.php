@@ -84,8 +84,11 @@ final class PanelSubmissionProcessor {
 			try {
 				$ok = $this->storage->locked(
 					function () use ( $automatic, &$results, &$initialized, $context, $slashed, $submitted_pages, $prefix ) {
-						$snapshot    = $this->storage->snapshot( $context['language'] );
-						$initialized = $snapshot['exists'];
+						$snapshot = $this->storage->prepare( $this->storage->raw_snapshot( $context['language'] ), $context );
+						if ( is_wp_error( $snapshot ) ) {
+							return $snapshot;
+						}
+						$initialized = $snapshot['exists'] && ! isset( $snapshot['original'] );
 						$next        = $snapshot['values'];
 						$accepted    = array();
 						foreach ( $automatic as $id => $page ) {

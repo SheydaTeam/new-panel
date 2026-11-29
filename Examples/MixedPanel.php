@@ -11,11 +11,13 @@ final class MixedPanel {
 	public static function register(): void {
 		$panel = new Panel(
 			array(
-				'name'         => 'theme_brand',
-				'page_title'   => __( 'Brand settings', 'sheyda' ),
-				'menu_title'   => __( 'Brand', 'sheyda' ),
-				'options_name' => 'theme_brand_settings',
-				'default_page' => 'appearance',
+				'name'           => 'theme_brand',
+				'page_title'     => __( 'Brand settings', 'sheyda' ),
+				'menu_title'     => __( 'Brand', 'sheyda' ),
+				'options_name'   => 'theme_brand_settings',
+				'version'        => '1.1.0',
+				'schema_version' => 2,
+				'default_page'   => 'appearance',
 			)
 		);
 		if ( is_wp_error( Application::instance()->panel_manager()->register( $panel ) ) ) {
@@ -42,6 +44,27 @@ final class MixedPanel {
 				'default' => '',
 			)
 		);
+
+		$appearance->add_component(
+			'color',
+			array(
+				'id'       => 'accent',
+				'label'    => __( 'Brand color', 'sheyda' ),
+				'selector' => '.brand',
+				'css'      => array( 'color' => array( 'format' => 'color' ) ),
+			)
+		);
+		$panel->add_migration(
+			2,
+			static function ( array $settings, array $context ): array {
+				if ( array_key_exists( 'old_name', $settings['appearance'] ?? array() ) ) {
+					$settings['appearance']['brand_name'] = $settings['appearance']['brand_name'] ?? $settings['appearance']['old_name'];
+					unset( $settings['appearance']['old_name'] );
+				}
+				return $settings;
+			}
+		);
+		add_action( 'wp_enqueue_scripts', array( $panel->css(), 'enqueue' ) );
 
 		$tools  = $panel->add_section(
 			array(

@@ -148,6 +148,9 @@ The [mixed Panel integration and browser checks](tests/panel) run through `tests
 - Verify Automatic Reset follows defaults and Custom Reset remains Client-owned.
 
 ### Phase 4
+
+The [WordPress feature fixtures](tests/features), [HTTP and browser tests](tests/panel) and [verification matrix](TEST_MATRIX.md) cover this gate.
+
 - Test language fallback/independence and Multisite isolation.
 - Test migration success, missing migration, failure, and newer-schema behavior.
 - Test Import Preview, metadata, partial compatibility skips, backup metadata, URL conversion preview, and rollback.

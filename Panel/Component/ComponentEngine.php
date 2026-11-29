@@ -132,16 +132,29 @@ final class ComponentEngine {
 	}
 
 	public function define( string $type, array $args, string $locale = '' ): Definition {
-		$normalized = $this->normalize( $type, $args, '' !== $locale ? $locale : get_locale() );
+		// Freeze base presentation. Each render applies the selected content locale once.
+		$normalized = $this->normalize( $type, $args, '' );
 		unset( $normalized['_choices'], $normalized['_child_value_type'] );
-		return new Definition( $type, $normalized );
+		$locale    = '' !== $locale ? $locale : get_locale();
+		$localized = $normalized;
+		if ( isset( $normalized['i18n'][ $locale ] ) ) {
+			$localized = $this->normalize( $type, $args, $locale );
+			unset( $localized['_choices'], $localized['_child_value_type'] );
+		}
+		// Recompute derived presentation and privacy defaults if a registration is modified.
+		foreach ( array( 'label', 'exportable', 'searchable' ) as $key ) {
+			if ( ! array_key_exists( $key, $args ) ) {
+				unset( $normalized[ $key ] );
+			}
+		}
+		return new Definition( $type, $localized, $normalized );
 	}
 
 	public function render( $type, array $args = array(), array $context = array() ): string {
 		$ctx = $this->context( $context );
 		try {
 			if ( $type instanceof Definition ) {
-				$registered = $type->get_args();
+				$registered = $type->base_args();
 				foreach ( array( 'id', 'name' ) as $key ) {
 					if ( array_key_exists( $key, $args ) && ( $registered[ $key ] ?? null ) !== $args[ $key ] ) {
 						throw new RegistrationException( 'A render override must preserve registered Component identity.' );
@@ -352,8 +365,8 @@ final class ComponentEngine {
 			}
 		}
 		$wrap     = 'shp_component-wrap sheyda-panel-component ' . implode( ' ', (array) ( $a['wrap_classes'] ?? array() ) );
-		$tooltip  = empty( $a['tooltip'] ) ? '' : '<span tabindex="0" class="' . esc_attr( $a['tooltip_icon'] ?? '' ) . '" title="' . esc_attr( $a['tooltip'] ) . '" aria-label="' . esc_attr( $a['tooltip'] ) . '">ⓘ</span>';
 		$position = $a['tooltip_position'] ?? 'after_title';
+		$tooltip  = empty( $a['tooltip'] ) ? '' : '<span tabindex="0" class="sheyda-panel-tooltip-' . ( 'before_title' === $position ? 'start' : 'end' ) . ' ' . esc_attr( $a['tooltip_icon'] ?? '' ) . '" title="' . esc_attr( $a['tooltip'] ) . '" aria-label="' . esc_attr( $a['tooltip'] ) . '">ⓘ</span>';
 		$html     = '<div' . Html::attrs(
 			array(
 				'class'                 => $wrap,

@@ -235,7 +235,7 @@ Built-in Import/Export handles Automatic Page data only. Client extensions may h
 5. Optional URL conversion is previewed and requires explicit user enablement/confirmation.
 6. Framework displays a preview of applied, changed, skipped, and warning entries.
 7. Framework offers a backup that includes full JSON metadata and current Automatic settings.
-8. After confirmation, the complete validated Automatic settings array is written. Fatal failure leaves the existing Option unchanged.
+8. After confirmation, the complete validated Automatic settings array is written. A first confirmed import into an uninitialized locale preserves the effective default-language values outside the selection. Fatal failure leaves the existing Option unchanged.
 9. Relevant CSS and caches are refreshed.
 10. A Client import extension may separately handle Custom Page payloads; the Framework does not infer Custom Page storage from rendering or save callbacks.
 

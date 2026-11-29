@@ -13,3 +13,5 @@ Use the [TRD](../TRD.md) for product scope and quality, [App-Flow](../App-Flow.m
 - For Component work, use the [Component Engine API](../docs/component-engine.md). Run `node tests/components/parity.js` and the WordPress acceptance runner. Add `--browser google-chrome` to exercise the local libraries and real WordPress editors with a disposable Chrome profile.
 
 See the [Panel Engine API](../docs/panel-engine.md) and [mixed theme example](../Examples/MixedPanel.php) for the shared Save and Reset contracts, template overrides and Search providers.
+
+For migrations, multilingual settings, CSS and transfers, use the [additional features API](../docs/additional-features.md). Keep write-free previews and the site-local Automatic Option writer. The WordPress runner includes the two-site suite and accepts a local Polylang release via `--polylang`.

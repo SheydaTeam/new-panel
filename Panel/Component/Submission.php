@@ -223,24 +223,9 @@ final class Submission {
 					if ( '' === $input && 'array' === $value_type && in_array( $type, array( 'multi_text', 'select', 'checkbox', 'button_set', 'file_selector' ), true ) ) {
 						$input = array();
 					}
-					try {
-						$value = isset( $a['sanitize_callback'] ) ? call_user_func( $a['sanitize_callback'], $input, $a, $instance ) : $c->sanitize( $input, $a, $instance );
-						$valid = is_wp_error( $value ) ? $value : $c->validate( $value, $a, $instance );
-						if ( true === $valid && ! Schema::accepts( $value, $c->get_value_type( $a ) ) ) {
-							$valid = false;
-						}
-						if ( true === $valid ) {
-							$valid = self::rules( $value, $a['validation'] ?? array() );
-						}
-						if ( true === $valid && isset( $a['validation_callback'] ) ) {
-							$valid = call_user_func( $a['validation_callback'], $value, $a, $instance );
-						}
-					} catch ( \Throwable $ex ) {
-						$valid = false;
-					}
-					if ( true !== $valid ) {
-						$error = $this->error( is_wp_error( $valid ) ? $valid->get_error_code() : 'validation_failed', $instance, is_wp_error( $valid ) ? $valid->get_error_message() : '' );
-						$errors->merge_from( $error );
+					$value = $this->accepted_value( $c, $input, $a, $instance );
+					if ( is_wp_error( $value ) ) {
+						$errors->merge_from( $value );
 						continue;
 					}
 					if ( in_array( $type, array( 'repeater', 'tab' ), true ) && isset( $a['sanitize_callback'] ) ) {
@@ -268,6 +253,23 @@ final class Submission {
 		} catch ( RegistrationException $error ) {
 			return $this->error( 'invalid_definition', $ctx, $error->getMessage() );
 		}
+	}
+
+	/** Validate one registered value identically for form and JSON input. */
+	public function accepted_value( $c, $input, array $a, array $instance ) {
+		try {
+			$value = isset( $a['sanitize_callback'] ) ? call_user_func( $a['sanitize_callback'], $input, $a, $instance ) : $c->sanitize( $input, $a, $instance );
+			$valid = is_wp_error( $value ) ? $value : $c->validate( $value, $a, $instance );
+			if ( true === $valid ) {
+				$valid = Schema::accepts( $value, $c->get_value_type( $a ) ) && self::rules( $value, $a['validation'] ?? array() );
+			}
+			if ( true === $valid && isset( $a['validation_callback'] ) ) {
+				$valid = call_user_func( $a['validation_callback'], $value, $a, $instance );
+			}
+		} catch ( \Throwable $ex ) {
+			$valid = false;
+		}
+		return true === $valid ? $value : $this->error( is_wp_error( $valid ) ? $valid->get_error_code() : 'validation_failed', $instance, is_wp_error( $valid ) ? $valid->get_error_message() : '' );
 	}
 
 	private static function rules( $value, array $rules ): bool {

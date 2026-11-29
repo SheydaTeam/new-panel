@@ -71,6 +71,10 @@ final class Schema {
 		return false;
 	}
 
+	public static function sensitive( array $args ): bool {
+		return 'password' === ( $args['input_type'] ?? '' ) || in_array( 'password', array_column( is_array( $args['items'] ?? null ) ? $args['items'] : array(), 'type' ), true ) || preg_match( '/password|secret|token|credential|(?:api|private)[_-]?key/i', ( $args['id'] ?? '' ) . ' ' . ( $args['name'] ?? '' ) );
+	}
+
 	public static function normalize( ComponentInterface $component, array $args, string $locale ): array {
 		$schema = $component->get_schema() + self::COMMON;
 		if ( ! Identity::is_valid( $args['id'] ?? null ) || in_array( $args['id'], array( '_page_parts', '__page_present', '__sheyda_panel_meta', '__sheyda_panel_order' ), true ) ) {
@@ -79,8 +83,9 @@ final class Schema {
 		if ( isset( $args['name'] ) && ( ! is_string( $args['name'] ) || ! preg_match( '/\A[A-Za-z0-9_-]+(?:\[[A-Za-z0-9_-]+\])*\z/', $args['name'] ) || preg_match( '/\A(?:sheyda_panel_submission|_page_parts|__page_present|__sheyda_panel_order)(?:\[|$)/', $args['name'] ) ) ) {
 			throw new RegistrationException( 'Expected a relative field name.' );
 		}
-		$args += $component->get_defaults() + array(
-			'exportable' => true,
+		$args += $component->get_defaults();
+		$args += array(
+			'exportable' => ! self::sensitive( $args ),
 			'importable' => true,
 			'searchable' => true,
 		);
@@ -130,12 +135,8 @@ final class Schema {
 		}
 		$args          = self::translate( $args, $args['i18n'][ $locale ] ?? array() );
 		$args['label'] = $args['label'] ?? ( $args['title'] ?? '' );
-		if ( ! empty( $args['i18n'][ $locale ]['title'] ) && ! array_key_exists( 'label', $args['i18n'][ $locale ] ) ) {
-			$args['label'] = $args['title'];
-		}
-		if ( 'password' === ( $args['input_type'] ?? '' ) ) {
+		if ( self::sensitive( $args ) ) {
 			$args['searchable'] = false;
-			$args['exportable'] = false;
 		}
 		return $args;
 	}
