@@ -1,0 +1,1289 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sheyda Panel · Developer reference</title><link rel="stylesheet" href="reference.css"><script defer src="builders.js"></script></head>
+<body><header><a href="#builder">Sheyda Panel</a><nav aria-label="Reference navigation"><a href="#builder">Builder</a><a href="#topics">API reference</a><a href="#signatures">Methods</a><a href="#examples">Examples</a></nav></header>
+<main><h1>Developer reference</h1><section id="builder"><h2>Registration builder</h2>
+<div class="columns"><div>
+<label for="entity">Build a</label><select id="entity"><option>Panel</option><option>Section</option><option>Page</option><option>Page Part</option><option>Component</option></select>
+<label for="identity">Registration ID or Panel name</label><input id="identity" value="brand" spellcheck="false" required>
+<label for="title">Display title or label</label><input id="title" value="Brand" required>
+<div id="panel-fields"><label for="option">Automatic settings Option</label><input id="option" value="brand_settings"></div>
+<div id="page-fields" hidden><label for="mode">Page type</label><select id="mode"><option>automatic</option><option>custom</option></select></div>
+<div id="part-fields" hidden><label for="icon">Icon class</label><input id="icon" value="dashicons dashicons-admin-settings"><label for="subtitle">Subtitle</label><input id="subtitle" value="Configure this group"><label><input type="checkbox" id="enabled" checked> Enable this Part by default</label></div>
+<div id="component-fields" hidden><label for="type">Registered type</label><select id="type"></select><label for="attributes">Additional attributes (JSON object)</label><textarea id="attributes" rows="4" spellcheck="false">{}</textarea></div>
+</div><div><h3>PHP registration</h3><p id="placement"></p><pre><code id="snippet" tabindex="0"></code></pre><p role="status" id="message"></p></div></div>
+<div id="catalog" hidden><h3 id="catalog-title">Component attributes</h3><p id="value-type"></p><p>Defaults below come from the registered class. A dash means the class supplies no argument default. The shared engine resolves identity, labels, privacy flags and value fallbacks during normalization.</p><table><thead><tr><th>Attribute</th><th>Accepted type or choices</th><th>Declared argument default</th></tr></thead><tbody id="properties"></tbody></table></div></section>
+<section id="topics"><h2>API reference</h2><nav aria-label="Reference topics"><ol><li><a href="#initialize-and-register">Framework initialization and registration</a></li><li><a href="#panel-settings">Panel settings</a></li><li><a href="#registration-and-lookup">Page settings and ownership</a></li><li><a href="#render-a-mixed-panel">Automatic and Custom Pages</a></li><li><a href="#registration-and-lookup">Sections, Pages and Page Parts</a></li><li><a href="#template-overrides">Sidebar and templates</a></li><li><a href="#builder">Component types and attributes</a></li><li><a href="#component-interface">Component Interface and extensions</a></li><li><a href="#processing-and-conditions">Values, defaults, sanitization and validation</a></li><li><a href="#conditions-and-paths">Conditions, groups and row paths</a></li><li><a href="#browser-and-asset-lifecycle">Assets and lazy initialization</a></li><li><a href="#css-output">CSS Compiler</a></li><li><a href="#wordpress-dispatch">Hooks, arguments and timing</a></li><li><a href="#export-backup-preview-and-apply">JSON transfer and URL conversion</a></li><li><a href="#settings-versions-and-update-providers">Schema versions and Migration</a></li><li><a href="#language-and-site-isolation">Languages, direction and Multisite</a></li><li><a href="#standalone-field">Standalone Components and Form consumers</a></li></ol></nav></section>
+<article id="core-api"><p>All class names below are relative to <code>Sheyda\Panel</code>. Call these APIs inside WordPress. Arrays are passed by value. Client registration and Component type declarations are trusted PHP configuration. Only the notice presenter checks an administrator capability. Phase 1 accesses no Panel settings.</p>
+<h2 id="initialize-and-register">Initialize and register</h2>
+<p>WordPress loads the plugin entry, or a Client includes the framework's <code>Init.php</code>. A plugin Client can register at <code>plugins_loaded</code> and an active theme can register at <code>after_setup_theme</code>. The first copy with a readable Composer loader initializes Core. An incomplete copy queues a dependency notice for users with <code>activate_plugins</code>. A subsequent complete copy clears that notice.</p>
+<pre><code class="language-php">use Sheyda\Panel\Core\Application;
+use Sheyda\Panel\Panel\Panel;
+
+add_action( 'after_setup_theme', static function () {
+    $app   = Application::instance();
+    $panel = new Panel( array( 'name' =&gt; 'acme_theme', 'page_title' =&gt; 'Acme Settings' ) );
+    $owner = $app-&gt;panel_manager()-&gt;register( $panel );
+    if ( is_wp_error( $owner ) ) {
+        return;
+    }
+    // The manager now returns this exact instance for 'acme_theme'.
+} );
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Signature</th>
+<th>Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Core\Application::instance(): self</code></td>
+<td>Constructs the catalog and manager on first access and returns the same Application throughout this request.</td>
+</tr>
+<tr>
+<td><code>Application-&gt;init(): void</code>, <code>Init::init(): void</code></td>
+<td>Attach the administrator notice callback and schedule translations on WP <code>init</code> at priority 1, or load them immediately if that stage has begun. Repeated calls preserve the same objects and hooks.</td>
+</tr>
+<tr>
+<td><code>Application-&gt;panel_manager(): PanelManager</code>, <code>Application-&gt;components(): Registry</code></td>
+<td>Return the request's manager and sealed framework catalog respectively. Both are available during Client registration.</td>
+</tr>
+<tr>
+<td><code>new Panel\Panel( array $args )</code></td>
+<td>Creates configuration and an independent Component scope. Use the settings in TDD §5.2. Titles default to the name, slug to its WordPress key, parent to the empty string and capability to <code>manage_options</code>. Explicit invalid titles, slug or capability, a Panel-wide <code>mode</code>, or <code>page_query_arg</code> throw <code>RegistrationException</code>. The manager validates identity on registration.</td>
+</tr>
+<tr>
+<td><code>Panel-&gt;get_name(): string</code>, <code>Panel-&gt;get_args(): array</code>, <code>Panel-&gt;components(): Registry</code></td>
+<td>Read the case-sensitive identity, configuration with defaults, or mutable local catalog. Direct access to an invalid name throws <code>RegistrationException</code>.</td>
+</tr>
+<tr>
+<td><code>PanelManager-&gt;register( $panel )</code></td>
+<td>Accept a Panel and return that same object once per unique name. Other inputs return <code>WP_Error</code> with <code>sheyda_panel_invalid_panel</code>. Invalid names return <code>sheyda_panel_invalid_name</code>. Duplicate names return <code>sheyda_panel_duplicate_name</code> with error data keyed by <code>name</code>, <code>accepted</code> and <code>rejected</code>. The original owner remains registered. Invalid names and duplicates queue an admin notice. Only successful registration fires the public registration action, after lookup is possible.</td>
+</tr>
+<tr>
+<td><code>PanelManager-&gt;get( $panel_name ): ?Panel</code></td>
+<td>Look up the original Panel by exact name. Unknown names and malformed inputs return <code>null</code>. Lookup never creates a Panel.</td>
+</tr>
+<tr>
+<td><code>PanelManager-&gt;display_notices(): void</code></td>
+<td>WordPress invokes this on <code>admin_notices</code>. It emits escaped diagnostics for users with <code>manage_options</code> and records conflict fingerprints in site-specific user metadata. On an administrator's next visit, resolved fingerprints are removed and new conflicts appear.</td>
+</tr>
+<tr>
+<td><code>Utils\Identity::is_valid( $value ): bool</code></td>
+<td>Accept only nonempty strings of ASCII letters, digits, underscores or hyphens. Case is preserved. A value of any other type returns false.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="component-registries">Component registries</h2>
+<p><code>Core\Registry::base( array $types ): self</code> validates a map of identifiers to concrete Component class names, then seals it. Application constructs the base catalog once. <code>Registry-&gt;for_panel(): self</code> returns a new mutable scope containing the effective classes at the moment of the call. Lookups return class names without component construction. The sealed catalog contains the 24 built-in types and their documented aliases. See the <a href="#component-engine">Component Engine API</a> for types, rendering, extension and submission.</p>
+<table>
+<thead>
+<tr>
+<th>Signature</th>
+<th>Result in the selected scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>has( $type ): bool</code>, <code>resolve( $type ): ?string</code></td>
+<td>A registered type resolves to its class. Invalid and missing tokens return false or null respectively.</td>
+</tr>
+<tr>
+<td><code>register( $type, $class ): void</code></td>
+<td>Adds a new name. An inherited or locally registered name is already occupied.</td>
+</tr>
+<tr>
+<td><code>extend( $type, $class ): void</code></td>
+<td>Replaces the effective class for an existing name with a concrete subclass of that class.</td>
+</tr>
+<tr>
+<td><code>override( $type, $class ): void</code></td>
+<td>Replaces the effective class for an existing name with any concrete implementation of the interface.</td>
+</tr>
+<tr>
+<td><code>unregister( $type ): void</code></td>
+<td>Removes the effective mapping from this scope, including an inherited type. The name can subsequently be registered again.</td>
+</tr>
+</tbody>
+</table>
+<p>Mutation methods require a valid string token and, where applicable, an autoloadable, instantiable <code>Components\ComponentInterface</code> class name. An invalid input, duplicate registration, missing target, or attempt to mutate the base throws <code>Core\Exceptions\RegistrationException</code> and preserves the catalog. Other Panels retain their own mappings.</p>
+<pre><code class="language-php">class AcmeDivider extends \Sheyda\Panel\Components\Divider\DividerComponent {}
+
+$panel-&gt;components()-&gt;extend( 'divider', AcmeDivider::class );
+$class = $panel-&gt;components()-&gt;resolve( 'divider' ); // AcmeDivider::class.
+</code></pre>
+<p>The eleven Component method signatures and their data contracts are in TDD §10.2. <code>AbstractComponent</code> leaves type and rendering to the subclass. Its defaults and schema are empty arrays. Its value type is <code>none</code>, its sanitizer returns null for that type, and its validator accepts null. Asset, data-attribute and CSS declarations default to empty arrays. A value-bearing subclass must supply its own sanitizer and validator to accept values. The inherited methods return a <code>WP_Error</code> for a missing sanitizer or unsupported value.</p>
+<h2 id="render-prepared-output">Render prepared output</h2>
+<p>Construct <code>Panel\Renderer\Renderer( string $root )</code> with a trusted template directory. An unavailable directory throws <code>Core\Exceptions\RenderingException</code>. Call <code>render( string $template, array $data = array() ): string</code> with a relative PHP filename. Each path segment accepts letters, digits, hyphens and underscores. The resolved file must be readable and remain under the configured root. The template receives the prepared array as <code>$data</code> and must escape dynamic values where it outputs them. A Client can construct a Renderer with its own trusted template directory.</p>
+<pre><code class="language-php">$renderer = new \Sheyda\Panel\Panel\Renderer\Renderer( dirname( SHEYDA_PANEL_FILE ) . '/Templates' );
+$html     = $renderer-&gt;render( 'Core/admin-notice.php', array( 'message' =&gt; 'Rename &lt;Acme&gt;.' ) );
+</code></pre>
+<p>The result contains <code>&amp;lt;Acme&amp;gt;</code>. The Renderer returns the captured HTML to the caller. Invalid filenames, missing files and unbalanced buffers raise <code>RenderingException</code>. Exceptions thrown inside a template propagate after buffer cleanup. Trusted templates must preserve their caller's output buffers. Renderers perform no authorization or settings I/O.</p>
+<h2 id="wordpress-dispatch">WordPress dispatch</h2>
+<p><code>Core\Hooks</code> uses native WordPress priorities and callback ordering. The public registration hook runs when a Panel is accepted. The Panel renderer, Component Engine and submission processor call the four scoped dispatchers at their respective lifecycle stages. Register callbacks before their dispatch, passing the accepted argument count explicitly.</p>
+<table>
+<thead>
+<tr>
+<th>Dispatcher and return type</th>
+<th>WordPress hook, kind and callback arguments</th>
+<th>Execution boundary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>registered( Panel $panel, PanelManager $manager ): void</code></td>
+<td><code>sheyda/panel/register</code> action, <code>($panel, $manager)</code></td>
+<td>Manager has stored the accepted registration and its source.</td>
+</tr>
+<tr>
+<td><code>before_render( Panel $panel, array $render_context ): void</code></td>
+<td><code>sheyda/panel/{name}/before_render</code> action, <code>($panel, $render_context)</code></td>
+<td>Before rendering the complete Panel document.</td>
+</tr>
+<tr>
+<td><code>page_before_render( object $page, Panel $panel, array $render_context ): void</code></td>
+<td><code>sheyda/panel/{name}/page/before_render</code> action, <code>($page, $panel, $render_context)</code></td>
+<td>Immediately before rendering the registered Page.</td>
+</tr>
+<tr>
+<td><code>component_after_render( string $html, array $component_args, Panel $panel, array $render_context ): string</code></td>
+<td><code>sheyda/panel/{name}/component/after_render</code> filter, <code>($html, $component_args, $panel, $render_context)</code></td>
+<td>After Component HTML exists and before it enters Page output. Returns the final filtered string. A non-string result throws <code>RenderingException</code>. Callbacks own the escaping of markup they add.</td>
+</tr>
+<tr>
+<td><code>save_after( Panel $panel, array $page_results, array $save_context ): void</code></td>
+<td><code>sheyda/panel/{name}/save/after</code> action, <code>($panel, $page_results, $save_context)</code></td>
+<td>After all processed Pages have a status entry keyed by Page ID.</td>
+</tr>
+</tbody>
+</table>
+<p>An action ignores callback returns. A filter passes each callback's result to the next. For example, <code>add_filter( 'sheyda/panel/acme_theme/component/after_render', 'acme_wrap_control', 10, 4 )</code> invokes the Client's four-argument function with the current HTML. Dispatch itself neither saves values nor registers assets.</p>
+<p>The <a href="#panel-engine">Panel Engine API</a> documents the menu, runtime hierarchy and authenticated Save and Reset that consume these Core contracts.</p></article>
+<article id="panel-engine"><p>For a source checkout, install PHP dependencies from <code>Libs/composer.lock</code>, then install and build the locked browser libraries before opening the admin screen. <a href="../assets/libs/COMPONENT-LIBRARIES.md">Library build instructions</a></p>
+<p>A theme registers at <code>after_setup_theme</code>. A plugin can register at <code>plugins_loaded</code>. Register the same definitions on normal and AJAX requests so the server can resolve every Page from the same Panel. The runnable theme example registers two Sections, renders a Custom Page Part next to an arbitrary input, and saves the Client data in a separate Option. <a href="../Examples/MixedPanel.php">MixedPanel.php</a></p>
+<h2 id="registration-and-lookup">Registration and lookup</h2>
+<table>
+<thead>
+<tr>
+<th>Call</th>
+<th>Result and behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>new Panel( array $args )</code></td>
+<td>Creates a request-local Panel with its own Component registry. Supply a stable <code>name</code>; <code>options_name</code> is required when registering an Automatic Page. Invalid settings raise <code>RegistrationException</code>. The manager's <code>register( $panel )</code> returns the Panel or a diagnostic <code>WP_Error</code> for a conflicting name or menu slug.</td>
+</tr>
+<tr>
+<td><code>$panel-&gt;add_section( array $args )</code></td>
+<td>Registers a Section with a Panel-unique <code>id</code> and visible <code>label</code>. Optional settings include icon, CSS classes and a navigation Condition.</td>
+</tr>
+<tr>
+<td><code>$section-&gt;add_page( array $args )</code></td>
+<td>Registers a Page under this Section. Supply a Panel-unique <code>id</code>, <code>title</code> and <code>type</code> of <code>automatic</code> or <code>custom</code>. Optional <code>label</code> defaults to the title. A Custom Page requires a callable <code>render_callback</code>. Its <code>save_callback</code> is optional.</td>
+</tr>
+<tr>
+<td><code>$page-&gt;add_part( array $args )</code></td>
+<td>Registers a Page Part with a Page-unique <code>id</code>, <code>icon</code>, <code>title</code>, <code>subtitle</code> and <code>toggle</code>. Supply <code>true</code> or Toggle settings containing a label/icon. The subtitle may be empty. <code>default_enabled</code> defaults to true.</td>
+</tr>
+<tr>
+<td><code>$page-&gt;add_component( string $type, array $args )</code> and <code>$part-&gt;add_component( string $type, array $args )</code></td>
+<td>Return a Component definition on success. IDs share a Page scope, including structural children. Duplicate or invalid definitions produce diagnostics. A Part groups Components without adding a storage path segment.</td>
+</tr>
+<tr>
+<td><code>$panel-&gt;get_section( $id )</code>, <code>$panel-&gt;get_page( $id )</code>, <code>$section-&gt;get_page( $id )</code>, <code>$page-&gt;get_part( $id )</code>, <code>$page-&gt;get_component_definition( $id )</code></td>
+<td>Return the registered object in its owning scope or null. Nested Components are addressable by ID.</td>
+</tr>
+<tr>
+<td><code>get_sections()</code>, <code>get_pages()</code>, <code>get_parts()</code></td>
+<td>Return ordered maps on the owning Panel, Section or Page. <code>$page-&gt;get_component_definitions()</code> returns definition records with nested fields and Part membership. <code>get_args()</code> returns a copy of a registration's configuration.</td>
+</tr>
+</tbody>
+</table>
+<p>A failed Section, Page, Part or Component registration returns <code>WP_Error</code>. Correct the definition before chaining another call. A missing or ambiguous identity is reported in the document. Each Page has its own Component ID space. A Page with malformed Client output displays a diagnostic and its disabled presence marker prevents a browser save of a layout that could not render.</p>
+<h2 id="render-a-mixed-panel">Render a mixed Panel</h2>
+<p><code>$panel-&gt;render(): void</code> checks the configured WordPress capability and emits the complete document. The menu defaults to <code>manage_options</code>. Configure <code>menu_parent</code> for a submenu and <code>admin_bar</code> for an optional admin-bar link. All Page containers and controls live in the same form. Navigation Conditions switch the visible Page. A hidden active Page yields to the configured visible default, then to the first visible Page, then to the empty state.</p>
+<p>A Custom <code>render_callback( $panel, $page, $context ): string</code> loads Client-owned values. It returns its complete inner HTML, with escaped text and attributes. A PHP template can use output buffering. Submit controls, the named Panel nonce and the outer form belong to the Panel template. The shared renderer collects assets for Components actually rendered on this screen.</p>
+<ul>
+<li><code>$panel-&gt;render_component( $type_or_definition, array $args = array(), array $context = array() ): string</code> places a Component at the call site. In a Custom callback, pass its current <code>value</code>. Runtime overrides leave the definition intact.</li>
+<li><code>$panel-&gt;render_page_part( $part_or_id, callable $content_callback, array $args = array(), array $context = array() ): string</code> verifies Page ownership. The inner callback receives the Panel, Page, Part and scoped context and returns HTML. On a Custom Page pass the current Toggle in <code>$args['value']</code>. On an Automatic Page the renderer resolves it from the settings tree. The helper generates the Toggle name. Child Components inherit the current Part context. An invalid owner, explicit Toggle name, or invalid Custom value raises <code>RenderingException</code>.</li>
+<li><code>$panel-&gt;render_sidebar( array $args = array() ): string</code> returns the shared navigation. <code>sidebar =&gt; false</code> or <code>array( 'enabled' =&gt; false )</code> hides the bundled sidebar. For a Panel UI string override, set <code>i18n[locale][key]</code> on the Panel, for example <code>i18n['fa_IR']['saveSettings']</code>. Template keys include <code>saveSettings</code>, <code>searchSettings</code>, <code>resetScope</code>, <code>noPages</code>, <code>partial</code>, <code>success</code> and the four Page status strings.</li>
+</ul>
+<h3 id="template-overrides">Template overrides</h3>
+<p>The filter <code>sheyda/panel/{name}/template_root</code> receives <code>( $root, $name, $panel )</code> before each template include. Return a trusted local directory containing the requested filename. Keep required form, navigation, accessibility and Component data attributes when customizing markup. Prepared values arrive as <code>$data</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Template name</th>
+<th>Prepared input</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>panel</code></td>
+<td>Panel args, ordered Page containers with HTML and render status, Section sidebar, notices, nonce, AJAX URL, locale and Search metadata</td>
+</tr>
+<tr>
+<td><code>sidebar</code></td>
+<td>Ordered Section records with Page links, navigation Conditions and document IDs</td>
+</tr>
+<tr>
+<td><code>automatic-page</code></td>
+<td>Rendered Page-root region and Page Part regions</td>
+</tr>
+<tr>
+<td><code>custom-page</code></td>
+<td>Inner HTML returned by the Programmer</td>
+</tr>
+<tr>
+<td><code>page-part</code></td>
+<td>Part presentation settings, current Toggle, visibility, generated name and inner content</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-php">add_filter( 'sheyda/panel/theme_brand/template_root', static function ( $root, $name, $panel ) {
+    return 'automatic-page' === $name ? get_stylesheet_directory() . '/panel-templates' : $root;
+}, 10, 3 );
+</code></pre>
+<h2 id="save-and-reset">Save and Reset</h2>
+<p>The form posts to <code>admin-ajax.php</code> using <code>action=sheyda_panel_save</code>. The controller verifies the request method, Panel identity, configured capability, and a nonce bound to the Panel and current settings language. The last field, <code>sheyda_panel_complete=1</code>, detects truncated forms. Each successfully rendered Page contributes <code>sheyda_panel_submission[pages][page_id][__page_present]=1</code>. Missing Pages are skipped. A malformed marker or unknown Page ID rejects the request before any write or callback.</p>
+<p><code>$panel-&gt;submission_processor()-&gt;submit( array $submitted_pages, array $context = array() )</code> is the single coordination entry point for an already authenticated request. The HTTP controller sets <code>wp_slashed =&gt; true</code>. A trusted PHP caller supplying already-unslashed Automatic data can omit it. User, site, Panel, request ID and language come from the server. One call processes the complete Page map.</p>
+<p>Accepted Automatic Pages merge into one site-local, language-specific Option write. The Component Engine checks Conditions in dependency order against accepted values and preserves protected values. A failed or absent Page retains its prior data. A Custom callback receives only <code>( $panel, $page, $save_context )</code>. It reads its own fields from the original <code>$_POST</code> and owns unslashing, validation, preservation and persistence. Return exactly <code>true</code> or a <code>WP_Error</code> with a user-facing message. Keep secrets and diagnostic information out of callback messages. Optional error metadata includes <code>component_id</code>, <code>component_path</code> or dot-separated <code>field_path</code>, <code>condition_channel</code> and <code>reason</code>.</p>
+<p>A valid result contains <code>success</code>, <code>partial</code> and a Page-ID-keyed <code>pages</code> map. Each entry contains the trusted <code>type</code>, <code>status</code>, <code>success</code> and <code>errors</code>. Statuses are <code>saved</code>, <code>unchanged</code>, <code>failed</code> and <code>skipped</code>. A request-level error returns <code>WP_Error</code>. The AJAX endpoint wraps the report in the WordPress success/error envelope. On partial success, the browser renders both the overall result and the Page details from <code>data.pages</code>.</p>
+<p>The Reset control posts <code>action=sheyda_panel_reset</code>, the same Panel identity and nonce, and a <code>sheyda_panel_reset</code> target. Panel uses <code>scope=panel</code>. Section adds its <code>id</code>. Page uses <code>page_id</code>. Part and Component use <code>page_id</code> and <code>id</code>. A nested Component can include a <code>path</code> array with exact stored row keys. An authenticated PHP integration can use <code>(new Reset($panel))-&gt;run($target)</code> from <code>Sheyda\Panel\Panel\Storage</code>, returning true or <code>WP_Error</code>. This storage operation uses only registered Automatic definitions. It restores Part Toggles, regenerates default Repeater UUIDs recursively and preserves other scopes. A Repeater with no defaults resets to an empty array even below its editing minimum.</p>
+<p>The default locale uses the configured Option name. An alternate locale uses a suffix. Only an absent entire Option falls back to the default-language tree. A scoped first save or Reset copies inherited settings, applies accepted changes and initializes that locale. Framework writes serialize against concurrent requests for the same site and Panel Option.</p>
+<h2 id="search-and-hooks">Search and hooks</h2>
+<p>Search indexes presentation metadata and eligible live controls on this screen. It keeps hidden matches identifiable, expands eligible destinations and supports arrow keys and Escape. Password values and arbitrary Client controls are excluded from live-value indexing. Set <code>searchable =&gt; false</code> for a sensitive Client Component. A Client can provide public labels for arbitrary HTML controls by returning a list of entries targeting existing document IDs.</p>
+<pre><code class="language-php">add_filter( 'sheyda/panel/theme_brand/search/entries', static function ( $entries, $panel, $context ) {
+    $entries[] = array( 'target_id' =&gt; 'brand-support-note', 'label' =&gt; __( 'Support note', 'my-theme' ) );
+    return $entries;
+}, 10, 3 );
+</code></pre>
+<p>The example provider assumes the Custom callback emitted an element with <code>id="brand-support-note"</code>. The browser uses its Page and ancestor visibility when activating a result.</p>
+<table>
+<thead>
+<tr>
+<th>Panel-scoped hook suffix</th>
+<th>Type, arguments and timing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>before_render</code>, <code>page/before_render</code>, <code>component/after_render</code></td>
+<td>Actions and HTML filter defined in the <a href="#core-api">Core contract</a>.</td>
+</tr>
+<tr>
+<td><code>search/entries</code></td>
+<td>Filter <code>( $entries, $panel, $context )</code> while preparing the document. Return a list of safe labels and target IDs.</td>
+</tr>
+<tr>
+<td><code>save/before</code></td>
+<td>Action <code>( $panel, $context )</code> after envelope validation.</td>
+</tr>
+<tr>
+<td><code>page/{id}/save/before</code></td>
+<td>Action <code>( $page, $panel, $context )</code> before Automatic processing or a registered Custom callback.</td>
+</tr>
+<tr>
+<td><code>page/{id}/save/after</code>, <code>page/{id}/save/failed</code></td>
+<td>Action <code>( $page, $result, $context )</code> when the Page outcome is known. An intentionally skipped Page receives the successful-outcome action with its skipped status.</td>
+</tr>
+<tr>
+<td><code>save/after</code></td>
+<td>Action <code>( $panel, $page_results, $context )</code> after all results are known.</td>
+</tr>
+<tr>
+<td><code>reset/before</code>, <code>reset/after</code></td>
+<td>Actions <code>( $panel, $target, $context )</code> before applying an Automatic Reset and after successful persistence.</td>
+</tr>
+<tr>
+<td><code>css/changed</code></td>
+<td>Action <code>( $panel, $context )</code> after a successful write changes a CSS-bound Automatic input. The compiler attempts publication under the writer lock before this notification. See the <a href="#css-output">generated CSS API</a>.</td>
+</tr>
+</tbody>
+</table>
+<p>For exact executed commands and environments, see the <a href="../TEST_MATRIX.md">test matrix</a>.</p></article>
+<article id="component-engine"><p>Components use the same PHP classes, definitions, field wrappers and JavaScript lifecycle in both Page types. A Panel engine resolves its Panel registry. The Application engine resolves the sealed base catalog. The full attribute lists, callback contracts and examples are in <a href="../TDD.md#10-component-engine">TDD §§10–13</a>.</p>
+<h2 id="define-and-render">Define and render</h2>
+<pre><code class="language-php">use Sheyda\Panel\Core\Application;
+use Sheyda\Panel\Panel\Panel;
+
+$panel = new Panel( array( 'name' =&gt; 'brand' ) );
+$engine = $panel-&gt;component_engine();
+$fields = $engine-&gt;definitions( 'en_US' );
+$enabled = $fields-&gt;register( 'switch', array( 'id' =&gt; 'enabled', 'default' =&gt; false ) );
+$title = $fields-&gt;register( 'input', array(
+    'id' =&gt; 'brand_title',
+    'name' =&gt; 'brand[title]',
+    'conditions' =&gt; array( 'name' =&gt; 'enabled', 'operator' =&gt; '===', 'value' =&gt; true ),
+) );
+
+$html = $engine-&gt;render_many( $fields-&gt;all(), array(
+    'page_id' =&gt; 'brand_settings', 'mode' =&gt; 'automatic',
+    'values' =&gt; array( 'enabled' =&gt; true, 'brand_title' =&gt; 'Example' ),
+) );
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Inputs, result and lifecycle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Application::instance()-&gt;component_engine()</code>, <code>$panel-&gt;component_engine()</code></td>
+<td>Return their existing engine. The Panel owns the type scope. Asset collection is shared for the request.</td>
+</tr>
+<tr>
+<td><code>$engine-&gt;definitions( string $locale = '' )</code></td>
+<td>Opens an independent instance-registration scope. Use one scope per Page. <code>register($type,$args)</code>, <code>modify($id,$changes)</code> and <code>replace($id,$type,$args)</code> return immutable definitions. <code>remove($id)</code>, <code>get($id)</code> and <code>all()</code> operate on top-level registrations. Change nested fields by modifying their structural definition. Invalid changes throw <code>Core\Exceptions\RegistrationException</code> before publishing the new list.</td>
+</tr>
+<tr>
+<td><code>$engine-&gt;define( string $type, array $args, string $locale = '' )</code></td>
+<td>Returns an immutable definition with <code>get_type()</code> and <code>get_args()</code>. A type's schema extends the common schema. Each attribute declares a type, a list of allowed values, or an array with <code>type</code> and optional <code>required</code>. Unknown keys, unsupported values and malformed identities produce registration errors.</td>
+</tr>
+<tr>
+<td><code>$engine-&gt;render($typeOrDefinition, array $args = [], array $context = []): string</code>, <code>$panel-&gt;render_component(...)</code></td>
+<td>Returns escaped framework markup around the registered Component renderer. The caller supplies mode, Page ID and values. Runtime overrides leave the original definition intact. Configuration errors produce an escaped notice.</td>
+</tr>
+<tr>
+<td><code>$engine-&gt;render_many(array $definitions, array $context = []): string</code></td>
+<td>Checks the Page's complete identity namespace and dependency graph before rendering in declaration order. Pass definitions or flat arrays with <code>type</code> and <code>id</code>. For Button/Notice subtype attributes in flat records, use <code>'args' =&gt; array('type' =&gt; 'warning')</code> on a Notice, for example. Above-Page diagnostics identify invalid definitions.</td>
+</tr>
+<tr>
+<td><code>$engine-&gt;process_submission(array $definitions, array $submitted, array $previous, array $context = [])</code></td>
+<td>For one Automatic Page, accepts its already authenticated and unslashed payload and previous canonical tree. Returns the complete candidate tree or a <code>WP_Error</code>. The caller owns the transaction. A Custom mode request receives <code>invalid_processing_mode</code>.</td>
+</tr>
+<tr>
+<td><code>$engine-&gt;component(string $type)</code>, <code>$engine-&gt;normalize(string $type,array $args,string $locale): array</code></td>
+<td>Resolve the applicable concrete class or prepare its arguments for direct contract use. Invalid registrations throw. Keep resolved provider choices and other internal metadata out of Programmer definitions.</td>
+</tr>
+</tbody>
+</table>
+<p>The context is passed by value. Panel renders require <code>page_id</code> and use <code>mode</code> of <code>automatic</code> or <code>custom</code>. The engine supplies Panel name, site, locale, logical path, row context, generated name and DOM identity. For Automatic rendering, a key present in <code>values</code> wins, including null, false, zero or the empty string. On first render an explicit <code>value</code> precedes the instance <code>default</code>. A Custom caller supplies each field's current <code>value</code>. Presentation overrides for the supplied locale may change labels, descriptions and option captions. Stable IDs, names and option values retain their original meanings.</p>
+<pre><code class="language-php">$custom = array( 'page_id' =&gt; 'manual', 'mode' =&gt; 'custom' );
+echo $panel-&gt;render_component( $enabled, array( 'value' =&gt; true ), $custom );
+echo $panel-&gt;render_component( $title, array( 'value' =&gt; 'Client value' ), $custom );
+
+echo Application::instance()-&gt;component_engine()-&gt;render(
+    'input', array( 'id' =&gt; 'nickname', 'name' =&gt; 'profile[nickname]', 'value' =&gt; 'Alex' ),
+    array( 'instance_id' =&gt; 'profile_top' )
+);
+</code></pre>
+<p>The standalone caller owns its form and persistence. Public renders use native controls, including an escaped textarea for editor content. Only an explicitly enabled Icon Picker can request a local frontend library. Panel Text Editors are rendered with <code>wp_editor()</code>. Dynamic Repeater editor templates hold configuration and initial content. A new row receives its textarea after insertion and its WordPress editor when visible.</p>
+<h2 id="catalog-and-extension">Catalog and extension</h2>
+<table>
+<thead>
+<tr>
+<th>Types</th>
+<th>Canonical values</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>button</code>, <code>notice</code> (alias <code>info_bar</code>), <code>image</code>, <code>divider</code></td>
+<td>None</td>
+</tr>
+<tr>
+<td><code>switch</code> (alias <code>toggle</code>)</td>
+<td>Boolean</td>
+</tr>
+<tr>
+<td><code>input</code></td>
+<td>String, or number for number/numeric/price</td>
+</tr>
+<tr>
+<td><code>select</code>, <code>checkbox</code>, <code>radio</code>, <code>image_select</code></td>
+<td>Single string or integer from the declared options. Select and Checkbox support arrays in multiple mode</td>
+</tr>
+<tr>
+<td><code>button_set</code></td>
+<td>String or array</td>
+</tr>
+<tr>
+<td><code>multi_text</code></td>
+<td>Array of strings</td>
+</tr>
+<tr>
+<td><code>color</code>, <code>textarea</code>, <code>ace_editor</code> (alias <code>code</code>), <code>icon_picker</code>, <code>text_editor</code></td>
+<td>String</td>
+</tr>
+<tr>
+<td><code>datetime_picker</code>, <code>date_range</code></td>
+<td>Machine date/time string, or a map with <code>start</code> and <code>end</code>. The local Persian calendar displays the selected dates</td>
+</tr>
+<tr>
+<td><code>slider</code>, <code>spinner</code></td>
+<td>Number or a two-number slider range. Whole-step Spinners return integers</td>
+</tr>
+<tr>
+<td><code>file_selector</code></td>
+<td>Attachment ID or array of permitted attachment IDs</td>
+</tr>
+<tr>
+<td><code>repeater</code>, <code>tab</code></td>
+<td>Ordered UUID-keyed row map, or grouped child values for a Tab. A display-only Tab yields none</td>
+</tr>
+</tbody>
+</table>
+<p>Extend a concrete class such as <code>Components\Input\InputComponent</code> and call <code>$panel-&gt;components()-&gt;extend('input', MyInput::class)</code>. For independent implementations use <code>register</code> for a new type or <code>override</code> for an existing type. Remove a Panel type with <code>unregister</code>. The base catalog and other Panels retain their own definitions. A value-bearing extension implements its sanitizer and validator as well as its canonical value type and renderer. See the <a href="#component-registries">Core registry contract</a>.</p>
+<p>A Select provider registered with <code>Components\Select\Providers::register(string $id, callable $provider)</code> receives the configured <code>data_args</code> and returns option data. Providers implement their own access checks. Configured providers take precedence over static options. An AJAX Select sends its configured action, request data, search term and page to WordPress admin AJAX. The Client registers and authorizes that action. A multiple AJAX Select accepts an array of returned option values.</p>
+<h2 id="processing-and-conditions">Processing and Conditions</h2>
+<p>Automatic processing maps relative HTML names to the registered storage IDs. A custom sanitizer receives <code>($raw, $args, $context)</code> and returns a canonical value or <code>WP_Error</code>. The default structural and security checks and declared validation rules run before an optional <code>validation_callback($sanitized, $args, $context)</code>. That callback must return true or a <code>WP_Error</code>. Errors carry Page, logical Component, full row path and reason. Failed controller values never unlock a dependent. Hidden, disabled and read-only settings preserve their previous values or declared defaults.</p>
+<p>Repeaters submit a parallel <code>__sheyda_panel_order</code> tree under the Page payload. Each Repeater's <code>order</code> is a JSON array of its exact keys. Nested order maps descend through <code>rows[uuid]</code>. The engine uses this metadata to represent order and intentional deletion, including an empty list. Only field values enter the resulting settings tree. Page Part membership is passed as <code>part_id</code> on a definition, with trusted <code>parts</code> configuration in the context. The Part's condition and Toggle have independent effects. Navigation uses its own bindings.</p>
+<p>The public <code>Sheyda\Panel\Condition\PhpEvaluator</code> exposes six pure static methods. <code>validate_definition($condition)</code> returns true or an error. <code>get_dependencies($condition,$context=[])</code> returns referenced paths. <code>analyze_dependencies($definitions,$context=[])</code> returns order, dependencies and cycles, or a structured error. <code>evaluate($condition,$values,$context=[])</code> returns a Boolean or an error. <code>get_component_state($args,$values,$context=[])</code> returns visible, disabled, readonly, editable and protected flags. <code>get_components_states($definitions,$values,$context=[])</code> returns states keyed by full path. A manual Custom Page caller supplies canonical values and, when evaluating one row, its <code>repeater.path</code> and <code>repeater.uuid</code>. The complete rules and examples are in <a href="../TDD.md#11-conditions-and-availability">TDD §11</a>.</p>
+<h2 id="browser-and-asset-lifecycle">Browser and asset lifecycle</h2>
+<p>The JavaScript runtime registers emitted wrappers on Page load. Display-only Components register their paths for dependency analysis and contribute no value to Condition evaluation. <code>SheydaPanelComponents.refresh()</code> updates conditions and active libraries after synchronous DOM changes. A jQuery <code>sheyda:activate</code> event also schedules a refresh. <code>instance(wrapper)</code> retrieves an initialized library. jQuery DOM data uses the key <code>sheydaPanelInstance</code>. Use <code>destroy(container)</code> before externally removing a group of wrappers. Row addition, duplication, movement and removal call the lifecycle automatically.</p>
+<p>For arbitrary Custom HTML, <code>registerControl(element,{panel,page,path,read})</code> binds a logical path to a function returning the control's canonical value. <code>registerPart(element,{condition,enabled})</code> accepts an optional condition and an enabled-state reader. <code>registerNavigation(element,{panel,type,id,definition,targets})</code> controls navigation/content visibility. Use <code>@page.{page_id}.{path}</code> for navigation. <code>showError(panel,page,path,message)</code> presents text at a field's own live error container.</p>
+<p>Component <code>get_assets($context)</code> returns records containing <code>handle</code>, <code>source</code>, <code>type</code> (script/style), <code>version</code> and <code>dependencies</code>. Use plugin-relative local paths, local content URLs, or a null source for a registered local/core handle. The shared manager collects records at render time, resolves physical aliases and dependencies, and queues the newest compatible record before footer output. Conflicts return <code>WP_Error</code> and appear in <code>diagnostics()</code>. See the <a href="../assets/libs/COMPONENT-LIBRARIES.md">bundled library manifest</a>.</p>
+<p>The <a href="#panel-engine">Panel Engine API</a> describes Page ownership, full-document rendering, storage and the shared request. The <a href="../Examples/MixedPanel.php">theme example</a> places a framework Component inside a Client-owned Page.</p></article>
+<article id="additional-features"><p>The examples below use a registered <code>Sheyda\Panel\Panel\Panel</code>. The built-in tools operate on its registered Automatic Pages. A Client that owns Custom settings can contribute an explicit transfer extension. <a href="../Examples/MixedPanel.php">Mixed theme example</a> · <a href="#panel-engine">Panel registration</a></p>
+<h2 id="settings-versions-and-update-providers">Settings versions and Update providers</h2>
+<p>Set the Panel's string <code>version</code> to the Client release and its integer <code>schema_version</code> to the target settings schema. The latter defaults to 1. The Framework supplies <code>SHEYDA_PANEL_VERSION</code>. Each initialized language Option records all three alongside <code>language</code> and <code>language_initialized</code> under <code>__sheyda_panel_meta</code>. Changing the Client release alone leaves the settings untouched.</p>
+<p>Register upgrades during Panel setup. <code>add_migration(int $target, callable $callback): void</code> registers the step from the previous integer to the target. A duplicate or nonpositive registration throws <code>RegistrationException</code>. The callback receives the current in-memory settings and context containing <code>panel</code>, <code>source_schema_version</code>, <code>target_schema_version</code>, <code>language</code>, <code>site_id</code>, <code>user_id</code> and <code>request_id</code>. Return an array of Page arrays or a <code>WP_Error</code>. Keep transforms deterministic and free of persistence or external side effects. A failed write or a transfer preview can run them again.</p>
+<pre><code class="language-php">$panel-&gt;add_migration(
+    2,
+    static function ( array $settings, array $context ): array {
+        if ( array_key_exists( 'old_title', $settings['appearance'] ?? array() ) ) {
+            $settings['appearance']['brand_name'] = $settings['appearance']['old_title'];
+            unset( $settings['appearance']['old_title'] );
+        }
+        return $settings;
+    }
+);
+</code></pre>
+<p>For a Client Update system, filter <code>sheyda/panel/{name}/update/transition</code> with four arguments <code>($record, $from, $to, $panel)</code>. Return the incoming record for transitions owned elsewhere. Supply the exact integer <code>from</code> and <code>to</code> and either a <code>callback</code> or an absolute trusted local <code>file</code> that returns a callable. A null record means the transition is unavailable. A reverse migration must explicitly match the stored and target versions in one step. Clients select their own files. <a href="../tests/features/migration.php">Tested migration file</a></p>
+<p>The first ordinary Automatic read checks the schema. When an existing Option needs migration, the store re-reads under the current site's writer lock, runs the entire sequence, and commits once. Save, Reset and confirmed Import can fold migration into their own write. For stored data, a missing transition, invalid callback result or rejected write preserves the prior Option. The Panel screen reports the affected transition. Transfer previews and language fallback can prepare migrated data without writing it.</p>
+<p>For a programmatic in-memory transform, <code>$panel-&gt;migrations()-&gt;transform(array $values, int $source, array $context, bool $import = false)</code> returns the resulting array or <code>WP_Error</code>. Pass the trusted store context. The normal mode requires every transition. Transfer mode runs available transitions and leaves compatibility decisions about unmapped fields to the importer. A selected transition that fails is fatal in either mode.</p>
+<h2 id="language-and-site-isolation">Language and site isolation</h2>
+<p><code>$panel-&gt;storage()-&gt;languages(): array</code> returns <code>default</code> and <code>current</code> content locales. Polylang provides both locales directly. WPML supplies language codes and locale information through its active-language metadata or SitePress. The native WordPress path uses the current site's language. AJAX retains the plugin's editing-language code. Each site uses its own WordPress Options and uploads directory, including during <code>switch_to_blog()</code>.</p>
+<p>The default locale uses <code>options_name</code>. A secondary locale appends <code>_{locale}</code>. A missing <em>whole</em> secondary Option reads the default tree. Its first accepted Save, Reset or confirmed Import starts with that tree and preserves everything outside the operation. Once initialized, a missing field resolves from its own Component definition. Translations resolve each presentation attribute from the current locale override, the base attribute and the framework default, in that order. IDs, field names, option values and row identities are stable across locales. The admin document gets its direction from WordPress.</p>
+<h2 id="css-output">CSS output</h2>
+<p>A Component registration can supply <code>selector</code> (string or array), <code>css</code> (property-to-mapping array), and <code>css_callback</code>. Each property mapping can set a selector override, <code>source</code> (<code>value</code> or a dot-separated path in its structured value), <code>fallback</code>, <code>format</code> (<code>raw</code>, <code>number</code>, <code>color</code>, <code>url</code>), a numeric <code>unit</code>, <code>prefix</code>, <code>suffix</code> and a <code>formatter($item, $args, $context)</code>. Use <code>media_query</code> on the mapping or <code>responsive</code> keyed by media query to override individual settings for each breakpoint.</p>
+<pre><code class="language-php">$page-&gt;add_component(
+    'spinner',
+    array(
+        'id'       =&gt; 'spacing',
+        'default'  =&gt; 8,
+        'selector' =&gt; '.brand',
+        'css'      =&gt; array(
+            'padding-inline-start' =&gt; array(
+                'format'     =&gt; 'number',
+                'unit'       =&gt; 'px',
+                'responsive' =&gt; array( '(max-width:600px)' =&gt; array( 'unit' =&gt; '%' ) ),
+            ),
+        ),
+    )
+);
+add_action( 'wp_enqueue_scripts', array( $panel-&gt;css(), 'enqueue' ) );
+</code></pre>
+<p>The owner translates its resolved value with <code>get_css_rules($value, $args, $context)</code>. The optional instance callback receives <code>($value, $args, $context, $base_rules)</code> and returns the entire rule list or a <code>WP_Error</code>. Return an empty list to suppress the instance. Each record supplies <code>selector</code>, <code>declarations</code> and optional <code>media_query</code>. The compiler combines declarations per selector and media scope in registration order. Later properties win. Empty values use the declared default or omit the rule. Zero and false participate. A failed callback leaves the last valid file available.</p>
+<table>
+<thead>
+<tr>
+<th>Public call</th>
+<th>Result and side effects</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>$panel-&gt;css()-&gt;compile(array $settings, array $context)</code></td>
+<td>Returns minified CSS or <code>WP_Error</code>. Pass the Automatic tree and the store's <code>context()</code>, including the content language. Produces no file.</td>
+</tr>
+<tr>
+<td><code>$panel-&gt;css()-&gt;regenerate()</code></td>
+<td>Explicitly compiles and publishes the current site's editing language under the writer lock. Returns true or <code>WP_Error</code>.</td>
+</tr>
+<tr>
+<td><code>$panel-&gt;css()-&gt;current(?string $language = null): ?array</code></td>
+<td>Finds the locale file, then the default file. Returns <code>path</code>, <code>url</code> and SHA-256 <code>hash</code>, or null.</td>
+</tr>
+<tr>
+<td><code>$panel-&gt;css()-&gt;enqueue(): void</code></td>
+<td>Enqueues the existing output with its hash as the WordPress version when the Client calls it.</td>
+</tr>
+<tr>
+<td><code>$panel-&gt;css()-&gt;cleanup()</code></td>
+<td>Removes this Panel's indexed assets across its locales on the current site. Call when retiring the Panel. Returns true or <code>WP_Error</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>The first visit leaves uploads untouched. Qualifying Automatic settings changes publish through Asset Storage. A schema transition also checks previously published rules. Asset Storage uses a temporary file and atomic replacement. A dedicated site-local index tracks hashes and obsolete filenames. The default uploads-relative path is <code>sheyda-panel/site-{blog_id}/panel-{name}/panel-{name}[-{secondary_locale}].min.css</code>. <code>css_path</code> names a relative subdirectory inside that Panel directory and <code>css_filename</code> replaces the filename base. The <code>sheyda/panel/{name}/css/changed</code> action receives <code>($panel, $context)</code> after the post-commit publication attempt. <code>$panel-&gt;css()-&gt;diagnostic($language)</code> exposes the current publication diagnostic.</p>
+<h2 id="export-backup-preview-and-apply">Export, backup, preview and apply</h2>
+<p>Open <strong>Import, export and backup</strong> in the Panel. Select the scopes to export, or use <strong>Back up all Automatic settings</strong> for a full backup. A backup includes the format and version, ISO 8601 timestamp, Panel name/version/schema, Framework version, locale, source site URL, WordPress and PHP versions. The locale also appears in the filename. The optional <code>component_defaults</code> section is separate from saved <code>settings</code>. Passwords and other detected credentials require explicit <code>exportable =&gt; true</code> to enter a download.</p>
+<table>
+<thead>
+<tr>
+<th>Public call on <code>$panel-&gt;transfer()</code></th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>export(array $selection = [], bool $defaults = false, bool $backup = false)</code></td>
+<td>Returns <code>filename</code>, <code>json</code>, <code>skipped</code> and <code>warnings</code>, or <code>WP_Error</code>. Backup covers the entire Automatic tree eligible for export.</td>
+</tr>
+<tr>
+<td><code>preview(string $json, string $filename, array $options = [])</code></td>
+<td>Returns source/target metadata, <code>applied</code> entries with change indicators, <code>skipped</code> paths and reasons, <code>conversions</code>, <code>warnings</code>, <code>errors</code> and a signed <code>receipt</code>, or a fatal <code>WP_Error</code>. Read-only.</td>
+</tr>
+<tr>
+<td><code>apply(string $json, string $filename, array $options, string $receipt)</code></td>
+<td>Revalidates the preview with the current settings. Returns the result report or <code>WP_Error</code>. A stale receipt requires a new preview. Pass the receipt only after the User confirms.</td>
+</tr>
+</tbody>
+</table>
+<p>A selection is a scope record or a list of records. An empty selection covers the Panel. Use <code>scope =&gt; section</code> with <code>id</code>, <code>scope =&gt; page</code> with <code>page_id</code>, or <code>scope =&gt; part</code> / <code>component</code> with <code>page_id</code> and <code>id</code>. A Component record can specify its <code>path</code> as segments to select one row or use the registered wildcard path. Import options include <code>selection</code>, boolean <code>defaults</code> to apply exported defaults as saved values, and <code>target_language</code> to explicitly choose the current editing locale for a cross-language import.</p>
+<p>To change site URLs, enable <strong>Convert URLs</strong>, enter old and new bases, and preview the proposed replacements. Programmatic options are <code>convert =&gt; true</code>, <code>from</code> and <code>to</code>. Conversion follows parsed HTTP(S) origins and path boundaries, including nested values. A change to the file, selection or conversion invalidates the previous confirmation. Download the offered backup before confirming if you need a restorable copy.</p>
+<p>Inputs are limited to 2 MiB. The authenticated AJAX actions are <code>sheyda_panel_export</code>, <code>sheyda_panel_import_preview</code> and <code>sheyda_panel_import_apply</code>. They verify the Panel capability and the shared language-bound nonce. Programmatic callers own authorization. A newer source Framework produces a compatibility warning. The importer attempts available in-memory migrations and adapters, runs the current Component's sanitization and validation, and skips incompatible fields by path. A fatal preparation failure leaves the Option intact.</p>
+<h3 id="client-hooks">Client hooks</h3>
+<p>Prefix these names with <code>sheyda/panel/{name}/</code>. Register hooks during Client setup so they are available for both preview and apply.</p>
+<table>
+<thead>
+<tr>
+<th>Hook</th>
+<th>Arguments and ownership</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>import/adapt</code> (filter)</td>
+<td><code>($value, $component_args, $context)</code>. Return an adapted value for the destination Component, or <code>WP_Error</code> to skip this path. Context includes <code>source_metadata</code>, <code>page_id</code> and <code>component_path</code>.</td>
+</tr>
+<tr>
+<td><code>transfer/export</code> (filter)</td>
+<td><code>($extensions, $selection, $context)</code>. Add the Client's JSON-compatible data under its own stable ID. <code>$context['backup']</code> distinguishes a backup. The Client reads and filters its own data.</td>
+</tr>
+<tr>
+<td><code>transfer/extension/{id}/prepare</code> (filter)</td>
+<td><code>($payload, $selection, $context)</code>. Return a deterministic validated plan or <code>WP_Error</code>. Both preview and apply run preparation.</td>
+</tr>
+<tr>
+<td><code>transfer/extension/{id}/apply</code> (action)</td>
+<td><code>($plan, $context)</code>. The Client persists its own plan after Automatic data succeeds. An unavailable extension is skipped. An exception during its independent write is reported as a warning.</td>
+</tr>
+</tbody>
+</table>
+<p>The <a href="../tests/features/acceptance.php">WordPress feature fixtures</a>, <a href="../tests/features/edges.php">extension and rollback cases</a> and <a href="../tests/panel/browser.mjs">browser workflow</a> exercise these contracts. See the <a href="../TEST_MATRIX.md">test matrix</a> for commands and runtime coverage.</p></article>
+<article id="extensibility"><h2 id="standalone-field">Standalone field</h2>
+<p>After WordPress loads the framework, a Client can call the shared base renderer directly. Supply a path-safe instance ID when the same logical field appears in several places in one document. The host owns the form tag, nonce, authorization, value retrieval and persistence.</p>
+<pre><code class="language-php">$app = \Sheyda\Panel\Core\Application::instance();
+echo $app-&gt;component_engine()-&gt;render(
+    'input',
+    array( 'id' =&gt; 'byline', 'name' =&gt; 'credit[byline]', 'label' =&gt; 'Contributor', 'value' =&gt; $byline ),
+    array( 'instance_id' =&gt; 'post-credit' )
+);
+</code></pre>
+<h2 id="a-form-of-related-controls">A Form of related controls</h2>
+<pre><code class="language-php">$form = $app-&gt;form( 'newsletter' );
+$form-&gt;fields()-&gt;register( 'input', array(
+    'id' =&gt; 'address', 'name' =&gt; 'signup[email]', 'label' =&gt; 'Email', 'input_type' =&gt; 'email',
+) );
+echo $form-&gt;render( array( 'address' =&gt; 'reader@example.org' ) );
+
+// In the authenticated handler, recreate the same definitions.
+$result = $form-&gt;process( array( 'signup' =&gt; array( 'email' =&gt; 'new@example.org' ) ) );
+// Success returns array( 'address' =&gt; 'new@example.org' ) for the host to persist.
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Public method</th>
+<th>Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Application-&gt;form(string $instance_id): FormEngine</code></td>
+<td>Returns a new independent field list and mutable Registry for this ID. Each call starts from the sealed base catalog. A malformed ID throws RegistrationException. Choose a distinct ID for each rendered occurrence.</td>
+</tr>
+<tr>
+<td><code>new FormEngine(string $instance_id, Registry $base, AssetManager $assets)</code></td>
+<td>Builds an independent snapshot of the supplied type registrations and shares the supplied Asset Manager. The normal entry is Application's factory.</td>
+</tr>
+<tr>
+<td><code>Registry-&gt;scope(): self</code>, <code>Registry-&gt;all(): array</code></td>
+<td>A fresh mutable copy, or a snapshot mapping effective type names to class names. Neither method instantiates fields or changes its source registry.</td>
+</tr>
+<tr>
+<td><code>FormEngine-&gt;components(): Registry</code></td>
+<td>Returns the same mutable local registry. Register, extend or override a class before registering fields that use it. Removal applies within that Form.</td>
+</tr>
+<tr>
+<td><code>FormEngine-&gt;fields(): Definitions</code></td>
+<td>Returns the same ordered definition scope. Use register, get, all, modify, replace or remove. Invalid configuration and colliding IDs throw RegistrationException.</td>
+</tr>
+<tr>
+<td><code>FormEngine-&gt;render(array $values = array()): string</code></td>
+<td>Returns inner field HTML. Supply logical IDs and UUID-keyed rows, independent of HTML names. Supplied values (including false, zero, null and empty strings) precede field values, instance defaults and type fallbacks. Repeated renders collect eligible assets in the same manager.</td>
+</tr>
+<tr>
+<td><code>FormEngine-&gt;process(array $submitted, array $previous = array())</code></td>
+<td>Accepts only this Form's unslashed named control tree and optional logical previous values. Returns the resulting logical array or WP_Error with reasons and paths. Conditions use accepted controlling values. Protected controls retain previous values. Inputs are passed by value. No request dispatch or persistence takes place.</td>
+</tr>
+</tbody>
+</table>
+<p>Load the host's previous data before calling either method. Use a stable HTML name prefix to extract this Form's controls from a larger native form. Forward the corresponding Repeater order metadata when present. Register any sanitize/validate callbacks as trusted application code. The engine evaluates Conditions and reuses the built-in schema, renderer, sanitizers and validators. Standalone controls follow the public asset policy in TDD §18. The host supplies any frontend interaction it needs beyond native controls and the explicitly enabled local Icon Picker library.</p>
+<h2 id="debug-inspection">Debug inspection</h2>
+<p>Call <code>\Sheyda\Panel\Debug\Inspector::page(Panel $panel, string $page_id, ?array $values = null)</code> after registration. The caller needs the Panel's menu capability and the site must have <code>SHEYDA_DEV</code> enabled. An unavailable inspector or unknown Page returns WP_Error. Inspection reports the registered owner, section, Page type, effective Component classes, registered argument names and schema types, dependency graph, registration issue count, request asset records and diagnostic codes. It reads the current CSS publication diagnostic. Supply a logical value tree for an Automatic Page to inspect computed state and the properties of merged CSS rules. This runs the Client's trusted CSS callbacks in memory. The inspector publishes no files and includes no field values. Custom Pages expose registration metadata only. The report is returned directly to the calling developer. Its graph exposes order and dependencies, or the error code and available cycle paths. At the CSS boundary, <code>CSSCompiler-&gt;inspect_page(string $page_id, array $values, array $ctx)</code> takes one Automatic Page, its logical values and a trusted storage context with a language. It returns merged rule metadata or WP_Error. <code>CSSRules-&gt;describe(): array</code> returns the same declaration-property lists and responsive flags for already collected rules.</p>
+<pre><code class="language-php">$report = \Sheyda\Panel\Debug\Inspector::page( $panel, 'appearance', array( 'accent' =&gt; '#334455' ) );
+if ( ! is_wp_error( $report ) ) {
+    $properties = $report['rules']; // e.g. a nonresponsive rule with the property &quot;color&quot;.
+}
+</code></pre>
+<h2 id="client-examples">Client examples</h2>
+<ul>
+<li>Include the <a href="../Examples/MixedPanel.php">mixed theme</a> from functions.php. Its Brand Input extension applies within this Panel. The Links Page nests two Repeaters and resolves each target against its sibling switch after row creation or movement.</li>
+<li>Include the <a href="../Examples/PluginPanel.php">plugin settings example</a> at plugin load. Its delivery handler validates raw controls, explicitly evaluates its recipient Condition, preserves inactive fields and can restore the plugin's defaults through the shared Save. The Help Page uses an ordinary textarea and its own save callback.</li>
+<li>Include the <a href="../Examples/PostCredit.php">post credit Meta Box</a> from a Client plugin. It renders inside the existing post form and saves validated input to one post's metadata. The Client verifies the post-bound nonce and capability and handles autosaves and revisions.</li>
+</ul>
+<h2 id="future-integration-points">Future integration points</h2>
+<table>
+<thead>
+<tr>
+<th>Consumer</th>
+<th>Available boundary</th>
+<th>Future contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Profile, taxonomy and other metadata editors</td>
+<td>Create a Form for the current object, supply its values, authenticate the native save event and pass the declared controls to process().</td>
+<td>Each host selects its own capabilities, nonce and metadata keys.</td>
+</tr>
+<tr>
+<td>Widgets, blocks and public forms</td>
+<td>Use the standalone renderer or Form definitions. Supply host-owned data and any required frontend behavior.</td>
+<td>No block schema, widget transport or public submit endpoint is specified.</td>
+</tr>
+<tr>
+<td>Dynamic Tags</td>
+<td>A Client may resolve its own data before passing an explicit value to render().</td>
+<td>Tag grammar, discovery, execution policy and cache rules require a separate specification.</td>
+</tr>
+<tr>
+<td>Additional Component types</td>
+<td>Implement ComponentInterface or extend a shipped class and register it in the consuming Form or Panel.</td>
+<td>TDD §13.24 lists possible types. They have no built-in registrations.</td>
+</tr>
+<tr>
+<td>WP-CLI</td>
+<td>A Client command can load WordPress and use the same public, in-process APIs with explicit authorization and site context.</td>
+<td>No framework command name, arguments or output contract are specified.</td>
+</tr>
+</tbody>
+</table>
+<p>Open the <a href="index.html">offline reference and builders</a>. Rebuild it from this checkout with Python-Markdown 3.5.2, PHP with the installed project autoloader, and <code>python3 docs/build/generate.py</code>. Use <code>--check</code> to detect stale output. The build reads the Component classes, exact PHP declarations and PHPDoc, public guides and executable examples.</p></article>
+<section id="panel-settings"><h2>Panel settings</h2><p>When a Programmer creates a Panel, the following settings must be available:</p>
+<ul>
+<li><code>name</code>: Unique programmatic Panel name. It must be stable and must not be translated.</li>
+<li><code>page_title</code>: Browser/admin page title.</li>
+<li><code>menu_title</code>: WordPress admin menu title.</li>
+<li><code>menu_parent</code>: Parent menu slug. If empty, register a top-level menu.</li>
+<li><code>menu_slug</code>: Unique WordPress admin menu slug.</li>
+<li><code>menu_icon</code>: Used only when <code>menu_parent</code> is empty.</li>
+<li><code>menu_position</code>: WordPress menu position.</li>
+<li><code>menu_capability</code>: Required capability; default is <code>manage_options</code>.</li>
+<li><code>options_name</code>: WordPress Option name used by Automatic Pages. It is required if the Panel contains at least one Automatic Page and may be omitted if all Pages are Custom. All Automatic Page settings for the current language are stored as one PHP array in this Option. Custom Pages must not read or write this Option automatically.</li>
+<li><code>version</code>: Client Panel/software version, used as informational release metadata.</li>
+<li><code>schema_version</code>: Integer settings-schema version used by Migration. This is separate from <code>version</code>.</li>
+<li><code>admin_bar</code>: Boolean; determines whether the Panel is added to the WordPress admin bar.</li>
+<li><code>css_path</code>: Optional CSS output path. By default, use the current site's WordPress uploads directory through <code>wp_upload_dir()</code> and the framework's dedicated Asset Storage subdirectory.</li>
+<li><code>css_filename</code>: Optional CSS filename base. By default, derive it from the unique Panel name/ID. The generated filename must remain unique to the Panel and may include a language suffix.</li>
+<li><code>default_page</code>: The default Page ID opened when no valid Page is selected or when the active Page becomes visually hidden by a Section/Page Condition. If the configured default is also hidden, the first visually visible Page in registration order is activated; if none is visible, show the documented empty state. This navigation fallback never changes submission or persistence eligibility.</li>
+<li><code>sidebar</code>: Boolean/array configuration controlling whether the shared Section/Page sidebar is displayed. The sidebar is normally enabled for a Panel.</li>
+<li><code>i18n</code>: Optional Panel-level translated UI strings if needed by the template. Component-level translations are defined separately in the Component <code>i18n</code> attribute.</li>
+</ul>
+<p>Do not define a Panel-wide <code>mode</code> or a Custom-only <code>page_query_arg</code>. Each Page declares its own type, and sidebar Page switching is always client-side without a full page reload.</p>
+<p>Panel names and menu slugs must be sanitized and validated. A duplicate <code>name</code> must be reported by the Panel Manager as described above.</p></section>
+<section id="component-interface"><h2>Component Interface</h2><p>Every Component class must implement the same public contract. The following is a PHP 7.4-compatible example. Do not replace it with PHP 8-only union or <code>mixed</code> declarations.</p>
+<p>All methods that need runtime information receive a <code>$context</code> array. The context is read-only input and must describe the current use of the Component without making the Component responsible for Panel persistence.</p>
+<pre><code class="language-php">namespace Sheyda\Panel\Components;
+
+interface ComponentInterface {
+
+    /**
+     * Return the unique registered type name, e.g. &quot;input&quot;, &quot;select&quot;, &quot;repeater&quot;.
+     *
+     * @return string
+     */
+    public function get_type(): string;
+
+    /**
+     * Return default values for the Component's arguments, not the field's saved value.
+     *
+     * @return array
+     */
+    public function get_defaults(): array;
+
+    /**
+     * Return the Component schema: supported arguments, data types and constraints.
+     *
+     * @return array
+     */
+    public function get_schema(): array;
+
+    /**
+     * Return the canonical PHP value type produced/accepted by this Component.
+     *
+     * @param array $args Normalized Component arguments; may affect the type (e.g. multiple).
+     * @return string One of: string, integer, number, boolean, array, object, null, none.
+     */
+    public function get_value_type( array $args = array() ): string;
+
+    /**
+     * Render the Component using the resolved common value.
+     *
+     * @param array $args Normalized Component arguments.
+     * @param mixed $value Resolved Component value.
+     * @param array $context Runtime Panel/Page/path/parent/row context.
+     * @return string HTML markup.
+     */
+    public function render( array $args, $value, array $context = array() ): string;
+
+    /**
+     * Sanitize a raw submitted value. Return the sanitized value or WP_Error.
+     *
+     * @param mixed $value Raw submitted value.
+     * @param array $args Normalized Component arguments.
+     * @param array $context Runtime Panel/Page/path/parent/row context.
+     * @return mixed|\WP_Error
+     */
+    public function sanitize( $value, array $args, array $context = array() );
+
+    /**
+     * Validate a sanitized value. Return true when valid, otherwise WP_Error.
+     *
+     * @param mixed $value Sanitized value.
+     * @param array $args Normalized Component arguments.
+     * @param array $context Runtime Panel/Page/path/parent/row context.
+     * @return bool|\WP_Error
+     */
+    public function validate( $value, array $args, array $context = array() );
+
+    /**
+     * Declare local assets needed when this Component is rendered in a Panel/admin page.
+     *
+     * @param array $context Runtime context.
+     * @return array Asset definitions.
+     */
+    public function get_assets( array $context = array() ): array;
+
+    /**
+     * Declare local frontend assets. Only Icon Picker may enqueue frontend icon assets;
+     * all other built-in Components must return an empty array.
+     *
+     * @param array $context Runtime context.
+     * @return array Asset definitions.
+     */
+    public function get_frontend_assets( array $context = array() ): array;
+
+    /**
+     * Return data attributes needed by the Component's JavaScript behavior.
+     *
+     * @param array $args Normalized Component arguments.
+     * @param mixed $value Resolved Component value.
+     * @param array $context Runtime context.
+     * @return array
+     */
+    public function get_data_attributes( array $args, $value, array $context = array() ): array;
+
+    /**
+     * Return normalized CSS rules generated from this Component's value and arguments.
+     * Array/structured values must be interpreted here by the owning Component class.
+     *
+     * @param mixed $value Resolved Component value.
+     * @param array $args Normalized Component arguments.
+     * @param array $context Runtime Panel/Page/path/language/site context.
+     * @return array
+     */
+    public function get_css_rules( $value, array $args, array $context = array() ): array;
+}
+</code></pre>
+<p><code>AbstractComponent</code> should implement safe defaults for methods that are optional for a particular Component, while keeping the public interface consistent. For example, a simple Divider returns <code>none</code> from <code>get_value_type()</code>, empty asset arrays, empty data attributes, and empty CSS rules.</p>
+<p>The Component class owns the value's canonical type. The Engine must not guess or infer a value type from rendered HTML. A Component may return a different type based on normalized arguments, such as a Select with <code>multiple = true</code> returning <code>array</code> and the same Select in single mode returning <code>string</code>.</p>
+<p>Asset dependencies are declared inside each asset record returned by <code>get_assets()</code> or <code>get_frontend_assets()</code> (for example, a <code>dependencies</code> array of WordPress script/style handles). There is deliberately no <code>ComponentInterface::get_dependencies()</code> method. The similarly named <code>PhpEvaluator::get_dependencies()</code> is unrelated: it returns Condition-referenced Component paths, not JavaScript/CSS asset handles.</p>
+<p>The <code>$context</code> array must support, when applicable: Panel name, Page ID, Component ID, full Component path, parent Component path, nesting depth, current Repeater UUIDv4, generated <code>dom_id</code>, current language/locale, current site/blog ID, and render mode (<code>automatic</code>, <code>custom</code>, <code>standalone</code>). It must not contain a mutable reference to the Panel Option.</p>
+<p>An <code>AbstractComponent</code> should implement safe defaults for methods that are optional for a particular Component, while keeping the public interface consistent. For example, a simple Divider may return empty asset arrays and empty CSS rules.</p>
+<p>The interface may be extended if an implementation requirement proves necessary, but every added method must have a clear Component-wide responsibility and be documented. Do not add Panel-specific persistence methods to the Component interface.</p></section>
+<section id="conditions-and-paths"><h2>Condition groups and row paths</h2><section id="condition-groups"><h2>Combining Conditions</h2><p>The Condition Engine must support:</p>
+<ul>
+<li>AND groups.</li>
+<li>OR groups.</li>
+<li>Nested AND/OR groups in any valid combination.</li>
+<li>Multiple conditions in the same group.</li>
+<li>Recursive group evaluation.</li>
+<li>Empty groups only when explicitly permitted by schema; otherwise reject them as malformed.</li>
+</ul>
+<p>Canonical group format:</p>
+<pre><code class="language-php">array(
+    'relation'   =&gt; 'AND',
+    'conditions' =&gt; array(
+        array(
+            'name'     =&gt; 'connection_enabled',
+            'operator' =&gt; '===',
+            'value'    =&gt; true,
+        ),
+        array(
+            'relation'   =&gt; 'OR',
+            'conditions' =&gt; array(
+                array(
+                    'name'     =&gt; 'mode',
+                    'operator' =&gt; '===',
+                    'value'    =&gt; 'custom',
+                ),
+                array(
+                    'name'     =&gt; 'status',
+                    'operator' =&gt; 'in',
+                    'value'    =&gt; array( 'active', 'pending' ),
+                ),
+            ),
+        ),
+    ),
+);
+</code></pre>
+<p>The <code>relation</code> value must be exactly <code>AND</code> or <code>OR</code>. Every leaf condition must provide a valid path in <code>name</code>, a supported <code>operator</code>, and the required <code>value</code> shape. For <code>empty</code>, <code>not_empty</code>, <code>is_null</code>, and <code>is_set</code>, <code>value</code> is not required and must be ignored if supplied. Invalid relations, operators, path forms, or operand types must be reported; they must not be silently treated as false.</p>
+<p>Optional wildcard matching is supported for paths that intentionally address multiple values. A leaf may define <code>quantifier =&gt; 'any'</code> or <code>quantifier =&gt; 'all'</code>; default is <code>any</code>. For wildcard paths, <code>any</code> succeeds when at least one resolved value satisfies the operator; <code>all</code> succeeds only when at least one value is resolved and every resolved value satisfies the operator. A wildcard resolving to zero values returns false for both quantifiers. <code>quantifier</code> is not needed for a non-wildcard path.</p></section><section id="condition-paths"><h2>Path resolution</h2><p>All Conditions use the same Path Resolver in PHP and JavaScript. A Condition's <code>name</code> must resolve against the value tree supplied to that evaluator and its runtime context.</p>
+<p>Supported path forms:</p>
+<ul>
+<li><strong>Page-root path</strong>: <code>connection_enabled</code>, <code>appearance.primary_color</code>, or <code>rules.&lt;uuid&gt;.enabled</code>.</li>
+<li><strong>Current Repeater row</strong>: <code>@current.enabled</code>.</li>
+<li><strong>Current row sibling</strong>: <code>@sibling.enabled</code>.</li>
+<li><strong>Parent Repeater row</strong>: <code>@parent.enabled</code>.</li>
+<li><strong>Nested parent scope</strong>: <code>@parent.parent.enabled</code> where valid in the current nested Repeater depth.</li>
+<li><strong>Wildcard path</strong>: <code>rules.*.enabled</code> or another registered Page-root/relative path pattern.</li>
+<li><strong>Panel-scoped navigation path</strong>: <code>@page.{page_id}.{component_path}</code> (for example, <code>@page.general.enabled</code> or <code>@page.appearance.colors.primary</code>). This form is reserved for Section and Page navigation Conditions, which may depend on live values from Components on any Page. It resolves against the specified Page's registered Component/value namespace. For a Repeater on that Page, wildcard or runtime UUID segments may be used as appropriate. It must not be used to change the scope of a normal Component Condition; normal Component Conditions remain Page-root/current-row scoped.</li>
+</ul>
+<p>The Programmer must not supply a runtime numeric Repeater index or UUID. The Component Engine and Path Resolver receive the runtime UUIDv4 row context and resolve relative paths automatically. A Custom Page Programmer calling the PHP Evaluator must supply the current row's UUID and path in <code>$context</code> when evaluating a nested Component.</p>
+<p>Recommended runtime context structure:</p>
+<pre><code class="language-php">array(
+    'page_id'        =&gt; 'connection',
+    'component_id'   =&gt; 'api_url',
+    'component_path' =&gt; array( 'rules', '550e8400-e29b-41d4-a716-446655440000', 'target' ),
+    'repeater'       =&gt; array(
+        'path' =&gt; array( 'rules' ),
+        'uuid' =&gt; '550e8400-e29b-41d4-a716-446655440000',
+    ),
+    'parent_repeaters' =&gt; array(),
+    'inherited_state' =&gt; array(
+        'visible'  =&gt; true,
+        'disabled' =&gt; false,
+        'readonly' =&gt; false,
+    ),
+);
+</code></pre>
+<p>For a sibling reference, the resolver uses the current Repeater row's value array, not the whole Page tree. For an absolute Page-root path, it uses the Page value tree. The resolver must never interpret a submitted path as an arbitrary PHP property, class, file, or function name; paths are data keys only. Section/Page navigation Conditions use the same operator and value semantics but resolve <code>@page.{page_id}...</code> paths from the shared Panel's live Component registry/DOM values. The JavaScript evaluator must read values from inactive or visually hidden Page containers, Page Parts, and Components as well; visual hiding does not make a registered control's current value unavailable to navigation Conditions. For PHP evaluation of a Panel-scoped <code>@page</code> path, the caller must explicitly supply a Panel-shaped value map containing <code>pages[page_id]</code>; the pure Evaluator must never load these values itself. Arbitrary HTML controls participate only if their Programmer explicitly registers/binds them through the documented JavaScript integration API or includes them in the PHP value map supplied by the caller.</p></section></section>
+<section id="signatures"><h2>Public method signatures</h2><details><summary>Sheyda\Panel\Core\Application</summary><pre><code>public static function instance(): self</code></pre><p>Return the request-wide Application. Construction performs no settings I/O.</p><pre><code>public function init(): void</code></pre><p>Attach WordPress integrations once. Clients may call before or after WP init.</p><pre><code>public function load_translations(): void</code></pre><p>Load the project and Whitebox text domains at the WordPress init stage.</p><pre><code>public function panel_manager(): PanelManager</code></pre><p>Return the single Panel Manager for this request.</p><pre><code>public function components(): Registry</code></pre><p>Return the framework&#x27;s sealed base registry. Clients extend their own Panel scope.</p><pre><code>public function component_engine(): ComponentEngine</code></pre><pre><code>public function assets(): AssetManager</code></pre><pre><code>public function form( string $instance_id ): FormEngine</code></pre><p>Open a fresh standalone definition/registry scope, sharing request-wide asset collection.</p></details><details><summary>Sheyda\Panel\Core\Registry</summary><pre><code>public static function base( array $types ): self</code></pre><p>Build and seal a framework base catalog. Invalid entries throw RegistrationException.<br><br>@param array $types Type names mapped to concrete Component class names.<br>@return self Read-only base Registry.<br>/</p><pre><code>public function for_panel(): self</code></pre><p>Return an independent mutable scope inheriting this catalog&#x27;s current entries.</p><pre><code>public function scope(): self</code></pre><p>Snapshot the effective registrations for an independent Component consumer.</p><pre><code>public function all(): array</code></pre><p>Return a copy of the effective type-to-class map without constructing Components.</p><pre><code>public function has( $type ): bool</code></pre><p>Check whether this scope has the given type. Invalid identifiers return false.</p><pre><code>public function resolve( $type ): ?string</code></pre><p>Return the effective class name, or null for an absent or invalid type.</p><pre><code>public function register( $type, $class ): void</code></pre><p>Add a new type. An inherited type counts as present.<br><br>@param string $type  Stable type identifier.<br>@param string $class Concrete ComponentInterface class.<br>@throws RegistrationException For invalid inputs, a duplicate, or a sealed catalog.<br>/</p><pre><code>public function override( $type, $class ): void</code></pre><p>Replace a visible type with any concrete Component class in this scope.</p><pre><code>public function extend( $type, $class ): void</code></pre><p>Replace a visible type with a concrete subclass of its current effective class.</p><pre><code>public function unregister( $type ): void</code></pre><p>Remove a type from this scope, including inherited types or overrides.</p></details><details><summary>Sheyda\Panel\Core\Hooks</summary><pre><code>public static function registered( Panel $panel, PanelManager $manager ): void</code></pre><p>Action after a valid registration is available through manager-&gt;get().</p><pre><code>public static function before_render( Panel $panel, array $render_context ): void</code></pre><p>Action before the Panel renderer emits the document.</p><pre><code>public static function page_before_render( object $page, Panel $panel, array $render_context ): void</code></pre><p>Action before rendering the registered Page in the given Panel.</p><pre><code>public static function component_after_render( string $html, array $component_args, Panel $panel, array $render_context ): string</code></pre><p>Filter after rendering a Component, before composing its HTML into a Page.<br>Callbacks receive ($html, $component_args, $panel, $render_context).<br><br>@return string Filtered, output-ready HTML.<br>@throws RenderingException If a callback breaks the HTML result contract.<br>/</p><pre><code>public static function save_after( Panel $panel, array $page_results, array $save_context ): void</code></pre><p>Action after all Page outcomes are known. Results are keyed by Page ID.</p></details><details><summary>Sheyda\Panel\Panel\PanelManager</summary><pre><code>public function __construct( Renderer $renderer )</code></pre><p>Construct an empty manager using the provided notice renderer.</p><pre><code>public function register( $panel )</code></pre><p>Register once per unique name. A rejected registration cannot overwrite the owner.<br><br>@param mixed $panel Expected Panel instance.<br>@return Panel|\WP_Error Accepted instance or explicit registration error.<br>/</p><pre><code>public function get( $panel_name ): ?Panel</code></pre><p>Retrieve the original registration, or null for an unknown/invalid name.</p><pre><code>public function display_notices(): void</code></pre><p>Display newly observed conflicts once per administrator, per site.<br>A resolved conflict is forgotten so a later recurrence is visible.<br>/</p></details><details><summary>Sheyda\Panel\Panel\Panel</summary><pre><code>public function __construct( array $args )</code></pre><p>Construct a Panel without registering hooks or reading settings.<br><br>@param array $args Panel configuration (TDD §5.2). Registration requires a stable name.<br>@throws RegistrationException For incompatible configuration. The manager diagnoses invalid names at registration.<br>/</p><pre><code>public function get_name(): string</code></pre><p>Return the original case-sensitive Panel identity.<br><br>@throws RegistrationException If the configuration has no valid Panel name.<br>/</p><pre><code>public function get_args(): array</code></pre><p>Return a copy of the Panel configuration (TDD §5.2).</p><pre><code>public function components(): Registry</code></pre><p>Return this Panel&#x27;s mutable registry, including inherited base Components.</p><pre><code>public function component_engine(): ComponentEngine</code></pre><pre><code>public function render_component( $type, array $args = array(), array $context = array() ): string</code></pre><pre><code>public function registration_error( string $message, string $page = &#x27;&#x27; ): \WP_Error</code></pre><pre><code>public function notices(): array</code></pre><pre><code>public function add_section( array $args )</code></pre><pre><code>public function get_sections(): array</code></pre><pre><code>public function get_section( $id )</code></pre><pre><code>public function register_page( Section $section, array $args )</code></pre><pre><code>public function get_pages(): array</code></pre><pre><code>public function get_page( $id )</code></pre><pre><code>public function submission_processor(): PanelSubmissionProcessor</code></pre><pre><code>public function add_migration( int $target, callable $callback ): void</code></pre><pre><code>public function migrations(): MigrationManager</code></pre><pre><code>public function css(): CSSCompiler</code></pre><pre><code>public function transfer(): Transfer</code></pre><pre><code>public function automatic_pages(): array</code></pre><pre><code>public function storage(): OptionStorage</code></pre><pre><code>public function render_page_part( $part_or_id, callable $content_callback, array $args = array(), array $context = array() ): string</code></pre><pre><code>public function render_sidebar( array $args = array() ): string</code></pre><pre><code>public function render(): void</code></pre><pre><code>public function register_menu(): void</code></pre><pre><code>public function admin_bar( $bar ): void</code></pre></details><details><summary>Sheyda\Panel\Panel\Section\Section</summary><pre><code>public function __construct( Panel $panel, array $args )</code></pre><pre><code>public function get_id(): string</code></pre><pre><code>public function get_args(): array</code></pre><pre><code>public function add_page( array $args )</code></pre><pre><code>public function get_pages(): array</code></pre><pre><code>public function get_page( $id )</code></pre></details><details><summary>Sheyda\Panel\Panel\Page\Page</summary><pre><code>public function __construct( Panel $panel, Section $section, array $args )</code></pre><pre><code>public function get_id(): string</code></pre><pre><code>public function get_type(): string</code></pre><pre><code>public function get_title(): string</code></pre><pre><code>public function get_args(): array</code></pre><pre><code>public function get_section(): Section</code></pre><pre><code>public function get_parts(): array</code></pre><pre><code>public function get_part( $id )</code></pre><pre><code>public function part_settings(): array</code></pre><pre><code>public function add_part( array $args )</code></pre><pre><code>public function add_component( string $type, array $args )</code></pre><pre><code>public function register_component( string $type, array $args, ?PagePart $part )</code></pre><pre><code>public function get_component_definitions(): array</code></pre><p>Trees retain nested fields and part ownership. Ambiguous definitions are excluded.</p><pre><code>public function get_component_definition( $id ): ?Definition</code></pre><pre><code>public function field_notices(): array</code></pre></details><details><summary>Sheyda\Panel\Panel\PagePart\PagePart</summary><pre><code>public function __construct( Page $page, array $args )</code></pre><pre><code>public function get_id(): string</code></pre><pre><code>public function get_args(): array</code></pre><pre><code>public function add_component( string $type, array $args )</code></pre></details><details><summary>Sheyda\Panel\Components\ComponentInterface</summary><pre><code>public function get_type(): string</code></pre><p>Return the unique registered type name, e.g. &quot;input&quot;, &quot;select&quot;, &quot;repeater&quot;.<br><br>@return string<br>/</p><pre><code>public function get_defaults(): array</code></pre><p>Return default values for the Component&#x27;s arguments, not the field&#x27;s saved value.<br><br>@return array<br>/</p><pre><code>public function get_schema(): array</code></pre><p>Return the Component schema: supported arguments, data types and constraints.<br><br>@return array<br>/</p><pre><code>public function get_value_type( array $args = array() ): string</code></pre><p>Return the canonical PHP value type produced/accepted by this Component.<br><br>@param array $args Normalized Component arguments; may affect the type (e.g. multiple).<br>@return string One of: string, integer, number, boolean, array, object, null, none.<br>/</p><pre><code>public function render( array $args, $value, array $context = array() ): string</code></pre><p>Render the Component using the resolved common value.<br><br>@param array $args Normalized Component arguments.<br>@param mixed $value Resolved Component value.<br>@param array $context Runtime Panel/Page/path/parent/row context.<br>@return string HTML markup.<br>/</p><pre><code>public function sanitize( $value, array $args, array $context = array() )</code></pre><p>Sanitize a raw submitted value. Return the sanitized value or WP_Error.<br><br>@param mixed $value Raw submitted value.<br>@param array $args Normalized Component arguments.<br>@param array $context Runtime Panel/Page/path/parent/row context.<br>@return mixed|\WP_Error<br>/</p><pre><code>public function validate( $value, array $args, array $context = array() )</code></pre><p>Validate a sanitized value. Return true when valid, otherwise WP_Error.<br><br>@param mixed $value Sanitized value.<br>@param array $args Normalized Component arguments.<br>@param array $context Runtime Panel/Page/path/parent/row context.<br>@return bool|\WP_Error<br>/</p><pre><code>public function get_assets( array $context = array() ): array</code></pre><p>Declare local assets needed when this Component is rendered in a Panel/admin page.<br><br>@param array $context Runtime context.<br>@return array Asset definitions.<br>/</p><pre><code>public function get_frontend_assets( array $context = array() ): array</code></pre><p>Declare local frontend assets. Only Icon Picker may enqueue frontend icon assets;<br>all other built-in Components must return an empty array.<br><br>@param array $context Runtime context.<br>@return array Asset definitions.<br>/</p><pre><code>public function get_data_attributes( array $args, $value, array $context = array() ): array</code></pre><p>Return data attributes needed by the Component&#x27;s JavaScript behavior.<br><br>@param array $args Normalized Component arguments.<br>@param mixed $value Resolved Component value.<br>@param array $context Runtime context.<br>@return array<br>/</p><pre><code>public function get_css_rules( $value, array $args, array $context = array() ): array</code></pre><p>Return normalized CSS rules generated from this Component&#x27;s value and arguments.<br>Array/structured values must be interpreted here by the owning Component class.<br><br>@param mixed $value Resolved Component value.<br>@param array $args Normalized Component arguments.<br>@param array $context Runtime Panel/Page/path/language/site context.<br>@return array<br>/</p></details><details><summary>Sheyda\Panel\Panel\Component\ComponentEngine</summary><pre><code>public function __construct( Registry $registry, AssetManager $assets, ?Panel $panel = null )</code></pre><pre><code>public function component( string $type )</code></pre><pre><code>public function normalize( string $type, array $args, string $locale ): array</code></pre><pre><code>public static function name_parts( array $args ): array</code></pre><pre><code>public static function fallback( array $a, string $type )</code></pre><pre><code>public function definitions( string $locale = &#x27;&#x27; ): Definitions</code></pre><p>Freeze a normalized registration for repeated rendering with value overrides.</p><pre><code>public function define( string $type, array $args, string $locale = &#x27;&#x27; ): Definition</code></pre><pre><code>public function render( $type, array $args = array(), array $context = array() ): string</code></pre><pre><code>public function render_many( array $definitions, array $context = array() ): string</code></pre><p>Render a complete definition list with one dependency graph and resolved value tree.</p><pre><code>public function render_fields( array $definitions, array $context = array() ): array</code></pre><p>Render the complete Page graph once. The empty key holds configuration notices.</p><pre><code>public function effective_values( array $definitions, array $previous, array $ctx ): array</code></pre><pre><code>public function process_submission( array $definitions, array $submitted, array $previous, array $context = array() )</code></pre></details><details><summary>Sheyda\Panel\Panel\Component\Definitions</summary><pre><code>public function __construct( ComponentEngine $engine, string $locale )</code></pre><pre><code>public function register( string $type, array $args ): Definition</code></pre><p>Register a Component instance in this definition scope. Nested IDs share the scope.</p><pre><code>public function get( string $id ): ?Definition</code></pre><pre><code>public function all(): array</code></pre><pre><code>public function replace( string $id, string $type, array $args ): Definition</code></pre><pre><code>public function modify( string $id, array $changes ): Definition</code></pre><pre><code>public function remove( string $id ): void</code></pre><pre><code>public function prepare( array $definitions ): array</code></pre></details><details><summary>Sheyda\Panel\Panel\Component\Definition</summary><pre><code>public function __construct( string $type, array $args, ?array $base = null )</code></pre><pre><code>public function get_type(): string</code></pre><pre><code>public function get_args(): array</code></pre><pre><code>public function base_args(): array</code></pre><p>Preserve untranslated base attributes when another locale renders the same definition.</p><pre><code>public function record(): array</code></pre><p>Keep the registered type separate from a Button/Notice presentation subtype.</p><pre><code>public static function arguments( array $record ): array</code></pre></details><details><summary>Sheyda\Panel\Condition\PhpEvaluator</summary><pre><code>public static function error( string $reason, array $context, array $leaf = array() ): \WP_Error</code></pre><pre><code>public static function validate_definition( $definition )</code></pre><pre><code>public static function get_dependencies( $definition, $context = array() )</code></pre><pre><code>public static function evaluate( $definition, $values, $context = array() )</code></pre><pre><code>public static function get_component_state( $component_args, $values, $context = array() )</code></pre><pre><code>public static function analyze_dependencies( $component_definitions, $context = array() )</code></pre><pre><code>public static function get_components_states( $component_definitions, $values, $context = array() )</code></pre></details><details><summary>Sheyda\Panel\Panel\Assets\AssetManager</summary><pre><code>public function collect( array $records )</code></pre><pre><code>public function records(): array</code></pre><pre><code>public function diagnostics(): array</code></pre><pre><code>public function enqueue()</code></pre><pre><code>public function flush(): void</code></pre></details><details><summary>Sheyda\Panel\Panel\Assets\CSSCompiler</summary><pre><code>public function __construct( Panel $panel )</code></pre><pre><code>public static function effective_value( $value, array $args )</code></pre><pre><code>public function compile( array $settings, array $ctx )</code></pre><pre><code>public function inspect_page( string $page_id, array $values, array $ctx )</code></pre><p>Inspect generated declaration structure for one Automatic Page using caller-supplied values.</p><pre><code>public function diagnostic( string $language )</code></pre><pre><code>public function publish( array $settings, array $context )</code></pre><p>Called by OptionStorage after a commit, while the same site writer lock is held.</p><pre><code>public function regenerate()</code></pre><pre><code>public function current( ?string $language = null ): ?array</code></pre><pre><code>public function enqueue(): void</code></pre><pre><code>public function cleanup()</code></pre></details><details><summary>Sheyda\Panel\Panel\ImportExport\Transfer</summary><pre><code>public function __construct( Panel $panel )</code></pre><pre><code>public function export( array $selection = array(), bool $defaults = false, bool $backup = false )</code></pre><p>Export and backup are read-only, including when the destination needs a schema upgrade.</p><pre><code>public function preview( string $json, string $filename, array $options = array() )</code></pre><pre><code>public function apply( string $json, string $filename, array $options, string $receipt )</code></pre></details><details><summary>Sheyda\Panel\Form\FormEngine</summary><pre><code>public function __construct( string $instance_id, Registry $base, AssetManager $assets )</code></pre><pre><code>public function components(): Registry</code></pre><pre><code>public function fields(): Definitions</code></pre><pre><code>public function render( array $values = array() ): string</code></pre><p>Render inner controls from caller-supplied logical values and registered defaults.</p><pre><code>public function process( array $submitted, array $previous = array() )</code></pre><p>Process an unslashed array of this Form&#x27;s named fields with the shared Component contracts.<br><br>@return array|\WP_Error Logical values, or structured errors. No persistent side effects.<br>/</p></details><details><summary>Sheyda\Panel\Debug\Inspector</summary><pre><code>public static function page( Panel $panel, string $page_id, ?array $values = null )</code></pre><p>Inspect one registered Page. An explicit Automatic tree enables state and CSS inspection.<br><br>@return array|\WP_Error Report or an access/lookup error.<br>/</p></details></section>
+<section id="examples"><h2>Executable Client examples</h2><details><summary>MixedPanel.php</summary><pre><code>&lt;?php
+/** Include from a theme&#x27;s functions.php after loading the framework&#x27;s Init.php. */
+namespace Sheyda\Panel\Examples;
+
+use Sheyda\Panel\Core\Application;
+use Sheyda\Panel\Panel\Panel;
+
+defined( &#x27;ABSPATH&#x27; ) || exit;
+require_once __DIR__ . &#x27;/BrandInput.php&#x27;;
+
+final class MixedPanel {
+	public static function register(): void {
+		$panel = new Panel(
+			array(
+				&#x27;name&#x27;           =&gt; &#x27;theme_brand&#x27;,
+				&#x27;page_title&#x27;     =&gt; __( &#x27;Brand settings&#x27;, &#x27;sheyda&#x27; ),
+				&#x27;menu_title&#x27;     =&gt; __( &#x27;Brand&#x27;, &#x27;sheyda&#x27; ),
+				&#x27;options_name&#x27;   =&gt; &#x27;theme_brand_settings&#x27;,
+				&#x27;version&#x27;        =&gt; &#x27;1.1.0&#x27;,
+				&#x27;schema_version&#x27; =&gt; 2,
+				&#x27;default_page&#x27;   =&gt; &#x27;appearance&#x27;,
+			)
+		);
+		if ( is_wp_error( Application::instance()-&gt;panel_manager()-&gt;register( $panel ) ) ) {
+			return;
+		}
+		$panel-&gt;components()-&gt;extend( &#x27;input&#x27;, BrandInput::class );
+		$brand      = $panel-&gt;add_section(
+			array(
+				&#x27;id&#x27;    =&gt; &#x27;brand&#x27;,
+				&#x27;label&#x27; =&gt; __( &#x27;Brand&#x27;, &#x27;sheyda&#x27; ),
+			)
+		);
+		$appearance = $brand-&gt;add_page(
+			array(
+				&#x27;id&#x27;    =&gt; &#x27;appearance&#x27;,
+				&#x27;type&#x27;  =&gt; &#x27;automatic&#x27;,
+				&#x27;title&#x27; =&gt; __( &#x27;Appearance&#x27;, &#x27;sheyda&#x27; ),
+			)
+		);
+		$appearance-&gt;add_component(
+			&#x27;input&#x27;,
+			array(
+				&#x27;id&#x27;      =&gt; &#x27;brand_name&#x27;,
+				&#x27;label&#x27;   =&gt; __( &#x27;Brand name&#x27;, &#x27;sheyda&#x27; ),
+				&#x27;default&#x27; =&gt; &#x27;&#x27;,
+			)
+		);
+
+		$appearance-&gt;add_component(
+			&#x27;color&#x27;,
+			array(
+				&#x27;id&#x27;       =&gt; &#x27;accent&#x27;,
+				&#x27;label&#x27;    =&gt; __( &#x27;Brand color&#x27;, &#x27;sheyda&#x27; ),
+				&#x27;selector&#x27; =&gt; &#x27;.brand&#x27;,
+				&#x27;css&#x27;      =&gt; array( &#x27;color&#x27; =&gt; array( &#x27;format&#x27; =&gt; &#x27;color&#x27; ) ),
+			)
+		);
+		$panel-&gt;add_migration(
+			2,
+			static function ( array $settings, array $context ): array {
+				if ( array_key_exists( &#x27;old_name&#x27;, $settings[&#x27;appearance&#x27;] ?? array() ) ) {
+					$settings[&#x27;appearance&#x27;][&#x27;brand_name&#x27;] = $settings[&#x27;appearance&#x27;][&#x27;brand_name&#x27;] ?? $settings[&#x27;appearance&#x27;][&#x27;old_name&#x27;];
+					unset( $settings[&#x27;appearance&#x27;][&#x27;old_name&#x27;] );
+				}
+				return $settings;
+			}
+		);
+		add_action( &#x27;wp_enqueue_scripts&#x27;, array( $panel-&gt;css(), &#x27;enqueue&#x27; ) );
+
+		$links = $brand-&gt;add_page(
+			array(
+				&#x27;id&#x27;    =&gt; &#x27;links&#x27;,
+				&#x27;type&#x27;  =&gt; &#x27;automatic&#x27;,
+				&#x27;title&#x27; =&gt; __( &#x27;Links&#x27;, &#x27;sheyda&#x27; ),
+			)
+		);
+		$links-&gt;add_component(
+			&#x27;repeater&#x27;,
+			array(
+				&#x27;id&#x27;     =&gt; &#x27;groups&#x27;,
+				&#x27;label&#x27;  =&gt; __( &#x27;Link groups&#x27;, &#x27;sheyda&#x27; ),
+				&#x27;fields&#x27; =&gt; array(
+					array(
+						&#x27;type&#x27;   =&gt; &#x27;repeater&#x27;,
+						&#x27;id&#x27;     =&gt; &#x27;items&#x27;,
+						&#x27;label&#x27;  =&gt; __( &#x27;Links&#x27;, &#x27;sheyda&#x27; ),
+						&#x27;fields&#x27; =&gt; array(
+							array(
+								&#x27;type&#x27;  =&gt; &#x27;switch&#x27;,
+								&#x27;id&#x27;    =&gt; &#x27;enabled&#x27;,
+								&#x27;label&#x27; =&gt; __( &#x27;Enable link&#x27;, &#x27;sheyda&#x27; ),
+							),
+							array(
+								&#x27;type&#x27;       =&gt; &#x27;input&#x27;,
+								&#x27;input_type&#x27; =&gt; &#x27;url&#x27;,
+								&#x27;id&#x27;         =&gt; &#x27;target&#x27;,
+								&#x27;label&#x27;      =&gt; __( &#x27;Link URL&#x27;, &#x27;sheyda&#x27; ),
+								&#x27;conditions&#x27; =&gt; array(
+									&#x27;name&#x27;     =&gt; &#x27;@sibling.enabled&#x27;,
+									&#x27;operator&#x27; =&gt; &#x27;===&#x27;,
+									&#x27;value&#x27;    =&gt; true,
+								),
+							),
+						),
+					),
+				),
+			)
+		);
+
+		$tools  = $panel-&gt;add_section(
+			array(
+				&#x27;id&#x27;    =&gt; &#x27;tools&#x27;,
+				&#x27;label&#x27; =&gt; __( &#x27;Tools&#x27;, &#x27;sheyda&#x27; ),
+			)
+		);
+		$client = $tools-&gt;add_page(
+			array(
+				&#x27;id&#x27;              =&gt; &#x27;connection&#x27;,
+				&#x27;type&#x27;            =&gt; &#x27;custom&#x27;,
+				&#x27;title&#x27;           =&gt; __( &#x27;Connection&#x27;, &#x27;sheyda&#x27; ),
+				&#x27;render_callback&#x27; =&gt; array( self::class, &#x27;render&#x27; ),
+				&#x27;save_callback&#x27;   =&gt; array( self::class, &#x27;save&#x27; ),
+			)
+		);
+		$part   = $client-&gt;add_part(
+			array(
+				&#x27;id&#x27;       =&gt; &#x27;endpoint&#x27;,
+				&#x27;icon&#x27;     =&gt; &#x27;dashicons dashicons-admin-links&#x27;,
+				&#x27;title&#x27;    =&gt; __( &#x27;Endpoint&#x27;, &#x27;sheyda&#x27; ),
+				&#x27;subtitle&#x27; =&gt; __( &#x27;Connection settings for this theme.&#x27;, &#x27;sheyda&#x27; ),
+				&#x27;toggle&#x27;   =&gt; true,
+			)
+		);
+		$part-&gt;add_component(
+			&#x27;input&#x27;,
+			array(
+				&#x27;id&#x27;         =&gt; &#x27;url&#x27;,
+				&#x27;input_type&#x27; =&gt; &#x27;url&#x27;,
+				&#x27;label&#x27;      =&gt; __( &#x27;Service URL&#x27;, &#x27;sheyda&#x27; ),
+			)
+		);
+	}
+
+	public static function render( $panel, $page, $context ): string {
+		$saved = get_option( &#x27;theme_brand_connection&#x27;, array() );
+		$html  = &#x27;&lt;label&gt;&#x27; . esc_html__( &#x27;Connection note&#x27;, &#x27;sheyda&#x27; ) . &#x27;&lt;input name=&quot;theme_brand_note&quot; value=&quot;&#x27; . esc_attr( $saved[&#x27;note&#x27;] ?? &#x27;&#x27; ) . &#x27;&quot;&gt;&lt;/label&gt;&#x27;;
+		return $html . $panel-&gt;render_page_part(
+			&#x27;endpoint&#x27;,
+			static function () use ( $panel, $page, $saved ) {
+				return $panel-&gt;render_component( $page-&gt;get_component_definition( &#x27;url&#x27; ), array( &#x27;value&#x27; =&gt; $saved[&#x27;url&#x27;] ?? &#x27;&#x27; ) );
+			},
+			array( &#x27;value&#x27; =&gt; $saved[&#x27;enabled&#x27;] ?? false ),
+			$context
+		);
+	}
+
+	public static function save( $panel, $page, $context ) {
+		// The shared AJAX handler has already authenticated the user and the Panel.
+		$raw  = wp_unslash( $_POST[&#x27;sheyda_panel_submission&#x27;][&#x27;pages&#x27;][ $page-&gt;get_id() ] );
+		$note = $_POST[&#x27;theme_brand_note&#x27;] ?? &#x27;&#x27;;
+		if ( ! is_string( $note ) || ! in_array( $raw[&#x27;_page_parts&#x27;][&#x27;endpoint&#x27;] ?? null, array( &#x27;0&#x27;, &#x27;1&#x27; ), true ) ) {
+			return new \WP_Error( &#x27;invalid_connection&#x27;, __( &#x27;Check the connection settings.&#x27;, &#x27;sheyda&#x27; ) );
+		}
+		$previous = get_option( &#x27;theme_brand_connection&#x27;, array() );
+		$next     = array(
+			&#x27;enabled&#x27; =&gt; &#x27;1&#x27; === $raw[&#x27;_page_parts&#x27;][&#x27;endpoint&#x27;],
+			&#x27;note&#x27;    =&gt; sanitize_text_field( wp_unslash( $note ) ),
+			&#x27;url&#x27;     =&gt; $previous[&#x27;url&#x27;] ?? &#x27;&#x27;,
+		);
+		if ( $next[&#x27;enabled&#x27;] ) {
+			$url = $raw[&#x27;url&#x27;] ?? &#x27;&#x27;;
+			if ( ! is_string( $url ) || ! wp_http_validate_url( $url ) ) {
+				return new \WP_Error(
+					&#x27;invalid_url&#x27;,
+					__( &#x27;Enter a valid service URL.&#x27;, &#x27;sheyda&#x27; ),
+					array(
+						&#x27;component_id&#x27; =&gt; &#x27;url&#x27;,
+						&#x27;reason&#x27;       =&gt; &#x27;invalid_url&#x27;,
+					)
+				);
+			}
+			$next[&#x27;url&#x27;] = esc_url_raw( $url );
+		}
+		if ( $next === $previous || update_option( &#x27;theme_brand_connection&#x27;, $next, false ) ) {
+			return true;
+		}
+		return new \WP_Error( &#x27;connection_write_failed&#x27;, __( &#x27;WordPress could not save the connection.&#x27;, &#x27;sheyda&#x27; ) );
+	}
+}
+add_action( &#x27;after_setup_theme&#x27;, array( MixedPanel::class, &#x27;register&#x27; ) );
+</code></pre></details>
+<details><summary>BrandInput.php</summary><pre><code>&lt;?php
+/** A Panel-local specialization of the shipped Input. */
+namespace Sheyda\Panel\Examples;
+
+use Sheyda\Panel\Components\Input\InputComponent;
+
+final class BrandInput extends InputComponent {
+	public function get_defaults(): array {
+		return array( &#x27;classes&#x27; =&gt; &#x27;theme-brand-input&#x27; ) + parent::get_defaults();
+	}
+}
+</code></pre></details>
+<details><summary>PluginPanel.php</summary><pre><code>&lt;?php
+/** Include from a Client plugin after loading the framework. */
+namespace Sheyda\Panel\Examples;
+
+use Sheyda\Panel\Condition\PhpEvaluator;
+use Sheyda\Panel\Core\Application;
+use Sheyda\Panel\Panel\Panel;
+
+defined( &#x27;ABSPATH&#x27; ) || exit;
+
+/** A plugin-owned delivery address with an optional, explicitly evaluated Condition. */
+final class PluginPanel {
+	const OPTION = &#x27;sheyda_example_delivery&#x27;;
+	const HELP   = &#x27;sheyda_example_delivery_help&#x27;;
+	const BASE   = array(
+		&#x27;active&#x27;    =&gt; true,
+		&#x27;notify&#x27;    =&gt; false,
+		&#x27;recipient&#x27; =&gt; &#x27;&#x27;,
+		&#x27;note&#x27;      =&gt; &#x27;&#x27;,
+	);
+
+	public static function register(): void {
+		$panel = new Panel(
+			array(
+				&#x27;name&#x27;       =&gt; &#x27;plugin_delivery&#x27;,
+				&#x27;page_title&#x27; =&gt; __( &#x27;Delivery settings&#x27;, &#x27;sheyda&#x27; ),
+			)
+		);
+		if ( is_wp_error( Application::instance()-&gt;panel_manager()-&gt;register( $panel ) ) ) {
+			return;
+		}
+		$section = $panel-&gt;add_section(
+			array(
+				&#x27;id&#x27;    =&gt; &#x27;service&#x27;,
+				&#x27;label&#x27; =&gt; __( &#x27;Service&#x27;, &#x27;sheyda&#x27; ),
+			)
+		);
+		$page    = $section-&gt;add_page(
+			array(
+				&#x27;type&#x27;            =&gt; &#x27;custom&#x27;,
+				&#x27;id&#x27;              =&gt; &#x27;delivery&#x27;,
+				&#x27;title&#x27;           =&gt; __( &#x27;Delivery&#x27;, &#x27;sheyda&#x27; ),
+				&#x27;render_callback&#x27; =&gt; array( self::class, &#x27;render&#x27; ),
+				&#x27;save_callback&#x27;   =&gt; array( self::class, &#x27;save&#x27; ),
+			)
+		);
+		$part    = $page-&gt;add_part(
+			array(
+				&#x27;id&#x27;       =&gt; &#x27;alerts&#x27;,
+				&#x27;icon&#x27;     =&gt; &#x27;dashicons dashicons-email&#x27;,
+				&#x27;title&#x27;    =&gt; __( &#x27;Notifications&#x27;, &#x27;sheyda&#x27; ),
+				&#x27;subtitle&#x27; =&gt; __( &#x27;Choose a recipient for delivery alerts.&#x27;, &#x27;sheyda&#x27; ),
+				&#x27;toggle&#x27;   =&gt; true,
+			)
+		);
+		$part-&gt;add_component(
+			&#x27;switch&#x27;,
+			array(
+				&#x27;id&#x27;    =&gt; &#x27;notify&#x27;,
+				&#x27;label&#x27; =&gt; __( &#x27;Send alerts&#x27;, &#x27;sheyda&#x27; ),
+			)
+		);
+		$part-&gt;add_component(
+			&#x27;input&#x27;,
+			array(
+				&#x27;id&#x27;         =&gt; &#x27;recipient&#x27;,
+				&#x27;input_type&#x27; =&gt; &#x27;email&#x27;,
+				&#x27;label&#x27;      =&gt; __( &#x27;Recipient&#x27;, &#x27;sheyda&#x27; ),
+				&#x27;conditions&#x27; =&gt; array(
+					&#x27;name&#x27;     =&gt; &#x27;notify&#x27;,
+					&#x27;operator&#x27; =&gt; &#x27;===&#x27;,
+					&#x27;value&#x27;    =&gt; true,
+				),
+			)
+		);
+		$section-&gt;add_page(
+			array(
+				&#x27;type&#x27;            =&gt; &#x27;custom&#x27;,
+				&#x27;id&#x27;              =&gt; &#x27;help&#x27;,
+				&#x27;title&#x27;           =&gt; __( &#x27;Help&#x27;, &#x27;sheyda&#x27; ),
+				&#x27;render_callback&#x27; =&gt; static function (): string {
+					return &#x27;&lt;label&gt;&#x27; . esc_html__( &#x27;Delivery instructions&#x27;, &#x27;sheyda&#x27; ) . &#x27;&lt;textarea name=&quot;sheyda_panel_submission[pages][help][instructions]&quot;&gt;&#x27; .
+						esc_textarea( get_option( self::HELP, &#x27;&#x27; ) ) . &#x27;&lt;/textarea&gt;&lt;/label&gt;&#x27;;
+				},
+				&#x27;save_callback&#x27;   =&gt; static function () {
+					$raw = $_POST[&#x27;sheyda_panel_submission&#x27;][&#x27;pages&#x27;][&#x27;help&#x27;][&#x27;instructions&#x27;] ?? null;
+					if ( ! is_string( $raw ) ) {
+						return new \WP_Error( &#x27;invalid_instructions&#x27;, __( &#x27;Enter delivery instructions as text.&#x27;, &#x27;sheyda&#x27; ) );
+					}
+					$text = sanitize_textarea_field( wp_unslash( $raw ) );
+					return get_option( self::HELP, &#x27;&#x27; ) === $text || update_option( self::HELP, $text, false ) ? true : new \WP_Error( &#x27;help_write_failed&#x27;, __( &#x27;Could not save the delivery instructions.&#x27;, &#x27;sheyda&#x27; ) );
+				},
+			)
+		);
+	}
+
+	public static function render( $panel, $page, $context ): string {
+		$values = get_option( self::OPTION, array() ) + self::BASE;
+		$html   = &#x27;&lt;label&gt;&#x27; . esc_html__( &#x27;Delivery note&#x27;, &#x27;sheyda&#x27; ) . &#x27;&lt;input name=&quot;sheyda_panel_submission[pages][delivery][note]&quot; value=&quot;&#x27; . esc_attr( $values[&#x27;note&#x27;] ) . &#x27;&quot;&gt;&lt;/label&gt;&#x27;;
+		$html  .= $panel-&gt;render_page_part(
+			&#x27;alerts&#x27;,
+			static function () use ( $panel, $page, $context, $values ): string {
+				$fields = &#x27;&#x27;;
+				foreach ( array( &#x27;notify&#x27;, &#x27;recipient&#x27; ) as $id ) {
+					$fields .= $panel-&gt;render_component( $page-&gt;get_component_definition( $id ), array( &#x27;value&#x27; =&gt; $values[ $id ] ), $context );
+				}
+				return $fields;
+			},
+			array( &#x27;value&#x27; =&gt; $values[&#x27;active&#x27;] ),
+			$context
+		);
+		return $html . &#x27;&lt;label&gt;&lt;input type=&quot;checkbox&quot; name=&quot;sheyda_panel_submission[pages][delivery][restore]&quot; value=&quot;1&quot;&gt; &#x27; . esc_html__( &#x27;Restore delivery defaults on Save&#x27;, &#x27;sheyda&#x27; ) . &#x27;&lt;/label&gt;&#x27;;
+	}
+
+	/** Called only after the shared Panel request authenticates its user. */
+	public static function save( $panel, $page, $context ) {
+		$old = get_option( self::OPTION, array() ) + self::BASE;
+		$raw = wp_unslash( $_POST[&#x27;sheyda_panel_submission&#x27;][&#x27;pages&#x27;][ $page-&gt;get_id() ] ?? array() );
+		if ( &#x27;1&#x27; === ( $raw[&#x27;restore&#x27;] ?? null ) ) {
+			$next = self::BASE;
+		} else {
+			$note = $raw[&#x27;note&#x27;] ?? &#x27;&#x27;;
+			if ( ! is_array( $raw ) || ! is_string( $note ) || ! in_array( $raw[&#x27;_page_parts&#x27;][&#x27;alerts&#x27;] ?? null, array( &#x27;0&#x27;, &#x27;1&#x27; ), true ) ) {
+				return new \WP_Error( &#x27;invalid_delivery&#x27;, __( &#x27;Check the delivery settings.&#x27;, &#x27;sheyda&#x27; ) );
+			}
+			$next           = $old;
+			$next[&#x27;note&#x27;]   = sanitize_text_field( $note );
+			$next[&#x27;active&#x27;] = &#x27;1&#x27; === $raw[&#x27;_page_parts&#x27;][&#x27;alerts&#x27;];
+			if ( $next[&#x27;active&#x27;] ) {
+				if ( ! in_array( $raw[&#x27;notify&#x27;] ?? &#x27;0&#x27;, array( &#x27;0&#x27;, &#x27;1&#x27; ), true ) ) {
+					return new \WP_Error( &#x27;invalid_notify&#x27;, __( &#x27;Choose whether to send alerts.&#x27;, &#x27;sheyda&#x27; ), array( &#x27;component_id&#x27; =&gt; &#x27;notify&#x27; ) );
+				}
+				$next[&#x27;notify&#x27;] = &#x27;1&#x27; === ( $raw[&#x27;notify&#x27;] ?? &#x27;0&#x27; );
+				$state          = PhpEvaluator::get_component_state( $page-&gt;get_component_definition( &#x27;recipient&#x27; )-&gt;get_args(), $next, array( &#x27;page_value_tree&#x27; =&gt; true ) );
+				if ( is_wp_error( $state ) ) {
+					return $state;
+				}
+				if ( $state[&#x27;editable&#x27;] ) {
+					$email = $raw[&#x27;recipient&#x27;] ?? &#x27;&#x27;;
+					if ( ! is_string( $email ) || ! is_email( $email ) ) {
+						return new \WP_Error( &#x27;invalid_recipient&#x27;, __( &#x27;Enter a valid recipient email address.&#x27;, &#x27;sheyda&#x27; ), array( &#x27;component_id&#x27; =&gt; &#x27;recipient&#x27; ) );
+					}
+					$next[&#x27;recipient&#x27;] = sanitize_email( $email );
+				}
+			}
+		}
+		return $old === $next || update_option( self::OPTION, $next, false ) ? true : new \WP_Error( &#x27;delivery_write_failed&#x27;, __( &#x27;Could not save the delivery settings.&#x27;, &#x27;sheyda&#x27; ) );
+	}
+}
+
+add_action( &#x27;init&#x27;, array( PluginPanel::class, &#x27;register&#x27; ) );
+</code></pre></details>
+<details><summary>PostCredit.php</summary><pre><code>&lt;?php
+/** Include from a Client plugin to add an author credit to the native post editor. */
+namespace Sheyda\Panel\Examples;
+
+use Sheyda\Panel\Core\Application;
+use Sheyda\Panel\Form\FormEngine;
+
+defined( &#x27;ABSPATH&#x27; ) || exit;
+
+final class PostCredit {
+	const META = &#x27;_sheyda_panel_example_credit&#x27;;
+
+	private static function form( int $post_id ): FormEngine {
+		$form = Application::instance()-&gt;form( &#x27;post-credit-&#x27; . $post_id );
+		$form-&gt;fields()-&gt;register(
+			&#x27;input&#x27;,
+			array(
+				&#x27;id&#x27;    =&gt; &#x27;byline&#x27;,
+				&#x27;name&#x27;  =&gt; &#x27;sheyda_panel_example_credit[byline]&#x27;,
+				&#x27;label&#x27; =&gt; __( &#x27;Credit line&#x27;, &#x27;sheyda&#x27; ),
+			)
+		);
+		return $form;
+	}
+
+	public static function register(): void {
+		add_meta_box( &#x27;sheyda-panel-post-credit&#x27;, __( &#x27;Contributor&#x27;, &#x27;sheyda&#x27; ), array( self::class, &#x27;render&#x27; ), &#x27;post&#x27; );
+	}
+
+	public static function render( \WP_Post $post ): void {
+		wp_nonce_field( &#x27;sheyda-panel-credit-&#x27; . $post-&gt;ID, &#x27;sheyda_panel_credit_nonce&#x27;, false );
+		echo self::form( $post-&gt;ID )-&gt;render( array( &#x27;byline&#x27; =&gt; get_post_meta( $post-&gt;ID, self::META, true ) ) );
+	}
+
+	public static function save( int $post_id ): void {
+		$nonce = $_POST[&#x27;sheyda_panel_credit_nonce&#x27;] ?? null;
+		$input = $_POST[&#x27;sheyda_panel_example_credit&#x27;] ?? null;
+		if ( ( defined( &#x27;DOING_AUTOSAVE&#x27; ) &amp;&amp; DOING_AUTOSAVE ) || ! is_string( $nonce ) || ! is_array( $input ) || ! current_user_can( &#x27;edit_post&#x27;, $post_id ) || wp_is_post_revision( $post_id ) || wp_is_post_autosave( $post_id ) ||
+			! wp_verify_nonce( wp_unslash( $nonce ), &#x27;sheyda-panel-credit-&#x27; . $post_id ) ) {
+			return;
+		}
+		$previous = array( &#x27;byline&#x27; =&gt; get_post_meta( $post_id, self::META, true ) );
+		$result   = self::form( $post_id )-&gt;process( array( &#x27;sheyda_panel_example_credit&#x27; =&gt; wp_unslash( $input ) ), $previous );
+		if ( ! is_wp_error( $result ) &amp;&amp; $previous !== $result ) {
+			update_post_meta( $post_id, self::META, wp_slash( $result[&#x27;byline&#x27;] ) );
+		}
+	}
+}
+
+add_action( &#x27;add_meta_boxes_post&#x27;, array( PostCredit::class, &#x27;register&#x27; ) );
+add_action( &#x27;save_post_post&#x27;, array( PostCredit::class, &#x27;save&#x27; ) );
+</code></pre></details></section>
+</main><script type="application/json" id="catalog-data">{"ace_editor":{"canonical":"ace_editor","schema":{"language":"string","theme":"string","settings":"array","id":"string","name":"string","title":"string","label":"string","subtitle":"string","description":"string","tooltip":"string","tooltip_icon":"string","tooltip_position":["before_title","after_title","description"],"default":"any","value":"any","classes":"classes","wrap_classes":"classes","custom_attrs":"array","disabled":"boolean","readonly":"boolean","conditions":"array","disabled_conditions":"array","readonly_conditions":"array","selector":"selectors","css":"array","css_callback":"callable","sanitize_callback":"callable","validation_callback":"callable","validation":"array","i18n":"array","lazy":"boolean","exportable":"boolean","importable":"boolean","searchable":"boolean"},"defaults":{"language":"text","theme":"textmate","lazy":true},"value":"string"},"button":{"canonical":"button","schema":{"type":["link","primary","secondary","delete"],"url":"string","state":["enable","disable"],"style":["normal","circle"],"loading":"boolean","icon":"string","icon_position":["start","end"],"id":"string","name":"string","title":"string","label":"string","subtitle":"string","description":"string","tooltip":"string","tooltip_icon":"string","tooltip_position":["before_title","after_title","description"],"default":"any","value":"any","classes":"classes","wrap_classes":"classes","custom_attrs":"array","disabled":"boolean","readonly":"boolean","conditions":"array","disabled_conditions":"array","readonly_conditions":"array","selector":"selectors","css":"array","css_callback":"callable","sanitize_callback":"callable","validation_callback":"callable","validation":"array","i18n":"array","lazy":"boolean","exportable":"boolean","importable":"boolean","searchable":"boolean"},"defaults":{"type":"primary","state":"enable","style":"normal","loading":false,"icon_position":"start"},"value":"none"},"button_set":{"canonical":"button_set","schema":{"options":"array","multiple":"boolean","id":"string","name":"string","title":"string","label":"string","subtitle":"string","description":"string","tooltip":"string","tooltip_icon":"string","tooltip_position":["before_title","after_title","description"],"default":"any","value":"any","classes":"classes","wrap_classes":"classes","custom_attrs":"array","disabled":"boolean","readonly":"boolean","conditions":"array","disabled_conditions":"array","readonly_conditions":"array","selector":"selectors","css":"array","css_callback":"callable","sanitize_callback":"callable","validation_callback":"callable","validation":"array","i18n":"array","lazy":"boolean","exportable":"boolean","importable":"boolean","searchable":"boolean"},"defaults":{"multiple":false},"value":"string"},"checkbox":{"canonical":"checkbox","schema":{"options":"array","orientation":["vertical","horizontal"],"columns":"integer","multiple":"boolean","id":"string","name":"string","title":"string","label":"string","subtitle":"string","description":"string","tooltip":"string","tooltip_icon":"string","tooltip_position":["before_title","after_title","description"],"default":"any","value":"any","classes":"classes","wrap_classes":"classes","custom_attrs":"array","disabled":"boolean","readonly":"boolean","conditions":"array","disabled_conditions":"array","readonly_conditions":"array","selector":"selectors","css":"array","css_callback":"callable","sanitize_callback":"callable","validation_callback":"callable","validation":"array","i18n":"array","lazy":"boolean","exportable":"boolean","importable":"boolean","searchable":"boolean"},"defaults":{"multiple":true},"value":"array"},"color":{"canonical":"color","schema":{"theme":["polaroid","pill"],"theme_mode":["light","dark"],"format":["rgb","hex","hsl","mixed"],"format_toggle":"boolean","alpha":"boolean","swatches":"array","id":"string","name":"string","title":"string","label":"string","subtitle":"string","description":"string","tooltip":"string","tooltip_icon":"string","tooltip_position":["before_title","after_title","description"],"default":"any","value":"any","classes":"classes","wrap_classes":"classes","custom_attrs":"array","disabled":"boolean","readonly":"boolean","conditions":"array","disabled_conditions":"array","readonly_conditions":"array","selector":"selectors","css":"array","css_callback":"callable","sanitize_callback":"callable","validation_callback":"callable","validation":"array","i18n":"array","lazy":"boolean","exportable":"boolean","importable":"boolean","searchable":"boolean"},"defaults":{"theme":"pill","theme_mode":"light","format":"hex","lazy":true},"value":"string"},"date_range":{"canonical":"date_range","schema":{"format":"string","min_date":"any","max_date":"any","time_picker":"boolean","settings":"array","start_placeholder":"string","end_placeholder":"string","range_separator":"string","id":"string","name":"string","title":"string","label":"string","subtitle":"string","description":"string","tooltip":"string","tooltip_icon":"string","tooltip_position":["before_title","after_title","description"],"default":"any","value":"any","classes":"classes","wrap_classes":"classes","custom_attrs":"array","disabled":"boolean","readonly":"boolean","conditions":"array","disabled_conditions":"array","readonly_conditions":"array","selector":"selectors","css":"array","css_callback":"callable","sanitize_callback":"callable","validation_callback":"callable","validation":"array","i18n":"array","lazy":"boolean","exportable":"boolean","importable":"boolean","searchable":"boolean"},"defaults":{"format":"YYYY-MM-DD","time_picker":false,"lazy":true},"value":"array"},"datetime_picker":{"canonical":"datetime_picker","schema":{"format":"string","min_date":"any","max_date":"any","time_picker":"boolean","settings":"array","placeholder":"string","id":"string","name":"string","title":"string","label":"string","subtitle":"string","description":"string","tooltip":"string","tooltip_icon":"string","tooltip_position":["before_title","after_title","description"],"default":"any","value":"any","classes":"classes","wrap_classes":"classes","custom_attrs":"array","disabled":"boolean","readonly":"boolean","conditions":"array","disabled_conditions":"array","readonly_conditions":"array","selector":"selectors","css":"array","css_callback":"callable","sanitize_callback":"callable","validation_callback":"callable","validation":"array","i18n":"array","lazy":"boolean","exportable":"boolean","importable":"boolean","searchable":"boolean"},"defaults":{"format":"YYYY-MM-DD","time_picker":false,"lazy":true},"value":"string"},"divider":{"canonical":"divider","schema":{"id":"string","name":"string","title":"string","label":"string","subtitle":"string","description":"string","tooltip":"string","tooltip_icon":"string","tooltip_position":["before_title","after_title","description"],"default":"any","value":"any","classes":"classes","wrap_classes":"classes","custom_attrs":"array","disabled":"boolean","readonly":"boolean","conditions":"array","disabled_conditions":"array","readonly_conditions":"array","selector":"selectors","css":"array","css_callback":"callable","sanitize_callback":"callable","validation_callback":"callable","validation":"array","i18n":"array","lazy":"boolean","exportable":"boolean","importable":"boolean","searchable":"boolean"},"defaults":{},"value":"none"},"file_selector":{"canonical":"file_selector","schema":{"dropzone":"boolean","dropzone_options":"array","multiple":"boolean","max_size":"integer","max_file_upload":"integer","library":"any","preview":"boolean","id":"string","name":"string","title":"string","label":"string","subtitle":"string","description":"string","tooltip":"string","tooltip_icon":"string","tooltip_position":["before_title","after_title","description"],"default":"any","value":"any","classes":"classes","wrap_classes":"classes","custom_attrs":"array","disabled":"boolean","readonly":"boolean","conditions":"array","disabled_conditions":"array","readonly_conditions":"array","selector":"selectors","css":"array","css_callback":"callable","sanitize_callback":"callable","validation_callback":"callable","validation":"array","i18n":"array","lazy":"boolean","exportable":"boolean","importable":"boolean","searchable":"boolean"},"defaults":{"multiple":false,"preview":true,"lazy":true},"value":"integer"},"icon_picker":{"canonical":"icon_picker","schema":{"file_url":"string","enqueue_frontend":"boolean","library":"array","id":"string","name":"string","title":"string","label":"string","subtitle":"string","description":"string","tooltip":"string","tooltip_icon":"string","tooltip_position":["before_title","after_title","description"],"default":"any","value":"any","classes":"classes","wrap_classes":"classes","custom_attrs":"array","disabled":"boolean","readonly":"boolean","conditions":"array","disabled_conditions":"array","readonly_conditions":"array","selector":"selectors","css":"array","css_callback":"callable","sanitize_callback":"callable","validation_callback":"callable","validation":"array","i18n":"array","lazy":"boolean","exportable":"boolean","importable":"boolean","searchable":"boolean"},"defaults":{"enqueue_frontend":false},"value":"string"},"image":{"canonical":"image","schema":{"url":"string","alt":"string","size":"array","id":"string","name":"string","title":"string","label":"string","subtitle":"string","description":"string","tooltip":"string","tooltip_icon":"string","tooltip_position":["before_title","after_title","description"],"default":"any","value":"any","classes":"classes","wrap_classes":"classes","custom_attrs":"array","disabled":"boolean","readonly":"boolean","conditions":"array","disabled_conditions":"array","readonly_conditions":"array","selector":"selectors","css":"array","css_callback":"callable","sanitize_callback":"callable","validation_callback":"callable","validation":"array","i18n":"array","lazy":"boolean","exportable":"boolean","importable":"boolean","searchable":"boolean"},"defaults":{"alt":""},"value":"none"},"image_select":{"canonical":"image_select","schema":{"items":"array","id":"string","name":"string","title":"string","label":"string","subtitle":"string","description":"string","tooltip":"string","tooltip_icon":"string","tooltip_position":["before_title","after_title","description"],"default":"any","value":"any","classes":"classes","wrap_classes":"classes","custom_attrs":"array","disabled":"boolean","readonly":"boolean","conditions":"array","disabled_conditions":"array","readonly_conditions":"array","selector":"selectors","css":"array","css_callback":"callable","sanitize_callback":"callable","validation_callback":"callable","validation":"array","i18n":"array","lazy":"boolean","exportable":"boolean","importable":"boolean","searchable":"boolean"},"defaults":{},"value":"string"},"input":{"canonical":"input","schema":{"input_type":["text","tel","email","url","search","password","number","numeric","price","date","time","datetime-local","month","week","color","range","hidden"],"unit_label":"string","show_icon":"string","hide_icon":"string","min":"number","max":"number","step":"number","arrows":"boolean","icon":"string","state":"string","placeholder":"string","max_length":"integer","autocomplete":"string","id":"string","name":"string","title":"string","label":"string","subtitle":"string","description":"string","tooltip":"string","tooltip_icon":"string","tooltip_position":["before_title","after_title","description"],"default":"any","value":"any","classes":"classes","wrap_classes":"classes","custom_attrs":"array","disabled":"boolean","readonly":"boolean","conditions":"array","disabled_conditions":"array","readonly_conditions":"array","selector":"selectors","css":"array","css_callback":"callable","sanitize_callback":"callable","validation_callback":"callable","validation":"array","i18n":"array","lazy":"boolean","exportable":"boolean","importable":"boolean","searchable":"boolean"},"defaults":{"input_type":"text","arrows":true},"value":"string"},"multi_text":{"canonical":"multi_text","schema":{"min":"integer","max":"integer","add_button_text":"string","remove_button_text":"string","items":"array","id":"string","name":"string","title":"string","label":"string","subtitle":"string","description":"string","tooltip":"string","tooltip_icon":"string","tooltip_position":["before_title","after_title","description"],"default":"any","value":"any","classes":"classes","wrap_classes":"classes","custom_attrs":"array","disabled":"boolean","readonly":"boolean","conditions":"array","disabled_conditions":"array","readonly_conditions":"array","selector":"selectors","css":"array","css_callback":"callable","sanitize_callback":"callable","validation_callback":"callable","validation":"array","i18n":"array","lazy":"boolean","exportable":"boolean","importable":"boolean","searchable":"boolean"},"defaults":{"min":0},"value":"array"},"notice":{"canonical":"notice","schema":{"text":"string","close":"boolean","close_icon":"string","icon":"string","type":["success","warning","info","error"],"buttons":"array","id":"string","name":"string","title":"string","label":"string","subtitle":"string","description":"string","tooltip":"string","tooltip_icon":"string","tooltip_position":["before_title","after_title","description"],"default":"any","value":"any","classes":"classes","wrap_classes":"classes","custom_attrs":"array","disabled":"boolean","readonly":"boolean","conditions":"array","disabled_conditions":"array","readonly_conditions":"array","selector":"selectors","css":"array","css_callback":"callable","sanitize_callback":"callable","validation_callback":"callable","validation":"array","i18n":"array","lazy":"boolean","exportable":"boolean","importable":"boolean","searchable":"boolean"},"defaults":{"type":"info","close":false},"value":"none"},"radio":{"canonical":"radio","schema":{"options":"array","orientation":["vertical","horizontal"],"columns":"integer","id":"string","name":"string","title":"string","label":"string","subtitle":"string","description":"string","tooltip":"string","tooltip_icon":"string","tooltip_position":["before_title","after_title","description"],"default":"any","value":"any","classes":"classes","wrap_classes":"classes","custom_attrs":"array","disabled":"boolean","readonly":"boolean","conditions":"array","disabled_conditions":"array","readonly_conditions":"array","selector":"selectors","css":"array","css_callback":"callable","sanitize_callback":"callable","validation_callback":"callable","validation":"array","i18n":"array","lazy":"boolean","exportable":"boolean","importable":"boolean","searchable":"boolean"},"defaults":{},"value":"string"},"repeater":{"canonical":"repeater","schema":{"min":"integer","max":"integer","fields":"array","title_field":"string","add_button_text":"string","remove_button_text":"string","init_empty":"boolean","id":"string","name":"string","title":"string","label":"string","subtitle":"string","description":"string","tooltip":"string","tooltip_icon":"string","tooltip_position":["before_title","after_title","description"],"default":"any","value":"any","classes":"classes","wrap_classes":"classes","custom_attrs":"array","disabled":"boolean","readonly":"boolean","conditions":"array","disabled_conditions":"array","readonly_conditions":"array","selector":"selectors","css":"array","css_callback":"callable","sanitize_callback":"callable","validation_callback":"callable","validation":"array","i18n":"array","lazy":"boolean","exportable":"boolean","importable":"boolean","searchable":"boolean"},"defaults":{"min":0,"fields":[],"init_empty":false},"value":"array"},"select":{"canonical":"select","schema":{"options":"array","select2":"boolean","select2_options":"array","multiple":"boolean","ajax":"array","data":"string","data_args":"array","id":"string","name":"string","title":"string","label":"string","subtitle":"string","description":"string","tooltip":"string","tooltip_icon":"string","tooltip_position":["before_title","after_title","description"],"default":"any","value":"any","classes":"classes","wrap_classes":"classes","custom_attrs":"array","disabled":"boolean","readonly":"boolean","conditions":"array","disabled_conditions":"array","readonly_conditions":"array","selector":"selectors","css":"array","css_callback":"callable","sanitize_callback":"callable","validation_callback":"callable","validation":"array","i18n":"array","lazy":"boolean","exportable":"boolean","importable":"boolean","searchable":"boolean"},"defaults":{"select2":true,"lazy":true,"multiple":false},"value":"string"},"slider":{"canonical":"slider","schema":{"range":"boolean","show_input":"boolean","min":"number","max":"number","step":"number","resolution":"number","id":"string","name":"string","title":"string","label":"string","subtitle":"string","description":"string","tooltip":"string","tooltip_icon":"string","tooltip_position":["before_title","after_title","description"],"default":"any","value":"any","classes":"classes","wrap_classes":"classes","custom_attrs":"array","disabled":"boolean","readonly":"boolean","conditions":"array","disabled_conditions":"array","readonly_conditions":"array","selector":"selectors","css":"array","css_callback":"callable","sanitize_callback":"callable","validation_callback":"callable","validation":"array","i18n":"array","lazy":"boolean","exportable":"boolean","importable":"boolean","searchable":"boolean"},"defaults":{"range":false,"show_input":true,"step":1,"resolution":1},"value":"number"},"spinner":{"canonical":"spinner","schema":{"min":"number","max":"number","step":"number","buttons":"boolean","input_options":"array","unit_type":"string","id":"string","name":"string","title":"string","label":"string","subtitle":"string","description":"string","tooltip":"string","tooltip_icon":"string","tooltip_position":["before_title","after_title","description"],"default":"any","value":"any","classes":"classes","wrap_classes":"classes","custom_attrs":"array","disabled":"boolean","readonly":"boolean","conditions":"array","disabled_conditions":"array","readonly_conditions":"array","selector":"selectors","css":"array","css_callback":"callable","sanitize_callback":"callable","validation_callback":"callable","validation":"array","i18n":"array","lazy":"boolean","exportable":"boolean","importable":"boolean","searchable":"boolean"},"defaults":{"step":1,"buttons":true,"unit_type":"px"},"value":"integer"},"switch":{"canonical":"switch","schema":{"start_text":"string","end_text":"string","state":["on","off","always_on"],"id":"string","name":"string","title":"string","label":"string","subtitle":"string","description":"string","tooltip":"string","tooltip_icon":"string","tooltip_position":["before_title","after_title","description"],"default":"any","value":"any","classes":"classes","wrap_classes":"classes","custom_attrs":"array","disabled":"boolean","readonly":"boolean","conditions":"array","disabled_conditions":"array","readonly_conditions":"array","selector":"selectors","css":"array","css_callback":"callable","sanitize_callback":"callable","validation_callback":"callable","validation":"array","i18n":"array","lazy":"boolean","exportable":"boolean","importable":"boolean","searchable":"boolean"},"defaults":{"state":"off"},"value":"boolean"},"tab":{"canonical":"tab","schema":{"tabs":"array","default_tab":"any","orientation":["horizontal","vertical"],"id":"string","name":"string","title":"string","label":"string","subtitle":"string","description":"string","tooltip":"string","tooltip_icon":"string","tooltip_position":["before_title","after_title","description"],"default":"any","value":"any","classes":"classes","wrap_classes":"classes","custom_attrs":"array","disabled":"boolean","readonly":"boolean","conditions":"array","disabled_conditions":"array","readonly_conditions":"array","selector":"selectors","css":"array","css_callback":"callable","sanitize_callback":"callable","validation_callback":"callable","validation":"array","i18n":"array","lazy":"boolean","exportable":"boolean","importable":"boolean","searchable":"boolean"},"defaults":{"tabs":[],"orientation":"horizontal"},"value":"none"},"text_editor":{"canonical":"text_editor","schema":{"editor_settings":"array","id":"string","name":"string","title":"string","label":"string","subtitle":"string","description":"string","tooltip":"string","tooltip_icon":"string","tooltip_position":["before_title","after_title","description"],"default":"any","value":"any","classes":"classes","wrap_classes":"classes","custom_attrs":"array","disabled":"boolean","readonly":"boolean","conditions":"array","disabled_conditions":"array","readonly_conditions":"array","selector":"selectors","css":"array","css_callback":"callable","sanitize_callback":"callable","validation_callback":"callable","validation":"array","i18n":"array","lazy":"boolean","exportable":"boolean","importable":"boolean","searchable":"boolean"},"defaults":{"lazy":true},"value":"string"},"textarea":{"canonical":"textarea","schema":{"rows":"integer","placeholder":"string","id":"string","name":"string","title":"string","label":"string","subtitle":"string","description":"string","tooltip":"string","tooltip_icon":"string","tooltip_position":["before_title","after_title","description"],"default":"any","value":"any","classes":"classes","wrap_classes":"classes","custom_attrs":"array","disabled":"boolean","readonly":"boolean","conditions":"array","disabled_conditions":"array","readonly_conditions":"array","selector":"selectors","css":"array","css_callback":"callable","sanitize_callback":"callable","validation_callback":"callable","validation":"array","i18n":"array","lazy":"boolean","exportable":"boolean","importable":"boolean","searchable":"boolean"},"defaults":{"rows":4},"value":"string"},"toggle":{"canonical":"switch","schema":{"start_text":"string","end_text":"string","state":["on","off","always_on"],"id":"string","name":"string","title":"string","label":"string","subtitle":"string","description":"string","tooltip":"string","tooltip_icon":"string","tooltip_position":["before_title","after_title","description"],"default":"any","value":"any","classes":"classes","wrap_classes":"classes","custom_attrs":"array","disabled":"boolean","readonly":"boolean","conditions":"array","disabled_conditions":"array","readonly_conditions":"array","selector":"selectors","css":"array","css_callback":"callable","sanitize_callback":"callable","validation_callback":"callable","validation":"array","i18n":"array","lazy":"boolean","exportable":"boolean","importable":"boolean","searchable":"boolean"},"defaults":{"state":"off"},"value":"boolean"},"code":{"canonical":"ace_editor","schema":{"language":"string","theme":"string","settings":"array","id":"string","name":"string","title":"string","label":"string","subtitle":"string","description":"string","tooltip":"string","tooltip_icon":"string","tooltip_position":["before_title","after_title","description"],"default":"any","value":"any","classes":"classes","wrap_classes":"classes","custom_attrs":"array","disabled":"boolean","readonly":"boolean","conditions":"array","disabled_conditions":"array","readonly_conditions":"array","selector":"selectors","css":"array","css_callback":"callable","sanitize_callback":"callable","validation_callback":"callable","validation":"array","i18n":"array","lazy":"boolean","exportable":"boolean","importable":"boolean","searchable":"boolean"},"defaults":{"language":"text","theme":"textmate","lazy":true},"value":"string"},"info_bar":{"canonical":"notice","schema":{"text":"string","close":"boolean","close_icon":"string","icon":"string","type":["success","warning","info","error"],"buttons":"array","id":"string","name":"string","title":"string","label":"string","subtitle":"string","description":"string","tooltip":"string","tooltip_icon":"string","tooltip_position":["before_title","after_title","description"],"default":"any","value":"any","classes":"classes","wrap_classes":"classes","custom_attrs":"array","disabled":"boolean","readonly":"boolean","conditions":"array","disabled_conditions":"array","readonly_conditions":"array","selector":"selectors","css":"array","css_callback":"callable","sanitize_callback":"callable","validation_callback":"callable","validation":"array","i18n":"array","lazy":"boolean","exportable":"boolean","importable":"boolean","searchable":"boolean"},"defaults":{"type":"info","close":false},"value":"none"}}</script></body></html>

@@ -233,7 +233,11 @@ final class ComponentEngine {
 		foreach ( $issues as $message ) {
 			$html[''] .= $this->notice( $message, $ctx );
 		}
-		$ctx['values'] = 'automatic' === $ctx['mode'] ? $this->effective_values( $definitions, $ctx['values'] ?? array(), $ctx ) : array();
+		if ( $this->uses_value_tree( $ctx ) ) {
+			$ctx['values'] = $this->effective_values( $definitions, $ctx['values'] ?? array(), $ctx );
+		} elseif ( 'custom' === $ctx['mode'] ) {
+			$ctx['values'] = array();
+		}
 		foreach ( $definitions as $args ) {
 			$type                = $args['type'];
 			$field_ctx           = array( 'part_id' => $args['part_id'] ?? null ) + $ctx;
@@ -241,6 +245,10 @@ final class ComponentEngine {
 			$html[ $args['id'] ] = $this->render( $type, $args, $field_ctx );
 		}
 		return $html;
+	}
+
+	private function uses_value_tree( array $ctx ): bool {
+		return 'automatic' === $ctx['mode'] || ( 'standalone' === $ctx['mode'] && isset( $ctx['values'] ) );
 	}
 
 	public function effective_values( array $definitions, array $previous, array $ctx ): array {
@@ -287,7 +295,8 @@ final class ComponentEngine {
 		$ctx['dom_id']         = 'sheyda_' . implode( '_', array_map( 'bin2hex', array_map( 'strval', array_merge( array( $ctx['panel_name'], $ctx['page_id'] ?? '', $ctx['instance_id'] ?? '' ), $ctx['component_path'] ) ) ) );
 		$value_type            = $c->get_value_type( $a );
 		$value                 = self::fallback( $a, $value_type );
-		$saved                 = 'automatic' === $ctx['mode'] ? Path::matches( $ctx['values'] ?? array(), $ctx['component_path'] ) : array();
+		$has_tree              = $this->uses_value_tree( $ctx );
+		$saved                 = $has_tree ? Path::matches( $ctx['values'] ?? array(), $ctx['component_path'] ) : array();
 		if ( $saved ) {
 			$value = $saved[0];
 		} elseif ( 'repeater' === $type && is_array( $value ) && ! array_key_exists( 'value', $a ) ) {
@@ -303,7 +312,7 @@ final class ComponentEngine {
 			'readonly' => ! empty( $a['readonly'] ) || ! empty( $inherited['readonly'] ),
 			'disabled' => ! empty( $a['disabled'] ) || ! empty( $inherited['disabled'] ),
 		);
-		if ( 'automatic' === $ctx['mode'] && empty( $ctx['prototype'] ) ) {
+		if ( $has_tree && empty( $ctx['prototype'] ) ) {
 			$node  = array(
 				'parent' => '',
 				'args'   => $a + array( 'part_id' => $ctx['part_id'] ?? '' ),
@@ -332,7 +341,7 @@ final class ComponentEngine {
 			return $this->notice( $ok->get_error_message(), $ctx );
 		}
 		$body = $c->render( $a, $value, $ctx );
-		if ( 'automatic' === $ctx['mode'] && 'array' === $value_type && in_array( $type, array( 'multi_text', 'select', 'checkbox', 'button_set', 'file_selector' ), true ) ) {
+		if ( $has_tree && 'array' === $value_type && in_array( $type, array( 'multi_text', 'select', 'checkbox', 'button_set', 'file_selector' ), true ) ) {
 			$body = '<input type="hidden" name="' . esc_attr( $ctx['html_name'] ) . '" value="">' . $body;
 		}
 		$config = array_intersect_key( $a, $c->get_schema() + array_flip( array( 'lazy', 'conditions', 'disabled_conditions', 'readonly_conditions', 'disabled', 'readonly' ) ) );

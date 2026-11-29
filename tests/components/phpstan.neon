@@ -4,6 +4,8 @@ parameters:
     paths:
         - ../../Components
         - ../../Core
+        - ../../Form
+        - ../../Debug
         - ../../Panel
     scanDirectories:
         - %env.WORDPRESS_ROOT%/wp-includes

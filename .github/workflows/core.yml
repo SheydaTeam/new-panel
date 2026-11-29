@@ -43,6 +43,13 @@ jobs:
       - name: Run shared JavaScript fixtures
         working-directory: panel
         run: node tests/components/parity.js
+      - name: Check the generated developer reference
+        if: matrix.php == '8.3'
+        working-directory: panel
+        run: |
+          python3 -m venv "$RUNNER_TEMP/sheyda-docs"
+          "$RUNNER_TEMP/sheyda-docs/bin/pip" install Markdown==3.5.2
+          "$RUNNER_TEMP/sheyda-docs/bin/python" docs/build/generate.py --check
       - name: Static analysis at the PHP 7.4 language level
         if: matrix.php == '8.3'
         working-directory: panel

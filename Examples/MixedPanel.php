@@ -6,6 +6,7 @@ use Sheyda\Panel\Core\Application;
 use Sheyda\Panel\Panel\Panel;
 
 defined( 'ABSPATH' ) || exit;
+require_once __DIR__ . '/BrandInput.php';
 
 final class MixedPanel {
 	public static function register(): void {
@@ -23,6 +24,7 @@ final class MixedPanel {
 		if ( is_wp_error( Application::instance()->panel_manager()->register( $panel ) ) ) {
 			return;
 		}
+		$panel->components()->extend( 'input', BrandInput::class );
 		$brand      = $panel->add_section(
 			array(
 				'id'    => 'brand',
@@ -65,6 +67,46 @@ final class MixedPanel {
 			}
 		);
 		add_action( 'wp_enqueue_scripts', array( $panel->css(), 'enqueue' ) );
+
+		$links = $brand->add_page(
+			array(
+				'id'    => 'links',
+				'type'  => 'automatic',
+				'title' => __( 'Links', 'sheyda' ),
+			)
+		);
+		$links->add_component(
+			'repeater',
+			array(
+				'id'     => 'groups',
+				'label'  => __( 'Link groups', 'sheyda' ),
+				'fields' => array(
+					array(
+						'type'   => 'repeater',
+						'id'     => 'items',
+						'label'  => __( 'Links', 'sheyda' ),
+						'fields' => array(
+							array(
+								'type'  => 'switch',
+								'id'    => 'enabled',
+								'label' => __( 'Enable link', 'sheyda' ),
+							),
+							array(
+								'type'       => 'input',
+								'input_type' => 'url',
+								'id'         => 'target',
+								'label'      => __( 'Link URL', 'sheyda' ),
+								'conditions' => array(
+									'name'     => '@sibling.enabled',
+									'operator' => '===',
+									'value'    => true,
+								),
+							),
+						),
+					),
+				),
+			)
+		);
 
 		$tools  = $panel->add_section(
 			array(

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sheyda Panel · Developer reference</title><link rel="stylesheet" href="reference.css"><script defer src="builders.js"></script></head>
+<body><header><a href="#builder">Sheyda Panel</a><nav aria-label="Reference navigation"><a href="#builder">Builder</a><a href="#topics">API reference</a><a href="#signatures">Methods</a><a href="#examples">Examples</a></nav></header>
+<main><h1>Developer reference</h1><section id="builder"><h2>Registration builder</h2>
+<div class="columns"><div>
+<label for="entity">Build a</label><select id="entity"><option>Panel</option><option>Section</option><option>Page</option><option>Page Part</option><option>Component</option></select>
+<label for="identity">Registration ID or Panel name</label><input id="identity" value="brand" spellcheck="false" required>
+<label for="title">Display title or label</label><input id="title" value="Brand" required>
+<div id="panel-fields"><label for="option">Automatic settings Option</label><input id="option" value="brand_settings"></div>
+<div id="page-fields" hidden><label for="mode">Page type</label><select id="mode"><option>automatic</option><option>custom</option></select></div>
+<div id="part-fields" hidden><label for="icon">Icon class</label><input id="icon" value="dashicons dashicons-admin-settings"><label for="subtitle">Subtitle</label><input id="subtitle" value="Configure this group"><label><input type="checkbox" id="enabled" checked> Enable this Part by default</label></div>
+<div id="component-fields" hidden><label for="type">Registered type</label><select id="type"></select><label for="attributes">Additional attributes (JSON object)</label><textarea id="attributes" rows="4" spellcheck="false">{}</textarea></div>
+</div><div><h3>PHP registration</h3><p id="placement"></p><pre><code id="snippet" tabindex="0"></code></pre><p role="status" id="message"></p></div></div>
+<div id="catalog" hidden><h3 id="catalog-title">Component attributes</h3><p id="value-type"></p><p>Defaults below come from the registered class. A dash means the class supplies no argument default. The shared engine resolves identity, labels, privacy flags and value fallbacks during normalization.</p><table><thead><tr><th>Attribute</th><th>Accepted type or choices</th><th>Declared argument default</th></tr></thead><tbody id="properties"></tbody></table></div></section>
+<section id="topics"><h2>API reference</h2><nav aria-label="Reference topics">@TOPICS@</nav></section>
+@GUIDES@
+<section id="examples"><h2>Executable Client examples</h2>@EXAMPLES@</section>
+</main><script type="application/json" id="catalog-data">@CATALOG@</script></body></html>

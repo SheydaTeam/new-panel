@@ -1,5 +1,22 @@
 # Verification matrix
 
+## Phase 5 execution · 2026-11-29
+
+The native WordPress fixtures ran in a disposable installation with a private database. The browser loaded the generated documentation directly from a local file. In the commands below, `$tools_dir` is `/tmp/sheyda-p5-tools.JxOc2fou`.
+
+| Command from the plugin root | Observed result |
+|---|---|
+| `python3 tests/core/run.py --php "$tools_dir/php74" --polylang "$tools_dir/polylang.zip"` | WordPress 7.1.5 and PHP 7.4.3. Passed 102 Core, 304 Component, 53 Panel, 69 Additional Features, 37 Phase 5 assertions and the separate debug-disabled administrator test. All 24 standalone types, 3 installed Polylang 3.7.3 checks and 12 checks on two Multisite sites passed. |
+| `python3 tests/core/run.py --php php8.3 --browser google-chrome --polylang "$tools_dir/polylang.zip"` | PHP 8.3.6 passed the same native suites. Chrome passed 32 Component, 19 Panel and 8 transfer assertions. All 15 authenticated HTTP cases passed. The offline browser suite exercised five builders, both Page types, 24 canonical types and three aliases, invalid attributes, escaping and 17 reference links. WordPress executed the generated PHP and verified the registered objects, callback HTML and original escaped string. |
+| `python3 docs/build/generate.py --check` and `python3 docs/build/generate.py --php "$tools_dir/php74" --check` | Both PHP runtimes produced the tracked reference byte-for-byte with Python-Markdown 3.5.2. Local document links and in-page targets were checked. |
+| `node tests/components/parity.js` | 44 Condition fixtures, four state fixtures and three dependency-graph assertions passed. |
+| `git ls-files -coz --exclude-standard -- '*.php' \| xargs -0 -n1 php8.3 -l` and the equivalent with `$tools_dir/php74`; separately enumerated `Libs/vendor/**/*.php` | All 110 first-party and 104 installed dependency PHP files parsed on both interpreters. |
+| `WORDPRESS_ROOT=/var/www/html/sheyda php8.3 "$tools_dir/analysis/phpstan-phpstan-90c91c2/phpstan.phar" analyse -c tests/components/phpstan.neon --memory-limit=1G --no-progress --debug` | PHPStan 2.3.7, level 4, targeting PHP 7.4. Zero errors across Core, Components, Panel, Form and Debug. The initial Composer download timed out. The pinned distribution archive supplied the verified run. |
+| `git ls-files -m -o -z --exclude-standard -- '*.php' \| xargs -0 "$tools_dir/style/vendor/bin/phpcs" --standard=WordPress-Core --exclude=WordPress.Files.FileName,WordPress.NamingConventions.ValidHookName` | 14 changed/new files. Zero errors and four warnings for existing `$class` parameter names in `Core/Registry.php`. Running the same checker on the Phase 4 version of Registry reproduced all four warnings. Public parameter names were preserved. |
+| `rg --files assets/js/backend docs tests/core tests/panel tests/components tests/extensibility -g '*.mjs' -g '*.js' -0 \| xargs -0 -n1 node --check` and `git diff --check` | 14 JavaScript files parsed. The diff whitespace check passed. |
+
+The Option-read spy was verified with a real WordPress read before exercising standalone rendering, Form processing and the Meta Box. Those operations made zero accesses to the two fixture Panel settings Options. Invalid nonces and unauthorized native post saves left post metadata untouched. Other cases cover caller-owned input names and protected values, scope isolation, diagnostics, CSS/secret redaction, and an HTML-only Custom Page. PHP 8.0–8.2, other WordPress versions, installed WPML and hosted CI remain outside this local run.
+
 ## Phase 4 execution · 2026-11-29
 
 | Command from the plugin root | Actual result |
@@ -160,11 +177,11 @@ Target PHP 7.4–8.3 under TRD §§1.1, 5.4 and Plan §6. For each supported Wor
 
 | PHP | Syntax | Bootstrap, Core and Component tests | Full WordPress integration, single site / Multisite |
 |---|---|---|---|
-| 7.4.3 | 102 first-party files parsed (P4), 104 dependency files parsed (P1) | 102 Core and 304 Component assertions passed | WordPress 7.1.5 single site and two-site Multisite passed, including 53 Panel, 69 Phase 4, 3 installed Polylang and 12 network assertions. |
+| 7.4.3 | 110 first-party and 104 dependency files parsed (P5) | 102 Core and 304 Component assertions passed | WordPress 7.1.5 single site and two-site Multisite passed, including 53 Panel, 69 Phase 4, 37 Phase 5, the debug-disabled administrator test, 3 installed Polylang and 12 network assertions. |
 | 8.0 | CI configured, not executed | Not run | Not run |
 | 8.1 | CI configured, not executed | Not run | Not run |
 | 8.2 | CI configured, not executed | Not run | Not run |
-| 8.3.6 | 102 first-party files parsed (P4), 104 dependency files parsed (P1) | 102 Core and 304 Component assertions passed | WordPress 7.1.5 single site and two-site Multisite passed, including 53 Panel, 69 Phase 4, 3 installed Polylang and 12 network assertions. |
+| 8.3.6 | 110 first-party and 104 dependency files parsed (P5) | 102 Core and 304 Component assertions passed | WordPress 7.1.5 single site and two-site Multisite passed, including 53 Panel, 69 Phase 4, 37 Phase 5, the debug-disabled administrator test, 3 installed Polylang and 12 network assertions. |
 
 Exercise WordPress's native locale with neither plugin, WPML alone, and Polylang alone. Include default/alternate languages, LTR/RTL, two sites with identical Panel and Option names, two clients with separate Panels, a duplicate-name client, and mixed Page types. The Phase 4 runs cover mixed Pages, native site switching and installed Polylang. Installed WPML, broader browser accessibility, other WordPress releases and hosted CI remain unverified.
 

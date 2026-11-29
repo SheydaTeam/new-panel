@@ -1,8 +1,22 @@
 # Sheyda Panel implementation status
 
-**2026-11-29 · Phase 4 Additional Features implemented.** The Phase 1–3 regression suites and the Phase 4 acceptance checks passed on WordPress 7.1.5 under PHP 7.4.3 and 8.3.6. Phase 5 is pending.
+**2026-11-29 · Phase 5 extensibility foundations implemented.** Phases 1–4 were complete at entry and their regression suites passed again on both PHP endpoints.
 
 ## Current handoff
+
+| State | Source and affected files | Verification or next action |
+|---|---|---|
+| Completed | TRD §2.14, TDD §§4.4, 18–19, 24.5.1 and Plan §6 P5. `Core/{Application,Registry}.php`, `Form/FormEngine.php`, shared Component Engine. | Independent Forms register scoped types and fields, render caller values and process a nominated input array with shared Conditions and validators. WordPress spies observed zero reads or writes to the registered Panel settings Options during standalone, Form and Meta Box use. |
+| Completed | TDD §§18–19, 24.3–24.5. `Examples/{BrandInput,MixedPanel,PluginPanel,PostCredit}.php`. | A real plugin and theme exercise isolated extensions, nested row-relative Conditions, arbitrary Custom inputs, optional PHP Conditions and Client-owned Reset. The native post editor example stores the sanitized credit on the authorized post. |
+| Completed | TRD §5.1 and Plan §3.1 P5. `Debug/Inspector.php`, `Panel/Assets/{CSSCompiler,CSSRules}.php`. | Developer-only inspection reports registered types, argument/schema metadata, graph/state, asset diagnostics and generated CSS properties. WordPress checks cover capability, disabled debug mode, cycle paths, redaction and Custom ownership. |
+| Completed | TDD §24 and Plan §§5–6. `docs/build/`, `docs/index.html`, `docs/builders.js` and `tests/extensibility/`. | Open the offline reference directly. Chrome exercised five registration builders, both Page types, all 27 registered type names and all 17 topics. Generated PHP ran against the actual WordPress registration APIs. |
+| Verified | Plan §6 P1–5. Disposable WordPress 7.1.5 with PHP 7.4.3 and 8.3.6. | Each runtime passed the previous phases, 37 Phase 5 assertions and a separate debug-disabled test. The PHP 8.3 run also exercised the existing browser and authenticated HTTP suites. PHPStan reported zero errors. PHPCS reproduced four pre-existing Registry parameter warnings and found no errors. Exact commands are in the test matrix. |
+| Future scope | TRD §2.14, TDD §§13.24, 19, Plan §3.1 P5 and D28. | Dynamic Tags, WP-CLI commands, profile/taxonomy, widgets/blocks and optional types await concrete consumer contracts. Their integration points are documented. |
+| Remaining release work | See BASE-02/05/06, QA and DOC-02. | Hosted compatibility jobs, licensed WPML, broader accessibility and packaging checks, and a full internal API documentation audit remain outside this behavioral gate. |
+
+[Independent Form and debug contracts](docs/extensibility.md) · [Interactive reference](docs/index.html) · [Verification results](TEST_MATRIX.md) · [Requirement status](REQUIREMENTS_TRACEABILITY.md)
+
+## Phase 4 handoff at the start of Phase 5
 
 | State | Requirement and implementation | Observed result |
 |---|---|---|

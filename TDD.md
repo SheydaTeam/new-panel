@@ -2722,7 +2722,7 @@ A Component used outside a Panel must remain renderable through the shared Compo
 
 `Application::component_engine()` must expose the same rendering entry point without requiring a Panel. It resolves base Components from the global Registry and does not access Panel Options. If a standalone frontend use case requires interactive behavior from a Component whose library is admin-only, the Client must provide its own frontend implementation/assets or a future separately specified frontend integration; the framework must not silently enqueue the built-in admin library on the frontend.
 
-This capability is a foundation for future Form Engine and Meta Box integrations. Do not hard-code assumptions that every Component belongs to an admin settings Panel.
+The [standalone and Form contracts](docs/extensibility.md) and [native Meta Box example](Examples/PostCredit.php) exercise this boundary. Do not hard-code assumptions that every Component belongs to an admin settings Panel.
 
 ---
 ## 19. Form Engine and Future Integrations
@@ -2741,7 +2741,7 @@ Potential future consumers include:
 - Widget or block settings.
 - Other Client-specific data-entry interfaces.
 
-The Form Engine is a future extension and is not required to be implemented before the Core, Component Engine, and Panel Engine are stable.
+Phase 5 provides the independent field foundation through `Application::form(string $instance_id)`. The host registers its local types and fields, renders caller-supplied values and can process a nominated input tree with its previous logical values. The host owns authentication, request dispatch and persistence. See the [public contracts and future integration points](docs/extensibility.md).
 
 ---
 ## 20. Templates
@@ -2762,6 +2762,8 @@ The [Panel Engine API](docs/panel-engine.md) lists template keys, prepared varia
 ## 24. Final Documentation and Examples
 
 After the framework and Panel implementation are complete, create interactive documentation using HTML, CSS, and JavaScript. The documentation page must include generators/builders for Panels, Sections, Pages, Page Parts, and Components.
+
+Open the [generated developer reference and builders](docs/index.html). Its [source generator](docs/build/generate.py) reads the shipped schemas, public guides and Client examples.
 
 The documentation must include a full reference and working examples for:
 

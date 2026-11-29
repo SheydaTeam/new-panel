@@ -15,3 +15,5 @@ Use the [TRD](../TRD.md) for product scope and quality, [App-Flow](../App-Flow.m
 See the [Panel Engine API](../docs/panel-engine.md) and [mixed theme example](../Examples/MixedPanel.php) for the shared Save and Reset contracts, template overrides and Search providers.
 
 For migrations, multilingual settings, CSS and transfers, use the [additional features API](../docs/additional-features.md). Keep write-free previews and the site-local Automatic Option writer. The WordPress runner includes the two-site suite and accepts a local Polylang release via `--polylang`.
+
+Standalone Forms share the Component Engine and leave submission transport and persistence to their host. See the [Form and inspection contracts](../docs/extensibility.md). Regenerate the [offline reference](../docs/index.html) after changing its schemas, guides or examples.

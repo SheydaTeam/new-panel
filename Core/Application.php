@@ -4,6 +4,7 @@
 namespace Sheyda\Panel\Core;
 
 use Sheyda\Panel\Components\Catalog;
+use Sheyda\Panel\Form\FormEngine;
 use Sheyda\Panel\Panel\Component\ComponentEngine;
 use Sheyda\Panel\Panel\Assets\AssetManager;
 use Sheyda\Panel\Panel\PanelManager;
@@ -80,5 +81,10 @@ final class Application {
 
 	public function assets(): AssetManager {
 		return $this->assets;
+	}
+
+	/** Open a fresh standalone definition/registry scope, sharing request-wide asset collection. */
+	public function form( string $instance_id ): FormEngine {
+		return new FormEngine( $instance_id, $this->components, $this->assets );
 	}
 }

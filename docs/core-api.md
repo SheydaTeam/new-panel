@@ -69,7 +69,7 @@ The result contains `&lt;Acme&gt;`. The Renderer returns the captured HTML to th
 
 ## WordPress dispatch
 
-`Core\Hooks` uses native WordPress priorities and callback ordering. The public registration hook runs in Phase 1. The Panel renderer, Component Engine and submission processor call the four scoped dispatchers at their respective lifecycle stages when those subsystems are built. Register callbacks before their dispatch, passing the accepted argument count explicitly.
+`Core\Hooks` uses native WordPress priorities and callback ordering. The public registration hook runs when a Panel is accepted. The Panel renderer, Component Engine and submission processor call the four scoped dispatchers at their respective lifecycle stages. Register callbacks before their dispatch, passing the accepted argument count explicitly.
 
 | Dispatcher and return type | WordPress hook, kind and callback arguments | Execution boundary |
 |---|---|---|

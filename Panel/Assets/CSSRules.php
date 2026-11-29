@@ -69,4 +69,23 @@ final class CSSRules {
 		}
 		return $output;
 	}
+
+	/** Describe each merged rule without exposing selectors, media expressions or setting values. */
+	public function describe(): array {
+		$rules = array();
+		foreach ( $this->scopes as $media => $selectors ) {
+			foreach ( $selectors as $declarations ) {
+				$rules[] = array(
+					'responsive' => '' !== $media,
+					'properties' => array_map(
+						static function ( $name ) {
+							return 0 === strpos( $name, '--' ) ? '--*' : $name;
+						},
+						array_keys( $declarations )
+					),
+				);
+			}
+		}
+		return $rules;
+	}
 }

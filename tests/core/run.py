@@ -119,6 +119,12 @@ def run(args):
             shutil.copyfile(HERE.parent / "panel" / "client.php", site / "wp-content/mu-plugins/panel-client.php")
             subprocess.run([args.php, str(HERE.parent / "panel" / "acceptance.php"), str(site)], check=True)
             subprocess.run([args.php, str(HERE.parent / "features" / "acceptance.php"), str(site)], check=True)
+            with (site / "wp-content/plugins/core-client.php").open("a") as client:
+                for example in ("PluginPanel", "PostCredit"):
+                    client.write(f"require_once WP_PLUGIN_DIR . '/sheyda-panel/Examples/{example}.php';\n")
+            for flags in ([], ["debug-off"]):
+                subprocess.run([args.php, str(HERE.parent / "extensibility" / "acceptance.php"), str(site), *flags],
+                               check=True)
             if args.browser:
                 sys.dont_write_bytecode = True
                 sys.path.insert(0, str(HERE.parent / "panel"))

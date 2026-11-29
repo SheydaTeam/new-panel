@@ -24,11 +24,26 @@ final class CSSCompiler {
 		return in_array( $value, $empty, true ) ? null : $value;
 	}
 	public function compile( array $settings, array $ctx ) {
+		$rules = $this->collect_rules( $this->panel->automatic_pages(), $settings, $ctx );
+		return is_wp_error( $rules ) ? $rules : $rules->stylesheet();
+	}
+
+	/** Inspect generated declaration structure for one Automatic Page using caller-supplied values. */
+	public function inspect_page( string $page_id, array $values, array $ctx ) {
+		$pages = $this->panel->automatic_pages();
+		if ( ! isset( $pages[ $page_id ] ) ) {
+			return new \WP_Error( 'invalid_css_page', __( 'Choose an Automatic Page.', 'sheyda' ) );
+		}
+		$rules = $this->collect_rules( array( $page_id => $pages[ $page_id ] ), array( $page_id => $values ), $ctx );
+		return is_wp_error( $rules ) ? $rules : $rules->describe();
+	}
+
+	private function collect_rules( array $pages, array $settings, array $ctx ) {
 		$rules         = new CSSRules();
 		$engine        = $this->panel->component_engine();
 		$ctx['locale'] = $ctx['language'];
 		try {
-			foreach ( $this->panel->automatic_pages() as $id => $page ) {
+			foreach ( $pages as $id => $page ) {
 				$defs  = $page->get_component_definitions();
 				$nodes = DependencyAnalyzer::nodes( $defs );
 				if ( is_wp_error( $nodes ) ) {
@@ -54,7 +69,7 @@ final class CSSCompiler {
 					}
 				}
 			}
-			return $rules->stylesheet();
+			return $rules;
 		} catch ( \Throwable $error ) {
 			return new \WP_Error( 'css_compile_failed', __( 'CSS generation failed. Check the Component mapping or rule callback.', 'sheyda' ) );
 		}

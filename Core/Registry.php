@@ -34,9 +34,19 @@ final class Registry {
 
 	/** Return an independent mutable scope inheriting this catalog's current entries. */
 	public function for_panel(): self {
+		return $this->scope();
+	}
+
+	/** Snapshot the effective registrations for an independent Component consumer. */
+	public function scope(): self {
 		$scope        = new self();
 		$scope->types = $this->types;
 		return $scope;
+	}
+
+	/** Return a copy of the effective type-to-class map without constructing Components. */
+	public function all(): array {
+		return $this->types;
 	}
 
 	/** Check whether this scope has the given type. Invalid identifiers return false. */
@@ -87,7 +97,7 @@ final class Registry {
 
 	private function check_mutation( $type ): void {
 		if ( $this->sealed ) {
-			throw new RegistrationException( 'Use a Panel registry to change Component registrations.' );
+			throw new RegistrationException( 'Use a local registry to change Component registrations.' );
 		}
 		if ( ! Identity::is_valid( $type ) ) {
 			throw new RegistrationException( 'Invalid Component type identifier.' );

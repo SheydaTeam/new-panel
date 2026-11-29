@@ -20,10 +20,10 @@ def package_runtime(site):
     plugin.mkdir()
     for name in ("Init.php", "Includes.php", "Utils.php", "AJAX.php", "PublicScripts.php"):
         shutil.copyfile(source / name, plugin / name)
-    for name in ("Core", "Panel", "Components", "Templates", "Utils", "Libs", "assets"):
+    for name in ("Core", "Panel", "Components", "Templates", "Utils", "Libs", "assets", "Debug", "Form"):
         shutil.copytree(source / name, plugin / name, ignore=shutil.ignore_patterns("node_modules", ".git"))
     (plugin / "Examples").mkdir()
-    for example in ("MixedPanel.php", "AjaxRequestExample.php"):
+    for example in ("MixedPanel.php", "BrandInput.php", "PluginPanel.php", "PostCredit.php", "AjaxRequestExample.php"):
         shutil.copyfile(source / "Examples" / example, plugin / "Examples" / example)
     assert (site / "wp-admin/admin-ajax.php").resolve().parent.parent == site
 
@@ -92,6 +92,11 @@ def run_panel_browser(site, php, executable, profile):
                 try:
                     subprocess.run(["node", str(HERE / "browser.mjs"), str(profile), origin],
                                    input=json.dumps(admin["cookies"]), text=True, check=True, timeout=70)
+                    docs = HERE.parent.parent / "docs/index.html"
+                    output = profile.parent / "generated-registration.php"
+                    subprocess.run(["node", str(HERE.parent / "extensibility/builders.mjs"), str(profile),
+                                    docs.as_uri(), str(output)], check=True, timeout=45)
+                    subprocess.run([php, str(HERE.parent / "extensibility/snippets.php"), str(site), str(output)], check=True)
                 finally:
                     chrome.terminate()
         finally:
