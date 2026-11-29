@@ -1,0 +1,80 @@
+/* Exercise the packaged offline generator and download its actual artifacts. */
+import assert from 'node:assert/strict';
+import { access, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
+import { connect } from '../core/chrome-session.mjs';
+
+const [profile, url, directory] = process.argv.slice(2);
+const { command, read, socket } = await connect(profile);
+const set = (id, value) => read(`(() => {
+	const e = document.getElementById(${JSON.stringify(id)});
+	e.value = ${JSON.stringify(value)};
+	e.dispatchEvent(new Event(e.tagName === 'SELECT' ? 'change' : 'input', {bubbles:true}));
+	return true;
+})()`);
+const click = selector => read(`!!document.querySelector(${JSON.stringify(selector)}) && (document.querySelector(${JSON.stringify(selector)}).click(), true)`);
+const add = kind => read(`Array.from(document.querySelectorAll('#editor button')).find(b => b.textContent === ${JSON.stringify('Add '+kind)}).click()`);
+async function download(filename) {
+	assert.equal(await read("document.getElementById('download').disabled"), false);
+	await click('#download');
+	for (let i = 0; i < 100; i++) {
+		try { await access(join(directory, filename)); return; } catch { await delay(50); }
+	}
+	assert.fail('Missing browser download: ' + filename);
+}
+try {
+	await command('Browser.setDownloadBehavior', {behavior: 'allow', downloadPath: directory});
+	await command('Page.navigate', {url});
+	for (let i = 0; i < 100 && !(await read("!!document.querySelector('#source')?.textContent")); i++) await delay(50);
+	assert.equal(await click('[data-kind="Panel"]'), true);
+	await set('node-label', "Editor's options");
+	await add('Section');
+	await add('Page');
+	await set('node-id', 'appearance');
+	assert.match(await read("document.getElementById('error').textContent"), /Duplicate Page/);
+	assert.equal(await read("document.getElementById('download').disabled"), true);
+	await set('node-id', 'details');
+	await add('Component');
+	await set('field-type', 'select');
+	await set('node-id', 'theme');
+	await set('choice-0-value', 'light');
+	await set('choice-0-label', 'Light');
+	await download('sheyda-panel-site_settings.zip');
+
+	await click('[data-mode="standalone"]');
+	assert.equal(await read("document.getElementById('field-type').options.length"), 24);
+	await set('new-attribute', 'name');
+	await set('attr-name', 'story[byline]');
+	await set('new-attribute', 'default');
+	await set('attr-default', "O'Reilly & Co.");
+	await download('byline.json');
+	const source = await read("document.getElementById('source').textContent");
+	await writeFile(join(directory, 'standalone.php'), '<?php\n' + source);
+	await set('format', 'json');
+	assert.equal(JSON.parse(await read("document.getElementById('source').textContent")).args.name, 'story[byline]');
+
+	await click('[data-mode="metabox"]');
+	await set('post-type', 'page');
+	await add('Component');
+	await set('node-id', 'email');
+	await set('new-attribute', 'input_type');
+	await set('attr-input_type', 'email');
+	await download('sheyda-metabox-post_details.zip');
+	await click('[data-mode="panel"]');
+	assert.equal(await click('[data-id="details"]'), true);
+	await add('Component');
+	await set('field-type', 'repeater');
+	await add('Component');
+	await set('field-type', 'tab');
+	await add('Tab');
+	await add('Component');
+	await set('node-id', 'theme');
+	assert.match(await read("document.getElementById('error').textContent"), /Duplicate Component/);
+	await set('node-id', 'nested');
+	assert.equal(await read("document.getElementById('download').disabled"), false);
+	assert.match(await read("document.getElementById('source').textContent"), /'tabs' => array/);
+	console.log('Generator UI: hierarchy, nested fields, scoped IDs, independent drafts, standalone PHP/JSON and two ZIP downloads passed');
+} finally {
+	socket.close();
+}

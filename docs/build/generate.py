@@ -78,8 +78,11 @@ def generate(php):
         examples.append(f'<details><summary>{filename}</summary><pre><code>{html.escape(source)}</code></pre></details>')
     links = ''.join(f'<li><a href="#{anchor}">{html.escape(label)}</a></li>' for label, anchor in TOPICS)
     values = {'TOPICS': '<ol>' + links + '</ol>', 'GUIDES': '\n'.join(articles),
-              'EXAMPLES': '\n'.join(examples), 'CATALOG': json.dumps(catalog, separators=(',', ':')).replace('<', r'\u003c')}
-    return re.sub('@(TOPICS|GUIDES|EXAMPLES|CATALOG)@', lambda match: values[match[1]], (HERE / 'template.html').read_text())
+              'EXAMPLES': '\n'.join(examples)}
+    page = re.sub('@(TOPICS|GUIDES|EXAMPLES)@', lambda match: values[match[1]], (HERE / 'template.html').read_text())
+    data = json.dumps(catalog, separators=(',', ':'))
+    return {DOCS / 'index.html': page, ROOT / 'tools/component-catalog.js':
+            '/* Generated from registered PHP Component schemas. */\nwindow.SheydaComponentCatalog = ' + data + ';\n'}
 
 
 if __name__ == '__main__':
@@ -87,10 +90,9 @@ if __name__ == '__main__':
     parser.add_argument('--check', action='store_true')
     parser.add_argument('--php', default='php')
     args = parser.parse_args()
-    output = DOCS / 'index.html'
-    result = generate(args.php)
-    if args.check:
-        if not output.exists() or output.read_text() != result:
-            raise SystemExit('Developer reference is stale. Run python3 docs/build/generate.py.')
-    else:
-        output.write_text(result)
+    for output, content in generate(args.php).items():
+        if args.check:
+            if not output.exists() or output.read_text() != content:
+                raise SystemExit(f'{output.name} is stale. Run python3 docs/build/generate.py.')
+        else:
+            output.write_text(content)

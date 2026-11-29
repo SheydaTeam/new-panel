@@ -1,5 +1,13 @@
 # Verification matrix
 
+## Offline HTML generator
+
+| Command | Observed outcome |
+|---|---|
+| `python3 tools/package.py` | Built the 498-file framework ZIP, including the offline generator and its local scripts, schema catalog and stylesheet. |
+| `python3 tests/core/run.py --php php8.3 --package dist/sheyda-panel.zip --browser google-chrome` and the same run with the local PHP 7.4 executable | Both passed on WordPress 7.1.5 (PHP 8.3.6 and 7.4.3). Chrome edited the hierarchy, validated nested IDs, retained separate drafts while switching modes and downloaded the artifacts. WordPress installed and activated both generated plugins, saved both Automatic Pages, rendered the standalone field and verified Meta Box persistence, nonce/capability checks, validation feedback and preservation of previous values. [Browser scenarios](tests/extensibility/generator.mjs) · [WordPress checks](tests/extensibility/generator.php) |
+| `npm --prefix tests/release run lint` and `python3 docs/build/generate.py --check` | JavaScript lint passed. The offline reference and shared Component catalog matched the generator output on both PHP endpoints. |
+
 ## Custom reading density example
 
 | Command | Observed outcome |

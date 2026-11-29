@@ -16,8 +16,10 @@ PROJECT = HERE.parent.parent
 
 
 def provision_site(site, core, socket):
-    # Copy the two bootstrap files because wp-load.php derives ABSPATH from __DIR__.
+    # WordPress checks the root index file's permissions during plugin installation.
     site.mkdir()
+    (site / "index.php").write_text("<?php\n")
+    # Copy the two bootstrap files because wp-load.php derives ABSPATH from __DIR__.
     for name in ("wp-load.php", "wp-settings.php"):
         shutil.copyfile(core / name, site / name)
     # Native HTTP entry points use __DIR__ to find wp-load.php. Their physical
@@ -59,7 +61,7 @@ add_action( 'plugins_loaded', static function () {
 add_action( 'after_setup_theme', static function () {
     $manager = \\Sheyda\\Panel\\Core\\Application::instance()->panel_manager();
     $manager->register( new \\Sheyda\\Panel\\Panel\\Panel( array( 'name' => 'Theme_A' ) ) );
-    if ( 'resolved' !== getenv( 'SHEYDA_PANEL_TEST_STAGE' ) ) {
+    if ( in_array( getenv( 'SHEYDA_PANEL_TEST_STAGE' ), array( 'first', 'repeat', 'recurrence' ), true ) ) {
         $GLOBALS['sheyda_panel_test_conflict'] = $manager->register( new \\Sheyda\\Panel\\Panel\\Panel( array( 'name' => 'Plugin_A', 'page_title' => '<b>Second client</b>' ) ) );
     }
 } );
@@ -111,7 +113,6 @@ def run(args):
             if args.package:
                 package_site = tmp / "package-site"
                 provision_site(package_site, core, socket)
-                (package_site / "index.php").write_text("<?php\n")
                 config = package_site / "wp-config.php"
                 config.write_text(config.read_text().replace("fixture_", "package_"))
                 (package_site / "wp-content/plugins/sheyda-panel").unlink()
@@ -141,6 +142,7 @@ def run(args):
             with (site / "wp-content/plugins/core-client.php").open("a") as client:
                 for example in ("PluginPanel", "PostCredit"):
                     client.write(f"require_once WP_PLUGIN_DIR . '/sheyda-panel/Examples/{example}.php';\n")
+            shutil.copyfile(HERE / "translation-timing.php", site / "wp-content/mu-plugins/translation-timing.php")
             for flags in ([], ["debug-off"]):
                 subprocess.run([args.php, str(HERE.parent / "extensibility" / "acceptance.php"), str(site), *flags],
                                check=True)

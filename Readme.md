@@ -15,7 +15,19 @@ npm --prefix assets/libs run build
 python3 tools/package.py
 ```
 
-## 2. Register your first Panel
+## Build a Panel without writing PHP
+
+Open [the HTML generator](tools/generator.html) from the checkout or extracted framework ZIP in your browser. It runs offline.
+
+1. Choose **Panel**. Select a Panel, Section, or Page in **Structure** to rename it or add a child. Select a Component to choose its type, label, choices and attributes. The starter already has a **Site title** field.
+2. Choose **Download plugin ZIP**. With Sheyda Panel active, upload and activate the generated ZIP through **Plugins → Add New → Upload Plugin**.
+3. Open your new menu, edit a field, click **Save settings** and reload. The generated Pages use Automatic storage. Keep the Panel, Page and field IDs stable when you update the design.
+
+Choose **Standalone Component** for a field in an existing settings screen. Download its JSON config, or open **View generated output** and copy the PHP render example into your host form. You can supply its current value in `$component['args']['value']` before rendering. The host handles saving and any enhanced widget scripts.
+
+Choose **Meta Box** to build a group of native controls for an existing post type. Download and activate its plugin, open a post of that type, and use the editor’s normal **Update** or **Save** action. The generated plugin uses the framework Form builder and saves its validated values in post metadata.
+
+## 2. Register your first Panel in PHP
 
 Create `wp-content/plugins/site-bulletin/site-bulletin.php` with the following contents. This small plugin owns the Panel definition. Registering on `plugins_loaded` makes the same definition available when WordPress displays the screen and when it receives the save request.
 

@@ -1,0 +1,251 @@
+/* Offline editor for Panels, standalone Components and Form-based Meta Boxes. */
+(function () {
+	'use strict';
+	const $ = id => document.getElementById(id);
+	const catalog = window.SheydaComponentCatalog;
+	const generator = window.SheydaGenerator;
+	const nativeTypes = ['input', 'textarea', 'switch', 'select', 'checkbox', 'radio', 'button_set', 'image_select', 'color', 'text_editor', 'image', 'divider', 'notice'];
+	const field = (id, label) => ({kind: 'Component', id, label, type: 'input', settings: {}, choices: [], children: []});
+	const branch = (kind, id, label, children=[]) => ({kind, id, label, children});
+	const roots = {
+		panel: branch('Panel', 'site_settings', 'Site settings', [
+			branch('Section', 'general', 'General', [branch('Page', 'appearance', 'Appearance', [field('site_title', 'Site title')])])
+		]),
+		standalone: field('byline', 'Contributor'),
+		metabox: {...branch('Meta Box', 'post_details', 'Post details', [field('credit', 'Credit line')]), postType: 'post'}
+	};
+	const selection = {...roots};
+	let mode = 'panel';
+	let output;
+	const kinds = {Panel: 'Section', Section: 'Page', Page: 'Component', 'Meta Box': 'Component', Tab: 'Component'};
+	const canonical = Object.keys(catalog).filter(type => catalog[type].canonical === type);
+	function childKind(node) {
+		if (node.type === 'repeater') return 'Component';
+		if (node.type === 'tab') return 'Tab';
+		return kinds[node.kind];
+	}
+	function element(tag, text, className) {
+		const el = document.createElement(tag);
+		if (text !== undefined) el.textContent = text;
+		if (className) el.className = className;
+		return el;
+	}
+	function button(text, action, className) {
+		const el = element('button', text, className);
+		el.type = 'button';
+		el.addEventListener('click', action);
+		return el;
+	}
+	function descendants(root) { return [root, ...root.children.flatMap(descendants)]; }
+	function parent(node) { return descendants(roots[mode]).find(item => item.children.includes(node)); }
+	function choose(node) {
+		selection[mode] = node;
+		refresh();
+	}
+	function add(owner) {
+		const kind = childKind(owner);
+		let count = 1;
+		const ids = new Set(descendants(roots[mode]).map(n => n.id));
+		const base = kind === 'Component' ? 'field' : kind.toLowerCase();
+		while (ids.has(`${base}_${count}`)) count++;
+		const id = `${base}_${count}`, label = `${kind} ${count}`;
+		const node = kind === 'Component' ? field(id, label) : branch(kind, id, label);
+		owner.children.push(node);
+		choose(node);
+		$('node-label').focus();
+		$('node-label').select();
+	}
+	function outline() {
+		const list = nodes => {
+			const ul = element('ul');
+			for (const node of nodes) {
+				const li = element('li');
+				const link = button(node.label || '(Untitled)', () => choose(node));
+				link.dataset.kind = node.kind;
+				link.dataset.id = node.id;
+				link.append(element('small', node.kind === 'Component' ? node.type : node.kind));
+				link.setAttribute('aria-current', String(node === selection[mode]));
+				li.append(link);
+				if (node.children.length) li.append(list(node.children));
+				ul.append(li);
+			}
+			return ul;
+		};
+		$('outline').replaceChildren(list([roots[mode]]));
+	}
+	function control(label, id, value, onChange, options={}) {
+		const wrap = element('div');
+		const caption = element('label', label);
+		caption.htmlFor = id;
+		const el = element(options.items ? 'select' : options.multiline ? 'textarea' : 'input');
+		if (options.items) {
+			for (const item of options.items) {
+				const [v, title] = Array.isArray(item) ? item : [item, item];
+				el.add(new Option(title, v));
+			}
+		} else if (options.multiline) el.rows = 3;
+		else el.type = options.number ? 'number' : 'text';
+		el.id = id;
+		el.value = value;
+		el.addEventListener(options.items ? 'change' : 'input', () => onChange(el.value));
+		wrap.append(caption, el);
+		return wrap;
+	}
+	const friendly = key => key.charAt(0).toUpperCase() + key.slice(1).replaceAll('_', ' ');
+	function settingsUI(node, host) {
+		const schema = catalog[node.type].schema;
+		const excluded = ['id', 'label', 'name', 'value', 'title', 'data', 'file_url', 'ajax_action', 'input_id', 'button_id', 'nonce'];
+		const properties = Object.keys(schema).filter(key => {
+			if (mode === 'metabox' && ['select2', 'lazy', 'enqueue_frontend'].includes(key)) return false;
+			if (key === 'default') return generator.valueType(node) !== 'none';
+			if (key === 'name') return node === roots.standalone;
+			const rule = schema[key];
+			return !excluded.includes(key) && (Array.isArray(rule) || ['string', 'boolean', 'integer', 'number'].includes(rule));
+		}).sort();
+		if (Object.hasOwn(schema, 'options') || ['image_select', 'icon_picker'].includes(node.type)) {
+			host.append(element('h3', 'Choices'));
+			node.choices.forEach((choice, index) => {
+				const row = element('div', undefined, 'row');
+				for (const key of ['value', 'label', ...(node.type === 'image_select' ? ['url'] : [])]) {
+					row.append(control(friendly(key), `choice-${index}-${key}`, choice[key] || '', v => {choice[key] = v; preview();}));
+				}
+				row.append(button('Remove choice', () => {node.choices.splice(index, 1); refresh();}, 'quiet'));
+				host.append(row);
+			});
+			host.append(button('Add choice', () => {
+				let i = 1;
+				while (node.choices.some(c => c.value === 'option_' + i)) i++;
+				node.choices.push({value: 'option_' + i, label: 'Option ' + i});
+				refresh();
+			}));
+		}
+		host.append(element('h3', 'Attributes'));
+		for (const [key, value] of Object.entries(node.settings)) {
+			const rule = schema[key];
+			const type = key === 'default' ? generator.valueType(node) : rule;
+			const bool = type === 'boolean';
+			const opts = {
+				items: bool ? ['true', 'false'] : Array.isArray(rule) ? rule : undefined,
+				number: ['integer', 'number'].includes(type),
+				multiline: ['array', 'object'].includes(type) || key === 'description'
+			};
+			host.append(control(friendly(key) + (opts.multiline && key === 'default' ? ' (JSON)' : ''), 'attr-' + key, value, v => {
+				node.settings[key] = rule === 'boolean' ? v === 'true' : v;
+				if (['input_type', 'multiple', 'range'].includes(key)) {
+					delete node.settings.default;
+					refresh();
+				} else preview();
+			}, opts));
+			host.append(button('Remove ' + friendly(key), () => {delete node.settings[key];refresh();}, 'quiet'));
+		}
+		const remaining = properties.filter(key => !Object.hasOwn(node.settings, key));
+		if (remaining.length) {
+			host.append(control('Add an attribute', 'new-attribute', '', key => {
+				if (!key) return;
+				const rule = schema[key];
+				const type = key === 'default' ? generator.valueType(node) : rule;
+				let initial = catalog[node.type].defaults[key] ?? '';
+				if (Array.isArray(rule)) initial = initial || rule[0];
+				if (type === 'boolean') initial = key === 'default' ? 'false' : Boolean(initial);
+				if (['array', 'object'].includes(type)) initial = '[]';
+				node.settings[key] = initial;
+				refresh();
+				$('attr-' + key).focus();
+			}, {items: [['', 'Select an attribute…'], ...remaining.map(k => [k, friendly(k)])]}));
+		}
+	}
+	function edit() {
+		const node = selection[mode], host = $('editor');
+		host.replaceChildren();
+		$('editor-heading').textContent = node.kind + ' settings';
+		const owner = parent(node);
+		$('remove').hidden = !owner;
+		const row = element('div', undefined, 'row');
+		row.append(control('Display label', 'node-label', node.label, v => {node.label = v; outline(); preview();}),
+			control(node.kind === 'Panel' ? 'Panel name' : 'ID', 'node-id', node.id, v => {node.id = v; outline();preview();}));
+		host.append(row);
+		if (node.kind === 'Meta Box') host.append(control('Post type', 'post-type', node.postType, v => {node.postType = v;preview();}));
+		if (node.kind === 'Component') {
+			host.append(control('Component type', 'field-type', node.type, v => {
+				if ((node.children.length || Object.keys(node.settings).length || node.choices.length) && !window.confirm('Change type and clear this Component’s attributes, choices and children?')) { $('field-type').value = node.type; return; }
+				node.type = v;
+				node.settings = {}; node.choices = []; node.children = [];
+				if (catalog[v].schema.options || ['image_select', 'icon_picker'].includes(v)) node.choices.push({value: v === 'icon_picker' ? 'dashicons dashicons-admin-home' : 'first', label: v === 'icon_picker' ? 'Home' : 'First choice'});
+				refresh();
+			}, {items: (mode === 'metabox' ? nativeTypes : canonical).map(t => [t, friendly(t)])}));
+			settingsUI(node, host);
+		}
+		if (childKind(node)) host.append(button('Add ' + childKind(node), () => add(node), 'add'));
+		if (owner && owner.children.length > 1) {
+			const order = element('div', undefined, 'actions add');
+			for (const [label, step] of [['Move up', -1], ['Move down', 1]]) {
+				const index = owner.children.indexOf(node), target = index + step;
+				const move = button(label, () => {
+					owner.children.splice(index, 1); owner.children.splice(target, 0, node);refresh();
+				});
+				move.disabled = target < 0 || target >= owner.children.length;
+				order.append(move);
+			}
+			host.append(order);
+		}
+	}
+	function preview() {
+		$('status').textContent = '';
+		const single = mode === 'standalone';
+		$('format').hidden = $('format-label').hidden = !single;
+		$('download').textContent = single ? 'Download config JSON' : 'Download plugin ZIP';
+		const json = single && $('format').value === 'json';
+		$('copy').textContent = json ? 'Copy JSON' : 'Copy PHP';
+		$('instructions').textContent = single ?
+			'Use the config and PHP render example in your own settings page. The host supplies the current value, form, save handler and any interactive scripts.' :
+			'Activate Sheyda Panel, then upload this ZIP under Plugins → Add New → Upload Plugin and activate it. ' + (mode === 'panel' ? 'Open the generated menu to edit and save the Automatic Pages.' : 'Open the chosen post type in the editor. The box uses native Form controls and saves to post metadata.');
+		try {
+			output = generator.build(mode, roots[mode]);
+			$('source').textContent = json ? output.json : output.php;
+			$('error').hidden = true;
+		} catch (error) {
+			output = null; $('source').textContent = '';
+			$('error').textContent = error.message;
+			$('error').hidden = false;
+		}
+		$('copy').disabled = $('download').disabled = !output;
+	}
+	function refresh() { outline(); edit(); preview(); }
+	for (const tab of document.querySelectorAll('[data-mode]')) tab.addEventListener('click', () => {
+		mode = tab.dataset.mode;
+		for (const other of document.querySelectorAll('[data-mode]')) other.setAttribute('aria-pressed', String(other === tab));
+		refresh();
+	});
+	$('remove').addEventListener('click', () => {
+		const node = selection[mode], owner = parent(node);
+		if (!owner || (node.children.length && !window.confirm('Remove this item and its children?'))) return;
+		owner.children.splice(owner.children.indexOf(node), 1);
+		choose(owner);
+	});
+	$('format').addEventListener('change', preview);
+	$('copy').addEventListener('click', async () => {
+		try {
+			await navigator.clipboard.writeText($('source').textContent);
+			$('status').textContent = 'Copied to clipboard.';
+		} catch {
+			$('preview').open = true;
+			const range = document.createRange();
+			range.selectNodeContents($('source'));
+			const selection = window.getSelection();
+			selection.removeAllRanges();
+			selection.addRange(range);
+			$('status').textContent = 'Output selected. Use your browser’s Copy command.';
+		}
+	});
+	$('download').addEventListener('click', () => {
+		const single = mode === 'standalone';
+		const blob = single ? new Blob([output.json], {type: 'application/json'}) : generator.pluginZip(output.file, output.php);
+		const url = URL.createObjectURL(blob), link = element('a');
+		link.href = url;
+		link.download = output.file + (single ? '.json' : '.zip');
+		document.body.append(link); link.click(); link.remove();
+		setTimeout(() => URL.revokeObjectURL(url), 1000);
+		$('status').textContent = 'Download started: ' + link.download;
+	});
+	refresh();
+})();

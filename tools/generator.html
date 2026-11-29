@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Generator · Sheyda Panel</title>
+<link rel="stylesheet" href="generator.css">
+<script defer src="component-catalog.js"></script><script defer src="registration.js"></script>
+<script defer src="generator-source.js"></script><script defer src="generator.js"></script>
+</head>
+<body>
+<header><div class="brand"><span class="mark" aria-hidden="true">S</span> Sheyda Panel</div><a href="../docs/index.html">Developer reference ↗</a></header>
+<main>
+<h1>Generator</h1>
+<nav class="modes" aria-label="What to generate"><button data-mode="panel" aria-pressed="true">Panel</button><button data-mode="standalone" aria-pressed="false">Standalone Component</button><button data-mode="metabox" aria-pressed="false">Meta Box</button></nav>
+<div class="workspace">
+<aside aria-labelledby="outline-heading"><h2 id="outline-heading">Structure</h2><div id="outline"></div></aside>
+<section aria-labelledby="editor-heading"><div class="section-title"><h2 id="editor-heading">Settings</h2><button id="remove" class="quiet" hidden>Remove</button></div><div id="editor"></div></section>
+</div>
+<section class="output" aria-labelledby="output-heading"><div class="section-title"><h2 id="output-heading">Export</h2><div class="actions"><button id="copy">Copy PHP</button><button id="download" class="primary">Download plugin ZIP</button></div></div>
+<p id="instructions"></p><p id="error" role="alert" hidden></p><p id="status" role="status"></p>
+<details id="preview"><summary>View generated output</summary><label for="format" id="format-label" hidden>Output format</label><select id="format" hidden><option value="php">PHP render example</option><option value="json">Component config (JSON)</option></select><pre tabindex="0"><code id="source"></code></pre></details>
+</section></main>
+<noscript>Enable JavaScript to use the generator.</noscript></body></html>

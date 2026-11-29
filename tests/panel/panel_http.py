@@ -96,6 +96,14 @@ def run_panel_browser(site, php, executable, profile):
                     subprocess.run(["node", str(HERE.parent / "extensibility/builders.mjs"), str(profile),
                                     docs.as_uri(), str(output)], check=True, timeout=45)
                     subprocess.run([php, str(HERE.parent / "extensibility/snippets.php"), str(site), str(output)], check=True)
+                    downloads = profile.parent / "generator-downloads"
+                    downloads.mkdir()
+                    generator = site / "wp-content/plugins/sheyda-panel/tools/generator.html"
+                    subprocess.run(["node", str(HERE.parent / "extensibility/generator.mjs"), str(profile),
+                                    generator.as_uri(), str(downloads)], check=True, timeout=45)
+                    for stage in ("install", "verify"):
+                        subprocess.run([php, str(HERE.parent / "extensibility/generator.php"),
+                                        str(site), str(downloads), stage], check=True)
                 finally:
                     chrome.terminate()
         finally:

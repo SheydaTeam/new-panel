@@ -2,7 +2,7 @@
 (function () {
 	'use strict';
 	const node = (id) => document.getElementById(id);
-	const catalog = JSON.parse(node('catalog-data').textContent);
+	const catalog = window.SheydaComponentCatalog;
 	const reserved = ['__sheyda_panel_meta', '_page_parts', '__page_present', '__sheyda_panel_order'];
 	const destinations = {
 		Panel: 'Use inside the Client registration hook after the framework has loaded.',
@@ -11,31 +11,7 @@
 		'Page Part': 'Insert after registering $page. On a Custom Page, place the Part in its render callback.',
 		Component: 'Insert after registering $page. For a Page Part, use $part as the receiver.'
 	};
-	const quote = (value) => "'" + value.replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'";
-	function literal(value, indent = '') {
-		if (value === null) return 'null';
-		if (typeof value === 'string') return quote(value);
-		if (typeof value === 'number' && !Number.isFinite(value)) throw Error('Enter a finite number.');
-		if (typeof value !== 'object') return String(value);
-		const entries = Object.entries(value);
-		if (!entries.length) return 'array()';
-		const deeper = indent + '    ';
-		const items = entries.map(([key, item]) => deeper + (Array.isArray(value) ? '' : quote(key) + ' => ') + literal(item, deeper));
-		return 'array(\n' + items.join(',\n') + ',\n' + indent + ')';
-	}
-	function accepts(rule, value) {
-		if (Array.isArray(rule)) return rule.includes(value);
-		switch (rule) {
-			case 'any': return true;
-			case 'number': return Number.isFinite(value);
-			case 'integer': return Number.isSafeInteger(value);
-			case 'array': return value !== null && typeof value === 'object';
-			case 'selectors': case 'classes':
-				return typeof value === 'string' || (Array.isArray(value) && value.every((v) => typeof v === 'string'));
-			case 'callable': return typeof value === 'string' || (Array.isArray(value) && value.length === 2 && value.every((v) => typeof v === 'string'));
-			default: return typeof value === rule;
-		}
-	}
+	const { quote, literal, accepts } = window.SheydaRegistration;
 	function registration(entity, id, title) {
 		if (!/^[A-Za-z0-9_-]+$/.test(id) || (['Page', 'Component'].includes(entity) && reserved.includes(id))) throw Error('Choose a unique path-safe registration ID.');
 		if (!title.trim()) throw Error('Enter a display title.');

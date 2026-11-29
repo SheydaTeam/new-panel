@@ -2,7 +2,7 @@
   "name": "sheyda-panel-qa",
   "private": true,
   "scripts": {
-    "lint": "cd ../.. && eslint --config tests/release/eslint.config.mjs assets/js/backend docs/builders.js assets/libs/build.mjs tests/components/*.js tests/*/*.mjs"
+    "lint": "cd ../.. && eslint --config tests/release/eslint.config.mjs assets/js/backend docs/builders.js tools/*.js assets/libs/build.mjs tests/components/*.js tests/*/*.mjs"
   },
   "devDependencies": {
     "@eslint/js": "9.39.1",

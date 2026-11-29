@@ -17,7 +17,7 @@ Sheyda Panel is a framework for theme and plugin developers. A client registers 
 
 1. Install the built sheyda-panel ZIP using Plugins > Add New > Upload Plugin.
 2. Activate Sheyda Panel.
-3. Register a panel from your theme or plugin. The bundled Examples directory contains working registrations. Open docs/index.html for the API and registration builders.
+3. Open tools/generator.html in your browser to design a Panel or Meta Box and download its installable client plugin. The generator can also export one Component for use in an existing form. For PHP registrations, see Examples and docs/index.html.
 
 == Source and licenses ==
 

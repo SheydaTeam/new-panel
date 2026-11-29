@@ -1,0 +1,244 @@
+/* Convert edited definitions to reusable config or WordPress client plugins. */
+window.SheydaGenerator = (function () {
+	'use strict';
+	const { literal, quote } = window.SheydaRegistration;
+	const catalog = window.SheydaComponentCatalog;
+	const reserved = new Set(['_page_parts', '__page_present', '__sheyda_panel_order', '__sheyda_panel_meta']);
+	function identify(node, scope) {
+		if (!/^[A-Za-z0-9_-]+$/.test(node.id) || reserved.has(node.id)) {
+			throw Error(`${node.label || node.kind}: use a non-reserved ID containing letters, digits, underscores or hyphens.`);
+		}
+		if (['Panel', 'Meta Box'].includes(node.kind) && node.id.length > 150) throw Error('Shorten the ID so the plugin filename and storage key fit.');
+		if (!node.label.trim() || Array.from(node.label).some(c => c.charCodeAt(0) < 32)) throw Error(`Enter a single-line label for ${node.id}.`);
+		if (scope.has(node.id)) throw Error(`Duplicate ${node.kind} ID “${node.id}”. Choose a unique ID in this scope.`);
+		scope.add(node.id);
+	}
+	function fieldConfig(field, ids) {
+		identify(field, ids);
+		const args = {id: field.id, label: field.label};
+		const type = field.type;
+		const schema = catalog[type].schema;
+		for (const [key, raw] of Object.entries(field.settings)) {
+			const rule = schema[key];
+			const expected = key === 'default' ? valueType(field) : rule;
+			let value = raw;
+			if (expected === 'number' || expected === 'integer') {
+				value = Number(raw);
+				if (String(raw).trim() === '' || !Number.isFinite(value) || (expected === 'integer' && !Number.isSafeInteger(value))) throw Error(`${field.label}: enter a valid ${expected} for ${key}.`);
+			}
+			if (key === 'default' && expected === 'boolean') value = raw === 'true';
+			if (key === 'default' && ['array', 'object'].includes(expected)) {
+				try { value = JSON.parse(raw); } catch { throw Error(`${field.label}: enter valid JSON for the default.`); }
+				if (!value || typeof value !== 'object') throw Error(`${field.label}: the default needs a list or object.`);
+			}
+			if (key === 'name' && (!/^[A-Za-z0-9_-]+(?:\[[A-Za-z0-9_-]+\])*$/.test(value) || reserved.has(value.split('[')[0]) || value.split('[')[0] === 'sheyda_panel_submission')) throw Error(`${field.label}: enter a relative HTML name.`);
+			args[key] = value;
+		}
+		for (const key of ['step', 'columns', 'rows']) if (args[key] <= 0) throw Error(`${field.label}: ${key} must be positive.`);
+		if (args.min > args.max) throw Error(`${field.label}: minimum exceeds maximum.`);
+		for (const key of ['min', 'max', 'max_size', 'max_file_upload']) if (args[key] < 0 && (key.startsWith('max_') || ['repeater', 'multi_text'].includes(type))) throw Error(`${field.label}: ${key} cannot be negative.`);
+		if (field.choices.length) {
+			const values = new Set();
+			const choices = field.choices.map(choice => {
+				if (!choice.value.trim() || !choice.label.trim() || values.has(choice.value)) throw Error(`${field.label}: give each choice a unique value and a caption.`);
+				values.add(choice.value);
+				return {...choice};
+			});
+			if (type === 'icon_picker') {
+				args.file_url = 'dashicons';
+				args.library = [{label: field.label, icons: Object.fromEntries(choices.map(c => [c.value, c.label]))}];
+			} else {
+				args[type === 'image_select' ? 'items' : 'options'] = choices;
+			}
+		}
+		const children = nodes => nodes.map(node => {
+			const child = fieldConfig(node, ids);
+			const {type: subtype, ...common} = child.args;
+			return subtype === undefined ? {type: child.type, ...common} : {type: child.type, ...common, args: {type: subtype}};
+		});
+		if (type === 'repeater') {
+			if (args.default && Object.values(args.default).some(row => !row || typeof row !== 'object')) {
+				throw Error(`${field.label}: each default Repeater row must contain field values.`);
+			}
+			args.fields = children(field.children);
+		}
+		if (type === 'tab') {
+			const tabIds = new Set();
+			args.tabs = Object.fromEntries(field.children.map(tab => {
+				identify(tab, tabIds);
+				return [tab.id, {label: tab.label, fields: children(tab.children)}];
+			}));
+		}
+		return {type, args};
+	}
+	function valueType(field) {
+		if (field.type === 'input' && ['price', 'numeric', 'number'].includes(field.settings.input_type)) return 'number';
+		if (['checkbox', 'select', 'button_set'].includes(field.type)) return (field.settings.multiple ?? catalog[field.type].defaults.multiple) ? 'array' : 'string';
+		if (field.type === 'file_selector') return field.settings.multiple ? 'array' : 'integer';
+		if (field.type === 'slider' && field.settings.range) return 'array';
+		if (field.type === 'spinner') return Number.isInteger(Number(field.settings.step ?? 1)) ? 'integer' : 'number';
+		return catalog[field.type].value;
+	}
+	function pluginHeader(kind, id) {
+		return `<?php
+/**
+ * Plugin Name: Sheyda ${kind} (${id})
+ * Requires at least: 6.0
+ * Requires PHP: 7.4
+ * Requires Plugins: sheyda-panel
+ */
+
+use Sheyda\\Panel\\Core\\Application;
+
+defined( 'ABSPATH' ) || exit;
+
+`;
+	}
+	function panelSource(root) {
+		identify(root, new Set());
+		if (!root.children.length) throw Error('Add a Section to the Panel.');
+		const sections = new Set(), pages = new Set();
+		const body = [];
+		body.push(`    $title = esc_html( ${quote(root.label)} );
+    $panel = new \\Sheyda\\Panel\\Panel\\Panel( array(
+        'name'         => ${quote(root.id)},
+        'menu_title'   => $title,
+        'page_title'   => $title,
+        'options_name' => ${quote('sheyda_panel_' + root.id)},
+    ) );
+    if ( is_wp_error( Application::instance()->panel_manager()->register( $panel ) ) ) {
+        return;
+    }`);
+		for (const section of root.children) {
+			identify(section, sections);
+			if (!section.children.length) throw Error(`Add a Page to ${section.label}.`);
+			body.push('', '    $section = $panel->add_section( ' + literal({id: section.id, label: section.label}, '    ') + ' );');
+			for (const page of section.children) {
+				identify(page, pages);
+				body.push('    $page = $section->add_page( ' + literal({id: page.id, title: page.label, type: 'automatic'}, '    ') + ' );');
+				const ids = new Set();
+				for (const field of page.children) {
+					const {type, args} = fieldConfig(field, ids);
+					body.push('    $page->add_component( ' + quote(type) + ', ' + literal(args, '    ') + ' );');
+				}
+			}
+		}
+		return pluginHeader('Panel', root.id) + `add_action( 'plugins_loaded', static function () {
+    if ( ! defined( 'SHEYDA_PANEL_FILE' ) ) {
+        return;
+    }
+${body.join('\n')}
+} );
+`;
+	}
+	function metaSource(root) {
+		identify(root, new Set());
+		if (!/^[a-z0-9_-]{1,20}$/.test(root.postType)) throw Error('Enter a registered post type key (up to 20 lowercase letters, digits, hyphens or underscores).');
+		if (!root.children.length) throw Error('Add a Component to the Meta Box.');
+		const ids = new Set();
+		const group = 'sheyda_box_' + root.id;
+		const fields = root.children.map(field => {
+			const {type, args} = fieldConfig(field, ids);
+			args.name = group + '[' + field.id + ']';
+			if (type === 'select') args.select2 = false;
+			return '        $form->fields()->register( ' + quote(type) + ', ' + literal(args, '        ') + ' );';
+		});
+		return pluginHeader('Meta Box', root.id) + `$box = new class {
+    private const GROUP = ${quote(group)};
+    private const META = ${quote('_' + group)};
+    private const NONCE = ${quote(group + '_nonce')};
+
+    private function form( $post_id ) {
+        $form = Application::instance()->form( self::GROUP . '-' . $post_id );
+${fields.join('\n')}
+        return $form;
+    }
+
+    private function values( $post_id ): array {
+        $stored = get_post_meta( $post_id, self::META, true );
+        return is_array( $stored ) ? $stored : array();
+    }
+
+    public function register(): void {
+        add_meta_box( self::GROUP, esc_html( ${quote(root.label)} ), array( $this, 'render' ), ${quote(root.postType)} );
+    }
+
+    private function error_key( $post_id ): string {
+        return 'sheyda_box_error_' . md5( self::GROUP . ':' . $post_id . ':' . get_current_user_id() );
+    }
+
+    public function render( $post ): void {
+        $key = $this->error_key( $post->ID );
+        if ( get_transient( $key ) ) {
+            delete_transient( $key );
+            echo '<p role="alert">' . esc_html__( 'Check the fields in this box and save again. Your previous values were kept.', 'sheyda-panel' ) . '</p>';
+        }
+        echo $this->form( $post->ID )->render( $this->values( $post->ID ) );
+        wp_nonce_field( self::GROUP . '-' . $post->ID, self::NONCE, false );
+    }
+
+    public function save( $post_id ): void {
+        $nonce = $_POST[ self::NONCE ] ?? null;
+        if ( ! is_string( $nonce ) || ! current_user_can( 'edit_post', $post_id ) ||
+            ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) || wp_is_post_revision( $post_id ) ||
+            wp_is_post_autosave( $post_id ) || ! wp_verify_nonce( wp_unslash( $nonce ), self::GROUP . '-' . $post_id ) ) {
+            return;
+        }
+        $raw = $_POST[ self::GROUP ] ?? array();
+        if ( ! is_array( $raw ) ) {
+            return;
+        }
+        $input = $raw ? array( self::GROUP => wp_unslash( $raw ) ) : array();
+        $previous = $this->values( $post_id );
+        $result = $this->form( $post_id )->process( $input, $previous );
+        $key = $this->error_key( $post_id );
+        if ( is_wp_error( $result ) ) {
+            set_transient( $key, true, 5 * MINUTE_IN_SECONDS );
+            return;
+        }
+        delete_transient( $key );
+        if ( $result !== $previous ) {
+            update_post_meta( $post_id, self::META, wp_slash( $result ) );
+        }
+    }
+};
+add_action( 'plugins_loaded', static function () use ( $box ) {
+    if ( defined( 'SHEYDA_PANEL_FILE' ) ) {
+        add_action( ${quote('add_meta_boxes_' + root.postType)}, array( $box, 'register' ) );
+        add_action( ${quote('save_post_' + root.postType)}, array( $box, 'save' ) );
+    }
+} );
+`;
+	}
+	function build(mode, root) {
+		if (mode === 'standalone') {
+			const config = fieldConfig(root, new Set());
+			const php = '$component = ' + literal(config) + ';\n\necho \\Sheyda\\Panel\\Core\\Application::instance()->component_engine()->render(\n    $component[\'type\'],\n    $component[\'args\']\n);\n';
+			return {php, json: JSON.stringify(config, null, 2) + '\n', file: root.id};
+		}
+		return {php: mode === 'panel' ? panelSource(root) : metaSource(root), file: `sheyda-${mode}-${root.id.toLowerCase()}`};
+	}
+	// A plugin needs one UTF-8 PHP file. Store that entry uncompressed in a standard ZIP.
+	function pluginZip(slug, php) {
+		const encoder = new TextEncoder(), path = encoder.encode(`${slug}/${slug}.php`), content = encoder.encode(php);
+		let crc = 0xffffffff;
+		for (const byte of content) {
+			crc ^= byte;
+			for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+		}
+		crc = (crc ^ 0xffffffff) >>> 0;
+		function record(length, sig, shorts, longs) {
+			const view = new DataView(new ArrayBuffer(length));
+			view.setUint32(0, sig, true);
+			for (const [offset, value] of shorts) view.setUint16(offset, value, true);
+			for (const [offset, value] of longs) view.setUint32(offset, value, true);
+			return view.buffer;
+		}
+		const size = content.length, localSize = 30 + path.length + size, centralSize = 46 + path.length;
+		const local = record(30, 0x04034b50, [[4, 20], [12, 33], [26, path.length]], [[14, crc], [18, size], [22, size]]);
+		const central = record(46, 0x02014b50, [[4, 20], [6, 20], [14, 33], [28, path.length]], [[16, crc], [20, size], [24, size]]);
+		const end = record(22, 0x06054b50, [[8, 1], [10, 1]], [[12, centralSize], [16, localSize]]);
+		return new Blob([local, path, content, central, path, end], {type: 'application/zip'});
+	}
+	return {build, pluginZip, valueType};
+})();
