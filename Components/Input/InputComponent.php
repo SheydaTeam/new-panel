@@ -1,10 +1,16 @@
 <?php
-/** @package SheydaPanel */
+/**
+ * Sheyda Panel Input Component.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Components\Input;
 
 use Sheyda\Panel\Components\BuiltinComponent;
 use Sheyda\Panel\Components\Html;
 
+/** Render and validate text, password, numeric and other supported input types. */
 class InputComponent extends BuiltinComponent {
 	protected const TYPE     = 'input';
 	protected const VALUE    = 'string';
@@ -28,10 +34,24 @@ class InputComponent extends BuiltinComponent {
 		'arrows'     => true,
 	);
 
+	/**
+	 * Return the canonical PHP value type produced/accepted by this Component.
+	 *
+	 * @param array $args Normalized Component arguments; may affect the type (e.g. multiple).
+	 * @return string One of: string, integer, number, boolean, array, object, null, none.
+	 */
 	public function get_value_type( array $args = array() ): string {
 		return in_array( $args['input_type'] ?? 'text', array( 'number', 'numeric', 'price' ), true ) ? 'number' : 'string';
 	}
 
+	/**
+	 * Sanitize a raw submitted value. Return the sanitized value or WP_Error.
+	 *
+	 * @param mixed $value Raw submitted value.
+	 * @param array $args Normalized Component arguments.
+	 * @param array $context Runtime Panel/Page/path/parent/row context.
+	 * @return mixed|\WP_Error
+	 */
 	public function sanitize( $value, array $args, array $context = array() ) {
 		if ( 'password' === ( $args['input_type'] ?? '' ) ) {
 			return is_string( $value ) ? $value : $this->invalid();
@@ -39,6 +59,14 @@ class InputComponent extends BuiltinComponent {
 		return parent::sanitize( $value, $args, $context );
 	}
 
+	/**
+	 * Validate a sanitized value. Return true when valid, otherwise WP_Error.
+	 *
+	 * @param mixed $value Sanitized value.
+	 * @param array $args Normalized Component arguments.
+	 * @param array $context Runtime Panel/Page/path/parent/row context.
+	 * @return bool|\WP_Error
+	 */
 	public function validate( $value, array $args, array $context = array() ) {
 		$valid = parent::validate( $value, $args, $context );
 		if ( true !== $valid || '' === $value ) {
@@ -53,6 +81,14 @@ class InputComponent extends BuiltinComponent {
 		return true;
 	}
 
+	/**
+	 * Render the Component using the resolved common value.
+	 *
+	 * @param array $args Normalized Component arguments.
+	 * @param mixed $value Resolved Component value.
+	 * @param array $context Runtime Panel/Page/path/parent/row context.
+	 * @return string HTML markup.
+	 */
 	public function render( array $args, $value, array $context = array() ): string {
 		$type   = $args['input_type'];
 		$attrs  = array(
@@ -69,7 +105,7 @@ class InputComponent extends BuiltinComponent {
 		}
 		$html .= '<input' . Html::control( $args, $context, $attrs ) . '></label>';
 		if ( 'password' === $type ) {
-			$html .= Html::button( 'password', __( 'Show or hide password', 'sheyda' ), $args['show_icon'] ?? '' );
+			$html .= Html::button( 'password', __( 'Show or hide password', 'sheyda-panel' ), $args['show_icon'] ?? '' );
 		}
 		return $html . esc_html( $args['unit_label'] ?? '' ) . '</div>';
 	}

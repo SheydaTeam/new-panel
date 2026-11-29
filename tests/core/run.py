@@ -89,12 +89,12 @@ def run(args):
         database = tmp / "data"
         socket = tmp / "mariadb.sock"
         client = ["mariadb", "--no-defaults", "--protocol=socket", f"--socket={socket}", "-uroot"]
-        subprocess.run(["mariadb-install-db", "--no-defaults", f"--datadir={database}",
+        subprocess.run(["mariadb-install-db", "--no-defaults", f"--datadir={database}", f"--tmpdir={tmp}",
                         "--auth-root-authentication-method=normal", "--skip-test-db"],
                        check=True, stdout=subprocess.DEVNULL)
         error_log = tmp / "mariadb.log"
         daemon = subprocess.Popen(["mariadbd", "--no-defaults", f"--user={getpass.getuser()}",
-                                   f"--datadir={database}", f"--socket={socket}", "--skip-networking",
+                                   f"--datadir={database}", f"--tmpdir={tmp}", f"--socket={socket}", "--skip-networking",
                                    f"--pid-file={tmp / 'mariadb.pid'}", f"--log-error={error_log}"])
         try:
             for _ in range(150):
@@ -108,6 +108,25 @@ def run(args):
             subprocess.run(client + ["-e", "CREATE DATABASE phase_one"], check=True)
             site = tmp / "wordpress"
             provision_site(site, core, socket)
+            if args.package:
+                package_site = tmp / "package-site"
+                provision_site(package_site, core, socket)
+                (package_site / "index.php").write_text("<?php\n")
+                config = package_site / "wp-config.php"
+                config.write_text(config.read_text().replace("fixture_", "package_"))
+                (package_site / "wp-content/plugins/sheyda-panel").unlink()
+                (package_site / "wp-content/themes/core-client/functions.php").write_text("<?php\n")
+                older = tmp / "previous.zip"
+                with zipfile.ZipFile(older, "w") as fixture:
+                    fixture.writestr("sheyda-panel/Init.php",
+                                     "<?php\n/*\nPlugin Name: Sheyda Panel\nVersion: 0.9.0\n*/\n"
+                                     "define('SHEYDA_PACKAGE_FIXTURE', true);")
+                for step in ("install", "deactivate", "baseline", "upgrade", "verify"):
+                    subprocess.run([args.php, str(HERE.parent / "release/lifecycle.php"), str(package_site),
+                                    step, str(args.package.resolve(strict=True)), str(older)], check=True)
+                runtime = site / "wp-content/plugins/sheyda-panel"
+                runtime.unlink()
+                shutil.copytree(package_site / "wp-content/plugins/sheyda-panel", runtime)
             for stage in ("install", "first", "repeat", "resolved", "recurrence"):
                 env = dict(os.environ, SHEYDA_PANEL_TEST_STAGE=stage)
                 subprocess.run([args.php, str(HERE / "acceptance.php"), str(site)],
@@ -129,7 +148,8 @@ def run(args):
                 sys.dont_write_bytecode = True
                 sys.path.insert(0, str(HERE.parent / "panel"))
                 from panel_http import package_runtime, run_panel_browser
-                package_runtime(site)
+                if not args.package:
+                    package_runtime(site)
                 sys.path.insert(0, str(HERE.parent / "components"))
                 from browser import browser_test
                 browser_test(site, args.php, args.browser, tmp / "browser-profile")
@@ -161,6 +181,7 @@ if __name__ == "__main__":
     parser.add_argument("--wordpress", type=Path, default=PROJECT.parents[2],
                         help="WordPress core directory (only read wp-admin, wp-includes and bootstrap files)")
     parser.add_argument("--php", default="php", help="PHP CLI with mysqli")
+    parser.add_argument("--package", type=Path, help="Exercise install, activation, deactivation and ZIP upgrade")
     parser.add_argument("--browser", help="Chrome executable for the Component DOM and WordPress editor suite")
     parser.add_argument("--polylang", type=Path, help="Optional official Polylang release zip for live provider checks")
     run(parser.parse_args())

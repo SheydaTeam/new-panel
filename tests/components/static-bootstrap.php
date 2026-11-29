@@ -1,6 +1,12 @@
 <?php
-/** WordPress defines these runtime paths inside wp_initial_constants(). */
+/**
+ * WordPress defines these runtime paths inside wp_initial_constants().
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Tests\Components;
+
 if ( 'cli' !== PHP_SAPI ) {
 	exit;
 }

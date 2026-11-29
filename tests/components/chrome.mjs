@@ -13,10 +13,19 @@ try {
 	});
 	await command('Page.navigate', { url });
 	let outcome,
-		dragged = 0;
+		dragged = 0,
+		typed = 0;
 	for (let i = 0; i < 300; i++) {
 		outcome = await read("document.querySelector('#out')?.textContent");
 		if (outcome?.startsWith('FAIL') || outcome?.startsWith('PASS')) break;
+		const request = await read('window.sheydaTestKey');
+		if (request && request.sequence !== typed) {
+			typed = request.sequence;
+			const code = request.key === 'Enter' ? 13 : 27;
+			for (const type of ['keyDown', 'keyUp'])
+				await command('Input.dispatchKeyEvent', { type, key: request.key, code: request.key, windowsVirtualKeyCode: code, text: type === 'keyDown' && code === 13 ? '\r' : '' });
+			await read('window.sheydaTestKeyDone=' + typed);
+		}
 		const drag = await read('window.sheydaTestDrag');
 		if (drag && drag.attempt !== dragged) {
 			dragged = drag.attempt;

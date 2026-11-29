@@ -1,5 +1,10 @@
 <?php
-/** Verify generated registration code against the real Component catalog and WordPress. */
+/**
+ * Verify generated registration code against the real Component catalog and WordPress.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Tests\Extensibility;
 
 use Sheyda\Panel\Components\Catalog;

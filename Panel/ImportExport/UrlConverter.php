@@ -1,5 +1,10 @@
 <?php
-/** @package SheydaPanel */
+/**
+ * Preview and apply confirmed replacements to eligible URL values.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Panel\ImportExport;
 
 /** Replace a parsed HTTP(S) origin and optional path prefix, retaining path/query/fragment. */
@@ -17,7 +22,7 @@ final class UrlConverter {
 			$url                       = $this->domain_only[ $key ] ? 'https://' . $url : $url;
 			$parts                     = $this->parse( $url );
 			if ( ! $parts || isset( $parts['query'] ) || isset( $parts['fragment'] ) ) {
-				throw new \InvalidArgumentException( __( 'Enter valid HTTP or HTTPS base URLs for conversion.', 'sheyda' ) );
+				throw new \InvalidArgumentException( __( 'Enter valid HTTP or HTTPS base URLs for conversion.', 'sheyda-panel' ) );
 			}
 			$this->$key = $parts;
 		}

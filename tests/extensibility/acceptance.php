@@ -1,5 +1,10 @@
 <?php
-/** Exercise independent consumers, debug metadata and Client examples in a disposable site. */
+/**
+ * Exercise independent consumers, debug metadata and Client examples in a disposable site.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Tests\Extensibility;
 
 use Sheyda\Panel\Core\Application;

@@ -1,7 +1,13 @@
 <?php
-/** @package SheydaPanel */
+/**
+ * Sheyda Panel Catalog.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Components;
 
+/** Map canonical Component names and their supported aliases to concrete classes. */
 final class Catalog {
 	const TYPES = array(
 		'ace_editor'      => AceEditor\AceEditorComponent::class,

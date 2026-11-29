@@ -1,5 +1,10 @@
 <?php
-/** @package SheydaPanel */
+/**
+ * Sheyda Panel Reset.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Panel\Storage;
 
 use Sheyda\Panel\Panel\Panel;
@@ -15,7 +20,7 @@ final class Reset {
 		$this->panel = $panel;
 	}
 	private function invalid() {
-		return new \WP_Error( 'invalid_reset_scope', __( 'Choose a registered Automatic reset target.', 'sheyda' ) );
+		return new \WP_Error( 'invalid_reset_scope', __( 'Choose a registered Automatic reset target.', 'sheyda-panel' ) );
 	}
 	/** Build typed defaults recursively. Every materialized Repeater row gets a new key. */
 	private function default_for( array $field, array $overrides ): array {

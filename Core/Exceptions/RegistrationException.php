@@ -1,5 +1,9 @@
 <?php
-/** @package SheydaPanel */
+/**
+ * Report invalid framework registration arguments.
+ *
+ * @package SheydaPanel
+ */
 
 namespace Sheyda\Panel\Core\Exceptions;
 

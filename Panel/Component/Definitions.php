@@ -1,5 +1,10 @@
 <?php
-/** @package SheydaPanel */
+/**
+ * Sheyda Panel Definitions.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Panel\Component;
 
 use Sheyda\Panel\Core\Exceptions\RegistrationException;
@@ -92,20 +97,20 @@ final class Definitions {
 			$path = $prefix . ( is_string( $id ) && '' !== $id ? $id : '#' . $index );
 			if ( ! Identity::is_valid( $id ) ) {
 				/* translators: %s: logical Component path. */
-				$this->errors[] = sprintf( __( 'Missing or invalid Component ID at %s.', 'sheyda' ), $path );
+				$this->errors[] = sprintf( __( 'Missing or invalid Component ID at %s.', 'sheyda-panel' ), $path );
 				continue;
 			}
 			if ( $count ) {
 				$this->counts[ $id ] = ( $this->counts[ $id ] ?? 0 ) + 1;
 			} elseif ( $this->counts[ $id ] > 1 ) {
 				/* translators: %s: logical Component path. */
-				$this->errors[] = sprintf( __( 'Duplicate Component ID at %s.', 'sheyda' ), $path );
+				$this->errors[] = sprintf( __( 'Duplicate Component ID at %s.', 'sheyda-panel' ), $path );
 				continue;
 			}
 			$type = $buttons ? 'button' : ( $field['type'] ?? null );
 			if ( ! is_string( $type ) ) {
 				/* translators: %s: logical Component path. */
-				$this->errors[] = sprintf( __( 'Missing Component type at %s.', 'sheyda' ), $path );
+				$this->errors[] = sprintf( __( 'Missing Component type at %s.', 'sheyda-panel' ), $path );
 				continue;
 			}
 			if ( ! $count ) {
@@ -125,7 +130,7 @@ final class Definitions {
 					$length = min( count( $name ), count( $other ) );
 					if ( array_slice( $name, 0, $length ) === array_slice( $other, 0, $length ) ) {
 						/* translators: %s: logical Component path. */
-						$this->errors[] = sprintf( __( 'Conflicting relative field name at %s.', 'sheyda' ), $path );
+						$this->errors[] = sprintf( __( 'Conflicting relative field name at %s.', 'sheyda-panel' ), $path );
 						continue 2;
 					}
 				}

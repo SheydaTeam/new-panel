@@ -1,5 +1,10 @@
 <?php
-/** Component acceptance on the runner's disposable WordPress site. */
+/**
+ * Component acceptance on the runner's disposable WordPress site.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Tests\Components;
 
 use Sheyda\Panel\Core\Application;
@@ -24,6 +29,7 @@ if ( ! defined( 'SHEYDA_PANEL_TEST_SITE' ) ) {
 wp_set_current_user( 1 );
 require_once ABSPATH . 'wp-admin/includes/admin.php';
 require_once __DIR__ . '/contracts.php';
+require_once __DIR__ . '/providers.php';
 set_current_screen( 'toplevel_page_test' );
 
 final class Acceptance {
@@ -160,6 +166,7 @@ final class Acceptance {
 			self::check( array( 'saved' => $v ) === $engine->process_submission( $defs, array( 'saved' => 'replace' ), array( 'saved' => $v ), $ctx ), 'preserve existing falsy value' );
 			self::check( array( 'saved' => 'fallback' ) === $engine->process_submission( $defs, array(), array(), $ctx ), 'preserve declared default' );
 		}
+		check_providers( $engine );
 		foreach ( Providers::BUILTINS as $provider ) {
 			$opts = $engine->normalize(
 				'select',

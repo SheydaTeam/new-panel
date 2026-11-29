@@ -1,10 +1,16 @@
 <?php
-/** @package SheydaPanel */
+/**
+ * Sheyda Panel Select Component.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Components\Select;
 
 use Sheyda\Panel\Components\ChoiceComponent;
 
 
+/** Populate a single or multiple Select from normalized choices or a registered provider. */
 class SelectComponent extends ChoiceComponent {
 	protected const TYPE     = 'select';
 	protected const VALUE    = 'string';

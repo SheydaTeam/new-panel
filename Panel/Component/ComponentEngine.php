@@ -1,5 +1,10 @@
 <?php
-/** @package SheydaPanel */
+/**
+ * Sheyda Panel Component Engine.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Panel\Component;
 
 use Sheyda\Panel\Components\ChoiceComponent;
@@ -340,6 +345,23 @@ final class ComponentEngine {
 		if ( is_wp_error( $ok ) ) {
 			return $this->notice( $ok->get_error_message(), $ctx );
 		}
+		if ( 'repeater' === $c->get_type() && ! empty( $a['title_field'] ) ) {
+			// Both renderers interpolate only public, registered children of this row.
+			$public = array();
+			foreach ( $a['fields'] as $field ) {
+				$child = Definition::arguments( $field ) + $this->component( $field['type'] )->get_defaults();
+				if ( ! Schema::sensitive( $child ) && ( $child['searchable'] ?? true ) ) {
+					$public[ $child['id'] ] = true;
+				}
+			}
+			$a['title_field'] = preg_replace_callback(
+				'/\{\{\{\s*([A-Za-z0-9_-]+)\s*\}\}\}/',
+				static function ( $placeholder ) use ( $public ) {
+					return isset( $public[ $placeholder[1] ] ) ? $placeholder[0] : '';
+				},
+				$a['title_field']
+			);
+		}
 		$body = $c->render( $a, $value, $ctx );
 		if ( $has_tree && 'array' === $value_type && in_array( $type, array( 'multi_text', 'select', 'checkbox', 'button_set', 'file_selector' ), true ) ) {
 			$body = '<input type="hidden" name="' . esc_attr( $ctx['html_name'] ) . '" value="">' . $body;
@@ -362,7 +384,7 @@ final class ComponentEngine {
 			'part'             => $ctx['part_id'] ?? null,
 			'searchable'       => ! empty( $a['searchable'] ),
 		);
-		if ( 'none' !== $value_type && ( null === $value || is_bool( $value ) || is_numeric( $value ) && ! is_string( $value ) ) ) {
+		if ( 'none' !== $value_type && ( null === $value || is_bool( $value ) || ( is_numeric( $value ) && ! is_string( $value ) ) ) ) {
 			$data['initialScalar'] = $value;
 		}
 		if ( empty( $ctx['parent_path'] ) ) {

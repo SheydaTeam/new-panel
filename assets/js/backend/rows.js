@@ -24,6 +24,7 @@
 						'name',
 						'aria-describedby',
 						'aria-controls',
+						'aria-labelledby',
 						'data-token',
 						'data-sheyda-component',
 						'data-sheyda-editor',
@@ -102,7 +103,13 @@
 				wrap.querySelectorAll('.shp_multitext-item').forEach((item) => item.remove());
 				old
 					.querySelectorAll('.shp_multitext-item')
-					.forEach(() => template.before(template.content.cloneNode(true)));
+					.forEach((oldItem, index) => {
+						const fragment = template.content.cloneNode(true);
+						const input = fragment.querySelector('[data-sheyda-input]');
+						input.type = oldItem.querySelector('[data-sheyda-input]').type;
+						if (index === 0) input.id = meta.dom;
+						template.before(fragment);
+					});
 			}
 			if (meta.type === 'file_selector') {
 				const target = el.querySelector('[data-sheyda-media]');
@@ -131,7 +138,7 @@
 	function init(box) {
 		const list = box.querySelector(':scope > [data-sheyda-rows]');
 		if (!box.__sheydaSwap && window.Swapy?.createSwapy && list.children.length) {
-			const swap = Swapy.createSwapy(list, {
+			const swap = window.Swapy.createSwapy(list, {
 				animation: 'dynamic',
 				manualSwap: typeof list.moveBefore === 'function',
 			});

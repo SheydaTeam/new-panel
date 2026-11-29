@@ -1,5 +1,9 @@
 <?php
-/** @package SheydaPanel */
+/**
+ * Report failure of the prepared-HTML contract.
+ *
+ * @package SheydaPanel
+ */
 
 namespace Sheyda\Panel\Core\Exceptions;
 

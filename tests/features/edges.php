@@ -1,5 +1,10 @@
 <?php
-/** Nested defaults, explicit extensions, selective import and asset failure boundaries. */
+/**
+ * Nested defaults, explicit extensions, selective import and asset failure boundaries.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Tests\Features;
 
 use Sheyda\Panel\Panel\Panel;

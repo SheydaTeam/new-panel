@@ -1,5 +1,10 @@
 <?php
-/** CLI integration checks, executed only inside the runner's disposable install. */
+/**
+ * CLI integration checks, executed only inside the runner's disposable install.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Tests\Core;
 
 use Sheyda\Panel\Components\AbstractComponent;
@@ -36,19 +41,8 @@ if ( 'install' === $stage ) {
 	exit;
 }
 
-class LocalDivider extends DividerComponent {}
-
-final class Field extends AbstractComponent {
-	public function get_type(): string {
-		return 'field';
-	}
-	public function get_value_type( array $args = array() ): string {
-		return 'string';
-	}
-	public function render( array $args, $value, array $context = array() ): string {
-		return esc_html( $value );
-	}
-}
+require_once __DIR__ . '/LocalDivider.php';
+require_once __DIR__ . '/Field.php';
 
 final class Acceptance {
 	private static $count = 0;
@@ -101,22 +95,55 @@ final class Acceptance {
 		Init::init();
 		$app->init();
 		self::check( $queries === $wpdb->num_queries, 'repeated startup performs no database queries' );
-		self::check( $app === Application::instance() && $base === $app->components() && $manager === $app->panel_manager(), 'single request lifecycle' );
-		self::check( $hooks === array( $wp_filter['init']->callbacks, $wp_filter['admin_notices']->callbacks ), 'no hook duplication' );
-		self::check( $handles === array( wp_scripts()->queue, wp_styles()->queue ), 'no bootstrap asset enqueue' );
+		self::check( Application::instance() === $app && $app->components() === $base && $app->panel_manager() === $manager, 'single request lifecycle' );
+		self::check( array( $wp_filter['init']->callbacks, $wp_filter['admin_notices']->callbacks ) === $hooks, 'no hook duplication' );
+		self::check( array( wp_scripts()->queue, wp_styles()->queue ) === $handles, 'no bootstrap asset enqueue' );
 		self::check( 10 === has_action( 'admin_notices', array( $manager, 'display_notices' ) ), 'manager notice is attached' );
 		self::check( class_exists( \Sheyda\Panel\AJAXFactory::class ) && class_exists( \Sheyda\Panel\Utils\Users::class ), 'legacy Composer autoload' );
 		self::check( class_exists( \MJ\WPORM\Events\Created::class ), 'vendor multi-class autoload preserved' );
 		\Sheyda\Panel\Includes::main();
 		\Sheyda\Panel\Includes::main();
 		self::check( class_exists( \MJ\Whitebox\Utils::class ), 'explicit legacy includes remain repeatable' );
+		$defaults = \Sheyda\Panel\Utils::check_default(
+			array(
+				'guest'  => false,
+				'action' => '0',
+				'nonce'  => null,
+			),
+			array(
+				'guest'  => true,
+				'action' => '',
+				'nonce'  => '',
+			)
+		);
+		self::check(
+			array(
+				'guest'  => false,
+				'action' => '0',
+				'nonce'  => '',
+			) === $defaults,
+			'Whitebox AJAX registration defaults retain supplied false and zero string'
+		);
+		self::check( ! \Sheyda\Panel\Utils::check_requires( array( 'field' => 0 ), array( 'field' ) ) && \Sheyda\Panel\Utils::check_requires( array( 'field' => 'present' ), array( 'field' ) ), 'legacy AJAX requires nonempty fields' );
+		self::check( '123' === \Sheyda\Panel\Utils::convert_chars( '<b>۱۲۳</b>' ), 'legacy nonce normalizer strips markup and converts Persian digits' );
 		self::check( Identity::is_valid( 'A_0-b' ) && ! Identity::is_valid( "bad\n" ) && ! Identity::is_valid( array() ), 'exact token grammar' );
 		foreach ( array( 'a.b', '', array(), null ) as $name ) {
 			$error = $manager->register( new Panel( array( 'name' => $name ) ) );
 			self::check( is_wp_error( $error ) && 'sheyda_panel_invalid_name' === $error->get_error_code() && null === $manager->get( $name ), 'invalid Panel identity rejected' );
 		}
 		self::check( false !== strpos( self::capture_notices(), 'ASCII letters' ), 'invalid Panel identity produces a corrective admin notice' );
-		self::rejects( RegistrationException::class, static function () { new Panel( array( 'name' => 'ok', 'menu_slug' => 'Bad slug!' ) ); }, 'invalid menu slug' );
+		self::rejects(
+			RegistrationException::class,
+			static function () {
+				new Panel(
+					array(
+						'name'      => 'ok',
+						'menu_slug' => 'Bad slug!',
+					)
+				);
+			},
+			'invalid menu slug'
+		);
 		self::check( is_wp_error( $manager->register( null ) ) && null === $manager->get( array() ), 'invalid Panel registration and lookup' );
 	}
 
@@ -125,11 +152,29 @@ final class Acceptance {
 		$local = $panel->components();
 		$other = $app->panel_manager()->get( 'Theme_A' )->components();
 		self::check( $base->has( 'divider' ) && DividerComponent::class === $local->resolve( 'divider' ), 'concrete base inherited' );
-		self::rejects( RegistrationException::class, static function () use ( $base ) { $base->unregister( 'divider' ); }, 'global catalog protected' );
-		self::rejects( RegistrationException::class, static function () use ( $local ) { $local->register( 'divider', Field::class ); }, 'duplicate inherited registration' );
+		self::rejects(
+			RegistrationException::class,
+			static function () use ( $base ) {
+				$base->unregister( 'divider' );
+			},
+			'global catalog protected'
+		);
+		self::rejects(
+			RegistrationException::class,
+			static function () use ( $local ) {
+				$local->register( 'divider', Field::class );
+			},
+			'duplicate inherited registration'
+		);
 		$local->extend( 'divider', LocalDivider::class );
 		self::check( LocalDivider::class === $local->resolve( 'divider' ) && DividerComponent::class === $other->resolve( 'divider' ), 'Panel extension isolation' );
-		self::rejects( RegistrationException::class, static function () use ( $local ) { $local->extend( 'divider', Field::class ); }, 'non-subclass extension' );
+		self::rejects(
+			RegistrationException::class,
+			static function () use ( $local ) {
+				$local->extend( 'divider', Field::class );
+			},
+			'non-subclass extension'
+		);
 		$local->override( 'divider', Field::class );
 		self::check( Field::class === $local->resolve( 'divider' ), 'explicit override wins' );
 		$local->unregister( 'divider' );
@@ -138,28 +183,54 @@ final class Acceptance {
 		$local->register( 'field', Field::class );
 		self::check( $local->has( 'field' ) && ! $base->has( 'field' ) && ! $other->has( 'field' ), 'new local registration isolated' );
 		foreach ( array( 'bad.id', '', null, array() ) as $invalid ) {
-			self::rejects( RegistrationException::class, static function () use ( $local, $invalid ) { $local->register( $invalid, Field::class ); }, 'invalid type token' );
+			self::rejects(
+				RegistrationException::class,
+				static function () use ( $local, $invalid ) {
+					$local->register( $invalid, Field::class );
+				},
+				'invalid type token'
+			);
 		}
 		foreach ( array( AbstractComponent::class, ComponentInterface::class, \stdClass::class, 'MissingClass', null ) as $invalid ) {
-			self::rejects( RegistrationException::class, static function () use ( $local, $invalid ) { $local->override( 'field', $invalid ); }, 'invalid Component class' );
+			self::rejects(
+				RegistrationException::class,
+				static function () use ( $local, $invalid ) {
+					$local->override( 'field', $invalid );
+				},
+				'invalid Component class'
+			);
 		}
 		self::check( Field::class === $local->resolve( 'field' ), 'failed replacement retains previous mapping' );
-		self::rejects( RegistrationException::class, static function () use ( $local ) { $local->override( 'unknown', Field::class ); }, 'unknown override' );
-		self::rejects( RegistrationException::class, static function () use ( $local ) { $local->unregister( 'unknown' ); }, 'unknown removal' );
+		self::rejects(
+			RegistrationException::class,
+			static function () use ( $local ) {
+				$local->override( 'unknown', Field::class );
+			},
+			'unknown override'
+		);
+		self::rejects(
+			RegistrationException::class,
+			static function () use ( $local ) {
+				$local->unregister( 'unknown' );
+			},
+			'unknown removal'
+		);
 	}
 
 	private static function component_contract(): void {
 		// Assert the contract independently of the implementation including optional default arrays.
-		$methods = array(
-			'get_type' => array( 'string', '' ), 'get_defaults' => array( 'array', '' ),
-			'get_schema' => array( 'array', '' ), 'get_value_type' => array( 'string', 'array:args=[]' ),
-			'render' => array( 'string', 'array:args,value,array:context=[]' ),
-			'sanitize' => array( '', 'value,array:args,array:context=[]' ),
-			'validate' => array( '', 'value,array:args,array:context=[]' ),
-			'get_assets' => array( 'array', 'array:context=[]' ),
+		$methods  = array(
+			'get_type'            => array( 'string', '' ),
+			'get_defaults'        => array( 'array', '' ),
+			'get_schema'          => array( 'array', '' ),
+			'get_value_type'      => array( 'string', 'array:args=[]' ),
+			'render'              => array( 'string', 'array:args,value,array:context=[]' ),
+			'sanitize'            => array( '', 'value,array:args,array:context=[]' ),
+			'validate'            => array( '', 'value,array:args,array:context=[]' ),
+			'get_assets'          => array( 'array', 'array:context=[]' ),
 			'get_frontend_assets' => array( 'array', 'array:context=[]' ),
 			'get_data_attributes' => array( 'array', 'array:args,value,array:context=[]' ),
-			'get_css_rules' => array( 'array', 'value,array:args,array:context=[]' ),
+			'get_css_rules'       => array( 'array', 'value,array:args,array:context=[]' ),
 		);
 		$contract = new \ReflectionClass( ComponentInterface::class );
 		self::check( count( $methods ) === count( $contract->getMethods() ), 'exact interface method set' );
@@ -170,7 +241,7 @@ final class Acceptance {
 				$params[] = ( $param->hasType() ? $param->getType()->getName() . ':' : '' ) . $param->getName() .
 					( $param->isDefaultValueAvailable() ? '=' . wp_json_encode( $param->getDefaultValue() ) : '' );
 			}
-			self::check( $method->isPublic() && ! $method->isStatic() && $expected === array( $method->hasReturnType() ? $method->getReturnType()->getName() : '', implode( ',', $params ) ), $name . ' signature' );
+			self::check( $method->isPublic() && ! $method->isStatic() && array( $method->hasReturnType() ? $method->getReturnType()->getName() : '', implode( ',', $params ) ) === $expected, $name . ' signature' );
 		}
 		$divider = new DividerComponent();
 		self::check( 'divider' === $divider->get_type() && 'none' === $divider->get_value_type() && false !== strpos( $divider->render( array(), null ), '<hr' ), 'real base type and semantic markup' );
@@ -188,39 +259,70 @@ final class Acceptance {
 		$args    = array( 'label' => 'A' );
 		$results = array( 'general' => array( 'status' => 'saved' ) );
 		$prefix  = 'sheyda/panel/Plugin_A/';
-		add_action( $prefix . 'before_render', static function ( $p, $c ) use ( &$events, $panel, $context ) {
-			self::check( $p === $panel && $c === $context, 'Panel hook args' );
-			$events[] = current_filter();
-		}, 10, 2 );
-		add_action( $prefix . 'page/before_render', static function ( $pg, $p, $c ) use ( &$events, $page, $panel, $context ) {
-			self::check( $pg === $page && $p === $panel && $c === $context, 'Page hook args' );
-			$events[] = current_filter();
-		}, 10, 3 );
-		foreach ( array( 20, 5 ) as $priority ) {
-			add_filter( $prefix . 'component/after_render', static function ( $html, $a, $p, $c ) use ( &$events, $args, $panel, $context, $priority ) {
-				self::check( $a === $args && $p === $panel && $c === $context, 'Component filter args' );
+		add_action(
+			$prefix . 'before_render',
+			static function ( $p, $c ) use ( &$events, $panel, $context ) {
+				self::check( $p === $panel && $c === $context, 'Panel hook args' );
 				$events[] = current_filter();
-				return $html . '/' . $priority;
-			}, $priority, 4 );
+			},
+			10,
+			2
+		);
+		add_action(
+			$prefix . 'page/before_render',
+			static function ( $pg, $p, $c ) use ( &$events, $page, $panel, $context ) {
+				self::check( $pg === $page && $p === $panel && $c === $context, 'Page hook args' );
+				$events[] = current_filter();
+			},
+			10,
+			3
+		);
+		foreach ( array( 20, 5 ) as $priority ) {
+			add_filter(
+				$prefix . 'component/after_render',
+				static function ( $html, $a, $p, $c ) use ( &$events, $args, $panel, $context, $priority ) {
+					self::check( $a === $args && $p === $panel && $c === $context, 'Component filter args' );
+					$events[] = current_filter();
+					return $html . '/' . $priority;
+				},
+				$priority,
+				4
+			);
 		}
-		add_action( $prefix . 'save/after', static function ( $p, $r, $c ) use ( &$events, $panel, $results, $context ) {
-			self::check( $p === $panel && $r === $results && $c === $context, 'save action args' );
-			$events[] = current_filter();
-		}, 10, 3 );
+		add_action(
+			$prefix . 'save/after',
+			static function ( $p, $r, $c ) use ( &$events, $panel, $results, $context ) {
+				self::check( $p === $panel && $r === $results && $c === $context, 'save action args' );
+				$events[] = current_filter();
+			},
+			10,
+			3
+		);
 
 		Hooks::before_render( $panel, $context );
 		Hooks::page_before_render( $page, $panel, $context );
 		$html = Hooks::component_after_render( 'HTML', $args, $panel, $context );
 		Hooks::save_after( $panel, $results, $context );
-		self::check( 'HTML/5/20' === $html && $events === array( $prefix . 'before_render', $prefix . 'page/before_render', $prefix . 'component/after_render', $prefix . 'component/after_render', $prefix . 'save/after' ), 'hook ordering, names and filter chaining' );
+		self::check( 'HTML/5/20' === $html && array( $prefix . 'before_render', $prefix . 'page/before_render', $prefix . 'component/after_render', $prefix . 'component/after_render', $prefix . 'save/after' ) === $events, 'hook ordering, names and filter chaining' );
 		add_filter( $prefix . 'component/after_render', '__return_false', 30 );
-		self::rejects( RenderingException::class, static function () use ( $panel, $args, $context ) { Hooks::component_after_render( '', $args, $panel, $context ); }, 'invalid filter return' );
+		self::rejects(
+			RenderingException::class,
+			static function () use ( $panel, $args, $context ) {
+				Hooks::component_after_render( '', $args, $panel, $context );
+			},
+			'invalid filter return'
+		);
 
 		$calls = 0;
-		add_action( 'sheyda/panel/register', static function ( $new, $manager ) use ( &$calls ) {
-			self::check( $new === $manager->get( $new->get_name() ), 'registered hook sees accepted Panel' );
-			++$calls;
-		}, 10, 2 );
+		add_action(
+			'sheyda/panel/register',
+			static function ( $registered_panel, $manager ) use ( &$calls ) {
+				self::check( $manager->get( $registered_panel->get_name() ) === $registered_panel, 'registered hook sees accepted Panel' );
+				++$calls;
+			},
+			10,
+			2
+		);
 		$new     = new Panel( array( 'name' => 'caps-OK' ) );
 		$manager = Application::instance()->panel_manager();
 		self::check( $new === $manager->register( $new ) && is_wp_error( $manager->register( $new ) ) && 1 === $calls, 'successful registration only fires hook once' );
@@ -259,12 +361,30 @@ final class Acceptance {
 		ob_start();
 		$html = $renderer->render( 'Core/admin-notice.php', array( 'message' => '<client>' ) );
 		self::check( '' === ob_get_clean() && false !== strpos( $html, '&lt;client&gt;' ), 'returns escaped prepared markup without emitting' );
-		self::rejects( RenderingException::class, static function () use ( $renderer ) { $renderer->render( 'missing.php' ); }, 'unknown template' );
-		self::rejects( RenderingException::class, static function () use ( $renderer ) { $renderer->render( '../other.php' ); }, 'invalid relative template name' );
+		self::rejects(
+			RenderingException::class,
+			static function () use ( $renderer ) {
+				$renderer->render( 'missing.php' );
+			},
+			'unknown template'
+		);
+		self::rejects(
+			RenderingException::class,
+			static function () use ( $renderer ) {
+				$renderer->render( '../other.php' );
+			},
+			'invalid relative template name'
+		);
 		$fixtures = new Renderer( __DIR__ . '/templates' );
 		$level    = ob_get_level();
-		self::rejects( \LogicException::class, static function () use ( $fixtures ) { $fixtures->render( 'failure.php' ); }, 'template exception propagation' );
-		self::check( $level === ob_get_level(), 'nested output buffers restored after failure' );
+		self::rejects(
+			\LogicException::class,
+			static function () use ( $fixtures ) {
+				$fixtures->render( 'failure.php' );
+			},
+			'template exception propagation'
+		);
+		self::check( ob_get_level() === $level, 'nested output buffers restored after failure' );
 	}
 }
 

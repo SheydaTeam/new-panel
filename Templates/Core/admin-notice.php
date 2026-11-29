@@ -1,5 +1,9 @@
 <?php
-/** Prepared registration error for an authorized administrator. @package SheydaPanel */
+/**
+ * Prepared registration error for an authorized administrator.
+ *
+ * @package SheydaPanel
+ */
 
 defined( 'ABSPATH' ) || exit;
 ?>

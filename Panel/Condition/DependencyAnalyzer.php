@@ -1,5 +1,10 @@
 <?php
-/** @package SheydaPanel */
+/**
+ * Sheyda Panel Dependency Analyzer.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Condition;
 
 use Sheyda\Panel\Utils\Identity;
@@ -37,7 +42,7 @@ final class DependencyAnalyzer {
 				'guards'  => $guards,
 			);
 			$type                  = $args['type'] ?? '';
-			if ( ! is_array( $args['fields'] ?? array() ) || ! is_array( $args['tabs'] ?? array() ) || ! is_array( $args['buttons'] ?? array() ) && 'notice' === $type ) {
+			if ( ! is_array( $args['fields'] ?? array() ) || ! is_array( $args['tabs'] ?? array() ) || ( ! is_array( $args['buttons'] ?? array() ) && 'notice' === $type ) ) {
 				return PhpEvaluator::error( 'invalid_nested_definition', $ctx );
 			}
 			if ( 'repeater' === $type ) {

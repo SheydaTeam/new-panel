@@ -1,5 +1,10 @@
 <?php
-/** Real mixed client installed only in the disposable test site. */
+/**
+ * Real mixed client installed only in the disposable test site.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Tests\Panel;
 
 use Sheyda\Panel\Core\Application;

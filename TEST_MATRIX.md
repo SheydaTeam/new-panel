@@ -1,5 +1,34 @@
 # Verification matrix
 
+## Final integration · 2026-11-29
+
+All database and browser runs used disposable WordPress installations. The release used local PHP CLIs, an isolated MariaDB socket for each job, and Chrome on loopback. The supplied project installation served only as a source for WordPress 7.1.5 core files.
+
+| Command or check | Observed outcome |
+|---|---|
+| `python3 tests/core/run.py --php <cli> --wordpress <core>` for the cross-product below | 60/60 passed. Each included single site, a two-site network, a plugin Client, a theme Client, 24 canonical Components, PHP Conditions, mixed Pages, migration, CSS and transfer. |
+| PHP binaries | 7.4.3, 8.0.30, 8.1.34, 8.2.36 and 8.3.6. |
+| WordPress branches | 6.0.19, 6.1.17, 6.2.16, 6.3.15, 6.4.15, 6.5.15, 6.6.12, 6.7.12, 6.8.13, 6.9.12, 7.0.9 and 7.1.5. The 6.0.11 minimum-line regression also passed on PHP 7.4 after the CSS fix. Five older-core/newer-PHP combinations emitted upstream core deprecations. |
+| `node tests/components/parity.js` | 44 Condition fixtures, four state fixtures and three dependency-graph assertions passed. |
+| `phpunit --do-not-cache-result --bootstrap Libs/vendor/autoload.php tests/release/IdentityTest.php` | PHPUnit 9.6.39, two tests and 13 assertions passed on PHP 8.3. |
+| `composer --working-dir=Libs validate --strict`, clean `composer install --no-dev --no-interaction --prefer-dist --no-scripts --no-plugins` | Passed. The lock retains the original versions and references for all four packages. |
+| `npm --prefix assets/libs ci --ignore-scripts` and `npm --prefix assets/libs run build` in a clean temporary copy | All 272 generated browser library and license files matched the working runtime byte-for-byte. |
+| `WORDPRESS_ROOT=<core> phpstan analyse -c tests/components/phpstan.neon --no-progress --debug --memory-limit=1G` | PHPStan at PHP 7.4 language level, zero errors. |
+| `python3 docs/build/generate.py --check` and Chrome offline builders | Generated reference current. All five builders, 17 topics, both Page types and 27 registered names exercised. The generated registrations executed in WordPress. |
+| `python3 tests/core/run.py --php php8.3 --package dist/sheyda-panel.zip` | WordPress installed the ZIP, activated and deactivated it, installed and activated a synthetic previous version, overwrote it with the ZIP and preserved settings through schema migration. |
+| Multilingual | The same native suite ran on the endpoints with `--polylang <official-3.7.3.zip>`. Three installed-provider assertions passed per endpoint. WPML hooks and locale isolation were exercised with fixtures. Live licensed WPML remains unverified. |
+| Final package, byte-for-byte verification | Two independent builds with `python3 tools/package.py <destination>` produced 491 files and SHA-256 `da9c79b020fcf443fa62b408cab0a826e4f5948e597cd55db91b4ba5ecc15636`. ZIP integrity, unique paths, offline reference links and all eight shipped CSS files’ resource URLs checked. Development directories and Git metadata are excluded. |
+| Entire checkout syntax | Ran `<cli> -l <file>` for each PHP file from `Path(".").rglob("*.php")` on all five binaries. 220 files per minor including Composer dependencies, 1,100 successful checks. |
+| Full native release matrix | Each of the 60 cells passed 105 Core, 335 Component, 60 Panel, 69 additional-feature, 37 extensibility and 12 two-site assertions. Each also ran 24 standalone types and the debug-disabled fixture. [Results per actual PHP/WP pair](tests/release/results/compatibility.tsv). |
+| Installed ZIP, authenticated native admin and keyboard | `python3 tests/core/run.py --php php8.3 --package dist/sheyda-panel.zip --browser google-chrome --polylang <polylang-3.7.3.zip>` passed five package lifecycle stages, the native suites, 54 Component browser assertions, 15 authenticated AJAX checks, three responsive/direction layout assertions, 19 mixed-Panel and eight transfer browser assertions, offline documentation, three installed Polylang and 12 two-site assertions. The native and browser fixtures used the plugin copied from the actual WordPress ZIP upgrade. |
+| Software quality checks | `npm --prefix tests/release run lint`, `python3 docs/build/generate.py --check`, `git diff --check`, PHPStan level 4 and PHPUnit passed. Both PHP endpoints produced the same tracked developer reference. CI YAML parsed with 60 compatibility jobs plus an independent standards gate. Hosted CI was not run. |
+| PHP_CodeSniffer 3.13.6 and WPCS 3.4.1 | Enumerated first-party PHP including templates, examples and tests with `rg --files --hidden --no-ignore -g '*.php' -g '!.git' -g '!Libs/vendor' -g '!**/node_modules/**' -0`. Ran PHPCS for each standard with the two existing PSR-4 filename and slash-hook exclusions. `--standard=WordPress-Core` passed (0 errors, 0 warnings). `--standard=WordPress` failed (589 errors, 49 warnings). [Exact file, line and rule for all 638 findings](tests/release/results/wpcs.tsv). |
+| Release gate | Full WPCS, licensed WPML, visual and accessibility review and method-level documentation remain outstanding. SITE-11 awaits the separately specified migration discovery convention. [All individual statuses](REQUIREMENTS_TRACEABILITY.md). |
+
+The syntax and native runtime checks are independent. The PHP 7.4 executable identifies itself as 7.4.3-4ubuntu2.29. The package upgrade baseline was an earlier-version fixture. The final matrix ran after the MariaDB harness isolated each job’s temporary files as well as its database and socket.
+
+Historical phase results follow. The final integration section takes precedence over earlier environment inventories.
+
 ## Phase 5 execution · 2026-11-29
 
 The native WordPress fixtures ran in a disposable installation with a private database. The browser loaded the generated documentation directly from a local file. In the commands below, `$tools_dir` is `/tmp/sheyda-p5-tools.JxOc2fou`.
@@ -171,7 +200,7 @@ exit(has_action('wp_ajax_sheyda_audit') ? 0 : 1);
 PHP
 ```
 
-## Compatibility execution grid
+## Historical compatibility grid before the final release runs
 
 Target PHP 7.4–8.3 under TRD §§1.1, 5.4 and Plan §6. For each supported WordPress release line from the header's 6.0 minimum through 7.1, track the installed patch version and applicable PHP combinations, single site plus Multisite. Record upstream-incompatible combinations explicitly when establishing CI.
 
@@ -187,7 +216,7 @@ Exercise WordPress's native locale with neither plugin, WPML alone, and Polylang
 
 ## Planned suites
 
-The Phase 1 execution table records the completed portions of BOOT, CORE, COMPONENT, HOOK and COMPAT. Other acceptance suites remain pending unless a run is explicitly recorded. Use the named case IDs in the requirements ledger as fixture/test names. PHP unit cases can use isolated values and explicit dependencies. WordPress cases require a disposable installation and database; browser cases require rendered Pages and packaged local assets.
+The Phase 1 execution table records the completed portions of BOOT, CORE, COMPONENT, HOOK and COMPAT. Other acceptance suites remain pending unless a run is explicitly recorded. Use the per-row fixture links in the final requirements ledger. PHP unit cases can use isolated values and explicit dependencies. WordPress cases require a disposable installation and database; browser cases require rendered Pages and packaged local assets.
 
 | Suite | Layer and phase | Acceptance evidence to collect |
 |---|---|---|

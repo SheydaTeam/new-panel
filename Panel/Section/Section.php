@@ -1,5 +1,10 @@
 <?php
-/** @package SheydaPanel */
+/**
+ * Maintain the navigation and ordered Page registrations of one Panel Section.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Panel\Section;
 
 use Sheyda\Panel\Panel\Panel;

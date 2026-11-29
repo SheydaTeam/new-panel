@@ -1,0 +1,639 @@
+File	Line	Column	Severity	PHPCS rule	Finding
+AJAX.php	12	12	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+AJAX.php	14	12	WARNING	Generic.CodeAnalysis.UnusedFunctionParameter.Found	The method parameter $action is never used
+AJAX.php	14	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function __construct()
+AJAX.php	15	9	WARNING	Universal.CodeAnalysis.ConstructorDestructorReturn.ReturnValueFound	"A ""__construct()"" magic method can not return a value. Found: ""return $this;"""
+AJAX.php	24	59	WARNING	WordPress.Security.NonceVerification.Recommended	Processing form data without nonce verification.
+AJAX.php	24	82	ERROR	WordPress.Security.NonceVerification.Missing	Processing form data without nonce verification.
+AJAX.php	24	93	ERROR	WordPress.Security.NonceVerification.Missing	Processing form data without nonce verification.
+AJAX.php	24	102	WARNING	WordPress.Security.NonceVerification.Recommended	Processing form data without nonce verification.
+AJAX.php	28	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$response_code"" missing"
+AJAX.php	31	8	ERROR	Squiz.Commenting.FunctionComment.ParamCommentFullStop	Parameter comment must end with a full stop
+AJAX.php	32	8	ERROR	Squiz.Commenting.FunctionComment.ParamCommentFullStop	Parameter comment must end with a full stop
+AJAX.php	59	8	ERROR	Squiz.Commenting.FunctionComment.ParamCommentFullStop	Parameter comment must end with a full stop
+AJAX.php	60	8	ERROR	Squiz.Commenting.FunctionComment.ParamCommentFullStop	Parameter comment must end with a full stop
+AJAX.php	77	8	ERROR	Squiz.Commenting.FunctionComment.ParamCommentFullStop	Parameter comment must end with a full stop
+AJAX.php	98	8	ERROR	Squiz.Commenting.FunctionComment.ParamCommentFullStop	Parameter comment must end with a full stop
+AJAX.php	99	8	ERROR	Squiz.Commenting.FunctionComment.ParamCommentFullStop	Parameter comment must end with a full stop
+AJAX.php	114	1	ERROR	Squiz.Commenting.ClassComment.Missing	Missing doc comment for class AJAXFactory
+AJAX.php	179	20	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+AJAX.php	181	19	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function unregister()
+AJAX.php	190	19	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function get_actions()
+Components/BuiltinComponent.php	64	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$value"" missing"
+Components/BuiltinComponent.php	64	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$args"" missing"
+Components/BuiltinComponent.php	64	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$context"" missing"
+Components/BuiltinComponent.php	122	15	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function invalid()
+Components/ChoiceComponent.php	15	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function choices()
+Components/DateComponent.php	12	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function timestamp()
+Components/Html.php	12	19	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function attrs()
+Components/Html.php	23	19	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function custom()
+Components/Html.php	33	19	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function control()
+Components/Html.php	51	19	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function button()
+Components/Repeater/RepeaterComponent.php	44	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function row_html()
+Components/Select/Providers.php	14	20	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Components/Select/Providers.php	16	19	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function register()
+Components/Select/Providers.php	24	19	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function options()
+Components/Select/Providers.php	95	37	WARNING	WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents	file_get_contents() is discouraged. Use wp_remote_get() for remote URLs instead.
+Core/Application.php	19	5	ERROR	Generic.Commenting.DocComment.MissingShort	Missing short description in doc comment
+Core/Application.php	22	5	ERROR	Generic.Commenting.DocComment.MissingShort	Missing short description in doc comment
+Core/Application.php	25	5	ERROR	Generic.Commenting.DocComment.MissingShort	Missing short description in doc comment
+Core/Application.php	27	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Core/Application.php	28	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Core/Application.php	30	5	ERROR	Generic.Commenting.DocComment.MissingShort	Missing short description in doc comment
+Core/Application.php	33	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function __construct()
+Core/Application.php	40	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function __clone()
+Core/Application.php	82	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function component_engine()
+Core/Application.php	86	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function assets()
+Core/Application.php	90	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$instance_id"" missing"
+Core/Hooks.php	16	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$panel"" missing"
+Core/Hooks.php	16	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$manager"" missing"
+Core/Hooks.php	21	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$panel"" missing"
+Core/Hooks.php	21	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$render_context"" missing"
+Core/Hooks.php	26	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$page"" missing"
+Core/Hooks.php	26	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$panel"" missing"
+Core/Hooks.php	26	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$render_context"" missing"
+Core/Hooks.php	31	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$html"" missing"
+Core/Hooks.php	31	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$component_args"" missing"
+Core/Hooks.php	31	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$panel"" missing"
+Core/Hooks.php	31	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$render_context"" missing"
+Core/Hooks.php	46	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$panel"" missing"
+Core/Hooks.php	46	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$page_results"" missing"
+Core/Hooks.php	46	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$save_context"" missing"
+Core/Hooks.php	51	20	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function prefix()
+Core/Registry.php	16	5	ERROR	Generic.Commenting.DocComment.MissingShort	Missing short description in doc comment
+Core/Registry.php	19	5	ERROR	Generic.Commenting.DocComment.MissingShort	Missing short description in doc comment
+Core/Registry.php	22	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function __construct()
+Core/Registry.php	56	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$type"" missing"
+Core/Registry.php	61	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$type"" missing"
+Core/Registry.php	76	86	ERROR	WordPress.Security.EscapeOutput.ExceptionNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$type'.
+Core/Registry.php	81	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$type"" missing"
+Core/Registry.php	81	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$class"" missing"
+Core/Registry.php	87	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$type"" missing"
+Core/Registry.php	87	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$class"" missing"
+Core/Registry.php	87	89	ERROR	Squiz.Commenting.FunctionCommentThrowTag.Missing	Missing @throws tag in function comment
+Core/Registry.php	91	104	ERROR	WordPress.Security.EscapeOutput.ExceptionNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$type'.
+Core/Registry.php	96	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$type"" missing"
+Core/Registry.php	102	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function check_mutation()
+Core/Registry.php	111	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function require_registered()
+Core/Registry.php	114	75	ERROR	WordPress.Security.EscapeOutput.ExceptionNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$type'.
+Core/Registry.php	118	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function set_class()
+Core/Registry.php	120	106	ERROR	WordPress.Security.EscapeOutput.ExceptionNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$type'.
+Debug/Inspector.php	19	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$panel"" missing"
+Debug/Inspector.php	19	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$page_id"" missing"
+Debug/Inspector.php	19	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$values"" missing"
+Examples/AjaxRequestExample.php	15	1	ERROR	Squiz.Commenting.ClassComment.Missing	Missing doc comment for class Notices
+Examples/AjaxRequestExample.php	16	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$path"" missing"
+Examples/AjaxRequestExample.php	31	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function get_notices()
+Examples/AjaxRequestExample.php	39	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function dismiss_notice()
+Examples/AjaxRequestExample.php	52	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function test()
+Examples/MixedPanel.php	18	19	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function register()
+Examples/MixedPanel.php	67	20	WARNING	Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed	The method parameter $context is never used
+Examples/MixedPanel.php	151	19	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function render()
+Examples/MixedPanel.php	164	19	WARNING	Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed	The method parameter $context is never used
+Examples/MixedPanel.php	164	19	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function save()
+Examples/MixedPanel.php	166	29	ERROR	WordPress.Security.ValidatedSanitizedInput.InputNotValidated	Detected usage of a possibly undefined superglobal array index: $_POST['sheyda_panel_submission']['pages'][$page->get_id()]. Check that the array index exists before using it.
+Examples/MixedPanel.php	166	29	ERROR	WordPress.Security.ValidatedSanitizedInput.InputNotSanitized	Detected usage of a non-sanitized input variable: $_POST['sheyda_panel_submission']['pages'][$page->get_id()]
+Examples/MixedPanel.php	166	29	ERROR	WordPress.Security.NonceVerification.Missing	Processing form data without nonce verification.
+Examples/MixedPanel.php	167	17	ERROR	WordPress.Security.ValidatedSanitizedInput.MissingUnslash	$_POST['theme_brand_note'] not unslashed before sanitization. Use wp_unslash() or similar
+Examples/MixedPanel.php	167	17	ERROR	WordPress.Security.ValidatedSanitizedInput.InputNotSanitized	Detected usage of a non-sanitized input variable: $_POST['theme_brand_note']
+Examples/MixedPanel.php	167	17	ERROR	WordPress.Security.NonceVerification.Missing	Processing form data without nonce verification.
+Examples/PluginPanel.php	27	19	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function register()
+Examples/PluginPanel.php	91	28	ERROR	WordPress.Security.ValidatedSanitizedInput.MissingUnslash	$_POST['sheyda_panel_submission']['pages']['help']['instructions'] not unslashed before sanitization. Use wp_unslash() or similar
+Examples/PluginPanel.php	91	28	ERROR	WordPress.Security.ValidatedSanitizedInput.InputNotSanitized	Detected usage of a non-sanitized input variable: $_POST['sheyda_panel_submission']['pages']['help']['instructions']
+Examples/PluginPanel.php	91	28	ERROR	WordPress.Security.NonceVerification.Missing	Processing form data without nonce verification.
+Examples/PluginPanel.php	102	19	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function render()
+Examples/PluginPanel.php	120	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$panel"" missing"
+Examples/PluginPanel.php	120	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$page"" missing"
+Examples/PluginPanel.php	120	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$context"" missing"
+Examples/PluginPanel.php	121	19	WARNING	Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed	The method parameter $context is never used
+Examples/PluginPanel.php	123	28	ERROR	WordPress.Security.ValidatedSanitizedInput.InputNotSanitized	Detected usage of a non-sanitized input variable: $_POST['sheyda_panel_submission']['pages'][$page->get_id()]
+Examples/PluginPanel.php	123	28	ERROR	WordPress.Security.NonceVerification.Missing	Processing form data without nonce verification.
+Examples/PostCredit.php	19	20	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function form()
+Examples/PostCredit.php	32	19	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function register()
+Examples/PostCredit.php	36	19	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function render()
+Examples/PostCredit.php	38	14	ERROR	WordPress.Security.EscapeOutput.OutputNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found 'self'.
+Examples/PostCredit.php	38	66	ERROR	WordPress.Security.EscapeOutput.OutputNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found 'get_post_meta'.
+Examples/PostCredit.php	41	19	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function save()
+Examples/PostCredit.php	42	18	ERROR	WordPress.Security.ValidatedSanitizedInput.MissingUnslash	$_POST['sheyda_panel_credit_nonce'] not unslashed before sanitization. Use wp_unslash() or similar
+Examples/PostCredit.php	42	18	ERROR	WordPress.Security.ValidatedSanitizedInput.InputNotSanitized	Detected usage of a non-sanitized input variable: $_POST['sheyda_panel_credit_nonce']
+Examples/PostCredit.php	43	18	ERROR	WordPress.Security.ValidatedSanitizedInput.MissingUnslash	$_POST['sheyda_panel_example_credit'] not unslashed before sanitization. Use wp_unslash() or similar
+Examples/PostCredit.php	43	18	ERROR	WordPress.Security.ValidatedSanitizedInput.InputNotSanitized	Detected usage of a non-sanitized input variable: $_POST['sheyda_panel_example_credit']
+Form/FormEngine.php	20	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Form/FormEngine.php	21	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Form/FormEngine.php	22	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Form/FormEngine.php	23	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Form/FormEngine.php	25	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function __construct()
+Form/FormEngine.php	35	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function components()
+Form/FormEngine.php	39	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function fields()
+Form/FormEngine.php	43	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function context()
+Form/FormEngine.php	55	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$values"" missing"
+Form/FormEngine.php	60	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$submitted"" missing"
+Form/FormEngine.php	60	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$previous"" missing"
+Panel/Ajax/PanelActions.php	17	19	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function register()
+Panel/Ajax/PanelActions.php	29	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function authorized_panel()
+Panel/Ajax/PanelActions.php	30	21	ERROR	WordPress.Security.ValidatedSanitizedInput.MissingUnslash	$_POST['sheyda_panel_submission'] not unslashed before sanitization. Use wp_unslash() or similar
+Panel/Ajax/PanelActions.php	30	21	ERROR	WordPress.Security.ValidatedSanitizedInput.InputNotSanitized	Detected usage of a non-sanitized input variable: $_POST['sheyda_panel_submission']
+Panel/Ajax/PanelActions.php	32	27	ERROR	WordPress.Security.ValidatedSanitizedInput.MissingUnslash	$_SERVER['REQUEST_METHOD'] not unslashed before sanitization. Use wp_unslash() or similar
+Panel/Ajax/PanelActions.php	32	27	ERROR	WordPress.Security.ValidatedSanitizedInput.InputNotSanitized	Detected usage of a non-sanitized input variable: $_SERVER['REQUEST_METHOD']
+Panel/Ajax/PanelActions.php	33	44	ERROR	WordPress.Security.ValidatedSanitizedInput.InputNotSanitized	Detected usage of a non-sanitized input variable: $_POST['nonce']
+Panel/Ajax/PanelActions.php	38	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function save()
+Panel/Ajax/PanelActions.php	40	18	ERROR	WordPress.Security.ValidatedSanitizedInput.MissingUnslash	$_POST['sheyda_panel_submission']['pages'] not unslashed before sanitization. Use wp_unslash() or similar
+Panel/Ajax/PanelActions.php	40	18	ERROR	WordPress.Security.ValidatedSanitizedInput.InputNotSanitized	Detected usage of a non-sanitized input variable: $_POST['sheyda_panel_submission']['pages']
+Panel/Ajax/PanelActions.php	40	18	ERROR	WordPress.Security.NonceVerification.Missing	Processing form data without nonce verification.
+Panel/Ajax/PanelActions.php	41	48	ERROR	WordPress.Security.ValidatedSanitizedInput.MissingUnslash	$_POST['sheyda_panel_complete'] not unslashed before sanitization. Use wp_unslash() or similar
+Panel/Ajax/PanelActions.php	41	48	ERROR	WordPress.Security.ValidatedSanitizedInput.InputNotSanitized	Detected usage of a non-sanitized input variable: $_POST['sheyda_panel_complete']
+Panel/Ajax/PanelActions.php	41	48	ERROR	WordPress.Security.NonceVerification.Missing	Processing form data without nonce verification.
+Panel/Ajax/PanelActions.php	66	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function transfer_options()
+Panel/Ajax/PanelActions.php	67	20	ERROR	WordPress.Security.ValidatedSanitizedInput.MissingUnslash	$_POST['options'] not unslashed before sanitization. Use wp_unslash() or similar
+Panel/Ajax/PanelActions.php	67	20	ERROR	WordPress.Security.ValidatedSanitizedInput.InputNotSanitized	Detected usage of a non-sanitized input variable: $_POST['options']
+Panel/Ajax/PanelActions.php	67	20	ERROR	WordPress.Security.NonceVerification.Missing	Processing form data without nonce verification.
+Panel/Ajax/PanelActions.php	74	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function transfer_result()
+Panel/Ajax/PanelActions.php	84	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function export()
+Panel/Ajax/PanelActions.php	92	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function import_file()
+Panel/Ajax/PanelActions.php	95	20	ERROR	WordPress.Security.ValidatedSanitizedInput.InputNotSanitized	Detected usage of a non-sanitized input variable: $_FILES['file']
+Panel/Ajax/PanelActions.php	95	20	ERROR	WordPress.Security.NonceVerification.Missing	Processing form data without nonce verification.
+Panel/Ajax/PanelActions.php	100	20	WARNING	WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents	file_get_contents() is discouraged. Use wp_remote_get() for remote URLs instead.
+Panel/Ajax/PanelActions.php	102	20	ERROR	WordPress.Security.ValidatedSanitizedInput.MissingUnslash	$_POST['receipt'] not unslashed before sanitization. Use wp_unslash() or similar
+Panel/Ajax/PanelActions.php	102	20	ERROR	WordPress.Security.ValidatedSanitizedInput.InputNotSanitized	Detected usage of a non-sanitized input variable: $_POST['receipt']
+Panel/Ajax/PanelActions.php	102	20	ERROR	WordPress.Security.NonceVerification.Missing	Processing form data without nonce verification.
+Panel/Ajax/PanelActions.php	106	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function import_preview()
+Panel/Ajax/PanelActions.php	109	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function import_apply()
+Panel/Ajax/PanelActions.php	112	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function reset()
+Panel/Ajax/PanelActions.php	114	19	ERROR	WordPress.Security.ValidatedSanitizedInput.MissingUnslash	$_POST['sheyda_panel_reset'] not unslashed before sanitization. Use wp_unslash() or similar
+Panel/Ajax/PanelActions.php	114	19	ERROR	WordPress.Security.ValidatedSanitizedInput.InputNotSanitized	Detected usage of a non-sanitized input variable: $_POST['sheyda_panel_reset']
+Panel/Ajax/PanelActions.php	114	19	ERROR	WordPress.Security.NonceVerification.Missing	Processing form data without nonce verification.
+Panel/Assets/AssetManager.php	12	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Assets/AssetManager.php	13	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Assets/AssetManager.php	14	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Assets/AssetManager.php	15	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Assets/AssetManager.php	16	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Assets/AssetManager.php	18	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function fail()
+Panel/Assets/AssetManager.php	25	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function local()
+Panel/Assets/AssetManager.php	115	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$queue"" missing"
+Panel/Assets/AssetManager.php	115	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$handle"" missing"
+Panel/Assets/AssetManager.php	115	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$stack"" missing"
+Panel/Assets/AssetStorage.php	15	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Assets/AssetStorage.php	16	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function __construct()
+Panel/Assets/AssetStorage.php	19	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function index_key()
+Panel/Assets/AssetStorage.php	22	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function root()
+Panel/Assets/AssetStorage.php	25	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function relative()
+Panel/Assets/AssetStorage.php	36	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$relative"" missing"
+Panel/Assets/AssetStorage.php	36	89	ERROR	Squiz.Commenting.FunctionCommentThrowTag.Missing	Missing @throws tag in function comment
+Panel/Assets/AssetStorage.php	57	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function current()
+Panel/Assets/AssetStorage.php	69	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function remove()
+Panel/Assets/AssetStorage.php	71	44	WARNING	WordPress.WP.AlternativeFunctions.unlink_unlink	unlink() is discouraged. Use wp_delete_file() to delete a file.
+Panel/Assets/AssetStorage.php	75	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function temp_file()
+Panel/Assets/AssetStorage.php	81	13	WARNING	WordPress.WP.AlternativeFunctions.unlink_unlink	unlink() is discouraged. Use wp_delete_file() to delete a file.
+Panel/Assets/AssetStorage.php	87	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function store()
+Panel/Assets/AssetStorage.php	114	45	WARNING	WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents	File operations should use WP_Filesystem methods instead of direct PHP filesystem calls. Found: file_put_contents().
+Panel/Assets/AssetStorage.php	114	82	WARNING	WordPress.WP.AlternativeFunctions.file_system_operations_chmod	File operations should use WP_Filesystem methods instead of direct PHP filesystem calls. Found: chmod().
+Panel/Assets/AssetStorage.php	119	60	WARNING	WordPress.WP.AlternativeFunctions.file_system_operations_chmod	File operations should use WP_Filesystem methods instead of direct PHP filesystem calls. Found: chmod().
+Panel/Assets/AssetStorage.php	123	28	WARNING	WordPress.WP.AlternativeFunctions.rename_rename	rename() is discouraged. Use WP_Filesystem::move() to rename a file.
+Panel/Assets/AssetStorage.php	141	25	WARNING	WordPress.WP.AlternativeFunctions.rename_rename	rename() is discouraged. Use WP_Filesystem::move() to rename a file.
+Panel/Assets/AssetStorage.php	143	25	WARNING	WordPress.WP.AlternativeFunctions.unlink_unlink	unlink() is discouraged. Use wp_delete_file() to delete a file.
+Panel/Assets/AssetStorage.php	154	21	WARNING	WordPress.WP.AlternativeFunctions.unlink_unlink	unlink() is discouraged. Use wp_delete_file() to delete a file.
+Panel/Assets/AssetStorage.php	159	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function cleanup()
+Panel/Assets/CSSCompiler.php	2	1	ERROR	Generic.Commenting.DocComment.MissingShort	Missing short description in doc comment
+Panel/Assets/CSSCompiler.php	2	26	ERROR	Squiz.Commenting.FileComment.SpacingAfterComment	There must be exactly one blank line after the file comment
+Panel/Assets/CSSCompiler.php	11	7	ERROR	Squiz.Commenting.ClassComment.Missing	Missing doc comment for class CSSCompiler
+Panel/Assets/CSSCompiler.php	12	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Assets/CSSCompiler.php	13	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Assets/CSSCompiler.php	15	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function __construct()
+Panel/Assets/CSSCompiler.php	20	19	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function effective_value()
+Panel/Assets/CSSCompiler.php	27	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function compile()
+Panel/Assets/CSSCompiler.php	32	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$page_id"" missing"
+Panel/Assets/CSSCompiler.php	32	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$values"" missing"
+Panel/Assets/CSSCompiler.php	32	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$ctx"" missing"
+Panel/Assets/CSSCompiler.php	42	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function collect_rules()
+Panel/Assets/CSSCompiler.php	79	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function instance_rules()
+Panel/Assets/CSSCompiler.php	97	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function diagnostic_key()
+Panel/Assets/CSSCompiler.php	100	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function diagnostic()
+Panel/Assets/CSSCompiler.php	103	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$settings"" missing"
+Panel/Assets/CSSCompiler.php	103	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$context"" missing"
+Panel/Assets/CSSCompiler.php	119	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function regenerate()
+Panel/Assets/CSSCompiler.php	129	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function current()
+Panel/Assets/CSSCompiler.php	138	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function enqueue()
+Panel/Assets/CSSCompiler.php	144	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function cleanup()
+Panel/Assets/CSSRules.php	12	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Assets/CSSRules.php	14	19	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function value()
+Panel/Assets/CSSRules.php	36	19	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function url()
+Panel/Assets/CSSRules.php	41	20	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function spacing()
+Panel/Assets/CSSRules.php	52	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function add()
+Panel/Assets/CSSRules.php	69	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function stylesheet()
+Panel/Assets/Libraries.php	12	19	WARNING	Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed	The method parameter $handle is never used
+Panel/Assets/Libraries.php	12	19	WARNING	Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed	The method parameter $source is never used
+Panel/Assets/Libraries.php	12	19	WARNING	Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed	The method parameter $type is never used
+Panel/Assets/Libraries.php	12	19	WARNING	Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed	The method parameter $version is never used
+Panel/Assets/Libraries.php	12	19	WARNING	Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed	The method parameter $dependencies is never used
+Panel/Assets/Libraries.php	12	19	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function asset()
+Panel/Assets/Libraries.php	15	19	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function runtime()
+Panel/Assets/Libraries.php	24	19	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function for_component()
+Panel/Assets/Libraries.php	60	20	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function pair()
+Panel/Component/ComponentEngine.php	25	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Component/ComponentEngine.php	26	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Component/ComponentEngine.php	27	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Component/ComponentEngine.php	29	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function __construct()
+Panel/Component/ComponentEngine.php	35	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function component()
+Panel/Component/ComponentEngine.php	38	75	ERROR	WordPress.Security.EscapeOutput.ExceptionNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$type'.
+Panel/Component/ComponentEngine.php	43	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function normalize()
+Panel/Component/ComponentEngine.php	69	19	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function name_parts()
+Panel/Component/ComponentEngine.php	73	20	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function name()
+Panel/Component/ComponentEngine.php	81	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function context()
+Panel/Component/ComponentEngine.php	98	19	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function fallback()
+Panel/Component/ComponentEngine.php	134	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$locale"" missing"
+Panel/Component/ComponentEngine.php	139	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function define()
+Panel/Component/ComponentEngine.php	158	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function render()
+Panel/Component/ComponentEngine.php	204	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function notice()
+Panel/Component/ComponentEngine.php	208	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$definitions"" missing"
+Panel/Component/ComponentEngine.php	208	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$context"" missing"
+Panel/Component/ComponentEngine.php	213	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$definitions"" missing"
+Panel/Component/ComponentEngine.php	213	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$context"" missing"
+Panel/Component/ComponentEngine.php	255	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function uses_value_tree()
+Panel/Component/ComponentEngine.php	259	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function effective_values()
+Panel/Component/ComponentEngine.php	288	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function field()
+Panel/Component/ComponentEngine.php	412	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function process_submission()
+Panel/Component/Definition.php	12	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Component/Definition.php	13	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Component/Definition.php	14	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Component/Definition.php	16	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function __construct()
+Panel/Component/Definition.php	22	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function get_type()
+Panel/Component/Definition.php	26	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function get_args()
+Panel/Component/Definition.php	43	19	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function arguments()
+Panel/Component/Definitions.php	15	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Component/Definitions.php	16	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Component/Definitions.php	17	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Component/Definitions.php	18	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Component/Definitions.php	19	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Component/Definitions.php	21	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function __construct()
+Panel/Component/Definitions.php	26	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$type"" missing"
+Panel/Component/Definitions.php	26	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$args"" missing"
+Panel/Component/Definitions.php	26	93	ERROR	Squiz.Commenting.FunctionCommentThrowTag.Missing	Missing @throws tag in function comment
+Panel/Component/Definitions.php	31	75	ERROR	WordPress.Security.EscapeOutput.ExceptionNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$id'.
+Panel/Component/Definitions.php	36	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function get()
+Panel/Component/Definitions.php	40	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function all()
+Panel/Component/Definitions.php	44	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function replace()
+Panel/Component/Definitions.php	46	86	ERROR	WordPress.Security.EscapeOutput.ExceptionNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$id'.
+Panel/Component/Definitions.php	51	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function modify()
+Panel/Component/Definitions.php	54	73	ERROR	WordPress.Security.EscapeOutput.ExceptionNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$id'.
+Panel/Component/Definitions.php	59	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function remove()
+Panel/Component/Definitions.php	61	73	ERROR	WordPress.Security.EscapeOutput.ExceptionNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$id'.
+Panel/Component/Definitions.php	66	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function store()
+Panel/Component/Definitions.php	71	60	ERROR	WordPress.Security.EscapeOutput.ExceptionNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$errors'.
+Panel/Component/Definitions.php	77	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function prepare()
+Panel/Component/Definitions.php	85	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function walk()
+Panel/Component/Schema.php	49	19	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function accepts()
+Panel/Component/Schema.php	80	19	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function sensitive()
+Panel/Component/Schema.php	84	19	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function normalize()
+Panel/Component/Schema.php	101	87	ERROR	WordPress.Security.EscapeOutput.ExceptionNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$component'.
+Panel/Component/Schema.php	101	119	ERROR	WordPress.Security.EscapeOutput.ExceptionNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$key'.
+Panel/Component/Schema.php	106	83	ERROR	WordPress.Security.EscapeOutput.ExceptionNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$key'.
+Panel/Component/Schema.php	119	80	ERROR	WordPress.Security.EscapeOutput.ExceptionNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$key'.
+Panel/Component/Schema.php	150	20	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function translate()
+Panel/Component/Submission.php	17	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Component/Submission.php	18	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function __construct()
+Panel/Component/Submission.php	22	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function error()
+Panel/Component/Submission.php	29	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$tree"" missing"
+Panel/Component/Submission.php	29	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$parts"" missing"
+Panel/Component/Submission.php	29	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$exists"" missing"
+Panel/Component/Submission.php	52	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function extract()
+Panel/Component/Submission.php	76	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$field"" missing"
+Panel/Component/Submission.php	76	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$raw"" missing"
+Panel/Component/Submission.php	76	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$exists"" missing"
+Panel/Component/Submission.php	76	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$order"" missing"
+Panel/Component/Submission.php	76	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$has_order"" missing"
+Panel/Component/Submission.php	76	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$child"" missing"
+Panel/Component/Submission.php	135	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function toggle()
+Panel/Component/Submission.php	153	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function process()
+Panel/Component/Submission.php	263	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$c"" missing"
+Panel/Component/Submission.php	263	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$input"" missing"
+Panel/Component/Submission.php	263	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$a"" missing"
+Panel/Component/Submission.php	263	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$instance"" missing"
+Panel/Component/Submission.php	286	20	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function rules()
+Panel/Condition/DependencyAnalyzer.php	14	19	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function nodes()
+Panel/Condition/DependencyAnalyzer.php	22	20	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function index()
+Panel/Condition/DependencyAnalyzer.php	89	19	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function analyze()
+Panel/Condition/DependencyAnalyzer.php	180	19	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function instances()
+Panel/Condition/DependencyAnalyzer.php	198	19	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function state()
+Panel/Condition/DependencyAnalyzer.php	228	19	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function states()
+Panel/Condition/Path.php	12	19	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function valid()
+Panel/Condition/Path.php	16	19	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function segments()
+Panel/Condition/Path.php	37	19	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function matches()
+Panel/Condition/Path.php	58	19	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function put()
+Panel/Condition/Path.php	69	19	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function row()
+Panel/Condition/PhpEvaluator.php	20	19	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function error()
+Panel/Condition/PhpEvaluator.php	35	20	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function numeric()
+Panel/Condition/PhpEvaluator.php	49	20	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function inspect()
+Panel/Condition/PhpEvaluator.php	131	20	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function tree()
+Panel/Condition/PhpEvaluator.php	160	20	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function equal()
+Panel/Condition/PhpEvaluator.php	178	20	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function compare()
+Panel/ImportExport/Projection.php	18	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/ImportExport/Projection.php	19	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/ImportExport/Projection.php	20	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/ImportExport/Projection.php	21	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/ImportExport/Projection.php	22	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/ImportExport/Projection.php	23	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/ImportExport/Projection.php	24	12	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/ImportExport/Projection.php	32	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function __construct()
+Panel/ImportExport/Projection.php	41	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function skip()
+Panel/ImportExport/Projection.php	48	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function project()
+Panel/ImportExport/Projection.php	103	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function accepted()
+Panel/ImportExport/Projection.php	114	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function fields()
+Panel/ImportExport/Scope.php	15	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/ImportExport/Scope.php	16	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/ImportExport/Scope.php	18	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function __construct()
+Panel/ImportExport/Scope.php	25	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function resolve()
+Panel/ImportExport/Scope.php	33	58	ERROR	WordPress.Security.EscapeOutput.ExceptionNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '__'.
+Panel/ImportExport/Scope.php	70	46	ERROR	WordPress.Security.EscapeOutput.ExceptionNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '__'.
+Panel/ImportExport/Scope.php	72	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function pages()
+Panel/ImportExport/Scope.php	75	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$page"" missing"
+Panel/ImportExport/Scope.php	75	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$part"" missing"
+Panel/ImportExport/Scope.php	75	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$path"" missing"
+Panel/ImportExport/Scope.php	95	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function toggle()
+Panel/ImportExport/Transfer.php	16	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/ImportExport/Transfer.php	17	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function __construct()
+Panel/ImportExport/Transfer.php	20	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function hook()
+Panel/ImportExport/Transfer.php	23	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function metadata()
+Panel/ImportExport/Transfer.php	40	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function state()
+Panel/ImportExport/Transfer.php	50	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$selection"" missing"
+Panel/ImportExport/Transfer.php	50	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$defaults"" missing"
+Panel/ImportExport/Transfer.php	50	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$backup"" missing"
+Panel/ImportExport/Transfer.php	50	97	ERROR	Squiz.Commenting.FunctionCommentThrowTag.Missing	Missing @throws tag in function comment
+Panel/ImportExport/Transfer.php	102	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function decode()
+Panel/ImportExport/Transfer.php	173	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function run()
+Panel/ImportExport/Transfer.php	239	47	WARNING	WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize	serialize() found. Serialized data has known vulnerability problems with Object Injection. JSON is generally a better approach for serializing data. See https://www.owasp.org/index.php/PHP_Object_Injection
+Panel/ImportExport/Transfer.php	268	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function overlay_defaults()
+Panel/ImportExport/Transfer.php	277	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function overlay_fields()
+Panel/ImportExport/UrlConverter.php	12	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/ImportExport/UrlConverter.php	13	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/ImportExport/UrlConverter.php	14	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/ImportExport/UrlConverter.php	16	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function __construct()
+Panel/ImportExport/UrlConverter.php	25	54	ERROR	WordPress.Security.EscapeOutput.ExceptionNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '__'.
+Panel/ImportExport/UrlConverter.php	31	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function parse()
+Panel/ImportExport/UrlConverter.php	38	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function port()
+Panel/ImportExport/UrlConverter.php	41	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function convert()
+Panel/Migration/MigrationManager.php	15	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Migration/MigrationManager.php	16	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Migration/MigrationManager.php	18	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function __construct()
+Panel/Migration/MigrationManager.php	23	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function transform()
+Panel/Migration/MigrationManager.php	53	15	ERROR	Generic.CodeAnalysis.EmptyStatement.DetectedCatch	Empty CATCH statement detected
+Panel/Page/Page.php	20	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Page/Page.php	21	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Page/Page.php	22	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Page/Page.php	23	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Page/Page.php	24	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Page/Page.php	25	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Page/Page.php	26	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Page/Page.php	27	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Page/Page.php	29	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function __construct()
+Panel/Page/Page.php	34	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function get_id()
+Panel/Page/Page.php	37	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function get_type()
+Panel/Page/Page.php	40	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function get_title()
+Panel/Page/Page.php	43	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function get_args()
+Panel/Page/Page.php	46	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function get_section()
+Panel/Page/Page.php	49	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function get_parts()
+Panel/Page/Page.php	52	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function get_part()
+Panel/Page/Page.php	55	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function part_settings()
+Panel/Page/Page.php	64	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function add_part()
+Panel/Page/Page.php	83	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function add_component()
+Panel/Page/Page.php	86	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function register_component()
+Panel/Page/Page.php	123	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function get_component_definition()
+Panel/Page/Page.php	133	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function field_notices()
+Panel/PagePart/PagePart.php	14	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/PagePart/PagePart.php	15	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/PagePart/PagePart.php	17	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function __construct()
+Panel/PagePart/PagePart.php	22	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function get_id()
+Panel/PagePart/PagePart.php	26	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function get_args()
+Panel/PagePart/PagePart.php	30	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function add_component()
+Panel/Panel.php	27	5	ERROR	Generic.Commenting.DocComment.MissingShort	Missing short description in doc comment
+Panel/Panel.php	30	5	ERROR	Generic.Commenting.DocComment.MissingShort	Missing short description in doc comment
+Panel/Panel.php	32	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Panel.php	33	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Panel.php	34	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Panel.php	35	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Panel.php	36	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Panel.php	37	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Panel.php	38	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Panel.php	39	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Panel.php	40	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Panel.php	41	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Panel.php	42	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Panel.php	43	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Panel.php	44	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Panel.php	73	102	ERROR	WordPress.Security.EscapeOutput.ExceptionNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$key'.
+Panel/Panel.php	81	93	ERROR	WordPress.Security.EscapeOutput.ExceptionNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$key'.
+Panel/Panel.php	108	46	ERROR	WordPress.Security.EscapeOutput.ExceptionNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '__'.
+Panel/Panel.php	122	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function component_engine()
+Panel/Panel.php	126	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function render_component()
+Panel/Panel.php	130	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function registration_error()
+Panel/Panel.php	134	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function notices()
+Panel/Panel.php	141	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function add_section()
+Panel/Panel.php	160	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function get_sections()
+Panel/Panel.php	163	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function get_section()
+Panel/Panel.php	166	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function register_page()
+Panel/Panel.php	201	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function get_pages()
+Panel/Panel.php	204	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function get_page()
+Panel/Panel.php	207	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function submission_processor()
+Panel/Panel.php	210	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function add_migration()
+Panel/Panel.php	213	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function migrations()
+Panel/Panel.php	216	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function css()
+Panel/Panel.php	219	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function transfer()
+Panel/Panel.php	222	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function automatic_pages()
+Panel/Panel.php	230	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function storage()
+Panel/Panel.php	233	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function render_page_part()
+Panel/Panel.php	236	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function render_sidebar()
+Panel/Panel.php	239	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function render()
+Panel/Panel.php	243	14	ERROR	WordPress.Security.EscapeOutput.OutputNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$this'.
+Panel/Panel.php	245	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function register_menu()
+Panel/Panel.php	253	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function admin_bar()
+Panel/Panel.php	264	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function menu_path()
+Panel/PanelManager.php	19	5	ERROR	Generic.Commenting.DocComment.MissingShort	Missing short description in doc comment
+Panel/PanelManager.php	22	5	ERROR	Generic.Commenting.DocComment.MissingShort	Missing short description in doc comment
+Panel/PanelManager.php	25	5	ERROR	Generic.Commenting.DocComment.MissingShort	Missing short description in doc comment
+Panel/PanelManager.php	28	5	ERROR	Generic.Commenting.DocComment.MissingShort	Missing short description in doc comment
+Panel/PanelManager.php	31	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$renderer"" missing"
+Panel/PanelManager.php	46	19	WARNING	WordPress.PHP.DevelopmentFunctions.error_log_debug_backtrace	debug_backtrace() found. Debug code should not normally be used in production.
+Panel/PanelManager.php	60	54	WARNING	WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize	serialize() found. Serialized data has known vulnerability problems with Object Injection. JSON is generally a better approach for serializing data. See https://www.owasp.org/index.php/PHP_Object_Injection
+Panel/PanelManager.php	90	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$panel_name"" missing"
+Panel/PanelManager.php	121	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function source_label()
+Panel/Renderer/PanelRenderer.php	22	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Renderer/PanelRenderer.php	23	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Renderer/PanelRenderer.php	24	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Renderer/PanelRenderer.php	25	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Renderer/PanelRenderer.php	26	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Renderer/PanelRenderer.php	27	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Renderer/PanelRenderer.php	28	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function __construct()
+Panel/Renderer/PanelRenderer.php	32	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function template()
+Panel/Renderer/PanelRenderer.php	36	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function component()
+Panel/Renderer/PanelRenderer.php	61	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function callback()
+Panel/Renderer/PanelRenderer.php	79	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$html"" missing"
+Panel/Renderer/PanelRenderer.php	79	86	ERROR	Squiz.Commenting.FunctionCommentThrowTag.Missing	Missing @throws tag in function comment
+Panel/Renderer/PanelRenderer.php	96	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function nav()
+Panel/Renderer/PanelRenderer.php	110	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function sidebar()
+Panel/Renderer/PanelRenderer.php	113	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function part()
+Panel/Renderer/PanelRenderer.php	175	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function automatic()
+Panel/Renderer/PanelRenderer.php	204	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function transfer_scopes()
+Panel/Renderer/PanelRenderer.php	245	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function document()
+Panel/Renderer/Renderer.php	14	5	ERROR	Generic.Commenting.DocComment.MissingShort	Missing short description in doc comment
+Panel/Renderer/Renderer.php	39	6	ERROR	Squiz.Commenting.FunctionCommentThrowTag.WrongNumber	Expected 1 @throws tag(s) in function comment; 2 found
+Panel/Renderer/Renderer.php	64	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$file"" missing"
+Panel/Renderer/Renderer.php	64	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$data"" missing"
+Panel/Renderer/Renderer.php	65	20	WARNING	Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed	The method parameter $data is never used
+Panel/Section/Section.php	14	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Section/Section.php	15	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Section/Section.php	17	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function __construct()
+Panel/Section/Section.php	22	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function get_id()
+Panel/Section/Section.php	26	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function get_args()
+Panel/Section/Section.php	30	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function add_page()
+Panel/Section/Section.php	34	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function get_pages()
+Panel/Section/Section.php	43	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function get_page()
+Panel/Storage/OptionStorage.php	16	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Storage/OptionStorage.php	17	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function __construct()
+Panel/Storage/OptionStorage.php	20	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function languages()
+Panel/Storage/OptionStorage.php	70	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function context()
+Panel/Storage/OptionStorage.php	79	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function raw_snapshot()
+Panel/Storage/OptionStorage.php	100	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$snapshot"" missing"
+Panel/Storage/OptionStorage.php	100	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$context"" missing"
+Panel/Storage/OptionStorage.php	119	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function source_version()
+Panel/Storage/OptionStorage.php	125	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$language"" missing"
+Panel/Storage/OptionStorage.php	125	90	ERROR	Squiz.Commenting.FunctionCommentThrowTag.Missing	Missing @throws tag in function comment
+Panel/Storage/OptionStorage.php	144	73	ERROR	WordPress.Security.EscapeOutput.ExceptionNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$result'.
+Panel/Storage/OptionStorage.php	148	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$work"" missing"
+Panel/Storage/OptionStorage.php	148	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$language"" missing"
+Panel/Storage/OptionStorage.php	152	31	WARNING	WordPress.DB.DirectDatabaseQuery.DirectQuery	Use of a direct database call is discouraged.
+Panel/Storage/OptionStorage.php	152	31	WARNING	WordPress.DB.DirectDatabaseQuery.NoCaching	Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().
+Panel/Storage/OptionStorage.php	161	25	WARNING	WordPress.DB.DirectDatabaseQuery.DirectQuery	Use of a direct database call is discouraged.
+Panel/Storage/OptionStorage.php	161	25	WARNING	WordPress.DB.DirectDatabaseQuery.NoCaching	Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().
+Panel/Storage/OptionStorage.php	177	13	WARNING	WordPress.DB.DirectDatabaseQuery.DirectQuery	Use of a direct database call is discouraged.
+Panel/Storage/OptionStorage.php	177	13	WARNING	WordPress.DB.DirectDatabaseQuery.NoCaching	Direct database call without caching detected. Consider using wp_cache_get() / wp_cache_set() or wp_cache_delete().
+Panel/Storage/OptionStorage.php	180	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function write()
+Panel/Storage/OptionStorage.php	210	13	WARNING	WordPress.PHP.DevelopmentFunctions.error_log_error_log	error_log() found. Debug code should not normally be used in production.
+Panel/Storage/OptionStorage.php	215	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function css_changed()
+Panel/Storage/OptionStorage.php	219	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function notify_css_change()
+Panel/Storage/OptionStorage.php	249	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$tree"" missing"
+Panel/Storage/OptionStorage.php	249	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$node"" missing"
+Panel/Storage/Reset.php	18	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Storage/Reset.php	19	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function __construct()
+Panel/Storage/Reset.php	22	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function invalid()
+Panel/Storage/Reset.php	25	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$field"" missing"
+Panel/Storage/Reset.php	25	5	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$overrides"" missing"
+Panel/Storage/Reset.php	65	13	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function children()
+Panel/Storage/Reset.php	75	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function run()
+Panel/Submission/PanelSubmissionProcessor.php	20	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Submission/PanelSubmissionProcessor.php	21	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Update/Update.php	15	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Update/Update.php	16	13	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+Panel/Update/Update.php	18	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function __construct()
+Panel/Update/Update.php	22	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function add()
+Panel/Update/Update.php	29	12	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function transition()
+Templates/automatic-page.php	10	48	ERROR	WordPress.Security.EscapeOutput.OutputNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$data['root']'.
+Templates/automatic-page.php	11	12	ERROR	WordPress.Security.EscapeOutput.OutputNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$data['parts']'.
+Templates/custom-page.php	9	6	ERROR	WordPress.Security.EscapeOutput.OutputNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$data['content']'.
+Templates/page-part.php	30	186	ERROR	WordPress.Security.EscapeOutput.OutputNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$data['content']'.
+Templates/panel.php	64	133	ERROR	WordPress.Security.EscapeOutput.OutputNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$data['sidebar']'.
+Templates/panel.php	68	51	ERROR	WordPress.WP.GlobalVariablesOverride.Prohibited	Overriding WordPress globals is prohibited. Found assignment to $page
+Templates/panel.php	76	36	ERROR	WordPress.Security.EscapeOutput.OutputNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$page['content']'.
+Templates/sidebar.php	18	54	ERROR	WordPress.WP.GlobalVariablesOverride.Prohibited	Overriding WordPress globals is prohibited. Found assignment to $page
+Utils.php	14	5	ERROR	Generic.Commenting.DocComment.MissingShort	Missing short description in doc comment
+Utils.php	16	5	ERROR	Generic.Commenting.DocComment.MissingShort	Missing short description in doc comment
+docs/build/reference.php	19	29	ERROR	WordPress.WP.GlobalVariablesOverride.Prohibited	Overriding WordPress globals is prohibited. Found assignment to $type
+docs/build/reference.php	57	9	ERROR	WordPress.WP.GlobalVariablesOverride.Prohibited	Overriding WordPress globals is prohibited. Found assignment to $comment
+docs/build/reference.php	65	6	WARNING	WordPress.WP.AlternativeFunctions.json_encode_json_encode	json_encode() is discouraged. Use wp_json_encode() instead.
+tests/components/acceptance.php	35	7	ERROR	Squiz.Commenting.ClassComment.Missing	Missing doc comment for class Acceptance
+tests/components/acceptance.php	36	20	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+tests/components/acceptance.php	37	19	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function check()
+tests/components/acceptance.php	39	53	ERROR	WordPress.Security.EscapeOutput.ExceptionNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$label'.
+tests/components/acceptance.php	43	19	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function run()
+tests/components/acceptance.php	187	34	WARNING	WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents	file_get_contents() is discouraged. Use wp_remote_get() for remote URLs instead.
+tests/components/acceptance.php	321	107	ERROR	WordPress.Security.EscapeOutput.OutputNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found 'self'.
+tests/components/acceptance.php	321	171	ERROR	WordPress.Security.EscapeOutput.OutputNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found 'get_bloginfo'.
+tests/components/browser.php	234	150	ERROR	WordPress.Security.EscapeOutput.OutputNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$html'.
+tests/components/browser.php	237	6	ERROR	WordPress.WP.EnqueuedResources.NonEnqueuedScript	Scripts must be registered/enqueued via wp_enqueue_script()
+tests/components/browser.php	239	1	WARNING	WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents	File operations should use WP_Filesystem methods instead of direct PHP filesystem calls. Found: file_put_contents().
+tests/components/contracts.php	14	7	ERROR	Squiz.Commenting.ClassComment.Missing	Missing doc comment for class Contracts
+tests/components/contracts.php	15	19	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function run()
+tests/components/contracts.php	369	32	WARNING	WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents	file_get_contents() is discouraged. Use wp_remote_get() for remote URLs instead.
+tests/components/frontend.php	24	45	ERROR	WordPress.WP.GlobalVariablesOverride.Prohibited	Overriding WordPress globals is prohibited. Found assignment to $type
+tests/components/frontend.php	27	38	ERROR	WordPress.Security.EscapeOutput.ExceptionNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$type'.
+tests/components/providers.php	12	1	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$engine"" missing"
+tests/core/acceptance.php	47	7	ERROR	Squiz.Commenting.ClassComment.Missing	Missing doc comment for class Acceptance
+tests/core/acceptance.php	48	20	ERROR	Squiz.Commenting.VariableComment.Missing	Missing member variable doc comment
+tests/core/acceptance.php	50	20	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function check()
+tests/core/acceptance.php	52	53	ERROR	WordPress.Security.EscapeOutput.ExceptionNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$label'.
+tests/core/acceptance.php	57	20	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function rejects()
+tests/core/acceptance.php	64	49	ERROR	WordPress.Security.EscapeOutput.ExceptionNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$label'.
+tests/core/acceptance.php	67	19	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function run()
+tests/core/acceptance.php	81	63	ERROR	WordPress.Security.EscapeOutput.OutputNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$stage'.
+tests/core/acceptance.php	81	71	ERROR	WordPress.Security.EscapeOutput.OutputNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found 'self'.
+tests/core/acceptance.php	81	98	ERROR	WordPress.Security.EscapeOutput.OutputNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found 'get_bloginfo'.
+tests/core/acceptance.php	84	20	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function bootstrap()
+tests/core/acceptance.php	150	20	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function registry()
+tests/core/acceptance.php	220	20	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function component_contract()
+tests/core/acceptance.php	255	20	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function hooks()
+tests/core/acceptance.php	331	20	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function notices()
+tests/core/acceptance.php	353	20	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function capture_notices()
+tests/core/acceptance.php	359	20	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function rendering()
+tests/extensibility/acceptance.php	35	38	ERROR	WordPress.Security.EscapeOutput.ExceptionNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$message'.
+tests/extensibility/acceptance.php	41	1	ERROR	WordPress.WP.GlobalVariablesOverride.Prohibited	Overriding WordPress globals is prohibited. Found assignment to $plugin
+tests/extensibility/acceptance.php	61	74	ERROR	WordPress.WP.GlobalVariablesOverride.Prohibited	Overriding WordPress globals is prohibited. Found assignment to $action
+tests/extensibility/acceptance.php	201	1	ERROR	WordPress.WP.GlobalVariablesOverride.Prohibited	Overriding WordPress globals is prohibited. Found assignment to $post_id
+tests/extensibility/acceptance.php	207	1	ERROR	WordPress.WP.GlobalVariablesOverride.Prohibited	Overriding WordPress globals is prohibited. Found assignment to $post
+tests/extensibility/acceptance.php	291	6	ERROR	WordPress.WP.GlobalVariablesOverride.Prohibited	Overriding WordPress globals is prohibited. Found assignment to $id
+tests/extensibility/acceptance.php	341	6	ERROR	WordPress.Security.EscapeOutput.OutputNotEscaped	"All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '""Phase 5: $count checks passed\n""'."
+tests/extensibility/snippets.php	33	29	ERROR	WordPress.WP.GlobalVariablesOverride.Prohibited	Overriding WordPress globals is prohibited. Found assignment to $type
+tests/extensibility/snippets.php	36	72	ERROR	WordPress.Security.EscapeOutput.ExceptionNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$type'.
+tests/features/acceptance.php	29	38	ERROR	WordPress.Security.EscapeOutput.ExceptionNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$label'.
+tests/features/acceptance.php	44	1	ERROR	WordPress.WP.GlobalVariablesOverride.Prohibited	Overriding WordPress globals is prohibited. Found assignment to $s
+tests/features/acceptance.php	50	1	ERROR	WordPress.WP.GlobalVariablesOverride.Prohibited	Overriding WordPress globals is prohibited. Found assignment to $page
+tests/features/acceptance.php	218	1	ERROR	WordPress.WP.GlobalVariablesOverride.Prohibited	Overriding WordPress globals is prohibited. Found assignment to $order
+tests/features/acceptance.php	297	19	WARNING	Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed	The method parameter $step is never used
+tests/features/acceptance.php	297	19	WARNING	Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed	The method parameter $from is never used
+tests/features/acceptance.php	297	19	WARNING	Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed	The method parameter $to is never used
+tests/features/acceptance.php	333	45	WARNING	WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents	file_get_contents() is discouraged. Use wp_remote_get() for remote URLs instead.
+tests/features/acceptance.php	337	51	WARNING	WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents	file_get_contents() is discouraged. Use wp_remote_get() for remote URLs instead.
+tests/features/acceptance.php	388	1	ERROR	WordPress.WP.GlobalVariablesOverride.Prohibited	Overriding WordPress globals is prohibited. Found assignment to $preview
+tests/features/acceptance.php	412	1	ERROR	WordPress.WP.GlobalVariablesOverride.Prohibited	Overriding WordPress globals is prohibited. Found assignment to $preview
+tests/features/acceptance.php	432	1	ERROR	WordPress.WP.GlobalVariablesOverride.Prohibited	Overriding WordPress globals is prohibited. Found assignment to $preview
+tests/features/acceptance.php	462	1	ERROR	WordPress.WP.GlobalVariablesOverride.Prohibited	Overriding WordPress globals is prohibited. Found assignment to $preview
+tests/features/acceptance.php	495	6	ERROR	WordPress.Security.EscapeOutput.OutputNotEscaped	"All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '""Additional features: $count WordPress assertions passed\n""'."
+tests/features/edges.php	14	7	ERROR	Squiz.Commenting.ClassComment.Missing	Missing doc comment for class Edges
+tests/features/edges.php	15	19	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function run()
+tests/features/edges.php	116	20	WARNING	Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed	The method parameter $ctx is never used
+tests/features/edges.php	173	44	WARNING	WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents	file_get_contents() is discouraged. Use wp_remote_get() for remote URLs instead.
+tests/features/edges.php	192	77	WARNING	WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents	file_get_contents() is discouraged. Use wp_remote_get() for remote URLs instead.
+tests/features/migration.php	8	15	WARNING	Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed	The method parameter $context is never used
+tests/features/network.php	36	38	ERROR	WordPress.Security.EscapeOutput.ExceptionNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$result'.
+tests/features/network.php	42	38	ERROR	WordPress.Security.EscapeOutput.ExceptionNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$message'.
+tests/features/network.php	46	1	ERROR	WordPress.WP.GlobalVariablesOverride.Prohibited	Overriding WordPress globals is prohibited. Found assignment to $id
+tests/features/network.php	54	1	ERROR	WordPress.WP.GlobalVariablesOverride.Prohibited	Overriding WordPress globals is prohibited. Found assignment to $s
+tests/features/network.php	60	1	ERROR	WordPress.WP.GlobalVariablesOverride.Prohibited	Overriding WordPress globals is prohibited. Found assignment to $page
+tests/features/network.php	88	1	ERROR	WordPress.WP.GlobalVariablesOverride.Prohibited	Overriding WordPress globals is prohibited. Found assignment to $preview
+tests/features/network.php	107	137	WARNING	WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents	file_get_contents() is discouraged. Use wp_remote_get() for remote URLs instead.
+tests/features/network.php	114	6	ERROR	WordPress.Security.EscapeOutput.OutputNotEscaped	"All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '""Multisite: $count assertions passed on two WordPress sites\n""'."
+tests/features/polylang-live.php	23	38	ERROR	WordPress.Security.EscapeOutput.ExceptionNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$result'.
+tests/features/polylang-live.php	30	15	ERROR	WordPress.WP.GlobalVariablesOverride.Prohibited	Overriding WordPress globals is prohibited. Found assignment to $locale
+tests/features/polylang-live.php	42	38	ERROR	WordPress.Security.EscapeOutput.ExceptionNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$result'.
+tests/features/polylang-live.php	61	20	ERROR	WordPress.Security.EscapeOutput.OutputNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found 'POLYLANG_VERSION'.
+tests/features/polylang.php	1	1	ERROR	Squiz.Commenting.FileComment.Missing	Missing file doc comment
+tests/features/polylang.php	2	1	ERROR	Squiz.Commenting.FunctionComment.MissingParamTag	"Doc comment for parameter ""$field"" missing"
+tests/features/polylang.php	10	1	ERROR	Squiz.Commenting.FunctionComment.Missing	Missing doc comment for function pll_default_language()
+tests/panel/acceptance.php	28	38	ERROR	WordPress.Security.EscapeOutput.ExceptionNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$message'.
+tests/panel/acceptance.php	68	1	ERROR	WordPress.WP.GlobalVariablesOverride.Prohibited	Overriding WordPress globals is prohibited. Found assignment to $m
+tests/panel/acceptance.php	69	1	ERROR	WordPress.WP.GlobalVariablesOverride.Prohibited	Overriding WordPress globals is prohibited. Found assignment to $post
+tests/panel/acceptance.php	110	1	ERROR	WordPress.WP.GlobalVariablesOverride.Prohibited	Overriding WordPress globals is prohibited. Found assignment to $post
+tests/panel/acceptance.php	111	1	ERROR	WordPress.WP.GlobalVariablesOverride.Prohibited	Overriding WordPress globals is prohibited. Found assignment to $post
+tests/panel/acceptance.php	218	1	ERROR	WordPress.WP.GlobalVariablesOverride.Prohibited	Overriding WordPress globals is prohibited. Found assignment to $preview
+tests/panel/acceptance.php	260	25	ERROR	WordPress.Security.ValidatedSanitizedInput.InputNotValidated	Detected usage of a possibly undefined superglobal array index: $_POST['sheyda_panel_submission']['pages']['connection']. Check that the array index exists before using it.
+tests/panel/acceptance.php	260	25	ERROR	WordPress.Security.ValidatedSanitizedInput.MissingUnslash	$_POST['sheyda_panel_submission']['pages']['connection'] not unslashed before sanitization. Use wp_unslash() or similar
+tests/panel/acceptance.php	260	25	ERROR	WordPress.Security.ValidatedSanitizedInput.InputNotSanitized	Detected usage of a non-sanitized input variable: $_POST['sheyda_panel_submission']['pages']['connection']
+tests/panel/acceptance.php	260	25	ERROR	WordPress.Security.NonceVerification.Missing	Processing form data without nonce verification.
+tests/panel/acceptance.php	382	1	ERROR	WordPress.WP.GlobalVariablesOverride.Prohibited	Overriding WordPress globals is prohibited. Found assignment to $path
+tests/panel/acceptance.php	497	1	ERROR	WordPress.WP.GlobalVariablesOverride.Prohibited	Overriding WordPress globals is prohibited. Found assignment to $errors
+tests/panel/acceptance.php	544	6	ERROR	WordPress.Security.EscapeOutput.OutputNotEscaped	"All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '""Panel Engine: $count WordPress assertions passed\n""'."
+tests/panel/client.php	163	28	ERROR	WordPress.Security.ValidatedSanitizedInput.MissingUnslash	$_POST['client_note'] not unslashed before sanitization. Use wp_unslash() or similar
+tests/panel/client.php	163	28	ERROR	WordPress.Security.ValidatedSanitizedInput.InputNotSanitized	Detected usage of a non-sanitized input variable: $_POST['client_note']
+tests/panel/client.php	163	28	ERROR	WordPress.Security.NonceVerification.Missing	Processing form data without nonce verification.
+tests/panel/session.php	12	25	WARNING	WordPress.WP.AlternativeFunctions.parse_url_parse_url	parse_url() is discouraged because of inconsistency in the output across PHP versions; use wp_parse_url() instead.
+tests/panel/templates/automatic-page.php	10	38	ERROR	WordPress.Security.EscapeOutput.OutputNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$data['root']'.
+tests/panel/templates/automatic-page.php	10	53	ERROR	WordPress.Security.EscapeOutput.OutputNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$data['parts']'.
+tests/release/lifecycle.php	32	38	ERROR	WordPress.Security.EscapeOutput.ExceptionNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$message'.
+tests/release/lifecycle.php	32	79	ERROR	WordPress.Security.EscapeOutput.ExceptionNotEscaped	All output should be run through an escaping function (see the Security sections in the WordPress Developer Handbooks), found '$ok'.

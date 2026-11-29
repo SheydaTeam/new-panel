@@ -1,10 +1,16 @@
 <?php
-/** @package SheydaPanel */
+/**
+ * Sheyda Panel Button Component.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Components\Button;
 
 use Sheyda\Panel\Components\BuiltinComponent;
 use Sheyda\Panel\Components\Html;
 
+/** Display a configured action button or link without storing a setting. */
 class ButtonComponent extends BuiltinComponent {
 	protected const TYPE     = 'button';
 	protected const VALUE    = 'none';
@@ -25,6 +31,14 @@ class ButtonComponent extends BuiltinComponent {
 		'icon_position' => 'start',
 	);
 
+	/**
+	 * Render the Component using the resolved common value.
+	 *
+	 * @param array $args Normalized Component arguments.
+	 * @param mixed $value Resolved Component value.
+	 * @param array $context Runtime Panel/Page/path/parent/row context.
+	 * @return string HTML markup.
+	 */
 	public function render( array $args, $value, array $context = array() ): string {
 		$disabled = 'disable' === $args['state'] || $args['loading'] || $context['state']['disabled'];
 		$link     = 'link' === $args['type'];

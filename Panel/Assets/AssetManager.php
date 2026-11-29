@@ -1,5 +1,10 @@
 <?php
-/** @package SheydaPanel */
+/**
+ * Sheyda Panel Asset Manager.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Panel\Assets;
 
 /** One request-wide catalog. Collection is separate from WordPress queue mutation. */
@@ -12,7 +17,7 @@ final class AssetManager {
 
 	private function fail( string $reason, string $handle ) {
 		/* translators: %1$s: asset handle; %2$s: diagnostic code. */
-		$error          = new \WP_Error( $reason, sprintf( __( 'Component asset %1$s: %2$s.', 'sheyda' ), $handle, $reason ), array( 'handle' => $handle ) );
+		$error          = new \WP_Error( $reason, sprintf( __( 'Component asset %1$s: %2$s.', 'sheyda-panel' ), $handle, $reason ), array( 'handle' => $handle ) );
 		$this->errors[] = $error;
 		return $error;
 	}
@@ -34,6 +39,12 @@ final class AssetManager {
 		return $file && is_file( $file ) && 0 === strpos( $file, realpath( $root ) . DIRECTORY_SEPARATOR ) ? array( $file, $base . $source ) : null;
 	}
 
+	/**
+	 * Merge local asset declarations into the request catalog and schedule footer processing.
+	 *
+	 * @param array $records Asset records with a handle, source, type, version and dependency handles.
+	 * @return bool|\WP_Error True on success, or a diagnostic for an invalid declaration or source/version conflict.
+	 */
 	public function collect( array $records ) {
 		foreach ( $records as $a ) {
 			$handle = $a['handle'] ?? '';
@@ -84,9 +95,19 @@ final class AssetManager {
 		return true;
 	}
 
+	/**
+	 * Inspect the deduplicated request catalog before rendering debug or consumer output.
+	 *
+	 * @return array Asset records keyed by the selected WordPress handle.
+	 */
 	public function records(): array {
 		return $this->records;
 	}
+	/**
+	 * Retrieve previously detected asset configuration errors in discovery order.
+	 *
+	 * @return array List of WP_Error objects scoped to this request.
+	 */
 	public function diagnostics(): array {
 		return $this->errors;
 	}
@@ -120,6 +141,11 @@ final class AssetManager {
 		return true;
 	}
 
+	/**
+	 * Validate dependency order and local origins, then enqueue through the matching WordPress queue.
+	 *
+	 * @return bool|\WP_Error True on success, or a conflict, dependency or printed-version diagnostic.
+	 */
 	public function enqueue() {
 		$visiting = array();
 		$ordered  = array();
@@ -134,7 +160,16 @@ final class AssetManager {
 			$q                   = 'style' === $a['type'] ? wp_styles() : wp_scripts();
 			$visiting[ $handle ] = true;
 			$deps                = array();
-			foreach ( $a['dependencies'] as $name ) {
+			$dependencies        = $a['dependencies'];
+			if ( null !== $a['source'] && isset( $q->registered[ $handle ] ) ) {
+				$registered = $q->registered[ $handle ];
+				if ( $registered->src !== $a['source'] ) {
+					return $this->fail( 'asset_handle_conflict', $handle );
+				}
+				// The existing WordPress registration may bring additional dependencies.
+				$dependencies = array_unique( array_merge( $registered->deps, $dependencies ) );
+			}
+			foreach ( $dependencies as $name ) {
 				$dep = $this->aliases[ $name ] ?? $name;
 				if ( isset( $this->records[ $dep ] ) ) {
 					if ( $this->records[ $dep ]['type'] !== $a['type'] ) {
@@ -174,9 +209,6 @@ final class AssetManager {
 				}
 			} elseif ( isset( $q->registered[ $handle ] ) ) {
 				$registered = $q->registered[ $handle ];
-				if ( $registered->src !== $a['source'] ) {
-					return $this->fail( 'asset_handle_conflict', $handle );
-				}
 				if ( in_array( $handle, $q->done, true ) && version_compare( $a['version'], (string) $registered->ver, '>' ) ) {
 					return $this->fail( 'asset_already_printed', $handle );
 				}
@@ -184,7 +216,7 @@ final class AssetManager {
 					if ( version_compare( $a['version'], (string) $registered->ver, '>' ) ) {
 						$registered->ver = $a['version'];
 					}
-					$registered->deps = array_unique( array_merge( $registered->deps, $deps ) );
+					$registered->deps = array_values( array_unique( $deps ) );
 				}
 			} elseif ( 'style' === $a['type'] ) {
 				wp_register_style( $handle, $a['source'], $deps, $a['version'] );
@@ -196,6 +228,11 @@ final class AssetManager {
 		return true;
 	}
 
+	/**
+	 * Enqueue the collected resources and print late styles in the current footer.
+	 *
+	 * @return void
+	 */
 	public function flush(): void {
 		$result = $this->enqueue();
 		if ( is_wp_error( $result ) ) {

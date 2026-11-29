@@ -1,11 +1,17 @@
 <?php
-/** @package SheydaPanel */
+/**
+ * Sheyda Panel Schema.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Panel\Component;
 
 use Sheyda\Panel\Components\ComponentInterface;
 use Sheyda\Panel\Core\Exceptions\RegistrationException;
 use Sheyda\Panel\Utils\Identity;
 
+/** Validate Component registration arguments and resolve presentation for the current locale. */
 final class Schema {
 	const COMMON = array(
 		'id'                  => 'string',

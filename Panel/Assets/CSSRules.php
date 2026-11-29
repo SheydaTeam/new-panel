@@ -1,5 +1,10 @@
 <?php
-/** @package SheydaPanel */
+/**
+ * Sheyda Panel CSS rules.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Panel\Assets;
 
 /** Validate complete rule records, coalesce by media and selector in registration order. */
@@ -17,6 +22,13 @@ final class CSSRules {
 			}
 		} elseif ( ! preg_match( '~\A[\w .%#+*/,()\x27"-]+\z~u', $value ) ) {
 			return false;
+		}
+		// Older supported WordPress releases omit logical spacing and opacity from KSES.
+		if ( preg_match( '/\A(margin|padding)-(?:inline|block)-(?:start|end)\z/', $property, $matches ) ) {
+			$property = $matches[1] . '-left';
+		}
+		if ( 'opacity' === $property ) {
+			return (bool) preg_match( '/\A(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)%?\z/', $value ) || '' !== safecss_filter_attr( $property . ':' . $value );
 		}
 		return '' !== safecss_filter_attr( $property . ':' . $value );
 	}

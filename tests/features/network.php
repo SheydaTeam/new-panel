@@ -1,5 +1,10 @@
 <?php
-/** Create and exercise a real WordPress subdirectory network in the disposable database. */
+/**
+ * Create and exercise a real WordPress subdirectory network in the disposable database.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Tests\Features;
 
 use Sheyda\Panel\Panel\Panel;

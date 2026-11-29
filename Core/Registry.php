@@ -1,5 +1,9 @@
 <?php
-/** @package SheydaPanel */
+/**
+ * Sheyda Panel Registry.
+ *
+ * @package SheydaPanel
+ */
 
 namespace Sheyda\Panel\Core;
 
@@ -66,7 +70,7 @@ final class Registry {
 	 * @param string $class Concrete ComponentInterface class.
 	 * @throws RegistrationException For invalid inputs, a duplicate, or a sealed catalog.
 	 */
-	public function register( $type, $class ): void {
+	public function register( $type, $class ): void { // phpcs:ignore Universal.NamingConventions.NoReservedKeywordParameterNames.classFound -- Published Registry parameter name.
 		$this->check_mutation( $type );
 		if ( $this->has( $type ) ) {
 			throw new RegistrationException( 'Component type already registered: ' . $type );
@@ -75,13 +79,13 @@ final class Registry {
 	}
 
 	/** Replace a visible type with any concrete Component class in this scope. */
-	public function override( $type, $class ): void {
+	public function override( $type, $class ): void { // phpcs:ignore Universal.NamingConventions.NoReservedKeywordParameterNames.classFound -- Published Registry parameter name.
 		$this->require_registered( $type );
 		$this->set_class( $type, $class );
 	}
 
 	/** Replace a visible type with a concrete subclass of its current effective class. */
-	public function extend( $type, $class ): void {
+	public function extend( $type, $class ): void { // phpcs:ignore Universal.NamingConventions.NoReservedKeywordParameterNames.classFound -- Published Registry parameter name.
 		$this->require_registered( $type );
 		if ( ! is_string( $class ) || ! is_subclass_of( $class, $this->types[ $type ] ) ) {
 			throw new RegistrationException( 'An extension must subclass the registered Component: ' . $type );
@@ -111,10 +115,10 @@ final class Registry {
 		}
 	}
 
-	private function set_class( string $type, $class ): void {
-		if ( ! is_string( $class ) || ! is_subclass_of( $class, ComponentInterface::class ) || ! ( new \ReflectionClass( $class ) )->isInstantiable() ) {
+	private function set_class( string $type, $component_class ): void {
+		if ( ! is_string( $component_class ) || ! is_subclass_of( $component_class, ComponentInterface::class ) || ! ( new \ReflectionClass( $component_class ) )->isInstantiable() ) {
 			throw new RegistrationException( 'Expected a concrete ComponentInterface class for type: ' . $type );
 		}
-		$this->types[ $type ] = $class;
+		$this->types[ $type ] = $component_class;
 	}
 }

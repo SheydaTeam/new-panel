@@ -1,5 +1,9 @@
 <?php
-/** @package SheydaPanel */
+/**
+ * Sheyda Panel Application.
+ *
+ * @package SheydaPanel
+ */
 
 namespace Sheyda\Panel\Core;
 
@@ -62,7 +66,7 @@ final class Application {
 
 	/** Load the project and Whitebox text domains at the WordPress init stage. */
 	public function load_translations(): void {
-		load_plugin_textdomain( 'sheyda', false, dirname( plugin_basename( SHEYDA_PANEL_FILE ) ) . '/languages' );
+		load_plugin_textdomain( 'sheyda-panel', false, dirname( plugin_basename( SHEYDA_PANEL_FILE ) ) . '/languages' );
 		load_textdomain( 'mj-whitebox', dirname( SHEYDA_PANEL_FILE ) . '/Libs/vendor/mjkhajeh/whitebox/languages/mj-whitebox-' . get_locale() . '.mo' );
 	}
 

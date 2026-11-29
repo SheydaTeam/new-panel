@@ -1,5 +1,10 @@
 <?php
-/** @package SheydaPanel */
+/**
+ * Sheyda Panel Option Storage.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Panel\Storage;
 
 use Sheyda\Panel\Panel\Panel;
@@ -98,7 +103,7 @@ final class OptionStorage {
 		$target = $this->panel->get_args()['schema_version'];
 		$source = $this->source_version( $values );
 		if ( ! is_int( $source ) || $source < 0 ) {
-			return new \WP_Error( 'invalid_schema', __( 'Invalid stored settings schema. Restore a valid backup.', 'sheyda' ) );
+			return new \WP_Error( 'invalid_schema', __( 'Invalid stored settings schema. Restore a valid backup.', 'sheyda-panel' ) );
 		}
 		if ( $target !== $source ) {
 			$values = $this->panel->migrations()->transform( $values, $source, $context );
@@ -145,7 +150,7 @@ final class OptionStorage {
 		global $wpdb;
 		$key = 'sheyda:' . substr( hash( 'sha256', DB_NAME . '/' . $wpdb->options . '/' . $this->panel->get_args()['options_name'] ), 0, 55 );
 		if ( '1' !== (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 5)', $key ) ) ) {
-			return new \WP_Error( 'option_busy', __( 'Settings are being updated. Please try again.', 'sheyda' ) );
+			return new \WP_Error( 'option_busy', __( 'Settings are being updated. Please try again.', 'sheyda-panel' ) );
 		}
 		try {
 			// A waiting request may have read either Option before another writer committed.
@@ -155,7 +160,7 @@ final class OptionStorage {
 			$local    = $language === $lang['default'] ? $base : $base . '_' . $language;
 			$stored   = $wpdb->get_results( $wpdb->prepare( "SELECT option_name, option_value FROM $wpdb->options WHERE option_name IN (%s,%s)", $base, $local ), ARRAY_A );
 			if ( ! is_array( $stored ) || $wpdb->last_error ) {
-				return new \WP_Error( 'option_read_failed', __( 'WordPress could not read the settings.', 'sheyda' ) );
+				return new \WP_Error( 'option_read_failed', __( 'WordPress could not read the settings.', 'sheyda-panel' ) );
 			}
 			$rows    = array_column( $stored, 'option_value', 'option_name' );
 			$missing = new \stdClass();
@@ -189,7 +194,7 @@ final class OptionStorage {
 			return true;
 		}
 		if ( ! update_option( $snapshot['key'], $next, false ) && get_option( $snapshot['key'] ) !== $next ) {
-			return new \WP_Error( 'option_write_failed', __( 'WordPress could not save the settings.', 'sheyda' ) );
+			return new \WP_Error( 'option_write_failed', __( 'WordPress could not save the settings.', 'sheyda-panel' ) );
 		}
 		try {
 			if ( isset( $snapshot['original'] ) && $this->panel->css()->current( $context['language'] ) ) {

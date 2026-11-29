@@ -1,10 +1,16 @@
 <?php
-/** @package SheydaPanel */
+/**
+ * Sheyda Panel Tab Component.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Components\Tab;
 
 use Sheyda\Panel\Components\BuiltinComponent;
 use Sheyda\Panel\Components\Html;
 
+/** Render all tab panels and maintain each tab’s child field definitions. */
 class TabComponent extends BuiltinComponent {
 	protected const TYPE     = 'tab';
 	protected const VALUE    = 'array';
@@ -18,6 +24,12 @@ class TabComponent extends BuiltinComponent {
 		'orientation' => 'horizontal',
 	);
 
+	/**
+	 * Return the canonical PHP value type produced/accepted by this Component.
+	 *
+	 * @param array $args Normalized Component arguments; may affect the type (e.g. multiple).
+	 * @return string One of: string, integer, number, boolean, array, object, null, none.
+	 */
 	public function get_value_type( array $args = array() ): string {
 		if ( isset( $args['_child_value_type'] ) ) {
 			return $args['_child_value_type']; }
@@ -31,6 +43,14 @@ class TabComponent extends BuiltinComponent {
 		}
 		return 'none';
 	}
+	/**
+	 * Render the Component using the resolved common value.
+	 *
+	 * @param array $args Normalized Component arguments.
+	 * @param mixed $value Resolved Component value.
+	 * @param array $ctx Runtime Panel/Page/path/parent/row context.
+	 * @return string HTML markup.
+	 */
 	public function render( array $args, $value, array $ctx = array() ): string {
 		$head    = '';
 		$body    = '';
@@ -52,6 +72,8 @@ class TabComponent extends BuiltinComponent {
 			$head    .= '<button type="button" role="tab" class="shp_tab-head-item"' . Html::attrs(
 				array(
 					'data-sheyda-action' => 'tab',
+					'id'                 => $panel_id . '-label',
+					'tabindex'           => $selected ? '0' : '-1',
 					'aria-selected'      => $selected ? 'true' : 'false',
 					'aria-controls'      => $panel_id,
 					'data-tab-guard'     => wp_json_encode( $guard ),
@@ -60,8 +82,9 @@ class TabComponent extends BuiltinComponent {
 			) . '>' . ( 'end' === ( $tab['icon_align'] ?? '' ) ? $label . $icon : $icon . $label ) . '</button>';
 			$body    .= '<div role="tabpanel"' . Html::attrs(
 				array(
-					'id'     => $panel_id,
-					'hidden' => ! $selected,
+					'id'              => $panel_id,
+					'aria-labelledby' => $panel_id . '-label',
+					'hidden'          => ! $selected,
 				)
 			) . '>';
 			foreach ( $tab['fields'] ?? array() as $field ) {

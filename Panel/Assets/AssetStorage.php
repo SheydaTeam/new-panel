@@ -1,5 +1,10 @@
 <?php
-/** @package SheydaPanel */
+/**
+ * Sheyda Panel Asset Storage.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Panel\Assets;
 
 use Sheyda\Panel\Panel\Panel;

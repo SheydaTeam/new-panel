@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "522b8a8b7ec7600b465a0e71b92f7946",
+    "content-hash": "06afaf43d132384667319be2710ad5f4",
     "packages": [
         {
             "name": "mjkhajeh/logger",
@@ -191,7 +191,9 @@
     "stability-flags": {},
     "prefer-stable": false,
     "prefer-lowest": false,
-    "platform": {},
+    "platform": {
+        "php": ">=7.4"
+    },
     "platform-dev": {},
     "plugin-api-version": "2.9.0"
 }

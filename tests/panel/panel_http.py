@@ -1,7 +1,6 @@
 """Exercise native WordPress admin and admin-ajax on a disposable loopback site."""
 from pathlib import Path
 import json
-import shutil
 import socket
 import subprocess
 import time
@@ -17,14 +16,14 @@ def package_runtime(site):
     plugin = site / "wp-content/plugins/sheyda-panel"
     source = plugin.resolve()
     plugin.unlink()
-    plugin.mkdir()
-    for name in ("Init.php", "Includes.php", "Utils.php", "AJAX.php", "PublicScripts.php"):
-        shutil.copyfile(source / name, plugin / name)
-    for name in ("Core", "Panel", "Components", "Templates", "Utils", "Libs", "assets", "Debug", "Form"):
-        shutil.copytree(source / name, plugin / name, ignore=shutil.ignore_patterns("node_modules", ".git"))
-    (plugin / "Examples").mkdir()
-    for example in ("MixedPanel.php", "BrandInput.php", "PluginPanel.php", "PostCredit.php", "AjaxRequestExample.php"):
-        shutil.copyfile(source / "Examples" / example, plugin / "Examples" / example)
+    from tempfile import TemporaryDirectory
+    from zipfile import ZipFile
+    import sys
+    with TemporaryDirectory() as temp:
+        archive = Path(temp) / "sheyda-panel.zip"
+        subprocess.run([sys.executable, str(source / "tools/package.py"), str(archive)], check=True)
+        with ZipFile(archive) as package:
+            package.extractall(plugin.parent)
     assert (site / "wp-admin/admin-ajax.php").resolve().parent.parent == site
 
 

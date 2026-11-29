@@ -1,5 +1,9 @@
 <?php
-/** @package SheydaPanel */
+/**
+ * Sheyda Panel Panel Manager.
+ *
+ * @package SheydaPanel
+ */
 
 namespace Sheyda\Panel\Panel;
 
@@ -37,7 +41,7 @@ final class PanelManager {
 	 */
 	public function register( $panel ) {
 		if ( ! $panel instanceof Panel ) {
-			return new \WP_Error( 'sheyda_panel_invalid_panel', __( 'Expected a Sheyda Panel instance.', 'sheyda' ) );
+			return new \WP_Error( 'sheyda_panel_invalid_panel', __( 'Expected a Sheyda Panel instance.', 'sheyda-panel' ) );
 		}
 		$caller = debug_backtrace( DEBUG_BACKTRACE_IGNORE_ARGS, 1 );
 		$source = $this->source_label( $caller[0], $panel );
@@ -45,14 +49,14 @@ final class PanelManager {
 			$name = $panel->get_name();
 		} catch ( RegistrationException $error ) {
 			/* translators: 1: Client registration location, 2: corrective action. */
-			$message                                    = sprintf( __( 'Invalid Sheyda Panel registration at %1$s. %2$s', 'sheyda' ), $source, $error->getMessage() );
+			$message                                    = sprintf( __( 'Invalid Sheyda Panel registration at %1$s. %2$s', 'sheyda-panel' ), $source, $error->getMessage() );
 			$this->notices[ hash( 'sha256', $source ) ] = $message;
 			return new \WP_Error( 'sheyda_panel_invalid_name', $message );
 		}
 		if ( isset( $this->panels[ $name ] ) ) {
 			$accepted = $this->sources[ $name ];
 			/* translators: 1: Panel name, 2: accepted registration, 3: rejected registration. */
-			$message               = sprintf( __( 'Duplicate Sheyda Panel name "%1$s". Kept %2$s and rejected %3$s. Give each Panel a unique name or remove the repeated registration.', 'sheyda' ), $name, $accepted, $source );
+			$message               = sprintf( __( 'Duplicate Sheyda Panel name "%1$s". Kept %2$s and rejected %3$s. Give each Panel a unique name or remove the repeated registration.', 'sheyda-panel' ), $name, $accepted, $source );
 			$key                   = hash( 'sha256', serialize( array( $name, $accepted, $source ) ) );
 			$this->notices[ $key ] = $message;
 			return new \WP_Error(
@@ -70,7 +74,7 @@ final class PanelManager {
 		foreach ( $this->panels as $owner ) {
 			if ( $owner->get_args()['menu_slug'] === $slug ) {
 				/* translators: 1: Panel name, 2: menu slug, 3: rejected Panel name. */
-				$message                                     = sprintf( __( 'Panel %1$s already uses menu slug %2$s. Give %3$s a unique menu slug.', 'sheyda' ), $owner->get_name(), $slug, $name );
+				$message                                     = sprintf( __( 'Panel %1$s already uses menu slug %2$s. Give %3$s a unique menu slug.', 'sheyda-panel' ), $owner->get_name(), $slug, $name );
 				$this->notices[ hash( 'sha256', $message ) ] = $message;
 				return new \WP_Error( 'sheyda_panel_duplicate_menu_slug', $message );
 			}

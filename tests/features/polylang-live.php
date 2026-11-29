@@ -1,5 +1,10 @@
 <?php
-/** Optional real Polylang integration using a locally supplied official release archive. */
+/**
+ * Optional real Polylang integration using a locally supplied official release archive.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Tests\Features;
 
 use Sheyda\Panel\Panel\Panel;

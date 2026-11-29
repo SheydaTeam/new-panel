@@ -6,7 +6,9 @@
  * Description: Modern and fast settings panel creator
  * Author: Sheyda Team
  * Author URI: https://www.rtl-theme.com/author/sheydateam/products/
- * Text Domain: sheyda
+ * License: GPL-2.0-or-later
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
+ * Text Domain: sheyda-panel
  * Domain Path: /languages
  * Requires PHP: 7.4
  * Requires at least: 6.0

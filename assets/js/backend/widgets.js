@@ -76,17 +76,17 @@
 					alpha: a.alpha !== false,
 					swatches: a.swatches || [],
 				};
-				Coloris.setInstance(selector, options);
+				window.Coloris.setInstance(selector, options);
 				input.setAttribute('data-coloris', '');
-				Coloris.wrap(input);
+				window.Coloris.wrap(input);
 				const picker = {
-					library: Coloris,
+					library: window.Coloris,
 					input,
 					options,
 					open: () => input.click(),
-					close: () => Coloris.close(),
+					close: () => window.Coloris.close(),
 				};
-				return { instance: picker, destroy: () => Coloris.removeInstance(selector) };
+				return { instance: picker, destroy: () => window.Coloris.removeInstance(selector) };
 			}
 			case 'datetime_picker':
 			case 'date_range': {
@@ -126,7 +126,7 @@
 			}
 			case 'ace_editor': {
 				if (!window.ace) return;
-				const editor = ace.edit(own(el, '.shp_ace_editor')[0]);
+				const editor = window.ace.edit(own(el, '.shp_ace_editor')[0]);
 				editor.setValue(input.value, -1);
 				editor.setOptions(a.settings || {});
 				const token = /^[a-zA-Z0-9_-]+$/;
@@ -239,7 +239,7 @@
 				let zone;
 				if (a.dropzone && window.Dropzone && window._wpPluploadSettings) {
 					const params = window._wpPluploadSettings.defaults.multipart_params;
-					zone = new Dropzone(target, {
+					zone = new window.Dropzone(target, {
 						...a.dropzone_options,
 						url: window._wpPluploadSettings.defaults.url,
 						params,

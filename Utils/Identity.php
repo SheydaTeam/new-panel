@@ -1,5 +1,9 @@
 <?php
-/** @package SheydaPanel */
+/**
+ * Rules for stable framework identity tokens (TDD §6.5).
+ *
+ * @package SheydaPanel
+ */
 
 namespace Sheyda\Panel\Utils;
 

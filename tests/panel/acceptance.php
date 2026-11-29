@@ -1,5 +1,10 @@
 <?php
-/** Exercise production APIs and native Options in a disposable WP request. */
+/**
+ * Exercise production APIs and native Options in a disposable WP request.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Tests\Panel;
 
 use Sheyda\Panel\Core\Application;
@@ -27,9 +32,17 @@ $p       = Application::instance()->panel_manager()->get( 'Mixed' );
 $general = $p->get_page( 'general' );
 $check( $p->get_section( 'main' )->get_page( 'general' ) === $general && null === $p->get_section( 'other' )->get_page( 'general' ), 'Page ownership' );
 $check( 'child' === $general->get_component_definition( 'child' )->get_args()['id'] && null === $general->get_component_definition( 'absent' ), 'nested lookup' );
+$option_reads = 0;
+$count_read   = static function ( $pre ) use ( &$option_reads ) {
+	++$option_reads;
+	return $pre;
+};
+add_filter( 'pre_option_sheyda_test_mixed', $count_read );
 ob_start();
 $p->render();
 $html = ob_get_clean();
+remove_filter( 'pre_option_sheyda_test_mixed', $count_read );
+$check( 1 === $option_reads, 'one Automatic settings read while rendering all mixed Pages' );
 $check( 1 === substr_count( $html, '<form ' ) && 1 === substr_count( $html, 'type="submit"' ) && 1 === substr_count( $html, 'name="nonce"' ), 'one form, nonce, Save' );
 $check( 4 === substr_count( $html, '[__page_present]' ) && false !== strpos( $html, 'name="client_note"' ) && false !== strpos( $html, 'Client value' ), 'all Page markers and custom content' );
 preg_match_all( '/\sid="([^"]+)"/', $html, $ids );
@@ -194,7 +207,24 @@ $round_trip     = $processor->submit(
 );
 $persisted_rows = get_option( 'sheyda_test_mixed' )['general']['rows'];
 $check( $round_trip['success'] && array_keys( $persisted_rows ) === $reverse && 'first' === $persisted_rows[ $uuids[0] ]['child'], 'submitted row identity and sort order survive Option round trip' );
-$custom_only = new Panel( array( 'name' => 'CustomOnly' ) );
+$ambiguous = $processor->submit( array( 'general' => $m + array( 'duplicate' => 'ambiguous' ) ) );
+$check( 'failed' === $ambiguous['pages']['general']['status'] && get_option( 'sheyda_test_mixed' )['general']['rows'] === $persisted_rows, 'forged ambiguous field fails its Page and preserves the accepted sibling data' );
+$file     = $p->transfer()->export();
+$document = json_decode( $file['json'], true );
+$check( ! isset( $document['settings']['general']['duplicate'] ) && ! isset( get_option( 'sheyda_test_mixed' )['general']['duplicate'] ), 'ambiguous Page and Part field excluded from save and export' );
+$document['settings']['general']['duplicate'] = 'ignore';
+$document['settings']['general']['title']     = 'Valid sibling';
+$json    = wp_json_encode( $document );
+$preview = $p->transfer()->preview( $json, $file['filename'] );
+$applied = $p->transfer()->apply( $json, $file['filename'], array(), $preview['receipt'] );
+$after   = get_option( 'sheyda_test_mixed' )['general'];
+$check( ! is_wp_error( $applied ) && in_array( array( 'general', 'duplicate' ), array_column( $preview['skipped'], 'path' ), true ) && ! isset( $after['duplicate'] ) && 'Valid sibling' === $after['title'], 'ambiguous field skipped in preview and apply while valid sibling persists' );
+$custom_only = new Panel(
+	array(
+		'name'         => 'CustomOnly',
+		'options_name' => 'sheyda_test_custom_only',
+	)
+);
 $only        = $custom_only->add_section(
 	array(
 		'id'    => 's',
@@ -452,6 +482,62 @@ add_filter( 'wp_doing_ajax', '__return_true' );
 \Sheyda\Panel\Panel\Ajax\PanelActions::register();
 $check( has_action( 'wp_ajax_sheyda_panel_save' ) && ! has_action( 'wp_ajax_nopriv_sheyda_panel_save' ) && \Sheyda\Panel\AJAXFactory::unregister( 'panel_save' ) && ! has_action( 'wp_ajax_sheyda_panel_save' ), 'factory registers authenticated hook and removes it' );
 remove_filter( 'wp_doing_ajax', '__return_true' );
+
+$general->add_component(
+	'input',
+	array(
+		'id'                  => 'memo',
+		'input_type'          => 'password',
+		'validation_callback' => static function ( $value ) {
+			return new \WP_Error( $value, $value );
+		},
+	)
+);
+$protected = $processor->submit( array( 'general' => $m + array( 'memo' => 'PrivateFixtureValue' ) ) );
+$errors    = array_column( $protected['pages']['general']['errors'], null, 'field_path' );
+$check( 'validation_failed' === ( $errors['memo']['code'] ?? null ) && false === strpos( wp_json_encode( $protected ), 'PrivateFixtureValue' ), 'protected input error redacts callback code and message at a neutral logical path' );
+
+$client_calls = 0;
+$opaque       = $only->add_page(
+	array(
+		'id'              => 'opaque',
+		'type'            => 'custom',
+		'title'           => 'Opaque',
+		'render_callback' => static function () {
+			return '';
+		},
+		'save_callback'   => static function () {
+			return new \WP_Error(
+				'ClientPrivateFixture',
+				'ClientPrivateFixture',
+				array(
+					'component_id' => 'memo',
+					'reason'       => 'ClientPrivateFixture',
+				)
+			);
+		},
+	)
+);
+$trap         = static function () use ( &$client_calls ) {
+	++$client_calls;
+	return false;
+};
+$opaque->add_component(
+	'input',
+	array(
+		'id'                  => 'memo',
+		'input_type'          => 'password',
+		'sanitize_callback'   => $trap,
+		'validation_callback' => $trap,
+	)
+);
+$raw = array(
+	'memo'         => 'ClientPrivateFixture',
+	'unregistered' => array( 'owned' => 'by Client' ),
+);
+$r   = $custom_only->submission_processor()->submit( array( 'opaque' => $m + $raw ) );
+$check( 'failed' === $r['pages']['opaque']['status'] && 'memo' === $r['pages']['opaque']['errors'][0]['field_path'] && false === strpos( wp_json_encode( $r ), 'ClientPrivateFixture' ), 'Custom error for registered protected Component uses a safe reason and code' );
+$check( 0 === $client_calls && false === get_option( $custom_only->get_args()['options_name'] ), 'Custom values bypass framework sanitizer, validator and Option' );
 
 delete_option( 'sheyda_test_mixed' );
 delete_option( 'sheyda_test_client' );

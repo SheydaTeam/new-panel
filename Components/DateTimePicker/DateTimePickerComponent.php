@@ -1,10 +1,16 @@
 <?php
-/** @package SheydaPanel */
+/**
+ * Sheyda Panel Date Time Picker Component.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Components\DateTimePicker;
 
 use Sheyda\Panel\Components\DateComponent;
 use Sheyda\Panel\Components\Html;
 
+/** Select a date and time using the local Persian calendar. */
 class DateTimePickerComponent extends DateComponent {
 	protected const TYPE     = 'datetime_picker';
 	protected const VALUE    = 'string';

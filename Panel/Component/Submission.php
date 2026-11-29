@@ -1,5 +1,10 @@
 <?php
-/** @package SheydaPanel */
+/**
+ * Sheyda Panel Submission.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Panel\Component;
 
 use Sheyda\Panel\Condition\DependencyAnalyzer;
@@ -18,7 +23,7 @@ final class Submission {
 		$data               = array_intersect_key( $ctx, array_flip( array( 'page_id', 'component_id', 'component_path' ) ) );
 		$data['reason']     = $code;
 		$data['field_path'] = implode( '.', $ctx['component_path'] ?? array() );
-		return new \WP_Error( $code, '' !== $message ? $message : __( 'Invalid Component submission.', 'sheyda' ), $data );
+		return new \WP_Error( $code, '' !== $message ? $message : __( 'Invalid Component submission.', 'sheyda-panel' ), $data );
 	}
 
 	/** Consume a declared relative HTML name. Empty enclosing maps are pruned. */
@@ -269,7 +274,13 @@ final class Submission {
 		} catch ( \Throwable $ex ) {
 			$valid = false;
 		}
-		return true === $valid ? $value : $this->error( is_wp_error( $valid ) ? $valid->get_error_code() : 'validation_failed', $instance, is_wp_error( $valid ) ? $valid->get_error_message() : '' );
+		if ( true === $valid ) {
+			return $value;
+		}
+		if ( Schema::sensitive( $a ) ) {
+			return $this->error( 'validation_failed', $instance, __( 'Check the value of this protected field.', 'sheyda-panel' ) );
+		}
+		return $this->error( is_wp_error( $valid ) ? $valid->get_error_code() : 'validation_failed', $instance, is_wp_error( $valid ) ? $valid->get_error_message() : '' );
 	}
 
 	private static function rules( $value, array $rules ): bool {

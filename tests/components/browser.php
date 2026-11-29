@@ -1,5 +1,10 @@
 <?php
-/** Export a real, read-only WordPress admin fixture into the disposable test site. */
+/**
+ * Export a real, read-only WordPress admin fixture into the disposable test site.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Tests\Components;
 
 use Sheyda\Panel\Core\Application;
@@ -153,6 +158,48 @@ $locked = array(
 );
 $html  .= $engine->render_many(
 	array(
+		array(
+			'id'      => 'icons',
+			'type'    => 'icon_picker',
+			'label'   => 'Choose icon',
+			'library' => array(
+				array(
+					'label' => 'Local icons',
+					'icons' => array( 'dashicons-star-filled' => 'Star' ),
+				),
+			),
+		),
+		array(
+			'id'    => 'contacts',
+			'type'  => 'multi_text',
+			'label' => 'Contact points',
+			'items' => array( array( 'type' => 'email' ), array( 'type' => 'tel' ) ),
+			'min'   => 1,
+			'max'   => 2,
+		),
+		array(
+			'id'          => 'masked_heading',
+			'type'        => 'repeater',
+			'title_field' => '{{{ pin }}}{{{ caption }}}{{{ unknown }}}',
+			'value'       => array(
+				'row' => array(
+					'pin'     => 'private-fixture',
+					'caption' => 'Public caption',
+					'unknown' => 'unregistered-fixture',
+				),
+			),
+			'fields'      => array(
+				array(
+					'id'         => 'pin',
+					'type'       => 'input',
+					'input_type' => 'password',
+				),
+				array(
+					'id'   => 'caption',
+					'type' => 'input',
+				),
+			),
+		),
 		array(
 			'id'      => 'lock_actions',
 			'type'    => 'switch',

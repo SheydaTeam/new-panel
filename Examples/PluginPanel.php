@@ -1,5 +1,10 @@
 <?php
-/** Include from a Client plugin after loading the framework. */
+/**
+ * Include from a Client plugin after loading the framework.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Examples;
 
 use Sheyda\Panel\Condition\PhpEvaluator;
@@ -23,7 +28,7 @@ final class PluginPanel {
 		$panel = new Panel(
 			array(
 				'name'       => 'plugin_delivery',
-				'page_title' => __( 'Delivery settings', 'sheyda' ),
+				'page_title' => __( 'Delivery settings', 'sheyda-panel' ),
 			)
 		);
 		if ( is_wp_error( Application::instance()->panel_manager()->register( $panel ) ) ) {
@@ -32,14 +37,14 @@ final class PluginPanel {
 		$section = $panel->add_section(
 			array(
 				'id'    => 'service',
-				'label' => __( 'Service', 'sheyda' ),
+				'label' => __( 'Service', 'sheyda-panel' ),
 			)
 		);
 		$page    = $section->add_page(
 			array(
 				'type'            => 'custom',
 				'id'              => 'delivery',
-				'title'           => __( 'Delivery', 'sheyda' ),
+				'title'           => __( 'Delivery', 'sheyda-panel' ),
 				'render_callback' => array( self::class, 'render' ),
 				'save_callback'   => array( self::class, 'save' ),
 			)
@@ -48,8 +53,8 @@ final class PluginPanel {
 			array(
 				'id'       => 'alerts',
 				'icon'     => 'dashicons dashicons-email',
-				'title'    => __( 'Notifications', 'sheyda' ),
-				'subtitle' => __( 'Choose a recipient for delivery alerts.', 'sheyda' ),
+				'title'    => __( 'Notifications', 'sheyda-panel' ),
+				'subtitle' => __( 'Choose a recipient for delivery alerts.', 'sheyda-panel' ),
 				'toggle'   => true,
 			)
 		);
@@ -57,7 +62,7 @@ final class PluginPanel {
 			'switch',
 			array(
 				'id'    => 'notify',
-				'label' => __( 'Send alerts', 'sheyda' ),
+				'label' => __( 'Send alerts', 'sheyda-panel' ),
 			)
 		);
 		$part->add_component(
@@ -65,7 +70,7 @@ final class PluginPanel {
 			array(
 				'id'         => 'recipient',
 				'input_type' => 'email',
-				'label'      => __( 'Recipient', 'sheyda' ),
+				'label'      => __( 'Recipient', 'sheyda-panel' ),
 				'conditions' => array(
 					'name'     => 'notify',
 					'operator' => '===',
@@ -77,18 +82,18 @@ final class PluginPanel {
 			array(
 				'type'            => 'custom',
 				'id'              => 'help',
-				'title'           => __( 'Help', 'sheyda' ),
+				'title'           => __( 'Help', 'sheyda-panel' ),
 				'render_callback' => static function (): string {
-					return '<label>' . esc_html__( 'Delivery instructions', 'sheyda' ) . '<textarea name="sheyda_panel_submission[pages][help][instructions]">' .
+					return '<label>' . esc_html__( 'Delivery instructions', 'sheyda-panel' ) . '<textarea name="sheyda_panel_submission[pages][help][instructions]">' .
 						esc_textarea( get_option( self::HELP, '' ) ) . '</textarea></label>';
 				},
 				'save_callback'   => static function () {
 					$raw = $_POST['sheyda_panel_submission']['pages']['help']['instructions'] ?? null;
 					if ( ! is_string( $raw ) ) {
-						return new \WP_Error( 'invalid_instructions', __( 'Enter delivery instructions as text.', 'sheyda' ) );
+						return new \WP_Error( 'invalid_instructions', __( 'Enter delivery instructions as text.', 'sheyda-panel' ) );
 					}
 					$text = sanitize_textarea_field( wp_unslash( $raw ) );
-					return get_option( self::HELP, '' ) === $text || update_option( self::HELP, $text, false ) ? true : new \WP_Error( 'help_write_failed', __( 'Could not save the delivery instructions.', 'sheyda' ) );
+					return get_option( self::HELP, '' ) === $text || update_option( self::HELP, $text, false ) ? true : new \WP_Error( 'help_write_failed', __( 'Could not save the delivery instructions.', 'sheyda-panel' ) );
 				},
 			)
 		);
@@ -96,7 +101,7 @@ final class PluginPanel {
 
 	public static function render( $panel, $page, $context ): string {
 		$values = get_option( self::OPTION, array() ) + self::BASE;
-		$html   = '<label>' . esc_html__( 'Delivery note', 'sheyda' ) . '<input name="sheyda_panel_submission[pages][delivery][note]" value="' . esc_attr( $values['note'] ) . '"></label>';
+		$html   = '<label>' . esc_html__( 'Delivery note', 'sheyda-panel' ) . '<input name="sheyda_panel_submission[pages][delivery][note]" value="' . esc_attr( $values['note'] ) . '"></label>';
 		$html  .= $panel->render_page_part(
 			'alerts',
 			static function () use ( $panel, $page, $context, $values ): string {
@@ -109,7 +114,7 @@ final class PluginPanel {
 			array( 'value' => $values['active'] ),
 			$context
 		);
-		return $html . '<label><input type="checkbox" name="sheyda_panel_submission[pages][delivery][restore]" value="1"> ' . esc_html__( 'Restore delivery defaults on Save', 'sheyda' ) . '</label>';
+		return $html . '<label><input type="checkbox" name="sheyda_panel_submission[pages][delivery][restore]" value="1"> ' . esc_html__( 'Restore delivery defaults on Save', 'sheyda-panel' ) . '</label>';
 	}
 
 	/** Called only after the shared Panel request authenticates its user. */
@@ -121,14 +126,14 @@ final class PluginPanel {
 		} else {
 			$note = $raw['note'] ?? '';
 			if ( ! is_array( $raw ) || ! is_string( $note ) || ! in_array( $raw['_page_parts']['alerts'] ?? null, array( '0', '1' ), true ) ) {
-				return new \WP_Error( 'invalid_delivery', __( 'Check the delivery settings.', 'sheyda' ) );
+				return new \WP_Error( 'invalid_delivery', __( 'Check the delivery settings.', 'sheyda-panel' ) );
 			}
 			$next           = $old;
 			$next['note']   = sanitize_text_field( $note );
 			$next['active'] = '1' === $raw['_page_parts']['alerts'];
 			if ( $next['active'] ) {
 				if ( ! in_array( $raw['notify'] ?? '0', array( '0', '1' ), true ) ) {
-					return new \WP_Error( 'invalid_notify', __( 'Choose whether to send alerts.', 'sheyda' ), array( 'component_id' => 'notify' ) );
+					return new \WP_Error( 'invalid_notify', __( 'Choose whether to send alerts.', 'sheyda-panel' ), array( 'component_id' => 'notify' ) );
 				}
 				$next['notify'] = '1' === ( $raw['notify'] ?? '0' );
 				$state          = PhpEvaluator::get_component_state( $page->get_component_definition( 'recipient' )->get_args(), $next, array( 'page_value_tree' => true ) );
@@ -138,13 +143,13 @@ final class PluginPanel {
 				if ( $state['editable'] ) {
 					$email = $raw['recipient'] ?? '';
 					if ( ! is_string( $email ) || ! is_email( $email ) ) {
-						return new \WP_Error( 'invalid_recipient', __( 'Enter a valid recipient email address.', 'sheyda' ), array( 'component_id' => 'recipient' ) );
+						return new \WP_Error( 'invalid_recipient', __( 'Enter a valid recipient email address.', 'sheyda-panel' ), array( 'component_id' => 'recipient' ) );
 					}
 					$next['recipient'] = sanitize_email( $email );
 				}
 			}
 		}
-		return $old === $next || update_option( self::OPTION, $next, false ) ? true : new \WP_Error( 'delivery_write_failed', __( 'Could not save the delivery settings.', 'sheyda' ) );
+		return $old === $next || update_option( self::OPTION, $next, false ) ? true : new \WP_Error( 'delivery_write_failed', __( 'Could not save the delivery settings.', 'sheyda-panel' ) );
 	}
 }
 

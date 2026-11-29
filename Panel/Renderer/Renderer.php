@@ -1,5 +1,9 @@
 <?php
-/** @package SheydaPanel */
+/**
+ * Sheyda Panel Renderer.
+ *
+ * @package SheydaPanel
+ */
 
 namespace Sheyda\Panel\Panel\Renderer;
 

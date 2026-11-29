@@ -1,10 +1,16 @@
 <?php
-/** @package SheydaPanel */
+/**
+ * Sheyda Panel File Selector Component.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Components\FileSelector;
 
 use Sheyda\Panel\Components\BuiltinComponent;
 use Sheyda\Panel\Components\Html;
 
+/** Select permitted WordPress attachments and retain their IDs. */
 class FileSelectorComponent extends BuiltinComponent {
 	protected const TYPE     = 'file_selector';
 	protected const VALUE    = 'string';
@@ -23,10 +29,24 @@ class FileSelectorComponent extends BuiltinComponent {
 		'lazy'     => true,
 	);
 
+	/**
+	 * Return the canonical PHP value type produced/accepted by this Component.
+	 *
+	 * @param array $args Normalized Component arguments; may affect the type (e.g. multiple).
+	 * @return string One of: string, integer, number, boolean, array, object, null, none.
+	 */
 	public function get_value_type( array $args = array() ): string {
 		return ! empty( $args['multiple'] ) ? 'array' : 'integer';
 	}
 
+	/**
+	 * Sanitize a raw submitted value. Return the sanitized value or WP_Error.
+	 *
+	 * @param mixed $value Raw submitted value.
+	 * @param array $args Normalized Component arguments.
+	 * @param array $context Runtime Panel/Page/path/parent/row context.
+	 * @return mixed|\WP_Error
+	 */
 	public function sanitize( $value, array $args, array $context = array() ) {
 		$multiple = ! empty( $args['multiple'] );
 		if ( null === $value || is_array( $value ) !== $multiple ) {
@@ -42,6 +62,14 @@ class FileSelectorComponent extends BuiltinComponent {
 		return $multiple ? $ids : $ids[0];
 	}
 
+	/**
+	 * Validate a sanitized value. Return true when valid, otherwise WP_Error.
+	 *
+	 * @param mixed $value Sanitized value.
+	 * @param array $args Normalized Component arguments.
+	 * @param array $context Runtime Panel/Page/path/parent/row context.
+	 * @return bool|\WP_Error
+	 */
 	public function validate( $value, array $args, array $context = array() ) {
 		if ( $this->sanitize( $value, $args ) !== $value || count( (array) $value ) > ( $args['max_file_upload'] ?? PHP_INT_MAX ) ) {
 			return $this->invalid();
@@ -60,6 +88,14 @@ class FileSelectorComponent extends BuiltinComponent {
 		}
 		return true;
 	}
+	/**
+	 * Render the Component using the resolved common value.
+	 *
+	 * @param array $args Normalized Component arguments.
+	 * @param mixed $value Resolved Component value.
+	 * @param array $context Runtime Panel/Page/path/parent/row context.
+	 * @return string HTML markup.
+	 */
 	public function render( array $args, $value, array $context = array() ): string {
 		$html = '';
 		foreach ( (array) $value as $id ) {
@@ -78,6 +114,6 @@ class FileSelectorComponent extends BuiltinComponent {
 				$html .= wp_get_attachment_image( $id, 'thumbnail', true ) . esc_html( basename( (string) $file ) . ( $file && is_file( $file ) ? ' ' . size_format( filesize( $file ) ) : '' ) );
 			}
 		}
-		return '<div data-sheyda-media>' . $html . '</div>' . Html::button( 'media', __( 'Select files', 'sheyda' ) );
+		return '<div data-sheyda-media>' . $html . '</div>' . Html::button( 'media', __( 'Select files', 'sheyda-panel' ) );
 	}
 }

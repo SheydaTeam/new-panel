@@ -1,5 +1,10 @@
 <?php
-/** Phase 4 integration tests on native WordPress Options, cache and uploads. */
+/**
+ * Phase 4 integration tests on native WordPress Options, cache and uploads.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Tests\Features;
 
 use Sheyda\Panel\Panel\Panel;
@@ -193,6 +198,15 @@ $page->add_component(
 		'css'      => array( 'color' => array() ),
 	)
 );
+$page->add_component(
+	'input',
+	array(
+		'id'       => 'confidential_note',
+		'name'     => 'private_key',
+		'selector' => '.card',
+		'css'      => array( 'color' => array() ),
+	)
+);
 $store = $p->storage();
 $key   = $p->get_args()['options_name'];
 $base  = array(
@@ -312,7 +326,7 @@ $data             = array(
 	),
 	'_page_parts' => array( 'brand' => false ),
 );
-$state['general'] = $data;
+$state['general'] = $data + array( 'confidential_note' => 'ProtectedFixtureColor' );
 update_option( $key, $state );
 $gold = '.card{color:#def;width:0px;opacity:0;margin-inline-start:2em}@media (max-width:600px){.card{width:0%}}';
 $check( $p->css()->compile( $state, $store->context() ) === $gold, 'CSS golden (owner, override, arrays, zero, false and media)' );

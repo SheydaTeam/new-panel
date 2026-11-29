@@ -11,6 +11,7 @@ jobs:
       fail-fast: false
       matrix:
         php: ['7.4', '8.0', '8.1', '8.2', '8.3']
+        wordpress: ['6.0.19', '6.1.17', '6.2.16', '6.3.15', '6.4.15', '6.5.15', '6.6.12', '6.7.12', '6.8.13', '6.9.12', '7.0.9', '7.1.5']
     steps:
       - uses: actions/checkout@v4
         with:
@@ -18,7 +19,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: WordPress/WordPress
-          ref: '6.8.3'
+          ref: ${{ matrix.wordpress }}
           path: wordpress
       - uses: shivammathur/setup-php@v2
         with:
@@ -26,12 +27,14 @@ jobs:
           extensions: mysqli
           tools: composer:v2
           coverage: none
-      - name: Check first-party PHP syntax
-        working-directory: panel
-        run: git ls-files -z '*.php' | xargs -0 -n1 php -l
       - name: Install locked PHP dependencies
         working-directory: panel/Libs
-        run: composer install --no-interaction --prefer-dist --no-dev --optimize-autoloader
+        run: |
+          composer validate --strict
+          composer install --no-interaction --prefer-dist --no-dev
+      - name: Check every project and dependency PHP file
+        working-directory: panel
+        run: find . -type f -name '*.php' -print0 | xargs -0 -n1 php -l
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -43,15 +46,23 @@ jobs:
       - name: Run shared JavaScript fixtures
         working-directory: panel
         run: node tests/components/parity.js
+      - name: Lint JavaScript and run the release unit tests
+        if: matrix.php == '8.3' && matrix.wordpress == '7.1.5'
+        working-directory: panel
+        run: |
+          npm --prefix tests/release ci --ignore-scripts --no-audit --no-fund
+          npm --prefix tests/release run lint
+          composer --working-dir="$RUNNER_TEMP" require --no-interaction --no-plugins phpunit/phpunit:^9.6
+          "$RUNNER_TEMP/vendor/bin/phpunit" --do-not-cache-result --bootstrap Libs/vendor/autoload.php tests/release/IdentityTest.php
       - name: Check the generated developer reference
-        if: matrix.php == '8.3'
+        if: matrix.php == '8.3' && matrix.wordpress == '7.1.5'
         working-directory: panel
         run: |
           python3 -m venv "$RUNNER_TEMP/sheyda-docs"
           "$RUNNER_TEMP/sheyda-docs/bin/pip" install Markdown==3.5.2
           "$RUNNER_TEMP/sheyda-docs/bin/python" docs/build/generate.py --check
       - name: Static analysis at the PHP 7.4 language level
-        if: matrix.php == '8.3'
+        if: matrix.php == '8.3' && matrix.wordpress == '7.1.5'
         working-directory: panel
         run: |
           composer --working-dir="$RUNNER_TEMP" require --no-plugins --no-interaction phpstan/phpstan:2.3.7
@@ -64,5 +75,26 @@ jobs:
         working-directory: panel
         run: |
           browser_args=()
-          if [[ "${{ matrix.php }}" == "8.3" ]]; then browser_args=(--browser google-chrome); fi
+          if [[ "${{ matrix.php }}" == "8.3" && "${{ matrix.wordpress }}" == "7.1.5" ]]; then
+            python3 tools/package.py
+            browser_args=(--browser google-chrome --package dist/sheyda-panel.zip)
+          fi
           python3 tests/core/run.py --php php --wordpress ../wordpress "${browser_args[@]}"
+
+  coding-standards:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: composer:v2
+          coverage: none
+      - name: Check all first-party PHP against WordPress Coding Standards
+        run: |
+          mkdir -p "$RUNNER_TEMP/sheyda-wpcs"
+          cd "$RUNNER_TEMP/sheyda-wpcs"
+          composer config --global allow-plugins.dealerdirect/phpcodesniffer-composer-installer true
+          composer require --no-interaction wp-coding-standards/wpcs:3.4.1 squizlabs/php_codesniffer:3.13.6
+          cd "$GITHUB_WORKSPACE"
+          git ls-files -z -- '*.php' ':(exclude)Libs/vendor/**' | xargs -0 "$RUNNER_TEMP/sheyda-wpcs/vendor/bin/phpcs" --standard=WordPress --exclude=WordPress.Files.FileName,WordPress.NamingConventions.ValidHookName

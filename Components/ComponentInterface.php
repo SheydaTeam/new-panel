@@ -1,7 +1,13 @@
 <?php
-/** Shared Component contract. @package SheydaPanel */
+/**
+ * Shared Component contract.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Components;
 
+/** Specify value, rendering, validation, asset and CSS contracts for registered types. */
 interface ComponentInterface {
 
 	/**

@@ -1,5 +1,9 @@
 <?php
-/** @package SheydaPanel */
+/**
+ * Sheyda Panel Panel.
+ *
+ * @package SheydaPanel
+ */
 
 namespace Sheyda\Panel\Panel;
 
@@ -101,7 +105,7 @@ final class Panel {
 	 */
 	public function get_name(): string {
 		if ( ! Identity::is_valid( $this->args['name'] ?? null ) ) {
-			throw new RegistrationException( __( 'Give this Panel a name containing only ASCII letters, digits, underscores or hyphens.', 'sheyda' ) );
+			throw new RegistrationException( __( 'Give this Panel a name containing only ASCII letters, digits, underscores or hyphens.', 'sheyda-panel' ) );
 		}
 		return $this->args['name'];
 	}
@@ -137,7 +141,7 @@ final class Panel {
 	public function add_section( array $args ) {
 		$id = $args['id'] ?? '';
 		if ( ! Identity::is_valid( $id ) || ! is_string( $args['label'] ?? null ) || '' === trim( $args['label'] ) ) {
-			return $this->registration_error( __( 'A Section requires a path-safe ID and a label.', 'sheyda' ) );
+			return $this->registration_error( __( 'A Section requires a path-safe ID and a label.', 'sheyda-panel' ) );
 		}
 		if ( isset( $this->sections[ $id ] ) || isset( $this->invalid_sections[ $id ] ) ) {
 			foreach ( $this->pages as $key => $page ) {
@@ -148,7 +152,7 @@ final class Panel {
 			unset( $this->sections[ $id ] );
 			$this->invalid_sections[ $id ] = true;
 			/* translators: %s: stable registration ID. */
-			return $this->registration_error( sprintf( __( 'Duplicate Section ID: %s.', 'sheyda' ), $id ) );
+			return $this->registration_error( sprintf( __( 'Duplicate Section ID: %s.', 'sheyda-panel' ), $id ) );
 		}
 		$this->sections[ $id ] = new Section( $this, $args );
 		return $this->sections[ $id ];
@@ -162,30 +166,30 @@ final class Panel {
 	public function register_page( Section $section, array $args ) {
 		$id = $args['id'] ?? '';
 		if ( $this->get_section( $section->get_id() ) !== $section || ! Identity::is_valid( $id ) || in_array( $id, array( '__sheyda_panel_meta', '_page_parts', '__page_present', '__sheyda_panel_order' ), true ) ) {
-			return $this->registration_error( __( 'Invalid Page or owning Section ID.', 'sheyda' ) );
+			return $this->registration_error( __( 'Invalid Page or owning Section ID.', 'sheyda-panel' ) );
 		}
 		if ( isset( $this->pages[ $id ] ) || isset( $this->invalid_pages[ $id ] ) ) {
 			unset( $this->pages[ $id ] );
 			$this->invalid_pages[ $id ] = true;
 			/* translators: %s: stable registration ID. */
-			return $this->registration_error( sprintf( __( 'Duplicate Page ID: %s.', 'sheyda' ), $id ) );
+			return $this->registration_error( sprintf( __( 'Duplicate Page ID: %s.', 'sheyda-panel' ), $id ) );
 		}
 		$type = $args['type'] ?? '';
 		if ( ! in_array( $type, array( 'automatic', 'custom' ), true ) || ! is_string( $args['title'] ?? null ) || '' === trim( $args['title'] ) ) {
 			/* translators: %s: stable registration ID. */
-			return $this->registration_error( sprintf( __( 'Page %s requires a title and a valid type.', 'sheyda' ), $id ) );
+			return $this->registration_error( sprintf( __( 'Page %s requires a title and a valid type.', 'sheyda-panel' ), $id ) );
 		}
 		if ( array_key_exists( 'get_values_callback', $args ) || ( 'custom' === $type && ( ! is_callable( $args['render_callback'] ?? null ) || ( isset( $args['save_callback'] ) && ! is_callable( $args['save_callback'] ) ) ) ) ) {
 			/* translators: %s: stable registration ID. */
-			return $this->registration_error( sprintf( __( 'Check the registered callbacks for Page %s.', 'sheyda' ), $id ) );
+			return $this->registration_error( sprintf( __( 'Check the registered callbacks for Page %s.', 'sheyda-panel' ), $id ) );
 		}
 		if ( 'automatic' === $type && ( ! is_string( $this->args['options_name'] ?? null ) || '' === trim( $this->args['options_name'] ) ) ) {
 			/* translators: %s: stable registration ID. */
-			return $this->registration_error( sprintf( __( 'Configure a Panel options_name for Automatic Page %s.', 'sheyda' ), $id ) );
+			return $this->registration_error( sprintf( __( 'Configure a Panel options_name for Automatic Page %s.', 'sheyda-panel' ), $id ) );
 		}
 		if ( ! is_array( $args['parts'] ?? array() ) || count( array_filter( $args['parts'] ?? array(), 'is_array' ) ) !== count( $args['parts'] ?? array() ) ) {
 			/* translators: %s: stable registration ID. */
-			return $this->registration_error( sprintf( __( 'Page %s requires an array of Page Part definitions.', 'sheyda' ), $id ) );
+			return $this->registration_error( sprintf( __( 'Page %s requires an array of Page Part definitions.', 'sheyda-panel' ), $id ) );
 		}
 		$page               = new Page( $this, $section, $args );
 		$this->pages[ $id ] = $page;
@@ -234,7 +238,7 @@ final class Panel {
 	}
 	public function render(): void {
 		if ( ! current_user_can( $this->args['menu_capability'] ) ) {
-			wp_die( esc_html__( 'You cannot access this Panel.', 'sheyda' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( 'You cannot access this Panel.', 'sheyda-panel' ), '', array( 'response' => 403 ) );
 		}
 		echo $this->view->document();
 	}

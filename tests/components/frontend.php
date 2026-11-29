@@ -1,6 +1,12 @@
 <?php
-/** Frontend standalone rendering exercises asset isolation on an actual frontend request. */
+/**
+ * Frontend standalone rendering exercises asset isolation on an actual frontend request.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Tests\Components;
+
 use Sheyda\Panel\Core\Application;
 use Sheyda\Panel\Components\Catalog;
 if ( 'cli' !== PHP_SAPI || empty( $argv[1] ) ) {
@@ -21,6 +27,8 @@ foreach ( array_unique( Catalog::TYPES ) as $type => $class ) {
 		throw new \RuntimeException( $type );
 	}
 }
+\Sheyda\Panel\PublicScripts::select2();
+\Sheyda\Panel\PublicScripts::icons();
 $after = array( wp_styles()->queue, wp_scripts()->queue, has_action( 'wp_print_footer_scripts', array( '_WP_Editors', 'editor_js' ) ) );
 if ( $before !== $after || $app->assets()->records() ) {
 	throw new \RuntimeException( 'Unrequested frontend library' );

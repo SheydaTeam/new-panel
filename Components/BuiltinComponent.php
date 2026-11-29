@@ -1,5 +1,10 @@
 <?php
-/** @package SheydaPanel */
+/**
+ * Sheyda Panel Builtin Component.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Components;
 
 use Sheyda\Panel\Panel\Component\Schema;
@@ -12,19 +17,46 @@ abstract class BuiltinComponent extends AbstractComponent {
 	protected const SCHEMA   = array();
 	protected const DEFAULTS = array();
 
+	/**
+	 * Return the unique registered type name, e.g. "input", "select", "repeater".
+	 *
+	 * @return string
+	 */
 	public function get_type(): string {
 		return static::TYPE;
 	}
+	/**
+	 * Return default values for the Component's arguments, not the field's saved value.
+	 *
+	 * @return array
+	 */
 	public function get_defaults(): array {
 		return static::DEFAULTS;
 	}
+	/**
+	 * Return the Component schema: supported arguments, data types and constraints.
+	 *
+	 * @return array
+	 */
 	public function get_schema(): array {
 		return static::SCHEMA;
 	}
+	/**
+	 * Return the canonical PHP value type produced/accepted by this Component.
+	 *
+	 * @param array $args Normalized Component arguments; may affect the type (e.g. multiple).
+	 * @return string One of: string, integer, number, boolean, array, object, null, none.
+	 */
 	public function get_value_type( array $args = array() ): string {
 		return static::VALUE;
 	}
 
+	/**
+	 * Declare local assets needed when this Component is rendered in a Panel/admin page.
+	 *
+	 * @param array $context Runtime context.
+	 * @return array Asset definitions.
+	 */
 	public function get_assets( array $context = array() ): array {
 		return Libraries::for_component( static::TYPE, $context['args'] ?? array() );
 	}
@@ -64,11 +96,11 @@ abstract class BuiltinComponent extends AbstractComponent {
 						continue;
 					}
 					$item = 'url("' . $item . '")';
-				} elseif ( 'number' === $format && ! is_numeric( $item ) || 'color' === $format && true !== ( new ColorPicker\ColorPickerComponent() )->validate( $item, array() ) || ! in_array( $format, array( 'number', 'color', 'raw' ), true ) ) {
+				} elseif ( ( 'number' === $format && ! is_numeric( $item ) ) || ( 'color' === $format && true !== ( new ColorPicker\ColorPickerComponent() )->validate( $item, array() ) ) || ! in_array( $format, array( 'number', 'color', 'raw' ), true ) ) {
 					continue;
 				}
 				$unit = $variant['unit'] ?? ( is_numeric( $item ) ? ( $args['unit_type'] ?? '' ) : '' );
-				if ( ! in_array( $unit, array( '', 'px', '%', 'em', 'rem', 'vh', 'vw' ), true ) || '' !== $unit && ! is_numeric( $item ) ) {
+				if ( ! in_array( $unit, array( '', 'px', '%', 'em', 'rem', 'vh', 'vw' ), true ) || ( '' !== $unit && ! is_numeric( $item ) ) ) {
 					continue;
 				}
 				$formatted = ( $variant['prefix'] ?? '' ) . ( is_bool( $item ) ? (int) $item : $item ) . $unit . ( $variant['suffix'] ?? '' );
@@ -89,9 +121,17 @@ abstract class BuiltinComponent extends AbstractComponent {
 
 	protected function invalid( string $reason = 'invalid_value' ): \WP_Error {
 		/* translators: %s: registered Component type. */
-		return new \WP_Error( $reason, sprintf( __( 'Invalid value for %s.', 'sheyda' ), static::TYPE ) );
+		return new \WP_Error( $reason, sprintf( __( 'Invalid value for %s.', 'sheyda-panel' ), static::TYPE ) );
 	}
 
+	/**
+	 * Sanitize a raw submitted value. Return the sanitized value or WP_Error.
+	 *
+	 * @param mixed $value Raw submitted value.
+	 * @param array $args Normalized Component arguments.
+	 * @param array $context Runtime Panel/Page/path/parent/row context.
+	 * @return mixed|\WP_Error
+	 */
 	public function sanitize( $value, array $args, array $context = array() ) {
 		switch ( $this->get_value_type( $args ) ) {
 			case 'none':
@@ -108,6 +148,14 @@ abstract class BuiltinComponent extends AbstractComponent {
 		return $this->invalid();
 	}
 
+	/**
+	 * Validate a sanitized value. Return true when valid, otherwise WP_Error.
+	 *
+	 * @param mixed $value Sanitized value.
+	 * @param array $args Normalized Component arguments.
+	 * @param array $context Runtime Panel/Page/path/parent/row context.
+	 * @return bool|\WP_Error
+	 */
 	public function validate( $value, array $args, array $context = array() ) {
 		return Schema::accepts( $value, $this->get_value_type( $args ) ) ? true : $this->invalid();
 	}

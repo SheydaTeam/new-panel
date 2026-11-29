@@ -1,5 +1,10 @@
 <?php
-/** @package SheydaPanel */
+/**
+ * Sheyda Panel Panel Renderer.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Panel\Renderer;
 
 use Sheyda\Panel\Core\Application;
@@ -40,7 +45,7 @@ final class PanelRenderer {
 				$id = $node['args']['id'];
 				if ( isset( $this->placed[ $id ] ) ) {
 					/* translators: %s: stable registration ID. */
-					$issue = sprintf( __( 'Duplicate Component placement: %s.', 'sheyda' ), $id );
+					$issue = sprintf( __( 'Duplicate Component placement: %s.', 'sheyda-panel' ), $id );
 					break;
 				}
 				$ids[ $id ] = true;
@@ -77,13 +82,13 @@ final class PanelRenderer {
 			if ( preg_match( '~^</?form(?:\s|/?>)~i', $tag ) ) {
 				throw new RenderingException( 'The Panel owns the outer form.' );
 			}
-			if ( ! preg_match( '~^<(button|input)\b(.*?)\/?>$~is', $tag, $parts ) ) {
+			if ( ! preg_match( '~^<(button|input|select|textarea)\b(.*?)\/?>$~is', $tag, $parts ) ) {
 				continue;
 			}
-			$attrs = wp_kses_hair( trim( $parts[2] ), wp_allowed_protocols() );
+			$attrs = array_change_key_case( wp_kses_hair( trim( $parts[2] ), wp_allowed_protocols() ), CASE_LOWER );
 			$type  = strtolower( $attrs['type']['value'] ?? ( 'button' === strtolower( $parts[1] ) ? 'submit' : 'text' ) );
 			$name  = html_entity_decode( $attrs['name']['value'] ?? '', ENT_QUOTES, 'UTF-8' );
-			if ( in_array( $type, array( 'submit', 'image' ), true ) || in_array( $name, array( 'nonce', 'action', 'sheyda_panel_complete', 'sheyda_panel_submission[panel]' ), true ) ) {
+			if ( in_array( $type, array( 'submit', 'image' ), true ) || preg_match( '/\Asheyda_panel_submission\[pages\]\[[^]]+\]\[__page_present\](?:\[|$)/', $name ) || in_array( $name, array( 'nonce', 'action', 'sheyda_panel_complete', 'sheyda_panel_submission[panel]' ), true ) ) {
 				throw new RenderingException( 'The Panel owns the shared submission controls.' );
 			}
 		}
@@ -115,7 +120,7 @@ final class PanelRenderer {
 		if ( 'custom' === ( $this->context['mode'] ?? null ) ) {
 			if ( isset( $this->placed_parts[ $id ] ) ) {
 				/* translators: %s: stable registration ID. */
-				$this->placement_notices[] = sprintf( __( 'Duplicate Page Part placement: %s.', 'sheyda' ), $id );
+				$this->placement_notices[] = sprintf( __( 'Duplicate Page Part placement: %s.', 'sheyda-panel' ), $id );
 				return '';
 			}
 			$this->placed_parts[ $id ] = true;
@@ -285,7 +290,7 @@ final class PanelRenderer {
 			} catch ( \Throwable $exception ) {
 				$rendered         = false;
 				$html             = '';
-				$notices[ $id ][] = $exception instanceof \Sheyda\Panel\Panel\Migration\MigrationException ? $exception->getMessage() : __( 'This Page could not render. Check its configuration and the callback that returns its inner HTML.', 'sheyda' );
+				$notices[ $id ][] = $exception instanceof \Sheyda\Panel\Panel\Migration\MigrationException ? $exception->getMessage() : __( 'This Page could not render. Check its configuration and the callback that returns its inner HTML.', 'sheyda-panel' );
 			} finally {
 				$this->context = array();
 			}

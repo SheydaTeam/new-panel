@@ -1,10 +1,15 @@
 <?php
-/** Prepared Page Part and captured inner HTML. @package SheydaPanel */
+/**
+ * Prepared Page Part and captured inner HTML.
+ *
+ * @package SheydaPanel
+ */
+
 defined( 'ABSPATH' ) || exit;
 $part   = $data['part'];
 $toggle = is_array( $part['toggle'] ) ? $part['toggle'] : array();
 /* translators: %s: Page Part title. */
-$toggle_label = $toggle['label'] ?? sprintf( __( 'Enable %s', 'sheyda' ), $part['title'] );
+$toggle_label = $toggle['label'] ?? sprintf( __( 'Enable %s', 'sheyda-panel' ), $part['title'] );
 ?>
 <section class="shp_page_part <?php echo esc_attr( implode( ' ', (array) ( $part['classes'] ?? array() ) ) ); ?>" data-part="<?php echo esc_attr( $part['id'] ); ?>" data-condition="<?php echo esc_attr( wp_json_encode( $part['condition'] ?? null ) ); ?>" <?php echo $data['visible'] ? '' : 'hidden'; ?>>
 	<header class="shp_page_part-head">

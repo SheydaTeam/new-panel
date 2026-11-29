@@ -248,9 +248,14 @@
 						const vals = conditions.matches(tree, [...m.path, item.dataset.row])[0] || {};
 						const title = m.args.title_field.replace(
 							/\{\{\{\s*([a-zA-Z0-9_-]+)\s*\}\}\}/g,
-							(_, key) => vals[key] ?? '',
+							(_, key) => {
+								const value = vals[key];
+								if (typeof value === 'boolean') return value ? '1' : '';
+								return ['string', 'number'].includes(typeof value) ? String(value) : '';
+							},
 						);
-						if (title) item.querySelector('.shp_repeater-item-head-title-text').textContent = title;
+						const heading = item.querySelector('.shp_repeater-item-head-title-text');
+						heading.textContent = title || heading.dataset.fallback;
 					}
 				}
 				if (m.type === 'tab') {
@@ -269,6 +274,7 @@
 						) || triggers.find((t) => !t.hidden && !t.disabled);
 					for (const t of triggers) {
 						t.setAttribute('aria-selected', String(t === active));
+						t.tabIndex = t === active ? 0 : -1;
 						const body = document.getElementById(t.getAttribute('aria-controls'));
 						if (body && body.hidden !== (t !== active)) body.hidden = t !== active;
 					}
@@ -398,13 +404,22 @@
 					if (a === 'plus') input.stepUp();
 					else input.stepDown();
 					break;
-				case 'multi-add':
-					if (controls(el, 'input').length < (m.args.max ?? Infinity))
-						button.before(controls(el, 'template')[0].content.cloneNode(true));
+				case 'multi-add': {
+					const count = controls(el, '[data-sheyda-input]').length;
+					if (count >= (m.args.max ?? Infinity)) break;
+					const fragment = controls(el, 'template')[0].content.cloneNode(true);
+					const next = fragment.querySelector('[data-sheyda-input]');
+					next.type = JSON.parse(button.parentElement.dataset.itemTypes)[count] || 'text';
+					if (count === 0) next.id = m.dom;
+					button.before(fragment);
 					break;
+				}
 				case 'multi-remove':
-					if (controls(el, 'input').length > (m.args.min || 0))
+					if (controls(el, '[data-sheyda-input]').length > (m.args.min ?? 0)) {
 						button.closest('.shp_multitext-item').remove();
+						const first = controls(el, '[data-sheyda-input]')[0];
+						if (first) first.id = m.dom;
+					}
 					break;
 				case 'close':
 					button.closest('.shp_notice').hidden = true;
@@ -434,6 +449,28 @@
 		},
 		true,
 	);
+	document.addEventListener('keydown', (event) => {
+		const tab = event.target.closest('[data-sheyda-action="tab"]');
+		if (!tab || tab.disabled || !tab.closest(selector)) return;
+		const list = tab.closest('[role=tablist]');
+		const tabs = [...list.children].filter((item) => item.matches('[role=tab]') && !item.hidden && !item.disabled);
+		const vertical = list.getAttribute('aria-orientation') === 'vertical';
+		const rtl = getComputedStyle(list).direction === 'rtl';
+		const next = vertical ? 'ArrowDown' : rtl ? 'ArrowLeft' : 'ArrowRight';
+		const previous = vertical ? 'ArrowUp' : rtl ? 'ArrowRight' : 'ArrowLeft';
+		const current = tabs.indexOf(tab);
+		let target;
+		switch (event.key) {
+			case 'Home': target = tabs[0]; break;
+			case 'End': target = tabs.at(-1); break;
+			case next: target = tabs[(current + 1) % tabs.length]; break;
+			case previous: target = tabs[(current + tabs.length - 1) % tabs.length]; break;
+			default: return;
+		}
+		event.preventDefault();
+		target.focus();
+		target.click();
+	});
 	for (const event of ['pointerdown', 'keydown', 'beforeinput'])
 		document.addEventListener(
 			event,

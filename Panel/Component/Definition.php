@@ -1,5 +1,10 @@
 <?php
-/** @package SheydaPanel */
+/**
+ * Sheyda Panel Definition.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Panel\Component;
 
 /** Immutable registered configuration. A render override is scoped to one invocation. */

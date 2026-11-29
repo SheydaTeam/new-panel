@@ -1,5 +1,10 @@
 <?php
-/** Output the runtime catalog for the offline reference generator. */
+/**
+ * Output the runtime catalog for the offline reference generator.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Documentation;
 
 use Sheyda\Panel as Framework;

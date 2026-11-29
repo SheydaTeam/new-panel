@@ -1,5 +1,10 @@
 <?php
-/** @package SheydaPanel */
+/**
+ * Sheyda Panel Html.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Components;
 
 /** Escaping boundary for framework-owned controls. Custom attributes are allowlisted. */

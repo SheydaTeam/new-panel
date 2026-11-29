@@ -25,6 +25,25 @@ try {
 		await read("document.querySelector('[data-destination][aria-current]') !== null"),
 		await read('document.body.innerText.slice(0,450)'),
 	);
+	await command('Emulation.setDeviceMetricsOverride', { width: 1200, height: 900, deviceScaleFactor: 1, mobile: false });
+	for (const direction of ['ltr', 'rtl']) {
+		assert.ok(await read(`(() => {
+			const root = document.querySelector('[data-panel]');
+			root.dir = '${direction}';
+			const sidebar = root.querySelector('.shp_menu').getBoundingClientRect();
+			const content = root.querySelector('.shp_content').getBoundingClientRect();
+			return sidebar.width > 0 && content.width > 0 &&
+				(root.dir === 'rtl' ? content.right <= sidebar.left : sidebar.right <= content.left);
+		})()`), direction + ' desktop sidebar at inline start');
+	}
+	await command('Emulation.setDeviceMetricsOverride', { width: 600, height: 900, deviceScaleFactor: 1, mobile: false });
+	assert.ok(await read(`(() => {
+		const root = document.querySelector('[data-panel]');
+		root.dir = document.documentElement.dir || 'ltr';
+		return root.querySelector('.shp_content').getBoundingClientRect().top >= root.querySelector('.shp_menu').getBoundingClientRect().bottom;
+	})()`), 'narrow layout stacks content below navigation');
+	await command('Emulation.clearDeviceMetricsOverride');
+	console.log('Panel layout: 3 browser assertions passed for RTL, LTR and narrow screens');
 	const result = await command('Runtime.evaluate', {
 		expression: '(' + exercise.toString() + ')()',
 		awaitPromise: true,

@@ -27,7 +27,7 @@
 		// Toggle status by section head toggle
 		$('.shp_content-head-status input').on('change', function() {
 			let disabledClass = 'shp_content-body-disabled';
-				body = $(this).closest('.shp_content-wrap').find('.shp_content-body');
+			const body = $(this).closest('.shp_content-wrap').find('.shp_content-body');
 			if($(this).prop('checked')) {
 				body.removeClass(disabledClass)
 			} else {
@@ -46,7 +46,7 @@
 			})
 		}
 
-		Coloris({
+		window.Coloris?.({
 			theme: 'pill',
 			themeMode: 'auto',
 			formatToggle: true,
@@ -62,10 +62,7 @@
 				'hsl(194, 100%, 39%)',
 				'#00b4d8',
 				'#48cae4'
-			],
-			onChange: (color, inputEl) => {
-				console.log(`The new color is ${color}`);
-			}
+			]
 		});
 
 		let pdConfigs = {
@@ -238,7 +235,7 @@
 		})
 
 		// Tab component
-		$('.shp_tab-head-item').on('click', function (e) {
+		$('.shp_tab-head-item').on('click', function () {
 			if ($(this).hasClass('active')) return;
 
 			if ($(this).index() > $('.shp_tab-head-item.active').index()) {

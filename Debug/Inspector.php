@@ -1,5 +1,10 @@
 <?php
-/** @package SheydaPanel */
+/**
+ * Sheyda Panel Inspector.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Debug;
 
 use Sheyda\Panel\Condition\DependencyAnalyzer;
@@ -18,11 +23,11 @@ final class Inspector {
 	 */
 	public static function page( Panel $panel, string $page_id, ?array $values = null ) {
 		if ( ! SHEYDA_DEV || ! current_user_can( $panel->get_args()['menu_capability'] ) ) {
-			return new \WP_Error( 'debug_unavailable', __( 'Panel inspection is unavailable.', 'sheyda' ) );
+			return new \WP_Error( 'debug_unavailable', __( 'Panel inspection is unavailable.', 'sheyda-panel' ) );
 		}
 		$page = $panel->get_page( $page_id );
 		if ( ! $page ) {
-			return new \WP_Error( 'unknown_page', __( 'Unknown Page.', 'sheyda' ) );
+			return new \WP_Error( 'unknown_page', __( 'Unknown Page.', 'sheyda-panel' ) );
 		}
 		$app    = Application::instance();
 		$engine = $panel->component_engine();

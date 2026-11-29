@@ -1,4 +1,10 @@
 <?php
+/**
+ * Declare local browser libraries and their WordPress dependency handles.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Panel\Assets;
 
 /** Bundled resources and core handles. A source of null denotes a WordPress handle. */

@@ -1,5 +1,10 @@
 <?php
-/** @package SheydaPanel */
+/**
+ * Sheyda Panel Migration Manager.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Panel\Migration;
 
 use Sheyda\Panel\Panel\Panel;
@@ -19,7 +24,7 @@ final class MigrationManager {
 		$target = $this->panel->get_args()['schema_version'];
 		// Bound work for corrupt metadata and untrusted import versions.
 		if ( $source < 0 || $target - $source > 10000 ) {
-			return new \WP_Error( 'invalid_schema', __( 'Invalid settings schema range.', 'sheyda' ) );
+			return new \WP_Error( 'invalid_schema', __( 'Invalid settings schema range.', 'sheyda-panel' ) );
 		}
 		for ( $from = $source; $from !== $target; $from = $to ) {
 			$to = $from > $target ? $target : $from + 1;
@@ -31,7 +36,7 @@ final class MigrationManager {
 				}
 				if ( ! $callback ) {
 					/* translators: 1: source schema version, 2: destination schema version. */
-					$message = $from > $to ? __( 'Stored schema %1$d is newer than schema %2$d. Install an explicit reverse migration.', 'sheyda' ) : __( 'Install the missing settings migration from schema %1$d to %2$d.', 'sheyda' );
+					$message = $from > $to ? __( 'Stored schema %1$d is newer than schema %2$d. Install an explicit reverse migration.', 'sheyda-panel' ) : __( 'Install the missing settings migration from schema %1$d to %2$d.', 'sheyda-panel' );
 					return new \WP_Error( 'missing_migration', sprintf( $message, $from, $to ) );
 				}
 				$result = $callback(
@@ -49,7 +54,7 @@ final class MigrationManager {
 				// Callback messages can contain credentials or private file paths.
 			}
 			/* translators: 1: source schema version, 2: destination schema version. */
-			return new \WP_Error( 'migration_failed', sprintf( __( 'Settings migration from schema %1$d to %2$d failed. Check the registered transition and retry.', 'sheyda' ), $from, $to ) );
+			return new \WP_Error( 'migration_failed', sprintf( __( 'Settings migration from schema %1$d to %2$d failed. Check the registered transition and retry.', 'sheyda-panel' ), $from, $to ) );
 		}
 		return $values;
 	}

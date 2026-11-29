@@ -1,4 +1,10 @@
 <?php
+/**
+ * Sheyda Panel Choice Component.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Components;
 
 use Sheyda\Panel\Components\Select\Providers;
@@ -37,6 +43,12 @@ abstract class ChoiceComponent extends BuiltinComponent {
 		return $list;
 	}
 
+	/**
+	 * Return the canonical PHP value type produced/accepted by this Component.
+	 *
+	 * @param array $args Normalized Component arguments; may affect the type (e.g. multiple).
+	 * @return string One of: string, integer, number, boolean, array, object, null, none.
+	 */
 	public function get_value_type( array $args = array() ): string {
 		if ( ! empty( $args['multiple'] ) || ( 'checkbox' === static::TYPE && ! isset( $args['multiple'] ) ) ) {
 			return 'array';
@@ -48,6 +60,14 @@ abstract class ChoiceComponent extends BuiltinComponent {
 		return $options && count( array_filter( array_column( $options, 'value' ), 'is_int' ) ) === count( $options ) ? 'integer' : 'string';
 	}
 
+	/**
+	 * Sanitize a raw submitted value. Return the sanitized value or WP_Error.
+	 *
+	 * @param mixed $value Raw submitted value.
+	 * @param array $args Normalized Component arguments.
+	 * @param array $context Runtime Panel/Page/path/parent/row context.
+	 * @return mixed|\WP_Error
+	 */
 	public function sanitize( $value, array $args, array $context = array() ) {
 		$list = $args['_choices'] ?? $this->choices( $args );
 		$type = $this->get_value_type( $args );
@@ -83,10 +103,26 @@ abstract class ChoiceComponent extends BuiltinComponent {
 		return 'array' === $type ? array_values( array_unique( $result, SORT_REGULAR ) ) : $result[0];
 	}
 
+	/**
+	 * Validate a sanitized value. Return true when valid, otherwise WP_Error.
+	 *
+	 * @param mixed $value Sanitized value.
+	 * @param array $args Normalized Component arguments.
+	 * @param array $context Runtime Panel/Page/path/parent/row context.
+	 * @return bool|\WP_Error
+	 */
 	public function validate( $value, array $args, array $context = array() ) {
 		return $this->sanitize( $value, $args, $context ) === $value ? true : $this->invalid();
 	}
 
+	/**
+	 * Render the Component using the resolved common value.
+	 *
+	 * @param array $args Normalized Component arguments.
+	 * @param mixed $value Resolved Component value.
+	 * @param array $context Runtime Panel/Page/path/parent/row context.
+	 * @return string HTML markup.
+	 */
 	public function render( array $args, $value, array $context = array() ): string {
 		$list = $args['_choices'] ?? $this->choices( $args );
 		if ( ! empty( $args['ajax'] ) && empty( $args['data'] ) ) {

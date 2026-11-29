@@ -1,5 +1,10 @@
 <?php
-/** @package SheydaPanel */
+/**
+ * Sheyda Panel Page.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Panel\Page;
 
 use Sheyda\Panel\Panel\Panel;
@@ -10,6 +15,7 @@ use Sheyda\Panel\Condition\DependencyAnalyzer;
 use Sheyda\Panel\Core\Exceptions\RegistrationException;
 use Sheyda\Panel\Utils\Identity;
 
+/** Group field definitions and Page Parts under a registered Automatic or Custom Page. */
 final class Page {
 	private $panel;
 	private $section;
@@ -58,18 +64,18 @@ final class Page {
 	public function add_part( array $args ) {
 		$id = $args['id'] ?? '';
 		if ( ! Identity::is_valid( $id ) ) {
-			return $this->panel->registration_error( __( 'Missing or invalid Page Part ID.', 'sheyda' ), $this->get_id() );
+			return $this->panel->registration_error( __( 'Missing or invalid Page Part ID.', 'sheyda-panel' ), $this->get_id() );
 		}
 		if ( isset( $this->parts[ $id ] ) || isset( $this->invalid_parts[ $id ] ) ) {
 			unset( $this->parts[ $id ] );
 			$this->invalid_parts[ $id ] = true;
 			$this->records              = null;
 			/* translators: %s: stable registration ID. */
-			return $this->panel->registration_error( sprintf( __( 'Duplicate Page Part ID: %s.', 'sheyda' ), $id ), $this->get_id() );
+			return $this->panel->registration_error( sprintf( __( 'Duplicate Page Part ID: %s.', 'sheyda-panel' ), $id ), $this->get_id() );
 		}
 		if ( ! is_string( $args['title'] ?? null ) || '' === trim( $args['title'] ) || ! is_string( $args['icon'] ?? null ) || '' === trim( $args['icon'] ) || ! is_string( $args['subtitle'] ?? null ) || ( true !== ( $args['toggle'] ?? false ) && ! is_array( $args['toggle'] ?? null ) ) || ! is_bool( $args['default_enabled'] ?? true ) ) {
 			/* translators: %s: stable registration ID. */
-			return $this->panel->registration_error( sprintf( __( 'Page Part %s requires an icon, title, subtitle and Toggle.', 'sheyda' ), $id ), $this->get_id() );
+			return $this->panel->registration_error( sprintf( __( 'Page Part %s requires an icon, title, subtitle and Toggle.', 'sheyda-panel' ), $id ), $this->get_id() );
 		}
 		$this->parts[ $id ] = new PagePart( $this, $args + array( 'default_enabled' => true ) );
 		return $this->parts[ $id ];
@@ -79,7 +85,7 @@ final class Page {
 	}
 	public function register_component( string $type, array $args, ?PagePart $part ) {
 		if ( $part && $this->get_part( $part->get_id() ) !== $part ) {
-			return $this->panel->registration_error( __( 'Unregistered Page Part.', 'sheyda' ), $this->get_id() );
+			return $this->panel->registration_error( __( 'Unregistered Page Part.', 'sheyda-panel' ), $this->get_id() );
 		}
 		$this->records = null;
 		try {

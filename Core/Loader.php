@@ -1,5 +1,9 @@
 <?php
-/** @package SheydaPanel */
+/**
+ * Sheyda Panel Loader.
+ *
+ * @package SheydaPanel
+ */
 
 namespace Sheyda\Panel\Core;
 
@@ -28,7 +32,7 @@ final class Loader {
 	public static function missing_dependencies(): void {
 		if ( current_user_can( 'activate_plugins' ) ) {
 			echo '<div class="notice notice-error"><p>' .
-				esc_html__( 'Sheyda Panel is missing its PHP dependencies. Reinstall the packaged plugin or run composer install in Libs.', 'sheyda' ) .
+				esc_html__( 'Sheyda Panel is missing its PHP dependencies. Reinstall the packaged plugin or run composer install in Libs.', 'sheyda-panel' ) .
 				'</p></div>';
 		}
 	}

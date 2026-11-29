@@ -1,8 +1,12 @@
 {
+    "name": "sheyda/panel",
+    "description": "WordPress settings panel and shared component framework.",
+    "license": "GPL-2.0-or-later",
     "require": {
-        "mjkhajeh/wporm": "*",
-        "mjkhajeh/whitebox": "*",
-        "mjkhajeh/logger": "*"
+        "php": ">=7.4",
+        "mjkhajeh/wporm": "^4.6",
+        "mjkhajeh/whitebox": "^2.16",
+        "mjkhajeh/logger": "^1.0.1"
     },
     "autoload": {
         "psr-4": {

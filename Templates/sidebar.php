@@ -1,8 +1,13 @@
 <?php
-/** Prepared Section and Page navigation. @package SheydaPanel */
+/**
+ * Prepared Section and Page navigation.
+ *
+ * @package SheydaPanel
+ */
+
 defined( 'ABSPATH' ) || exit;
 ?>
-<nav class="shp_menu-wrap" aria-label="<?php esc_attr_e( 'Panel navigation', 'sheyda' ); ?>">
+<nav class="shp_menu-wrap" aria-label="<?php esc_attr_e( 'Panel navigation', 'sheyda-panel' ); ?>">
 	<?php foreach ( $data['sections'] as $section ) : ?>
 		<div class="shp_menu-item <?php echo esc_attr( implode( ' ', (array) ( $section['classes'] ?? array() ) ) ); ?>" data-section="<?php echo esc_attr( $section['id'] ); ?>" data-condition="<?php echo esc_attr( wp_json_encode( $section['condition'] ?? null ) ); ?>">
 			<button type="button" class="shp_menu-item-title-wrap" aria-expanded="true" aria-controls="<?php echo esc_attr( $section['dom_id'] ); ?>">

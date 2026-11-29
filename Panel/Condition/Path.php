@@ -1,5 +1,10 @@
 <?php
-/** @package SheydaPanel */
+/**
+ * Sheyda Panel Path.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Condition;
 
 /** Array-key traversal with explicit existence. UUID segments are opaque. */

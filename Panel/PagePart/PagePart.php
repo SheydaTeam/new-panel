@@ -1,9 +1,15 @@
 <?php
-/** @package SheydaPanel */
+/**
+ * Sheyda Panel Page Part.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Panel\PagePart;
 
 use Sheyda\Panel\Panel\Page\Page;
 
+/** Register a titled, toggleable group within its owning Page. */
 final class PagePart {
 	private $page;
 	private $args;

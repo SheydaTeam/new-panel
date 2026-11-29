@@ -1,6 +1,13 @@
 <?php
+/**
+ * Register WordPress AJAX actions and dispatch requests to their configured handlers.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel;
 
+/** Register WordPress AJAX actions and dispatch requests to their configured handlers. */
 abstract class AJAX {
 	public $data = array();
 
@@ -22,7 +29,7 @@ abstract class AJAX {
 	 * Send result to response
 	 *
 	 * @param string $type Accepts: error | success
-	 * @param mixed $data Your data
+	 * @param mixed  $data Your data
 	 * @return void
 	 */
 	public function result( $type, $data = '', $response_code = null ) {
@@ -42,14 +49,14 @@ abstract class AJAX {
 	public function nonce_error() {
 		return array(
 			'code'    => 'security_error',
-			'message' => __( 'Security error', 'sheyda' ),
+			'message' => __( 'Security error', 'sheyda-panel' ),
 		);
 	}
 
 	/**
 	 * Check nonce
 	 *
-	 * @param string $action The nonce action
+	 * @param string  $action The nonce action
 	 * @param boolean $send_error Automatically send error in response or return boolean
 	 * @return void|boolean
 	 */
@@ -57,12 +64,10 @@ abstract class AJAX {
 		$result = ! empty( $this->data ) && is_string( $this->data['nonce'] ?? null ) && wp_verify_nonce( Utils::convert_chars( $this->data['nonce'] ), $action );
 		if ( $result ) {
 			return true;
-		} else {
-			if ( $send_error ) {
+		} elseif ( $send_error ) {
 				$this->result( 'error', $this->nonce_error() );
-			} else {
-				return false;
-			}
+		} else {
+			return false;
 		}
 	}
 
@@ -83,7 +88,7 @@ abstract class AJAX {
 		return array(
 			'code'    => 'invalid_requires',
 			/* translators: %s: required request fields. */
-			'message' => sprintf( __( '%s are required', 'sheyda' ), $requires ),
+			'message' => sprintf( __( '%s are required', 'sheyda-panel' ), $requires ),
 		);
 	}
 
@@ -91,18 +96,16 @@ abstract class AJAX {
 	 * Check data requires
 	 *
 	 * @param array[string] $requires List of required keys
-	 * @param boolean $send_error Automatically send error in response or return boolean
+	 * @param boolean       $send_error Automatically send error in response or return boolean
 	 * @return void|boolean
 	 */
 	public function check_requires( $requires, $send_error = true ) {
 		if ( empty( $requires ) || Utils::check_requires( $this->data, $requires ) ) {
 			return true;
-		} else {
-			if ( $send_error ) {
+		} elseif ( $send_error ) {
 				$this->result( 'error', $this->requires_error( $requires ) );
-			} else {
-				return false;
-			}
+		} else {
+			return false;
 		}
 	}
 }
@@ -127,7 +130,7 @@ class AJAXFactory {
 			return;
 		}
 		if ( ! is_array( $args ) || ! is_string( $args['action'] ?? null ) || '' === $args['action'] || ! is_string( $args['class'] ?? null ) || ! is_subclass_of( $args['class'], AJAX::class ) ) {
-			return new \WP_Error( 'sheyda_add_ajax_error', __( 'Missing required in add ajax action', 'sheyda' ) );
+			return new \WP_Error( 'sheyda_add_ajax_error', __( 'Missing required in add ajax action', 'sheyda-panel' ) );
 		}
 
 		$default_action   = array(
@@ -150,7 +153,7 @@ class AJAXFactory {
 		}
 		$ajax = new $args['class']( $action );
 		if ( ! $ajax instanceof AJAX || ! is_callable( array( $ajax, $action['function'] ) ) ) {
-			return new \WP_Error( 'sheyda_invalid_action', __( 'Invalid AJAX handler.', 'sheyda' ) );
+			return new \WP_Error( 'sheyda_invalid_action', __( 'Invalid AJAX handler.', 'sheyda-panel' ) );
 		}
 		$dispatch                 = static function () use ( $ajax, $action ) {
 			$ajax->set_request_data();

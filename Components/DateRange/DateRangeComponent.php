@@ -1,10 +1,16 @@
 <?php
-/** @package SheydaPanel */
+/**
+ * Sheyda Panel Date Range Component.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Components\DateRange;
 
 use Sheyda\Panel\Components\DateComponent;
 use Sheyda\Panel\Components\Html;
 
+/** Keep the start and end dates in separate named inputs. */
 class DateRangeComponent extends DateComponent {
 	protected const TYPE     = 'date_range';
 	protected const VALUE    = 'array';

@@ -21,7 +21,7 @@ $panel->add_migration(
 );
 ```
 
-For a Client Update system, filter `sheyda/panel/{name}/update/transition` with four arguments `($record, $from, $to, $panel)`. Return the incoming record for transitions owned elsewhere. Supply the exact integer `from` and `to` and either a `callback` or an absolute trusted local `file` that returns a callable. A null record means the transition is unavailable. A reverse migration must explicitly match the stored and target versions in one step. Clients select their own files. [Tested migration file](../tests/features/migration.php)
+For a Client Update system, filter `sheyda/panel/{name}/update/transition` with four arguments `($record, $from, $to, $panel)`. Return the incoming record for transitions owned elsewhere. Supply the exact integer `from` and `to` and either a `callback` or an absolute trusted local `file` that returns a callable. A null record means the transition is unavailable. A reverse migration must explicitly match the stored and target versions in one step. Clients select their own files. The source checkout includes an executable example in `tests/features/migration.php`.
 
 The first ordinary Automatic read checks the schema. When an existing Option needs migration, the store re-reads under the current site's writer lock, runs the entire sequence, and commits once. Save, Reset and confirmed Import can fold migration into their own write. For stored data, a missing transition, invalid callback result or rejected write preserves the prior Option. The Panel screen reports the affected transition. Transfer previews and language fallback can prepare migrated data without writing it.
 
@@ -95,4 +95,4 @@ Prefix these names with `sheyda/panel/{name}/`. Register hooks during Client set
 | `transfer/extension/{id}/prepare` (filter) | `($payload, $selection, $context)`. Return a deterministic validated plan or `WP_Error`. Both preview and apply run preparation. |
 | `transfer/extension/{id}/apply` (action) | `($plan, $context)`. The Client persists its own plan after Automatic data succeeds. An unavailable extension is skipped. An exception during its independent write is reported as a warning. |
 
-The [WordPress feature fixtures](../tests/features/acceptance.php), [extension and rollback cases](../tests/features/edges.php) and [browser workflow](../tests/panel/browser.mjs) exercise these contracts. See the [test matrix](../TEST_MATRIX.md) for commands and runtime coverage.
+The source checkout exercises these contracts in `tests/features/acceptance.php`, `tests/features/edges.php` and `tests/panel/browser.mjs`. Its `TEST_MATRIX.md` records the commands and runtime coverage.

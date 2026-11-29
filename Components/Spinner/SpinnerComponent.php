@@ -1,10 +1,16 @@
 <?php
-/** @package SheydaPanel */
+/**
+ * Sheyda Panel Spinner Component.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Components\Spinner;
 
 use Sheyda\Panel\Components\NumberComponent;
 use Sheyda\Panel\Components\Html;
 
+/** Provide numeric input and step controls within the configured bounds. */
 class SpinnerComponent extends NumberComponent {
 	protected const TYPE     = 'spinner';
 	protected const VALUE    = 'integer';

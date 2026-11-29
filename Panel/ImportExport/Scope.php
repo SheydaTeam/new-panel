@@ -1,5 +1,10 @@
 <?php
-/** @package SheydaPanel */
+/**
+ * Resolve transfer selections against registered Automatic Page paths.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Panel\ImportExport;
 
 use Sheyda\Panel\Condition\DependencyAnalyzer;
@@ -25,7 +30,7 @@ final class Scope {
 			if ( 'section' === $scope ) {
 				$section = $panel->get_section( $id );
 				if ( ! $section ) {
-					throw new \InvalidArgumentException( __( 'Choose a registered Section.', 'sheyda' ) );
+					throw new \InvalidArgumentException( __( 'Choose a registered Section.', 'sheyda-panel' ) );
 				}
 				$pages = array_intersect_key( $pages, $section->get_pages() );
 			}
@@ -62,7 +67,7 @@ final class Scope {
 				}
 			}
 		}
-		throw new \InvalidArgumentException( __( 'Choose a registered Automatic settings scope.', 'sheyda' ) );
+		throw new \InvalidArgumentException( __( 'Choose a registered Automatic settings scope.', 'sheyda-panel' ) );
 	}
 	public function pages(): array {
 		return $this->pages;

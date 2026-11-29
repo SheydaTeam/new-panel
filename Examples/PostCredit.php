@@ -1,5 +1,10 @@
 <?php
-/** Include from a Client plugin to add an author credit to the native post editor. */
+/**
+ * Include from a Client plugin to add an author credit to the native post editor.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Examples;
 
 use Sheyda\Panel\Core\Application;
@@ -7,6 +12,7 @@ use Sheyda\Panel\Form\FormEngine;
 
 defined( 'ABSPATH' ) || exit;
 
+/** Store a validated standalone field on the edited post. */
 final class PostCredit {
 	const META = '_sheyda_panel_example_credit';
 
@@ -17,14 +23,14 @@ final class PostCredit {
 			array(
 				'id'    => 'byline',
 				'name'  => 'sheyda_panel_example_credit[byline]',
-				'label' => __( 'Credit line', 'sheyda' ),
+				'label' => __( 'Credit line', 'sheyda-panel' ),
 			)
 		);
 		return $form;
 	}
 
 	public static function register(): void {
-		add_meta_box( 'sheyda-panel-post-credit', __( 'Contributor', 'sheyda' ), array( self::class, 'render' ), 'post' );
+		add_meta_box( 'sheyda-panel-post-credit', __( 'Contributor', 'sheyda-panel' ), array( self::class, 'render' ), 'post' );
 	}
 
 	public static function render( \WP_Post $post ): void {

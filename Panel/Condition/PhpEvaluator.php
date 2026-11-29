@@ -1,5 +1,10 @@
 <?php
-/** @package SheydaPanel */
+/**
+ * Sheyda Panel PHP condition evaluator.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Condition;
 
 /** TDD §11.7. The caller supplies the complete value tree and runtime context. */
@@ -31,6 +36,12 @@ final class PhpEvaluator {
 		return is_int( $value ) || is_float( $value ) || ( is_string( $value ) && preg_match( '/\A[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?\z/', trim( $value ) ) );
 	}
 
+	/**
+	 * Check the operator, path and group structure without consulting any values.
+	 *
+	 * @param mixed $definition Expected array. Condition leaf or a nested AND/OR group.
+	 * @return bool|\WP_Error True for a supported tree, otherwise a diagnostic.
+	 */
 	public static function validate_definition( $definition ) {
 		return self::inspect( $definition, array() );
 	}
@@ -71,6 +82,13 @@ final class PhpEvaluator {
 		return true;
 	}
 
+	/**
+	 * Resolve the value paths referenced by a Condition in the caller's row or navigation scope.
+	 *
+	 * @param mixed $definition Expected array. Single Condition or group.
+	 * @param mixed $context Expected array. Optional Page, Repeater and navigation context.
+	 * @return array|\WP_Error Referenced logical paths, or a malformed definition/path diagnostic.
+	 */
 	public static function get_dependencies( $definition, $context = array() ) {
 		if ( ! is_array( $context ) ) {
 			return self::error( 'invalid_context', array() );
@@ -94,6 +112,14 @@ final class PhpEvaluator {
 		return array_values( array_unique( $paths ) );
 	}
 
+	/**
+	 * Evaluate a Condition against the supplied value tree without reading storage or the request.
+	 *
+	 * @param mixed $definition Expected array. Condition leaf or group.
+	 * @param mixed $values Expected array. Caller-supplied canonical field values.
+	 * @param mixed $context Expected array. Optional information for relative and cross-Page navigation paths.
+	 * @return bool|\WP_Error Condition result, or a path, type or definition error.
+	 */
 	public static function evaluate( $definition, $values, $context = array() ) {
 		if ( ! is_array( $context ) || ! is_array( $values ) ) {
 			return self::error( 'invalid_context', array() );
@@ -201,6 +227,14 @@ final class PhpEvaluator {
 		}
 	}
 
+	/**
+	 * Resolve visibility, disabled and read-only state with inherited availability.
+	 *
+	 * @param mixed $component_args Expected array. Registered attributes and optional Condition channels.
+	 * @param mixed $values Expected array. Caller-supplied canonical field values.
+	 * @param mixed $context Expected array. Optional inherited state and runtime Page/row context.
+	 * @return array|\WP_Error Effective visible, disabled, readonly, editable and protected flags or a structured error.
+	 */
 	public static function get_component_state( $component_args, $values, $context = array() ) {
 		if ( ! is_array( $component_args ) || ! is_array( $values ) || ! is_array( $context ) ) {
 			return self::error( 'invalid_context', array() );
@@ -231,6 +265,13 @@ final class PhpEvaluator {
 		return $state;
 	}
 
+	/**
+	 * Compute the dependency ordering of a registered field tree before evaluating values.
+	 *
+	 * @param mixed $component_definitions Expected array. Registered Component definitions, including nested children.
+	 * @param mixed $context Expected array. Optional Page and container definitions.
+	 * @return array|\WP_Error Dependency analysis or a diagnostic for an unresolved reference or cycle.
+	 */
 	public static function analyze_dependencies( $component_definitions, $context = array() ) {
 		if ( ! is_array( $component_definitions ) || ! is_array( $context ) ) {
 			return self::error( 'invalid_context', array() );
@@ -238,6 +279,14 @@ final class PhpEvaluator {
 		return DependencyAnalyzer::analyze( $component_definitions, $context );
 	}
 
+	/**
+	 * Evaluate a tree of Component states in dependency order using the caller's values.
+	 *
+	 * @param mixed $component_definitions Expected array. Registered definition tree.
+	 * @param mixed $values Expected array. Canonical values with persistent Repeater keys.
+	 * @param mixed $context Expected array. Optional scope for row-relative paths and Page Parts.
+	 * @return array|\WP_Error Availability indexed by logical instance path or a structured evaluation error.
+	 */
 	public static function get_components_states( $component_definitions, $values, $context = array() ) {
 		if ( ! is_array( $component_definitions ) || ! is_array( $context ) || ! is_array( $values ) ) {
 			return self::error( 'invalid_context', array() );

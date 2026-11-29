@@ -1,10 +1,16 @@
 <?php
-/** @package SheydaPanel */
+/**
+ * Sheyda Panel Slider Component.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Components\Slider;
 
 use Sheyda\Panel\Components\NumberComponent;
 use Sheyda\Panel\Components\Html;
 
+/** Expose numeric bounds and steps for a single or range slider. */
 class SliderComponent extends NumberComponent {
 	protected const TYPE     = 'slider';
 	protected const VALUE    = 'number';

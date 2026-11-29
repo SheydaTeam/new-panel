@@ -1,7 +1,20 @@
 <?php
+/**
+ * Sheyda Panel Number Component.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Components;
 
+/** Share numeric range, step and value handling between Spinner and Slider. */
 abstract class NumberComponent extends BuiltinComponent {
+	/**
+	 * Return the canonical PHP value type produced/accepted by this Component.
+	 *
+	 * @param array $args Normalized Component arguments; may affect the type (e.g. multiple).
+	 * @return string One of: string, integer, number, boolean, array, object, null, none.
+	 */
 	public function get_value_type( array $args = array() ): string {
 		if ( ! empty( $args['range'] ) ) {
 			return 'array';
@@ -9,6 +22,14 @@ abstract class NumberComponent extends BuiltinComponent {
 		$step = $args['step'] ?? 1;
 		return 'spinner' === static::TYPE && floor( $step ) === (float) $step ? 'integer' : 'number';
 	}
+	/**
+	 * Sanitize a raw submitted value. Return the sanitized value or WP_Error.
+	 *
+	 * @param mixed $value Raw submitted value.
+	 * @param array $args Normalized Component arguments.
+	 * @param array $context Runtime Panel/Page/path/parent/row context.
+	 * @return mixed|\WP_Error
+	 */
 	public function sanitize( $value, array $args, array $context = array() ) {
 		if ( empty( $args['range'] ) ) {
 			return parent::sanitize( $value, $args, $context );
@@ -18,6 +39,14 @@ abstract class NumberComponent extends BuiltinComponent {
 		}
 		return array_map( 'floatval', $value );
 	}
+	/**
+	 * Validate a sanitized value. Return true when valid, otherwise WP_Error.
+	 *
+	 * @param mixed $value Sanitized value.
+	 * @param array $args Normalized Component arguments.
+	 * @param array $context Runtime Panel/Page/path/parent/row context.
+	 * @return bool|\WP_Error
+	 */
 	public function validate( $value, array $args, array $context = array() ) {
 		if ( true !== parent::validate( $value, $args ) || ( ! empty( $args['range'] ) && ( array_keys( $value ) !== array( 0, 1 ) || $value[0] > $value[1] ) ) ) {
 			return $this->invalid();
@@ -33,6 +62,14 @@ abstract class NumberComponent extends BuiltinComponent {
 		}
 		return true;
 	}
+	/**
+	 * Render the Component using the resolved common value.
+	 *
+	 * @param array $args Normalized Component arguments.
+	 * @param mixed $value Resolved Component value.
+	 * @param array $context Runtime Panel/Page/path/parent/row context.
+	 * @return string HTML markup.
+	 */
 	public function render( array $args, $value, array $context = array() ): string {
 		$html  = '<div class="shp_' . static::TYPE . '-wrap">';
 		$range = ! empty( $args['range'] );

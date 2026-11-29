@@ -1,5 +1,9 @@
 <?php
-/** @package SheydaPanel */
+/**
+ * Sheyda Panel Hooks.
+ *
+ * @package SheydaPanel
+ */
 
 namespace Sheyda\Panel\Core;
 

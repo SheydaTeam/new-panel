@@ -1,6 +1,12 @@
 <?php
-/** Issue native test cookies to the private browser driver over stdout (never HTTP). */
+/**
+ * Issue native test cookies to the private browser driver over stdout (never HTTP).
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Tests\Panel;
+
 if ( 'cli' !== PHP_SAPI || count( $argv ) < 3 ) {
 	exit( 1 ); }
 $_SERVER['HTTP_HOST'] = parse_url( $argv[2], PHP_URL_HOST );

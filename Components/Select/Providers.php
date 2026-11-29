@@ -1,4 +1,10 @@
 <?php
+/**
+ * Resolve WordPress data sources into selectable values and display labels.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Components\Select;
 
 use Sheyda\Panel\Core\Exceptions\RegistrationException;

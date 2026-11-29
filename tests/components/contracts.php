@@ -1,5 +1,10 @@
 <?php
-/** Additional Component, Condition, Page ownership and Asset Manager regression cases. */
+/**
+ * Additional Component, Condition, Page ownership and Asset Manager regression cases.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Tests\Components;
 
 use Sheyda\Panel\Condition\PhpEvaluator;
@@ -8,9 +13,59 @@ use Sheyda\Panel\Panel\Assets\Libraries;
 
 final class Contracts {
 	public static function run( $panel, $ctx ): void {
-		$engine = $panel->component_engine();
-		$check  = array( Acceptance::class, 'check' );
-		$types  = array(
+		$engine   = $panel->component_engine();
+		$check    = array( Acceptance::class, 'check' );
+		$captured = array();
+		$capture  = static function ( $html, $args, $owner, $context ) use ( &$captured ) {
+			if ( 'title' === $args['id'] && empty( $context['prototype'] ) ) {
+				$captured          = $context;
+				$context['values'] = array();
+			}
+			return $html;
+		};
+		$row_key  = wp_generate_uuid4();
+		$hook     = 'sheyda/panel/' . $panel->get_name() . '/component/after_render';
+		add_filter( $hook, $capture, 10, 4 );
+		$title_markup = $engine->render(
+			'repeater',
+			array(
+				'id'          => 'captions',
+				'title_field' => '{{{ title }}}',
+				'i18n'        => array( 'fr_FR' => array( 'title_field' => '{{{ pin }}}{{{ title }}}{{{ private_data }}}' ) ),
+				'value'       => array(
+					$row_key => array(
+						'title'        => 'Public label',
+						'pin'          => 'hidden-credential',
+						'private_data' => 'undeclared',
+					),
+				),
+				'fields'      => array(
+					array(
+						'id'         => 'pin',
+						'type'       => 'input',
+						'input_type' => 'password',
+					),
+					array(
+						'id'   => 'title',
+						'type' => 'input',
+					),
+				),
+			),
+			array( 'locale' => 'fr_FR' ) + $ctx
+		);
+		$check( false !== strpos( $title_markup, '>Public label</button>' ) && false === strpos( $title_markup, 'undeclared' ), 'localized row heading excludes protected and unregistered values' );
+		remove_filter( $hook, $capture );
+		$check(
+			$panel->get_name() === $captured['panel_name'] && $ctx['page_id'] === $captured['page_id'] &&
+			array( 'captions', $row_key, 'title' ) === $captured['component_path'] &&
+			array( 'captions', $row_key ) === $captured['parent_path'] && 'title' === $captured['component_id'] &&
+			2 === $captured['depth'] && $row_key === $captured['repeater']['uuid'] &&
+			'fr_FR' === $captured['locale'] && 'fr_FR' === $captured['language'] &&
+			get_current_blog_id() === $captured['site_id'] && $ctx['mode'] === $captured['mode'] &&
+			false !== strpos( $title_markup, 'id="' . $captured['dom_id'] . '"' ),
+			'nested Component receives complete read-only render identity and language'
+		);
+		$types = array(
 			array( 'switch', array( 'state' => 'always_on' ), '0', true ),
 			array( 'input', array( 'input_type' => 'numeric' ), '2.5', 2.5 ),
 			array( 'input', array( 'input_type' => 'price' ), '0', 0.0 ),
@@ -158,6 +213,32 @@ final class Contracts {
 		$html   = $engine->render_many( $inputs, $ctx );
 		$check( 1 === substr_count( $html, 'data-sheyda-component=' ) && false !== strpos( $html, 'Duplicate Component ID at dup' ) && false !== strpos( $html, 'Missing or invalid Component ID' ), 'keep unrelated field and diagnose both invalid registrations' );
 		$check( is_wp_error( $engine->process_submission( $inputs, array(), array(), $ctx ) ), 'reject ambiguous save' );
+		$presented = $engine->render(
+			'input',
+			array(
+				'id'               => 'presented',
+				'title'            => 'Base title',
+				'i18n'             => array( 'fr_FR' => array( 'label' => 'Libellé' ) ),
+				'subtitle'         => 'Subtext',
+				'description'      => 'Description',
+				'tooltip'          => 'Useful hint',
+				'tooltip_position' => 'before_title',
+				'wrap_classes'     => array( 'sheyda-panel-marked' ),
+				'classes'          => 'sheyda-panel-custom-control',
+				'custom_attrs'     => array(
+					'data-client'       => 'permitted',
+					'data-sheyda-input' => 'forbidden',
+					'onclick'           => 'forbidden',
+				),
+				'readonly'         => true,
+				'searchable'       => false,
+			),
+			array( 'locale' => 'fr_FR' ) + $ctx
+		);
+		foreach ( array( 'Libellé', 'Subtext', 'Description', 'sheyda-panel-tooltip-start', 'aria-label="Useful hint"', 'sheyda-panel-marked', 'sheyda-panel-custom-control', 'data-client="permitted"', ' readonly', '&quot;searchable&quot;:false' ) as $expected_markup ) {
+			$check( false !== strpos( $presented, $expected_markup ), 'rendered common attribute ' . $expected_markup );
+		}
+		$check( false === strpos( $presented, 'forbidden' ), 'untrusted event and framework-owned attributes rejected' );
 		$custom = array(
 			'mode'    => 'custom',
 			'page_id' => 'a',
@@ -334,10 +415,15 @@ final class Contracts {
 		$check( true === $manager->enqueue() && array( 'test-core-local' ) === wp_scripts()->registered['test-dependent']->deps, 'alias dependency resolved in WP' );
 		wp_scripts()->done[] = 'test-core-local';
 		$check( 'asset_already_printed' === $manager->collect( array( array( 'version' => '2' ) + $asset ) )->get_error_code(), 'printed older version diagnosed' );
-		wp_register_style( 'fixture-remote', 'https://example.org/remote.css' );
+		wp_register_style( 'fixture-remote', 'https://example.org/remote.css', array(), '1' );
 		$manager = new AssetManager();
 		$manager->collect( array( Libraries::asset( 'fixture-remote', null, 'style', '' ) ) );
 		$check( is_wp_error( $manager->enqueue() ), 'reject remote pre-registered handle' );
+		$manager   = new AssetManager();
+		$local_css = 'assets/css/components.css';
+		wp_register_style( 'fixture-local', plugins_url( $local_css, SHEYDA_PANEL_FILE ), array( 'fixture-remote' ), '1' );
+		$manager->collect( array( Libraries::asset( 'fixture-local', $local_css, 'style', '1' ) ) );
+		$check( is_wp_error( $manager->enqueue() ) && ! wp_style_is( 'fixture-local', 'enqueued' ), 'local handle rejects a remote dependency inherited from WordPress' );
 		$spinner = $engine->component( 'spinner' );
 		$mapping = array(
 			'selector'  => '.card',

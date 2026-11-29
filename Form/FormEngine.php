@@ -1,5 +1,10 @@
 <?php
-/** @package SheydaPanel */
+/**
+ * Sheyda Panel Form Engine.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Form;
 
 use Sheyda\Panel\Core\Exceptions\RegistrationException;

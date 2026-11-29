@@ -5,6 +5,7 @@ namespace Sheyda\Panel\Panel\Assets;
 use Sheyda\Panel\Condition\DependencyAnalyzer;
 use Sheyda\Panel\Condition\Path;
 use Sheyda\Panel\Panel\Component\Definition;
+use Sheyda\Panel\Panel\Component\Schema;
 use Sheyda\Panel\Panel\Panel;
 
 final class CSSCompiler {
@@ -32,7 +33,7 @@ final class CSSCompiler {
 	public function inspect_page( string $page_id, array $values, array $ctx ) {
 		$pages = $this->panel->automatic_pages();
 		if ( ! isset( $pages[ $page_id ] ) ) {
-			return new \WP_Error( 'invalid_css_page', __( 'Choose an Automatic Page.', 'sheyda' ) );
+			return new \WP_Error( 'invalid_css_page', __( 'Choose an Automatic Page.', 'sheyda-panel' ) );
 		}
 		$rules = $this->collect_rules( array( $page_id => $pages[ $page_id ] ), array( $page_id => $values ), $ctx );
 		return is_wp_error( $rules ) ? $rules : $rules->describe();
@@ -57,7 +58,7 @@ final class CSSCompiler {
 					}
 					$a         = $engine->normalize( $record['type'], Definition::arguments( $record ), $ctx['locale'] );
 					$component = $engine->component( $record['type'] );
-					if ( 'none' === $component->get_value_type( $a ) ) {
+					if ( Schema::sensitive( $a ) || 'none' === $component->get_value_type( $a ) ) {
 						continue;
 					}
 					foreach ( DependencyAnalyzer::instances( $node['path'], $values, array( 'page_id' => $page->get_id() ) + $ctx ) as $instance ) {
@@ -71,7 +72,7 @@ final class CSSCompiler {
 			}
 			return $rules;
 		} catch ( \Throwable $error ) {
-			return new \WP_Error( 'css_compile_failed', __( 'CSS generation failed. Check the Component mapping or rule callback.', 'sheyda' ) );
+			return new \WP_Error( 'css_compile_failed', __( 'CSS generation failed. Check the Component mapping or rule callback.', 'sheyda-panel' ) );
 		}
 	}
 
@@ -109,7 +110,7 @@ final class CSSCompiler {
 				delete_transient( $key );
 				return true;
 			} catch ( \Throwable $error ) {
-				$output = new \WP_Error( 'css_write_failed', __( 'CSS publishing failed. Check the Panel CSS path and uploads permissions.', 'sheyda' ) );
+				$output = new \WP_Error( 'css_write_failed', __( 'CSS publishing failed. Check the Panel CSS path and uploads permissions.', 'sheyda-panel' ) );
 			}
 		}
 		set_transient( $key, $output->get_error_message(), DAY_IN_SECONDS );
@@ -130,7 +131,7 @@ final class CSSCompiler {
 		try {
 			return $this->files->current( $language );
 		} catch ( \RuntimeException $error ) {
-			set_transient( $this->diagnostic_key( $language ), __( 'The generated CSS location is unavailable. Check the site uploads directory.', 'sheyda' ), DAY_IN_SECONDS );
+			set_transient( $this->diagnostic_key( $language ), __( 'The generated CSS location is unavailable. Check the site uploads directory.', 'sheyda-panel' ), DAY_IN_SECONDS );
 			return null;
 		}
 	}
@@ -146,7 +147,7 @@ final class CSSCompiler {
 				try {
 					$this->files->cleanup();
 				} catch ( \RuntimeException $error ) {
-					return new \WP_Error( 'css_cleanup_failed', __( 'Could not clean up the generated CSS files. Check uploads permissions and retry.', 'sheyda' ) );
+					return new \WP_Error( 'css_cleanup_failed', __( 'Could not clean up the generated CSS files. Check uploads permissions and retry.', 'sheyda-panel' ) );
 				}
 				return true;
 			}

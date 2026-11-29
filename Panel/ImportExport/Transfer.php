@@ -1,5 +1,10 @@
 <?php
-/** @package SheydaPanel */
+/**
+ * Sheyda Panel Transfer.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Panel\ImportExport;
 
 use Sheyda\Panel\Panel\Panel;
@@ -91,53 +96,70 @@ final class Transfer {
 				'warnings' => array_values( array_unique( $projection->report['warnings'] ) ),
 			);
 		} catch ( \Throwable $error ) {
-			return new \WP_Error( 'export_failed', __( 'Could not export this settings scope. Check the selection, extension and file size.', 'sheyda' ) );
+			return new \WP_Error( 'export_failed', __( 'Could not export this settings scope. Check the selection, extension and file size.', 'sheyda-panel' ) );
 		}
 	}
 	private function decode( string $json, string $filename ) {
 		if ( strlen( $json ) > self::LIMIT ) {
-			return new \WP_Error( 'import_size', __( 'Select a JSON export of at most 2 MiB.', 'sheyda' ) );
+			return new \WP_Error( 'import_size', __( 'Select a JSON export of at most 2 MiB.', 'sheyda-panel' ) );
 		}
 		$shape = json_decode( $json, false, 64 );
 		if ( ! is_object( $shape->metadata ?? null ) || ! is_object( $shape->settings ?? null ) ) {
-			return new \WP_Error( 'import_structure', __( 'Expected a JSON export with metadata and a settings object.', 'sheyda' ) );
+			return new \WP_Error( 'import_structure', __( 'Expected a JSON export with metadata and a settings object.', 'sheyda-panel' ) );
 		}
 		foreach ( array( 'settings', 'component_defaults' ) as $key ) {
 			if ( property_exists( $shape, $key ) && ! is_object( $shape->$key ) ) {
-				return new \WP_Error( 'import_structure', __( 'Invalid settings or defaults structure.', 'sheyda' ) );
+				return new \WP_Error( 'import_structure', __( 'Invalid settings or defaults structure.', 'sheyda-panel' ) );
 			}
 			foreach ( $shape->$key ?? array() as $id => $page ) {
 				if ( ! Identity::is_valid( (string) $id ) || '__sheyda_panel_meta' === $id || ! is_object( $page ) ) {
-					return new \WP_Error( 'import_structure', __( 'Invalid Page structure or reserved metadata in settings.', 'sheyda' ) );
+					return new \WP_Error( 'import_structure', __( 'Invalid Page structure or reserved metadata in settings.', 'sheyda-panel' ) );
 				}
 			}
 		}
 		if ( property_exists( $shape, 'extensions' ) && ! is_object( $shape->extensions ) ) {
-			return new \WP_Error( 'import_structure', __( 'Invalid extension payload.', 'sheyda' ) );
+			return new \WP_Error( 'import_structure', __( 'Invalid extension payload.', 'sheyda-panel' ) );
 		}
 		$doc = json_decode( $json, true, 64, JSON_BIGINT_AS_STRING );
 		$m   = $doc['metadata'];
 		foreach ( array( 'exported_at', 'panel_name', 'panel_version', 'framework_version', 'language', 'source_site', 'wordpress_version', 'php_version' ) as $key ) {
 			if ( ! isset( $m[ $key ] ) || ! is_string( $m[ $key ] ) || strlen( $m[ $key ] ) > 2048 || ( '' === $m[ $key ] && 'panel_version' !== $key ) ) {
-				return new \WP_Error( 'import_metadata', __( 'Missing or invalid export metadata.', 'sheyda' ) );
+				return new \WP_Error( 'import_metadata', __( 'Missing or invalid export metadata.', 'sheyda-panel' ) );
 			}
 		}
 		if ( 'sheyda-panel-export' !== ( $m['format'] ?? '' ) || 1 !== ( $m['format_version'] ?? null ) || ! is_int( $m['schema_version'] ?? null ) || $m['schema_version'] < 0 ||
 			! preg_match( '/\A\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)\z/', $m['exported_at'] ) || date_parse( $m['exported_at'] )['error_count'] || date_parse( $m['exported_at'] )['warning_count'] ||
 			! preg_match( '~\Ahttps?://~i', $m['source_site'] ) || ! filter_var( $m['source_site'], FILTER_VALIDATE_URL ) ) {
-			return new \WP_Error( 'import_format', __( 'Unsupported export format or invalid identity metadata.', 'sheyda' ) );
+			return new \WP_Error( 'import_format', __( 'Unsupported export format or invalid identity metadata.', 'sheyda-panel' ) );
 		}
 		if ( $m['panel_name'] !== $this->panel->get_name() ) {
-			return new \WP_Error( 'import_panel', __( 'This file belongs to another Panel. Select an export for this Panel.', 'sheyda' ) );
+			return new \WP_Error( 'import_panel', __( 'This file belongs to another Panel. Select an export for this Panel.', 'sheyda-panel' ) );
 		}
 		if ( ! Identity::is_valid( $m['language'] ) || ! preg_match( '/-' . preg_quote( $m['language'], '/' ) . '\.json\z/', $filename ) ) {
-			return new \WP_Error( 'import_language', __( 'The filename locale must match the language in the export.', 'sheyda' ) );
+			return new \WP_Error( 'import_language', __( 'The filename locale must match the language in the export.', 'sheyda-panel' ) );
 		}
 		return $doc;
 	}
+	/**
+	 * Project an import onto the current Automatic definitions and issue a confirmation receipt.
+	 *
+	 * @param string $json Export document supplied by the caller.
+	 * @param string $filename Original JSON filename including its locale.
+	 * @param array  $options Selected scopes, default handling and optional URL-conversion settings.
+	 * @return array|\WP_Error Applied/skipped paths, warnings, conversions and receipt, or a fatal validation error. The settings Option remains untouched.
+	 */
 	public function preview( string $json, string $filename, array $options = array() ) {
 		return $this->run( $json, $filename, $options, null );
 	}
+	/**
+	 * Recheck a confirmed import against the current site, language, settings and selection.
+	 *
+	 * @param string $json Original export document used for preview.
+	 * @param string $filename Original filename used for preview.
+	 * @param array  $options Confirmed transfer options including any URL conversion consent.
+	 * @param string $receipt Receipt for this preview and user.
+	 * @return array|\WP_Error Application report or rejection. Successful Automatic changes commit through the Panel writer.
+	 */
 	public function apply( string $json, string $filename, array $options, string $receipt ) {
 		if ( ! $this->panel->automatic_pages() ) {
 			return $this->run( $json, $filename, $options, $receipt );
@@ -160,7 +182,7 @@ final class Transfer {
 			$ctx['source_metadata'] = $m;
 			$ctx['locale']          = $ctx['language'];
 			if ( ( isset( $options['target_language'] ) || $ctx['language'] !== $m['language'] ) && ( $options['target_language'] ?? null ) !== $ctx['language'] ) {
-				return new \WP_Error( 'choose_language', __( 'Explicitly select the current editing language to import a different locale.', 'sheyda' ) );
+				return new \WP_Error( 'choose_language', __( 'Explicitly select the current editing language to import a different locale.', 'sheyda-panel' ) );
 			}
 			$scope = new Scope( $this->panel, $options['selection'] ?? array() );
 			$state = $this->state( $scope, $ctx );
@@ -191,7 +213,7 @@ final class Transfer {
 				'framework_version' => SHEYDA_PANEL_VERSION,
 			);
 			if ( version_compare( $m['framework_version'], SHEYDA_PANEL_VERSION, '>' ) ) {
-				$report['warnings'][] = __( 'The export uses a newer framework. Only compatible settings can be imported.', 'sheyda' );
+				$report['warnings'][] = __( 'The export uses a newer framework. Only compatible settings can be imported.', 'sheyda-panel' );
 			}
 			$accepted   = ! empty( $report['applied'] );
 			$extensions = array();
@@ -200,13 +222,13 @@ final class Transfer {
 				if ( ! Identity::is_valid( (string) $id ) || ! has_filter( $hook . '/prepare' ) || ! has_action( $hook . '/apply' ) ) {
 					$report['skipped'][] = array(
 						'path'   => array( 'extensions', $id ),
-						'reason' => __( 'Client extension unavailable.', 'sheyda' ),
+						'reason' => __( 'Client extension unavailable.', 'sheyda-panel' ),
 					);
 					continue;
 				}
 				$plan = apply_filters( $hook . '/prepare', $data, $options['selection'] ?? array(), $ctx );
 				if ( is_wp_error( $plan ) ) {
-					return new \WP_Error( 'extension_failed', __( 'A Client extension rejected the import.', 'sheyda' ) );
+					return new \WP_Error( 'extension_failed', __( 'A Client extension rejected the import.', 'sheyda-panel' ) );
 				}
 				$extensions[ $id ]   = $plan;
 				$report['applied'][] = array(
@@ -220,7 +242,7 @@ final class Transfer {
 				return $report;
 			}
 			if ( ! hash_equals( $signature, $receipt ) ) {
-				return new \WP_Error( 'preview_changed', __( 'The preview or destination settings changed. Preview the import again.', 'sheyda' ) );
+				return new \WP_Error( 'preview_changed', __( 'The preview or destination settings changed. Preview the import again.', 'sheyda-panel' ) );
 			}
 			if ( $accepted && ( $next !== $state['values'] || ! $state['exists'] || isset( $state['original'] ) ) ) {
 				$ok = $store->write( $state, $next, $ctx, $scope->pages() );
@@ -233,14 +255,14 @@ final class Transfer {
 					do_action( $this->hook( 'extension/' . $id . '/apply' ), $plan, $ctx );
 				} catch ( \Throwable $error ) {
 					/* translators: %s: Client extension ID. */
-					$report['warnings'][] = sprintf( __( 'Client extension %s could not complete its independent import.', 'sheyda' ), $id );
+					$report['warnings'][] = sprintf( __( 'Client extension %s could not complete its independent import.', 'sheyda-panel' ), $id );
 				}
 			}
 			return $report;
 		} catch ( \InvalidArgumentException $error ) {
-			return new \WP_Error( 'invalid_import_options', __( 'Check the selected Automatic scope and URL conversion settings.', 'sheyda' ) );
+			return new \WP_Error( 'invalid_import_options', __( 'Check the selected Automatic scope and URL conversion settings.', 'sheyda-panel' ) );
 		} catch ( \Throwable $error ) {
-			return new \WP_Error( 'import_failed', __( 'Import failed during preparation. Check the file structure and registered adapters.', 'sheyda' ) );
+			return new \WP_Error( 'import_failed', __( 'Import failed during preparation. Check the file structure and registered adapters.', 'sheyda-panel' ) );
 		}
 	}
 	private function overlay_defaults( array $settings, array $defaults ): array {

@@ -1,5 +1,10 @@
 <?php
-/** @package SheydaPanel */
+/**
+ * Resolve explicit migration transitions supplied by the Panel Update integration.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Panel\Update;
 
 use Sheyda\Panel\Core\Exceptions\RegistrationException;

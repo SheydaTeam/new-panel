@@ -1,5 +1,10 @@
 <?php
-/** @package SheydaPanel */
+/**
+ * Sheyda Panel Projection.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Panel\ImportExport;
 
 use Sheyda\Panel\Condition\Path;
@@ -45,12 +50,12 @@ final class Projection {
 		$output = $import ? $previous : array();
 		foreach ( $source as $id => $values ) {
 			if ( $import && ! $this->panel->get_page( (string) $id ) ) {
-				$this->skip( array( 'page_id' => (string) $id ), array(), __( 'Unknown destination Page.', 'sheyda' ) );
+				$this->skip( array( 'page_id' => (string) $id ), array(), __( 'Unknown destination Page.', 'sheyda-panel' ) );
 			}
 		}
 		foreach ( $this->panel->get_pages() as $page ) {
 			if ( 'custom' === $page->get_type() ) {
-				$this->skip( array( 'page_id' => $page->get_id() ), array(), __( 'Client-owned Page.', 'sheyda' ) );
+				$this->skip( array( 'page_id' => $page->get_id() ), array(), __( 'Client-owned Page.', 'sheyda-panel' ) );
 			}
 		}
 		foreach ( $this->scope->pages() as $id => $page ) {
@@ -80,7 +85,7 @@ final class Projection {
 					continue;
 				}
 				if ( ! $page->get_part( (string) $part ) || ! is_bool( $enabled ) ) {
-					$this->skip( $ctx, array( '_page_parts', $part ), __( 'Unknown or invalid Page Part Toggle.', 'sheyda' ) );
+					$this->skip( $ctx, array( '_page_parts', $part ), __( 'Unknown or invalid Page Part Toggle.', 'sheyda-panel' ) );
 					continue;
 				}
 				if ( $import ) {
@@ -112,7 +117,7 @@ final class Projection {
 		$out      = $import ? $previous : array();
 		if ( $import ) {
 			foreach ( array_diff_key( $data, array_column( $defs, null, 'id' ) ) as $key => $unused ) {
-				$this->skip( $ctx, array_merge( $prefix, array( $key ) ), __( 'Component is missing on this installation.', 'sheyda' ) );
+				$this->skip( $ctx, array_merge( $prefix, array( $key ) ), __( 'Component is missing on this installation.', 'sheyda-panel' ) );
 			}
 		}
 		$engine = $this->panel->component_engine();
@@ -129,13 +134,13 @@ final class Projection {
 				$a = $engine->normalize( $type, Definition::arguments( $field ), $ctx['language'] );
 				$c = $engine->component( $type );
 			} catch ( \Sheyda\Panel\Core\Exceptions\RegistrationException $error ) {
-				$this->skip( $ctx, $path, __( 'Component type is unavailable on this installation.', 'sheyda' ) );
+				$this->skip( $ctx, $path, __( 'Component type is unavailable on this installation.', 'sheyda-panel' ) );
 				continue;
 			}
 			$sensitive = ! empty( $ctx['sensitive'] ) || Schema::sensitive( $a );
 			if ( 'none' === $c->get_value_type( $a ) || ! $a[ $import ? 'importable' : 'exportable' ] ) {
 				if ( $import ) {
-					$this->skip( $ctx, $path, __( 'Component does not accept imports.', 'sheyda' ) );
+					$this->skip( $ctx, $path, __( 'Component does not accept imports.', 'sheyda-panel' ) );
 				}
 				continue;
 			}
@@ -157,7 +162,7 @@ final class Projection {
 			if ( $import ) {
 				$value = apply_filters( 'sheyda/panel/' . $this->panel->get_name() . '/import/adapt', $value, $a, $instance );
 				if ( is_wp_error( $value ) ) {
-					$this->skip( $ctx, $path, __( 'Import adapter rejected this value.', 'sheyda' ) );
+					$this->skip( $ctx, $path, __( 'Import adapter rejected this value.', 'sheyda-panel' ) );
 					continue;
 				}
 				if ( $this->converter && ! $structural && ! $sensitive ) {
@@ -173,7 +178,7 @@ final class Projection {
 				}
 				$value = $this->submission->accepted_value( $c, $value, $a, $instance );
 				if ( is_wp_error( $value ) ) {
-					$this->skip( $ctx, $path, __( 'Value is incompatible with the current Component schema.', 'sheyda' ) );
+					$this->skip( $ctx, $path, __( 'Value is incompatible with the current Component schema.', 'sheyda-panel' ) );
 					continue;
 				}
 			}
@@ -215,9 +220,9 @@ final class Projection {
 				continue;
 			}
 			if ( ! $import && $sensitive ) {
-				$this->report['warnings'][] = __( 'Includes a protected field explicitly enabled for export.', 'sheyda' );
+				$this->report['warnings'][] = __( 'Includes a protected field explicitly enabled for export.', 'sheyda-panel' );
 			}
-			if ( $import && ( ! $structural || 'repeater' === $type && 2 === $match ) ) {
+			if ( $import && ( ! $structural || ( 'repeater' === $type && 2 === $match ) ) ) {
 				// A parent array may contain a protected descendant. Show row identities only.
 				$this->accepted( $ctx, $path, $value, $old, $sensitive || $structural );
 			}

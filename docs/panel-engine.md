@@ -84,4 +84,4 @@ The example provider assumes the Custom callback emitted an element with `id="br
 | `reset/before`, `reset/after` | Actions `( $panel, $target, $context )` before applying an Automatic Reset and after successful persistence. |
 | `css/changed` | Action `( $panel, $context )` after a successful write changes a CSS-bound Automatic input. The compiler attempts publication under the writer lock before this notification. See the [generated CSS API](additional-features.md#css-output). |
 
-For exact executed commands and environments, see the [test matrix](../TEST_MATRIX.md).
+For exact executed commands and environments, see `TEST_MATRIX.md` in the source checkout.
