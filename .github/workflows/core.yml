@@ -1,0 +1,41 @@
+name: Phase 1 Core
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  wordpress:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['7.4', '8.0', '8.1', '8.2', '8.3']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: panel
+      - uses: actions/checkout@v4
+        with:
+          repository: WordPress/WordPress
+          ref: '6.8.3'
+          path: wordpress
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mysqli
+          tools: composer:v2
+          coverage: none
+      - name: Check first-party PHP syntax
+        working-directory: panel
+        run: git ls-files -z '*.php' | xargs -0 -n1 php -l
+      - name: Install locked PHP dependencies
+        working-directory: panel/Libs
+        run: composer install --no-interaction --prefer-dist --no-dev --optimize-autoloader
+      - name: Install disposable database tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mariadb-server mariadb-client
+      - name: Run WordPress acceptance
+        working-directory: panel
+        run: python3 tests/core/run.py --php php --wordpress ../wordpress

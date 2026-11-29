@@ -1,8 +1,26 @@
 # Sheyda Panel implementation status
 
-**2026-11-29 · Bootstrap audit complete · Phase 1 ready to begin.** This baseline describes the working tree at commit `06fca90`, including pre-existing edits to the seven first-party PHP files, the Composer lock and the Copilot instructions. Phase 1 has no implementation changes from this audit.
+**2026-11-29 · Phase 1 Core Architecture complete.** The acceptance suite passed on PHP 7.4.3 and 8.3.6 with WordPress 7.1.5. Phase 2 has not begun.
 
-## Work and handoff
+## Current handoff
+
+| State | Requirement and working implementation | Verification or next action |
+|---|---|---|
+| Completed | TDD §§3.2–4.2, 24.2, App-Flow §2 steps 1–3, Plan §§3.1, 4, 6 P1. `Init.php`, `Core/Loader.php`, `Libs/composer.json`, `Includes.php` and `Core/Application.php` provide immediate, repeatable startup and the singleton manager. | Repeated includes, missing-dependency recovery, plugin/theme registration, deferred bootstrap and regenerated Composer mappings passed. |
+| Completed | TDD §§4.2, 5.2–5.4, 6.5. `Panel/Panel.php`, `Panel/PanelManager.php` and `Utils/Identity.php` retain the original Panel and diagnose invalid/conflicting identities. | Two real Clients, four separate requests, escaped diagnostics at the WP notice hook, conflict suppression and recurrence passed. |
+| Completed | TDD §§4.3–4.4, 10.2, Plan §5 step 1. `Core/Registry.php`, `Components/ComponentInterface.php`, `Components/AbstractComponent.php` and `Components/Divider/DividerComponent.php` implement the Component foundation. | Tested effective class lookup, scope isolation, all eleven interface signatures, display defaults and explicit rejection of unsupported values. |
+| Completed | TDD §§3.1, 5.3, 20, 24.1. `Panel/Renderer/Renderer.php`, `Templates/Core/admin-notice.php`, `Core/Hooks.php` and `Core/Exceptions/` implement template capture, exceptions and native action/filter dispatch. | Render success, missing templates, buffer cleanup, hook names, argument order, priority and HTML propagation passed. Production Page rendering and final Save dispatch are P2–3 integration tasks. |
+| Completed | TDD §§24.1–24.3.5. Core API contracts, D10 theme lifecycle and D11 hook arity corrections. | [Core API reference](docs/core-api.md), [decisions](DECISIONS.md), [requirements](REQUIREMENTS_TRACEABILITY.md), [verification matrix](TEST_MATRIX.md). |
+| Verified | Plan §6 P1. `tests/core/run.py`, `tests/core/acceptance.php`, `tests/core/templates/failure.php`. | 102 assertions per runtime on PHP 7.4.3 and 8.3.6. All 23 first-party PHP files and all 104 installed dependency PHP files parsed on each. Composer validation exited 0 with four existing warnings. |
+| In progress / blocked | No open Phase 1 implementation task or acceptance blocker. Release-wide compatibility evidence remains open under BASE-02 and BASE-06. | The CI workflow covers all five PHP minors. Hosted jobs, PHP 8.0–8.2, Multisite and remaining WP release combinations have no run recorded here. |
+| Next | **Phase 2 task 1, Component Schema.** Plan §3.1 P2 first bullet, §5 step 2 and TDD §§10.1–10.5, 13.0. | Start with the shared schema and normalized Component arguments. Use the tested registry and interface. Value resolution, Conditions, asset management and the built-in catalog follow their dependencies. |
+| Known downstream defects | Audit D02, D04–D05 and D07. AJAXFactory registration/removal, Reset semantics and Update discovery remain open for their owning phases. | The loader resolves AJAXFactory. Its action registration defect is separate and still belongs to P3. P3 owns menus and the shared Page document. Release packaging, readme/license files and missing local UI libraries remain in the audit inventory. |
+
+## Bootstrap audit at commit `06fca90`
+
+The following inventory and handoff describe the repository before Phase 1. Current implementation status and verification appear above.
+
+### Original handoff
 
 | State | Work and source | Files / acceptance |
 |---|---|---|
@@ -17,7 +35,7 @@
 | Blocked downstream | Automatic Reset edge cases need the specification reconciliations in D04–D05. Concrete Update file discovery awaits the separately promised layout (D07). | `Panel/Storage/`, Reset, `Panel/Update/`, `Panel/Migration/`. The Update integration point and in-memory migration runner can be designed against §9 when their phase arrives. |
 | Release evidence outstanding | TRD §§1.1, 5.1–5.4, Plan §6 | PHP/WordPress compatibility, packaging, accessibility, security and end-to-end suites. See the matrix for actual runs and prerequisites. |
 
-## Repository inventory and reusable work
+### Original repository inventory and reusable work
 
 76 tracked files at the audit baseline. The four authoritative documents cover product, flows, technical contracts and phase gates respectively. `panel.md` is an earlier combined specification with overlapping examples. It supplies historical context. The four coordinated documents govern delivery. No project-root architecture graph, root Composer/npm manifest, first-party test directory or CI workflow is present.
 
@@ -39,6 +57,6 @@
 
 The target `Core/`, `Panel/`, `Components/` and `Templates/` trees in TDD §3.2 are absent. The source needed for the Panel Manager, registries, Component contract, shared Engine, submission processor, concrete Option storage, both evaluators, Asset Manager, CSS Compiler and remaining subsystems is tracked by target and test below. Existing drafts and libraries establish reuse candidates, not completed features.
 
-## Verification baseline
+### Original verification baseline
 
 PHP 8.3.6 parsed all seven first-party and 104 installed dependency PHP files. Node 26.9.0 parsed both shipped JS files. Composer validated with warnings. Focused checks exposed the repeat-include failure, the undeclared project autoload mapping and failure to register a first AJAX action against WordPress hook functions (zero registry entries and zero hooks). No integrated Panel run or support-matrix pass is claimed. Commands, detailed outcomes and future acceptance cases are in the [test matrix](TEST_MATRIX.md).

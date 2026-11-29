@@ -1,15 +1,13 @@
 <?php
+/** Legacy explicit loader. @package SheydaPanel */
+
 namespace Sheyda\Panel;
 
-if( class_exists( "Sheyda\Panel\Includes" ) ) return;
-
 class Includes {
-	public static function main() {
-		include( SHEYDA_DIR . "Utils.php" );
-		include( SHEYDA_DIR . "Utils/Users.php" );
-
-		include( SHEYDA_DIR . "AJAX.php" );
-
-
+	/** Load the original helper and AJAX classes for existing clients. Safe to repeat. */
+	public static function main(): void {
+		require_once __DIR__ . '/Utils.php';
+		require_once __DIR__ . '/Utils/Users.php';
+		require_once __DIR__ . '/AJAX.php';
 	}
 }

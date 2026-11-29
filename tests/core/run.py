@@ -1,0 +1,121 @@
+"""Run Phase 1 acceptance against a private WordPress install and socket-only MariaDB."""
+import argparse
+import getpass
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import time
+
+
+HERE = Path(__file__).resolve().parent
+PROJECT = HERE.parent.parent
+
+
+def provision_site(site, core, socket):
+    # Copy the two bootstrap files because wp-load.php derives ABSPATH from __DIR__.
+    site.mkdir()
+    for name in ("wp-load.php", "wp-settings.php"):
+        shutil.copyfile(core / name, site / name)
+    for name in ("wp-admin", "wp-includes"):
+        (site / name).symlink_to(core / name, target_is_directory=True)
+    content = site / "wp-content"
+    plugins = content / "plugins"
+    theme = content / "themes" / "core-client"
+    plugins.mkdir(parents=True)
+    theme.mkdir(parents=True)
+    (plugins / "sheyda-panel").symlink_to(PROJECT, target_is_directory=True)
+    # A theme or plugin can bundle an incomplete copy before the installed plugin loads.
+    incomplete = plugins / "incomplete-copy"
+    (incomplete / "Core").mkdir(parents=True)
+    shutil.copyfile(PROJECT / "Init.php", incomplete / "Init.php")
+    shutil.copyfile(PROJECT / "Core" / "Loader.php", incomplete / "Core" / "Loader.php")
+    mu = content / "mu-plugins"
+    mu.mkdir()
+    (mu / "early-copy.php").write_text(r"""<?php
+if ( 'first' === getenv( 'SHEYDA_PANEL_TEST_STAGE' ) ) {
+    include WP_PLUGIN_DIR . '/incomplete-copy/Init.php';
+    include WP_PLUGIN_DIR . '/incomplete-copy/Init.php';
+    $GLOBALS['sheyda_panel_test_incomplete'] = ! defined( 'SHEYDA_PANEL_FILE' )
+        && 10 === has_action( 'admin_notices', array( \Sheyda\Panel\Core\Loader::class, 'missing_dependencies' ) );
+}
+""")
+    (plugins / "core-client.php").write_text("""<?php
+/* Plugin Name: Phase One Plugin Client */
+add_action( 'plugins_loaded', static function () {
+    $app = \\Sheyda\\Panel\\Core\\Application::instance();
+    $app->init();
+    $app->panel_manager()->register( new \\Sheyda\\Panel\\Panel\\Panel( array( 'name' => 'Plugin_A', 'page_title' => 'First client' ) ) );
+} );
+""")
+    (theme / "style.css").write_text("/*\nTheme Name: Core Test Client\n*/\n")
+    (theme / "index.php").write_text("<?php\n")
+    (theme / "functions.php").write_text("""<?php
+add_action( 'after_setup_theme', static function () {
+    $manager = \\Sheyda\\Panel\\Core\\Application::instance()->panel_manager();
+    $manager->register( new \\Sheyda\\Panel\\Panel\\Panel( array( 'name' => 'Theme_A' ) ) );
+    if ( 'resolved' !== getenv( 'SHEYDA_PANEL_TEST_STAGE' ) ) {
+        $GLOBALS['sheyda_panel_test_conflict'] = $manager->register( new \\Sheyda\\Panel\\Panel\\Panel( array( 'name' => 'Plugin_A', 'page_title' => '<b>Second client</b>' ) ) );
+    }
+} );
+""")
+    (site / "wp-config.php").write_text(f"""<?php
+define( 'DB_NAME', 'phase_one' );
+define( 'DB_USER', 'root' );
+define( 'DB_PASSWORD', '' );
+define( 'DB_HOST', 'localhost:{socket}' );
+define( 'DB_CHARSET', 'utf8mb4' );
+define( 'WP_HTTP_BLOCK_EXTERNAL', true );
+define( 'DISABLE_WP_CRON', true );
+define( 'AUTOMATIC_UPDATER_DISABLED', true );
+define( 'WP_DEBUG', true );
+define( 'WP_ENVIRONMENT_TYPE', 'local' );
+define( 'WP_DEFAULT_THEME', 'core-client' );
+define( 'SHEYDA_PANEL_TEST_SITE', true );
+$table_prefix = 'fixture_';
+require ABSPATH . 'wp-settings.php';
+""")
+
+
+def run(args):
+    core = args.wordpress.resolve(strict=True)
+    with tempfile.TemporaryDirectory(prefix="sheyda-core-") as directory:
+        tmp = Path(directory)
+        database = tmp / "data"
+        socket = tmp / "mariadb.sock"
+        client = ["mariadb", "--no-defaults", "--protocol=socket", f"--socket={socket}", "-uroot"]
+        subprocess.run(["mariadb-install-db", "--no-defaults", f"--datadir={database}",
+                        "--auth-root-authentication-method=normal", "--skip-test-db"],
+                       check=True, stdout=subprocess.DEVNULL)
+        error_log = tmp / "mariadb.log"
+        daemon = subprocess.Popen(["mariadbd", "--no-defaults", f"--user={getpass.getuser()}",
+                                   f"--datadir={database}", f"--socket={socket}", "--skip-networking",
+                                   f"--pid-file={tmp / 'mariadb.pid'}", f"--log-error={error_log}"])
+        try:
+            for _ in range(150):
+                if daemon.poll() is not None:
+                    raise RuntimeError(error_log.read_text())
+                if socket.exists() and subprocess.run(client + ["-e", "SELECT 1"], capture_output=True).returncode == 0:
+                    break
+                time.sleep(0.1)
+            else:
+                raise RuntimeError("Private database startup timed out")
+            subprocess.run(client + ["-e", "CREATE DATABASE phase_one"], check=True)
+            site = tmp / "wordpress"
+            provision_site(site, core, socket)
+            for stage in ("install", "first", "repeat", "resolved", "recurrence"):
+                env = dict(os.environ, SHEYDA_PANEL_TEST_STAGE=stage)
+                subprocess.run([args.php, str(HERE / "acceptance.php"), str(site)],
+                               env=env, check=True)
+        finally:
+            daemon.terminate()
+            daemon.wait(timeout=30)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--wordpress", type=Path, default=PROJECT.parents[2],
+                        help="WordPress core directory (only read wp-admin, wp-includes and bootstrap files)")
+    parser.add_argument("--php", default="php", help="PHP CLI with mysqli")
+    run(parser.parse_args())

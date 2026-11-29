@@ -3,5 +3,17 @@
         "mjkhajeh/wporm": "*",
         "mjkhajeh/whitebox": "*",
         "mjkhajeh/logger": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "Sheyda\\Panel\\": "../"
+        },
+        "classmap": [
+            "../AJAX.php"
+        ],
+        "exclude-from-classmap": [
+            "/../tests/",
+            "/../Examples/"
+        ]
     }
 }

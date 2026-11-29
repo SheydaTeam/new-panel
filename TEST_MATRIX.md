@@ -1,8 +1,28 @@
 # Verification matrix
 
-**Bootstrap baseline · 2026-11-29.** Run commands from the plugin root unless specified. Results apply to the audited working tree and local dependency versions. Each [traceability row](REQUIREMENTS_TRACEABILITY.md) has a stable case ID, an implementation target, and a suite ID from this matrix. The shipped project has no configured first-party PHPUnit, WP integration, JS or browser runner and no CI workflow. Add exact suite commands here as the runners become available.
+**Phase 1 · 2026-11-29.** Run commands from the plugin root. The [requirements ledger](REQUIREMENTS_TRACEABILITY.md) maps acceptance cases to suite IDs. The previous audit results are retained below for comparison.
 
-## Executed checks
+## Phase 1 execution
+
+| Cases | Command | Actual outcome |
+|---|---|---|
+| BOOT, CORE, HOOK, COMPONENT, GATE-02 | `python3 tests/core/run.py --php /tmp/sheyda-focal.yRJfA1lC/php74` | Exit 0 on PHP 7.4.3-4ubuntu2.29, WordPress 7.1.5, MariaDB 10.11.14. First registration request **81**, repeat **6**, resolved **5**, recurrence **10**. All **102** assertions passed. |
+| Same acceptance suite | `python3 tests/core/run.py --php php8.3` | Exit 0 on PHP 8.3.6 with the same WP and database versions. **81 + 6 + 5 + 10 = 102** passed. |
+| COMPAT syntax | `rg --files --hidden -g '*.php' -g '!.git' -g '!Libs/vendor/**' -0`, then `<php> -l <file>` for each result and each `Path('Libs/vendor').rglob('*.php')` | All **23 first-party** and **104 dependency** files parsed on PHP 7.4.3 and 8.3.6. |
+| BASE-03, BOOT | `composer --working-dir=Libs --no-plugins dump-autoload --optimize --no-scripts` in a temporary copy of the project source and installed dependencies, then `ClassLoader::findFile()` on each interpreter | Generated 104 class mappings. Both interpreters resolved Application, ComponentInterface, PanelManager, local Utils, AJAXFactory, Whitebox and WPORM Created. Integration also loaded the WPORM event and its parent using native autoload. |
+| BASE-05 | `composer --working-dir=Libs --no-plugins validate --no-check-publish --no-interaction` | Exit 0. Existing warnings cover the undeclared license and three unbounded direct version constraints. |
+| AUDIT | Python check of case/decision IDs and tracker file/anchor links, plus `git diff --check` | 208 unique requirement IDs with allowed statuses, 20 unique decisions, all tracker links resolved, and the diff passed the whitespace check. |
+| Further compatibility | [CI workflow](.github/workflows/core.yml) | Configured for PHP 7.4, 8.0, 8.1, 8.2 and 8.3 on WordPress 6.8.3. No hosted run recorded. |
+
+**Test environment.** The runner boots a new single-site WordPress installation against a temporary socket-only MariaDB database. It reads WordPress core from the enclosing installation or `--wordpress /path/to/wordpress`. It generates a test plugin and active theme, including an incomplete bundled copy before the valid entry loads. A fresh PHP process handles each request. Run with Python 3, MariaDB server/client utilities, installed Composer dependencies and a PHP CLI with mysqli. Substitute a local `php7.4` executable for the temporary Ubuntu runtime path above.
+
+**Coverage.** Bootstrap checks repeat includes and explicit init, the same manager and base catalog, hook counts, enqueue queues and repeated-startup query count. Registry cases cover valid and invalid classes, duplicate and unknown types, local mutation, isolation and unchanged lookups after errors. Reflection checks all eleven signatures, including argument order, return types and optional defaults. Other cases exercise actual plugin/theme lifecycle, first-owner lookup, invalid identities, capability-gated escaped notices, unchanged/resolved/recurring conflicts, template output and buffer cleanup, native action/filter arguments, priorities and HTML propagation. Registration and admin notices use their production entry points. Page and Save dispatchers are exercised directly until P2–3 supply their callers.
+
+**Environment and fixes.** The default execution environment denied the private database socket. Both recorded runs used a local socket with TCP disabled. The configured PHP package mirror timed out, so the minimum interpreter and extensions were extracted privately from Ubuntu's signed focal-updates packages. The initial 7.4 test emitted Reflection string-conversion deprecations. The final run uses named-type reflection and emitted no deprecations. A clean Composer regeneration exposed a vendor exclusion that hid WPORM's multi-class events. The corrected manifest preserves the dependency's class map.
+
+## Historical bootstrap audit results
+
+Results below describe the pre-Phase 1 scaffold. The current runs above supersede its bootstrap and namespace findings. The original AJAXFactory registration failure remains relevant to P3.
 
 | Check | Command or procedure | Observed outcome |
 |---|---|---|
@@ -17,7 +37,7 @@
 | Environment | `command -v` for php7.4, php8.0, php8.1, php8.2, php8.3, phpunit, phpcs, wp, docker; inspected adjacent WP core version file | Of the requested PHP minors only php8.3 was on PATH. No listed test/standards/WP-CLI/container executables on PATH. Adjacent core reports 7.1.5, minimum PHP 7.4. |
 | Source inventory | `git ls-files`, `rg --files --hidden -g '!.git'`, explicit ignored vendor inspection, per-file HTML tag/asset inspection, manifest/lock/loader and target-path comparison | 76 tracked baseline files, seven first-party PHP files, 43 Component HTML files in 16 directories, six shell/field drafts. Local Select2 JS/CSS found. See status for broken/missing paths. |
 
-The repeat-include failure is baseline evidence for CORE-01. The loader comparison covers BASE-03 and the factory probe covers SAVE-02. Each still needs its positive acceptance test after implementation.
+The repeat-include failure is baseline evidence for CORE-01. The loader comparison covers BASE-03 and the factory probe covers SAVE-02. Current positive coverage for CORE-01 and BASE-03 appears above. SAVE-02 remains pending.
 
 **Tracking integrity check.** A Python check verified all five deliverables, their relative links and section anchors, exact allowed traceability statuses, 208 unique case IDs, all 24 required built-ins, 42 referenced suite IDs and 17 decision IDs. These counts include planned and future work.
 
@@ -75,17 +95,17 @@ Target PHP 7.4–8.3 under TRD §§1.1, 5.4 and Plan §6. For each supported Wor
 
 | PHP | Syntax | Bootstrap, Core and Component tests | Full WordPress integration, single site / Multisite |
 |---|---|---|---|
-| 7.4 | Not run · executable unavailable | Not run | Not run |
-| 8.0 | Not run · executable unavailable | Not run | Not run |
-| 8.1 | Not run · executable unavailable | Not run | Not run |
-| 8.2 | Not run · executable unavailable | Not run | Not run |
-| 8.3.6 | 7 project and 104 dependency files parsed | Repeat-include failed. Core/Component suites not run. | Full integration not run. Isolated WP hook probe failed. |
+| 7.4.3 | 23 project + 104 dependency files parsed | 102 Phase 1 assertions passed | Single site 7.1.5 Core passed. Broader integration and Multisite pending. |
+| 8.0 | CI configured, not executed | Not run | Not run |
+| 8.1 | CI configured, not executed | Not run | Not run |
+| 8.2 | CI configured, not executed | Not run | Not run |
+| 8.3.6 | 23 project + 104 dependency files parsed | 102 Phase 1 assertions passed | Single site 7.1.5 Core passed. Broader integration and Multisite pending. |
 
-Exercise WordPress's native locale with neither plugin, WPML alone, and Polylang alone. Include default/alternate languages, LTR/RTL, two sites with identical Panel and Option names, two clients with separate Panels, a duplicate-name client, and mixed Page types. Every combination is pending runtime evidence.
+Exercise WordPress's native locale with neither plugin, WPML alone, and Polylang alone. Include default/alternate languages, LTR/RTL, two sites with identical Panel and Option names, two clients with separate Panels, a duplicate-name client, and mixed Page types. The multi-language, Multisite and mixed-Page combinations are pending.
 
 ## Planned suites
 
-All suites below are **not run as acceptance suites**. Files or commands for these targets can be established with their phases. Use the named case IDs in the requirements ledger as fixture/test names. PHP unit cases can use isolated values and explicit dependencies. WordPress cases require a disposable installation and database; browser cases require rendered Pages and packaged local assets.
+The Phase 1 execution table records the completed portions of BOOT, CORE, COMPONENT, HOOK and COMPAT. Other acceptance suites remain pending unless a run is explicitly recorded. Use the named case IDs in the requirements ledger as fixture/test names. PHP unit cases can use isolated values and explicit dependencies. WordPress cases require a disposable installation and database; browser cases require rendered Pages and packaged local assets.
 
 | Suite | Layer and phase | Acceptance evidence to collect |
 |---|---|---|

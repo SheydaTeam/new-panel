@@ -2912,6 +2912,8 @@ There is no `get_values_callback`. The Programmer loads values inside the Custom
 
 ### 24.2. Canonical Public API Used by the Examples
 
+The [Core API reference](docs/core-api.md) records the Phase 1 signatures, registration errors, scope rules and WordPress hook contracts.
+
 The following examples define the expected public API for creating and using Panels. The implementation must provide these methods (or an exactly equivalent API with the same documented behavior). Do not leave the examples as pseudo-code or invent a different API in the implementation without updating this specification.
 
 The examples use PHP 7.4-compatible syntax. All classes are under the `Sheyda\Panel` namespace. The framework may expose the `Application` as a singleton for accessing the one framework-wide `PanelManager`; this is only an application lifecycle/registration entry point and must not become a Service Container or a dependency resolver.
@@ -2980,7 +2982,7 @@ This is the required reference implementation for a theme settings Panel. It dem
 use Sheyda\Panel\Core\Application;
 use Sheyda\Panel\Panel\Panel;
 
-add_action( 'plugins_loaded', 'my_theme_register_settings_panel', 20 );
+add_action( 'after_setup_theme', 'my_theme_register_settings_panel', 20 );
 
 function my_theme_register_settings_panel() {
     $application = Application::instance();
@@ -3515,7 +3517,9 @@ function my_theme_migrate_settings_to_schema_2( $settings, $context ) {
 
 add_action(
     'sheyda/panel/my_theme_settings/before_render',
-    'my_theme_before_settings_render'
+    'my_theme_before_settings_render',
+    10,
+    2
 );
 
 function my_theme_before_settings_render( $panel, $render_context ) {

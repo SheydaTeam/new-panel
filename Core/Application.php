@@ -1,0 +1,68 @@
+<?php
+/** @package SheydaPanel */
+
+namespace Sheyda\Panel\Core;
+
+use Sheyda\Panel\Components\Divider\DividerComponent;
+use Sheyda\Panel\Panel\PanelManager;
+use Sheyda\Panel\Panel\Renderer\Renderer;
+
+/** Owns one framework registration lifecycle for the current WordPress request. */
+final class Application {
+	/** @var self|null */
+	private static $instance;
+
+	/** @var Registry Sealed base catalog. */
+	private $components;
+
+	/** @var PanelManager */
+	private $panels;
+
+	/** @var bool */
+	private $initialized = false;
+
+	private function __construct() {
+		$this->components = Registry::base( array( 'divider' => DividerComponent::class ) );
+		$this->panels     = new PanelManager( new Renderer( dirname( __DIR__ ) . '/Templates' ) );
+	}
+
+	private function __clone() {}
+
+	/** Return the request-wide Application. Construction performs no settings I/O. */
+	public static function instance(): self {
+		if ( null === self::$instance ) {
+			self::$instance = new self();
+		}
+		return self::$instance;
+	}
+
+	/** Attach WordPress integrations once. Clients may call before or after WP init. */
+	public function init(): void {
+		if ( $this->initialized ) {
+			return;
+		}
+		$this->initialized = true;
+		add_action( 'admin_notices', array( $this->panels, 'display_notices' ) );
+		if ( did_action( 'init' ) ) {
+			$this->load_translations();
+		} else {
+			add_action( 'init', array( $this, 'load_translations' ), 1 );
+		}
+	}
+
+	/** Load the project and Whitebox text domains at the WordPress init stage. */
+	public function load_translations(): void {
+		load_plugin_textdomain( 'sheyda', false, dirname( plugin_basename( SHEYDA_PANEL_FILE ) ) . '/languages' );
+		load_textdomain( 'mj-whitebox', dirname( SHEYDA_PANEL_FILE ) . '/Libs/vendor/mjkhajeh/whitebox/languages/mj-whitebox-' . get_locale() . '.mo' );
+	}
+
+	/** Return the single Panel Manager for this request. */
+	public function panel_manager(): PanelManager {
+		return $this->panels;
+	}
+
+	/** Return the framework's sealed base registry. Clients extend their own Panel scope. */
+	public function components(): Registry {
+		return $this->components;
+	}
+}
