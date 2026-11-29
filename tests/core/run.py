@@ -1,10 +1,11 @@
-"""Run Phase 1 acceptance against a private WordPress install and socket-only MariaDB."""
+"""Run Core and Component acceptance against a private WordPress install and socket-only MariaDB."""
 import argparse
 import getpass
 import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
 
@@ -108,6 +109,13 @@ def run(args):
                 env = dict(os.environ, SHEYDA_PANEL_TEST_STAGE=stage)
                 subprocess.run([args.php, str(HERE / "acceptance.php"), str(site)],
                                env=env, check=True)
+            subprocess.run([args.php, str(HERE.parent / "components" / "acceptance.php"), str(site)], check=True)
+            subprocess.run([args.php, str(HERE.parent / "components" / "frontend.php"), str(site)], check=True)
+            if args.browser:
+                sys.dont_write_bytecode = True
+                sys.path.insert(0, str(HERE.parent / "components"))
+                from browser import browser_test
+                browser_test(site, args.php, args.browser, tmp / "browser-profile")
         finally:
             daemon.terminate()
             daemon.wait(timeout=30)
@@ -118,4 +126,5 @@ if __name__ == "__main__":
     parser.add_argument("--wordpress", type=Path, default=PROJECT.parents[2],
                         help="WordPress core directory (only read wp-admin, wp-includes and bootstrap files)")
     parser.add_argument("--php", default="php", help="PHP CLI with mysqli")
+    parser.add_argument("--browser", help="Chrome executable for the Component DOM and WordPress editor suite")
     run(parser.parse_args())

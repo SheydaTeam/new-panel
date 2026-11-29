@@ -35,7 +35,7 @@ add_action( 'after_setup_theme', static function () {
 
 ## Component registries
 
-`Core\Registry::base( array $types ): self` validates a map of identifiers to concrete Component class names, then seals it. Application constructs the base catalog once. `Registry->for_panel(): self` returns a new mutable scope containing the effective classes at the moment of the call. Lookups return class names without component construction. The current framework base type is `divider`.
+`Core\Registry::base( array $types ): self` validates a map of identifiers to concrete Component class names, then seals it. Application constructs the base catalog once. `Registry->for_panel(): self` returns a new mutable scope containing the effective classes at the moment of the call. Lookups return class names without component construction. The sealed catalog contains the 24 built-in types and their documented aliases. See the [Component Engine API](component-engine.md) for types, rendering, extension and submission.
 
 | Signature | Result in the selected scope |
 |---|---|

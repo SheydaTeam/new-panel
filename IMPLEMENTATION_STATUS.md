@@ -1,8 +1,21 @@
 # Sheyda Panel implementation status
 
-**2026-11-29 · Phase 1 Core Architecture complete.** The acceptance suite passed on PHP 7.4.3 and 8.3.6 with WordPress 7.1.5. Phase 2 has not begun.
+**2026-11-29 · Phase 2 Component Engine complete.** Phase 1 and Phase 2 acceptance passed locally on WordPress 7.1.5, PHP 7.4.3 and PHP 8.3.6. Phase 3 is pending.
 
 ## Current handoff
+
+| State | Source requirements and implementation | Evidence |
+|---|---|---|
+| Completed | TRD §§2.5–2.6, TDD §§4.3–4.4, 10, 13 and 24.2, Plan §3.1 P2. `Components/Catalog.php`, the 24 concrete types, `Panel/Component/{Schema,Definition,Definitions,ComponentEngine,Submission}.php`, `Core/Application.php` and `Panel/Panel.php` implement scoped registrations, immutable definitions, normalization, Page-safe rendering and Automatic value processing. | 304 Component assertions per PHP runtime, including individual contract cases for every type. A separate frontend request rendered all 24 and checked the WordPress queues. |
+| Completed | App-Flow §§5–6, TDD §§6.5–6.6, 10.13–10.15, 11 and 13.18–13.23. `Panel/Condition/`, `assets/js/backend/{conditions,components,rows,widgets}.js` and the structural Components implement the shared definition, three channels, scoped paths, dependencies, preservation and editor lifecycle. | Both languages passed the 44 evaluation and four state fixtures. Chrome passed 32 assertions, including live Quicktags and TinyMCE, nested row duplication, disabled and enabled pointer drags, exact field names, cleanup, hidden Page/Tab activation, display-only value absence and navigation isolation. |
+| Completed | TDD §§10.10–10.11, 13 and 18. `Panel/Assets/` collects local resources for the current screen, resolves aliases/versions and applies frontend restrictions. The shipped library inventory includes provenance and the two compatibility changes. | WordPress queues, metadata errors, source aliases, printed versions, frontend opt-in and local widget initialization were exercised. [Library manifest](assets/libs/COMPONENT-LIBRARIES.md) |
+| Verified | Plan §6 P1–2. Core retained all 102 assertions on each runtime. All 68 first-party PHP files parsed with each interpreter. PHPStan passed at level 4 targeting PHP 7.4. | Exact commands, environment and limits are in the [verification matrix](TEST_MATRIX.md). |
+| Remaining | Plan §3.1 P3 and TDD §§5–7. Next task is to register Sections, Pages and Page Parts against the existing Panel and Component definition APIs. | Full Panel navigation, the shared form, authenticated submission coordination, Option persistence and Custom callback dispatch belong to Phase 3. |
+| Known downstream work | D02 AJAXFactory, D04–D05 Reset and D07 migration discovery remain assigned to their owning phases. Release-wide compatibility and packaging remain open. | Hosted CI, installation-wide Multisite behavior and other WordPress versions have no new recorded result here. |
+
+The [Component Engine API](docs/component-engine.md) describes public methods, errors, callbacks and runtime ownership. The [requirements ledger](REQUIREMENTS_TRACEABILITY.md) maps the individual type and subsystem cases.
+
+## Phase 1 handoff at the start of Phase 2
 
 | State | Requirement and working implementation | Verification or next action |
 |---|---|---|

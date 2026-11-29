@@ -201,7 +201,7 @@ $panel->components()->register(
 );
 
 $panel->components()->extend(
-    'text',
+    'input',
     CustomTextInput::class
 );
 
@@ -1171,7 +1171,8 @@ Example:
 ```php
 array(
     'id'    => 'page_title',
-    'type'  => 'text',
+    'type'  => 'input',
+    'input_type' => 'text',
     'label' => 'Page title',
     'i18n'  => array(
         'fa_IR' => array(
@@ -2912,7 +2913,7 @@ There is no `get_values_callback`. The Programmer loads values inside the Custom
 
 ### 24.2. Canonical Public API Used by the Examples
 
-The [Core API reference](docs/core-api.md) records the Phase 1 signatures, registration errors, scope rules and WordPress hook contracts.
+The [Component Engine API reference](docs/component-engine.md) documents Phase 2 contracts and executable entry points. The [Core API reference](docs/core-api.md) records the Phase 1 signatures, registration errors, scope rules and WordPress hook contracts.
 
 The following examples define the expected public API for creating and using Panels. The implementation must provide these methods (or an exactly equivalent API with the same documented behavior). Do not leave the examples as pseudo-code or invent a different API in the implementation without updating this specification.
 

@@ -1,2 +1,9 @@
 Libs/vendor/*
 assets/libs/node_modules/*
+assets/libs/ace/*
+assets/libs/coloris/*
+assets/libs/dropzone/*
+assets/libs/persian-date/*
+assets/libs/persian-datepicker/*
+assets/libs/select2/*
+assets/libs/swapy/*

@@ -1,0 +1,15 @@
+parameters:
+    level: 4
+    phpVersion: 70400
+    paths:
+        - ../../Components
+        - ../../Core
+        - ../../Panel
+    scanDirectories:
+        - %env.WORDPRESS_ROOT%/wp-includes
+        - %env.WORDPRESS_ROOT%/wp-admin/includes
+    scanFiles:
+        - ../../Init.php
+    bootstrapFiles:
+        - static-bootstrap.php
+        - ../../Libs/vendor/autoload.php

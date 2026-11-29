@@ -1,4 +1,4 @@
-name: Phase 1 Core
+name: Core and Component Engine
 on: [push, pull_request]
 
 permissions:
@@ -32,10 +32,25 @@ jobs:
       - name: Install locked PHP dependencies
         working-directory: panel/Libs
         run: composer install --no-interaction --prefer-dist --no-dev --optimize-autoloader
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run shared JavaScript fixtures
+        working-directory: panel
+        run: node tests/components/parity.js
+      - name: Static analysis at the PHP 7.4 language level
+        if: matrix.php == '8.3'
+        working-directory: panel
+        run: |
+          composer --working-dir="$RUNNER_TEMP" require --no-plugins --no-interaction phpstan/phpstan:2.3.7
+          WORDPRESS_ROOT="$GITHUB_WORKSPACE/wordpress" "$RUNNER_TEMP/vendor/bin/phpstan" analyse -c tests/components/phpstan.neon --memory-limit=1G
       - name: Install disposable database tools
         run: |
           sudo apt-get update
           sudo apt-get install -y mariadb-server mariadb-client
       - name: Run WordPress acceptance
         working-directory: panel
-        run: python3 tests/core/run.py --php php --wordpress ../wordpress
+        run: |
+          browser_args=()
+          if [[ "${{ matrix.php }}" == "8.3" ]]; then browser_args=(--browser google-chrome); fi
+          python3 tests/core/run.py --php php --wordpress ../wordpress "${browser_args[@]}"

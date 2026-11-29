@@ -1,5 +1,24 @@
 # Verification matrix
 
+## Phase 2 execution · 2026-11-29
+
+| Command from plugin root | Actual result |
+|---|---|
+| `python3 tests/core/run.py --php /tmp/sheyda-focal.yRJfA1lC/php74` | Passed on PHP 7.4.3-4ubuntu2.29, WordPress 7.1.5. Core stages 81 + 6 + 5 + 10. Component Engine 304 assertions across all 24 canonical types. Frontend standalone render/queue and icon opt-in checks passed. |
+| `python3 tests/core/run.py --php php8.3 --browser google-chrome` | Passed on PHP 8.3.6 and WordPress 7.1.5. Same 102 Core and 304 Component assertions and frontend checks. Chrome 157.0.8103.78 passed 32 browser assertions. |
+| `node tests/components/parity.js` | Passed 44 evaluation fixtures, four shared state fixtures and three JS dependency-graph assertions. Both PHP runs independently checked the same expected results. |
+| `git ls-files -coz --exclude-standard -- '*.php' \| xargs -0 -n1 php8.3 -l` and the same command with the private PHP 7.4 binary | 68 first-party PHP files parsed on each. |
+| `WORDPRESS_ROOT=/var/www/html/sheyda /tmp/sheyda-phase2-analysis/vendor/bin/phpstan analyse -c tests/components/phpstan.neon --memory-limit=1G --no-progress --debug` | PHPStan 2.3.7, level 4, target PHP 7.4, scanned installed WordPress symbols. Zero errors in Core, Components and Panel. |
+| `node --check` on each of the four runtime JS files and three JS test drivers | Passed on Node 26.9.0. |
+| `phpcs --standard=WordPress-Core --exclude=WordPress.Files.FileName` on new first-party PHP | Passed using WPCS 3.4.1. File naming follows the specified Composer PSR-4 layout. |
+| `git diff --check` | Passed. |
+
+**Coverage.** `tests/components/acceptance.php` checks each type's schema defaults, canonical value type, rendered output, default sanitizer and validation. `contracts.php` covers common and type-specific failures, callbacks, falsey values, name and DOM isolation, immutable definitions, registration mutations, invalid controllers, nested paths, Part inheritance, cycles, CSS mappings and local asset conflicts. `frontend.php` runs in a separate non-admin WordPress request. The two PHP entry points for WordPress and Chrome use a disposable database and site.
+
+**Browser coverage.** `browser.php` produces the framework markup with the actual WordPress editor, media and library scripts. `chrome.mjs` issues a real mouse drag to Swapy. `browser.js` checks canonical order, UUIDs, nested values, lazy initialization and TinyMCE/Quicktags content, configuration, synchronization and teardown. It verifies that a registered Divider has no value for an `is_set` Condition, that a disabled Repeater rejects a real drag, and that unlocking and relocking a link and a dropdown preserves option-specific restrictions. It also checks the local Persian calendar, Coloris, Select2, Ace, slider, the Media Library frame and Dropzone's authenticated upload parameters. The browser fixture does not upload a file over HTTP. PHP tests separately validate an actual permitted attachment and reject an unknown attachment ID.
+
+**Environment scope.** The five PHP-minor CI jobs are configured in `.github/workflows/core.yml`. PHP 8.0–8.2 and hosted CI were not executed here. These runs use a single-site WordPress installation. Mixed-Page form submission, AJAX persistence, Multisite and language-specific Options have separate later-phase rows.
+
 **Phase 1 · 2026-11-29.** Run commands from the plugin root. The [requirements ledger](REQUIREMENTS_TRACEABILITY.md) maps acceptance cases to suite IDs. The previous audit results are retained below for comparison.
 
 ## Phase 1 execution
@@ -95,11 +114,11 @@ Target PHP 7.4–8.3 under TRD §§1.1, 5.4 and Plan §6. For each supported Wor
 
 | PHP | Syntax | Bootstrap, Core and Component tests | Full WordPress integration, single site / Multisite |
 |---|---|---|---|
-| 7.4.3 | 23 project + 104 dependency files parsed | 102 Phase 1 assertions passed | Single site 7.1.5 Core passed. Broader integration and Multisite pending. |
+| 7.4.3 | 68 project files parsed (P2), 104 dependency files parsed (P1) | 102 Core and 304 Component assertions passed | Single site 7.1.5 Core, Components and frontend queues passed. Broader integration and Multisite pending. |
 | 8.0 | CI configured, not executed | Not run | Not run |
 | 8.1 | CI configured, not executed | Not run | Not run |
 | 8.2 | CI configured, not executed | Not run | Not run |
-| 8.3.6 | 23 project + 104 dependency files parsed | 102 Phase 1 assertions passed | Single site 7.1.5 Core passed. Broader integration and Multisite pending. |
+| 8.3.6 | 68 project files parsed (P2), 104 dependency files parsed (P1) | 102 Core and 304 Component assertions passed | Single site 7.1.5 Core, Components and frontend queues passed. Broader integration and Multisite pending. |
 
 Exercise WordPress's native locale with neither plugin, WPML alone, and Polylang alone. Include default/alternate languages, LTR/RTL, two sites with identical Panel and Option names, two clients with separate Panels, a duplicate-name client, and mixed Page types. The multi-language, Multisite and mixed-Page combinations are pending.
 

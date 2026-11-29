@@ -3,7 +3,9 @@
 
 namespace Sheyda\Panel\Core;
 
-use Sheyda\Panel\Components\Divider\DividerComponent;
+use Sheyda\Panel\Components\Catalog;
+use Sheyda\Panel\Panel\Component\ComponentEngine;
+use Sheyda\Panel\Panel\Assets\AssetManager;
 use Sheyda\Panel\Panel\PanelManager;
 use Sheyda\Panel\Panel\Renderer\Renderer;
 
@@ -17,12 +19,16 @@ final class Application {
 
 	/** @var PanelManager */
 	private $panels;
+	private $engine;
+	private $assets;
 
 	/** @var bool */
 	private $initialized = false;
 
 	private function __construct() {
-		$this->components = Registry::base( array( 'divider' => DividerComponent::class ) );
+		$this->components = Registry::base( Catalog::TYPES );
+		$this->assets = new AssetManager();
+		$this->engine = new ComponentEngine( $this->components, $this->assets );
 		$this->panels     = new PanelManager( new Renderer( dirname( __DIR__ ) . '/Templates' ) );
 	}
 
@@ -64,5 +70,12 @@ final class Application {
 	/** Return the framework's sealed base registry. Clients extend their own Panel scope. */
 	public function components(): Registry {
 		return $this->components;
+	}
+	public function component_engine(): ComponentEngine {
+		return $this->engine;
+	}
+
+	public function assets(): AssetManager {
+		return $this->assets;
 	}
 }

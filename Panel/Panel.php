@@ -6,6 +6,7 @@ namespace Sheyda\Panel\Panel;
 use Sheyda\Panel\Core\Application;
 use Sheyda\Panel\Core\Exceptions\RegistrationException;
 use Sheyda\Panel\Core\Registry;
+use Sheyda\Panel\Panel\Component\ComponentEngine;
 use Sheyda\Panel\Utils\Identity;
 
 /** A Client's named Panel configuration and its independent Component scope. */
@@ -15,6 +16,7 @@ final class Panel {
 
 	/** @var Registry */
 	private $components;
+	private $engine;
 
 	/**
 	 * Construct a Panel without registering hooks or reading settings.
@@ -43,6 +45,7 @@ final class Panel {
 			throw new RegistrationException( 'Invalid WordPress menu slug.' );
 		}
 		$this->components = Application::instance()->components()->for_panel();
+		$this->engine = new ComponentEngine( $this->components, Application::instance()->assets(), $this );
 	}
 
 	/**
@@ -65,5 +68,12 @@ final class Panel {
 	/** Return this Panel's mutable registry, including inherited base Components. */
 	public function components(): Registry {
 		return $this->components;
+	}
+	public function component_engine(): ComponentEngine {
+		return $this->engine;
+	}
+
+	public function render_component( $type, array $args = array(), array $context = array() ): string {
+		return $this->engine->render( $type, $args, $context );
 	}
 }
