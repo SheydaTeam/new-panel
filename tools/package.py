@@ -27,7 +27,7 @@ def distribution():
             if file.is_file() and predicate(file.relative_to(ROOT / name)):
                 add(file.relative_to(ROOT))
 
-    for name in ("Init.php", "Includes.php", "Utils.php", "PublicScripts.php", "AJAX.php",
+    for name in ("Init.php", "Includes.php", "Utils.php", "AJAX.php",
                  "LICENSE", "readme.txt", "TDD.md", "Libs/composer.json", "Libs/composer.lock",
                  "Libs/WpormCompatibility.php"):
         add(name)

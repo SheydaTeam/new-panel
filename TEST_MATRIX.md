@@ -1,5 +1,10 @@
 # Verification matrix
 
+## Legacy asset helper removal · 2026-11-30
+
+- `python3 docs/build/generate.py --php php8.5 --check` and `python3 tools/package.py` passed. Inspected all 498 ZIP entries. The archive contains the migration guide, `Utils.php` and the shared Asset Manager. Its PHP files contain no reference to the removed helper.
+- `python3 tests/core/run.py --php php8.5 --package dist/sheyda-panel.zip --browser google-chrome` passed on WordPress 7.1.5 and PHP 8.5.13. All 24 standalone types rendered without adding default frontend assets. Rendering two opted-in Icon Pickers added exactly one stylesheet. Chrome exercised the Panel Select2 keyboard controls and both generated client plugins. ZIP install, deactivation, upgrade, AJAX and Multisite checks passed.
+
 ## PHP 8.5 support · 2026-11-30
 
 | Executed check | Result |

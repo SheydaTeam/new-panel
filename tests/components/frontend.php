@@ -27,8 +27,6 @@ foreach ( array_unique( Catalog::TYPES ) as $type => $class ) {
 		throw new \RuntimeException( $type );
 	}
 }
-\Sheyda\Panel\PublicScripts::select2();
-\Sheyda\Panel\PublicScripts::icons();
 $after = array( wp_styles()->queue, wp_scripts()->queue, has_action( 'wp_print_footer_scripts', array( '_WP_Editors', 'editor_js' ) ) );
 if ( $before !== $after || $app->assets()->records() ) {
 	throw new \RuntimeException( 'Unrequested frontend library' );
@@ -40,7 +38,11 @@ $enabled = array(
 );
 $engine->render( 'icon_picker', $enabled );
 $engine->render( 'icon_picker', $enabled );
-if ( 1 !== count( $app->assets()->records() ) || true !== $app->assets()->enqueue() ) {
+$records = $app->assets()->records();
+if ( 1 !== count( $records ) || true !== $app->assets()->enqueue() ) {
 	throw new \RuntimeException( 'Icon opt-in' );
+}
+if ( array_merge( $before[0], array( array_key_first( $records ) ) ) !== wp_styles()->queue || $before[1] !== wp_scripts()->queue ) {
+	throw new \RuntimeException( 'Opted-in Icon Picker must enqueue only its stylesheet' );
 }
 echo "Frontend: 24 standalone types, unchanged queues, deduplicated icon opt-in passed\n";

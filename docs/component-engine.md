@@ -111,4 +111,12 @@ For arbitrary Custom HTML, `registerControl(element,{panel,page,path,read})` bin
 
 Component `get_assets($context)` returns records containing `handle`, `source`, `type` (script/style), `version` and `dependencies`. Use plugin-relative local paths, local content URLs, or a null source for a registered local/core handle. The shared manager collects records at render time, resolves physical aliases and dependencies, and queues the newest compatible record before footer output. Conflicts return `WP_Error` and appear in `diagnostics()`. See the [bundled library manifest](../assets/libs/COMPONENT-LIBRARIES.md).
 
+### Migrating from PublicScripts
+
+The legacy `Sheyda\Panel\PublicScripts` class has been removed. Update any plugin or theme that called its methods.
+
+- **`select2()`** — Remove the call for a Panel Select. Rendering a Select with `select2` enabled collects its local script and stylesheet automatically. A standalone form that needs Select2 supplies its own assets and initialization.
+- **`icons()`** — Enqueue the WordPress `dashicons` style on the admin screen that uses it.
+- **`sheyda()`** — If your UI uses the overlay, enqueue `assets/css/sheyda.min.css` with your own style handle. If a script reads `window.sheyda.ajaxUrl`, pass `admin_url( 'admin-ajax.php' )` to that script through your own configuration.
+
 The [Panel Engine API](panel-engine.md) describes Page ownership, full-document rendering, storage and the shared request. The [theme example](../Examples/MixedPanel.php) places a framework Component inside a Client-owned Page.

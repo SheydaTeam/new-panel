@@ -1,5 +1,9 @@
 # Sheyda Panel implementation status
 
+## Legacy asset helper removal · 2026-11-30
+
+Removed `PublicScripts.php` from the framework and release ZIP. Panel Components collect their libraries through the shared Asset Manager. The packaged WordPress and Chrome suite passed, including Select2 keyboard interaction and the standalone frontend asset checks. [Client migration guide](docs/component-engine.md#migrating-from-publicscripts) · [Verification](TEST_MATRIX.md#legacy-asset-helper-removal--2026-11-30)
+
 ## PHP 8.5 support · 2026-11-30
 
 The framework supports PHP 7.4 through 8.5. Composer and the ZIP builder apply the WPORM constructor correction. PHP 8.4.28 and 8.5.13 passed the native single-site and Multisite suites on all 12 tested WordPress release lines. The rebuilt ZIP also passed the PHP 8.5.13 browser and generator tests on WordPress 7.1.5. WordPress 6.0–6.5 emitted upstream core deprecations on the new PHP versions. The release issues in the November 29 audit are still open. [Compatibility evidence](TEST_MATRIX.md#php-85-support--2026-11-30)
