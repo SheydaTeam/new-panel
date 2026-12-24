@@ -1,0 +1,80 @@
+@mixin styles() {
+
+
+	.shp_datepicker-wrap {
+		display: flex;
+		align-items: center;
+		text-align: center;
+		background: var(--sheyda-body-back);
+		border-radius: 96px;
+		padding-inline: 8px;
+	}
+	.shp_datepicker-input {
+		text-align: center;
+	}
+	.shp_datepicker-icon {
+		font-size: 1.5rem;
+		color: var(--sheyda-title);
+	}
+
+
+	.mj-datepicker-plot-area.datepicker-plot-area {
+		font-family: 'Yekan Bakh';
+		font-size: .875rem;
+		color: var(--sheyda-title);
+		background: #fff;
+		border: 0;
+		border-radius: 16px;
+		box-shadow: 0px 0px 28px -4px rgba(26,26,26,0.2);
+	}
+	.mj-datepicker-plot-area.datepicker-plot-area .datepicker-day-view .table-days td span {
+		border-radius: 96px;
+		transition: all ease-in-out .08s;
+
+		&:hover {
+			background-color: #FFB370;
+		}
+	}
+	.mj-datepicker-plot-area.datepicker-plot-area .datepicker-day-view .table-days td.selected span,
+	.mj-datepicker-plot-area.datepicker-plot-area .datepicker-year-view .year-item.selected,
+	.mj-datepicker-plot-area.datepicker-plot-area .datepicker-month-view .month-item.selected {
+		background-color: #FF8D28 !important;
+		color: #fff !important;
+		text-shadow: unset;
+	}
+	.mj-datepicker-plot-area.datepicker-plot-area .datepicker-time-view {
+		border: 0;
+		border-radius: 20px;
+    	box-sizing: border-box;
+	}
+	.mj-datepicker-plot-area.datepicker-plot-area .datepicker-day-view .table-days td.today span {
+		background-color: unset;
+		color: var(--sheyda-title);
+		border: 1px solid #FF8D28;
+		text-shadow: none;
+	}
+
+
+	// Changes icon
+	.mj-datepicker-plot-area.datepicker-plot-area .datepicker-navigator .pwt-btn-next,
+	.mj-datepicker-plot-area.datepicker-plot-area .datepicker-navigator .pwt-btn-prev,
+	.mj-datepicker-plot-area.datepicker-plot-area .datepicker-time-view .down-btn,
+	.mj-datepicker-plot-area.datepicker-plot-area .datepicker-time-view .up-btn {
+		font-size: 0;
+		&::after {
+			font-family: 'sheyda';
+			content: '\E05F';
+			font-size: .875rem;
+			color: var(--sheyda-title);
+		}
+	}
+	.mj-datepicker-plot-area.datepicker-plot-area .datepicker-navigator .pwt-btn-prev::after {
+		content: '\E05E';
+	}
+	.mj-datepicker-plot-area.datepicker-plot-area .datepicker-time-view .down-btn::after {
+		content: '\E060';
+	}
+	.mj-datepicker-plot-area.datepicker-plot-area .datepicker-time-view .up-btn::after {
+		content: '\E05D';
+	}
+}

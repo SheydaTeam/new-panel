@@ -190,7 +190,7 @@ $other->fields()->remove( 'address' );
 $check( '' === $other->render() && null === $other->fields()->get( 'address' ), 'Removal affects only the consuming Form' );
 $asset = array(
 	'id'               => 'icons',
-	'file_url'         => 'assets/css/components.css',
+	'file_url'         => 'assets/css/components.min.css',
 	'enqueue_frontend' => true,
 );
 $other->fields()->register( 'icon_picker', $asset );

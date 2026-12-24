@@ -255,7 +255,7 @@ final class PanelRenderer {
 				array(
 					Libraries::asset( 'sheyda-panel-screen', 'assets/js/backend/screen.js', 'script', SHEYDA_PANEL_VERSION, array( 'sheyda-panel-components' ) ),
 					Libraries::asset( 'sheyda-panel-transfer', 'assets/js/backend/transfer.js', 'script', SHEYDA_PANEL_VERSION, array( 'sheyda-panel-screen' ) ),
-					Libraries::asset( 'sheyda-panel-screen-css', 'assets/css/panel-screen.css', 'style', SHEYDA_PANEL_VERSION ),
+					Libraries::asset( 'sheyda-panel-screen-css', 'assets/css/panel-screen.min.css', 'style', SHEYDA_PANEL_VERSION ),
 				)
 			)
 		);

@@ -1,0 +1,50 @@
+@mixin styles() {
+	.shp_toolbox {
+		position: fixed;
+		bottom: 24px;
+		inset-inline-end: 50%;
+		transform: translateX(-50%);
+		z-index: 9999;
+	}
+	.sticky-menu {
+		.shp_toolbox {
+			inset-inline-end: calc(50% - 80px);
+		}
+	}
+	.shp_toolbox-container {
+		display: flex;
+		align-items: center;
+		gap: 2px;
+	}
+	.shp_toolbox-wrap {
+		background: rgba(255, 255, 255, 0.22);
+		box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+		backdrop-filter: blur(3.1px);
+		-webkit-backdrop-filter: blur(3.1px);
+
+		overflow: hidden;
+		border: 1px solid rgba(255, 255, 255, 0.66);
+		border-radius: 96px;
+		padding: 6px;
+		display: flex;
+		gap: 9px;
+
+		&.circle {
+			padding: 0;
+
+			.shp_button {
+				padding: 11px;
+			}
+		}
+	}
+	
+	// Responsive for laptops and small laptops and tablets
+	@media (max-width: 1440px) and (min-width: 481px) {
+		.shp_toolbox-wrap {
+			padding: 4px;
+		}
+		.shp_toolbox-wrap.circle .shp_button {
+			padding: 9px;
+		}
+	}
+}

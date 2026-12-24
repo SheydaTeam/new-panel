@@ -1,0 +1,25 @@
+@mixin styles() {
+
+	@keyframes sheyda_bounce {
+		0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+		40% {transform: translateY(-6px);}
+		60% {transform: translateY(-2px);}
+	}
+	@keyframes sheyda_swing {
+		20% { transform: rotate(15deg); }	
+		40% { transform: rotate(-10deg); }
+		60% { transform: rotate(5deg); }	
+		80% { transform: rotate(-5deg); }	
+		100% { transform: rotate(0deg); }
+	}
+	@keyframes sheyda_switch_on {
+		0%	{ inset-inline-start: 2px; inset-inline-end: 24px; }
+		50%	{ inset-inline-start: 2px; inset-inline-end: 2px; }	
+		100% { inset-inline-start: 24px; inset-inline-end: 2px; }
+	}
+	@keyframes sheyda_switch_off {
+		0%	{ inset-inline-start: 24px; inset-inline-end: 2px; }
+		50%	{ inset-inline-start: 2px; inset-inline-end: 2px; }	
+		100% { inset-inline-start: 2px; inset-inline-end: 24px; }
+	}
+}

@@ -1,0 +1,50 @@
+@mixin styles() {
+	
+	.shp_checkbox-wrap {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		margin-inline-end: 24px;
+	}
+	.shp_checkbox.shp_checkbox {
+		width: 28px;
+		height: 28px;
+		border-radius: 9px;
+		border: 1px solid var(--sheyda-checkbox-border);
+		margin: 0;
+		transition: all .2s ease-in-out;
+
+		&:checked {
+			background: var(--sheyda-checkbox-primary);
+			border-color: var(--sheyda-checkbox-primary);
+			&::before {
+				content: '\E245';
+				font-family: 'sheyda' !important;
+				font-size: 1.625rem;
+				color: #fff;
+				line-height: 1;
+				width: 100%;
+				height: 100%;
+				margin: 0;
+			}
+		}
+		&:focus {
+			border-color:  var(--sheyda-checkbox-primary);
+			box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--sheyda-primary1);
+			outline: 2px solid transparent;
+		}
+	}
+	.shp_checkbox-text {
+		font-size: 1rem;
+    	font-weight: 600;
+		color: var(--sheyda-title);
+	}
+
+	// Responsive for mobile
+	@media (max-width: 480px) {
+		.shp_checkbox.shp_checkbox.shp_checkbox {
+			width: 24px;
+			height: 24px;
+		}
+	}
+}

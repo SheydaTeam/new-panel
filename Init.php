@@ -42,8 +42,8 @@ define( 'SHEYDA_PANEL_VERSION', '1.0.0.0' );
 defined( 'SHEYDA_DIR' ) || define( 'SHEYDA_DIR', __DIR__ . '/' );
 defined( 'SHEYDA_URI' ) || define( 'SHEYDA_URI', plugin_dir_url( __FILE__ ) );
 defined( 'SHEYDA_VERSION' ) || define( 'SHEYDA_VERSION', SHEYDA_PANEL_VERSION );
-defined( 'SHEYDA_DEV' ) || define( 'SHEYDA_DEV', defined( 'WP_DEBUG' ) && WP_DEBUG );
-defined( 'SHEYDA_IS_LOCAL' ) || define( 'SHEYDA_IS_LOCAL', 'local' === wp_get_environment_type() );
+defined( 'SHEYDA_DEV' ) || define( 'SHEYDA_DEV', true );
+defined( 'SHEYDA_IS_LOCAL' ) || define( 'SHEYDA_IS_LOCAL', !empty( $_SERVER['SERVER_NAME'] ) && $_SERVER['SERVER_NAME'] == 'localhost' );
 
 // Conditional declaration lets clients include the entry file more than once.
 if ( ! class_exists( Init::class, false ) ) {
@@ -57,3 +57,4 @@ if ( ! class_exists( Init::class, false ) ) {
 }
 
 Init::init();
+include_once( SHEYDA_DIR . "/Examples/PluginPanel.php" );

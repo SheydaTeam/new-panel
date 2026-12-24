@@ -33,7 +33,7 @@ if ( $before !== $after || $app->assets()->records() ) {
 }
 $enabled = array(
 	'id'               => 'icon',
-	'file_url'         => 'assets/css/components.css',
+	'file_url'         => 'assets/css/components.min.css',
 	'enqueue_frontend' => true,
 );
 $engine->render( 'icon_picker', $enabled );

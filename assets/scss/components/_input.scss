@@ -1,0 +1,81 @@
+@mixin styles() {
+
+	.shp_input-container {
+		width: 100%;
+	}
+	.shp_input-wrap.shp_input-wrap {
+		display: flex;
+		align-items: center;
+		width: 100%;
+		color: var(--sheyda-title);
+		font-weight: 600;
+		background: var(--sheyda-body-back);
+		padding: 4px;
+		border-radius: 96px;
+		box-sizing: border-box;
+		
+		.shp_input {
+			width: 100%;
+			border-radius: 96px;
+
+			&::placeholder {
+				color: var(--sheyda-subtitle);
+				text-align: right !important;
+			}
+		}
+		.shp_input-icon {
+			font-size: 1.5rem;
+			padding-block: .5rem;
+			padding-inline-start: .5rem;
+		}
+		.shp_input-password-icon-wrap .shp_input-password-icon {
+			padding-block: 8px;
+			padding-inline-start: 0;
+			padding-inline-end: 8px;
+		}
+	}
+	.shp_input-error-text {
+		font-size: .75rem;
+		font-weight: 400;
+		color: var(--sheyda-input-error-text);
+		margin-inline-start: 12px;
+	}
+
+	// Password input
+	.shp_input-password-icon-wrap {
+		display: grid;
+		cursor: pointer;
+		.shp_input-password-icon {
+			grid-row: 1;
+			grid-column: 1;
+			backface-visibility: hidden;
+			transition: all .2s ease-in-out;
+		}
+		&:hover {
+			.sheyda-icon-eye {
+				transform: rotateX(180deg);
+			}
+			.sheyda-icon-eye-closed {
+				transform: rotateX(360deg);
+			}
+		}
+		.sheyda-icon-eye-closed {
+			transform: rotateX(180deg);
+		}
+	} 
+
+	// Error design
+	.shp_input-wrap.shp_input-error-wrap {
+		background: var(--sheyda-input-error-back);
+		
+		.shp_input {
+			color: var(--sheyda-input-error-text);
+			&::placeholder {
+				color: var(--sheyda-input-error-placeholder);
+			}
+		}
+		.shp_input-icon {
+			color: var(--sheyda-input-error-text);
+		}
+	}
+}

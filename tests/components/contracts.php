@@ -420,7 +420,7 @@ final class Contracts {
 		$manager->collect( array( Libraries::asset( 'fixture-remote', null, 'style', '' ) ) );
 		$check( is_wp_error( $manager->enqueue() ), 'reject remote pre-registered handle' );
 		$manager   = new AssetManager();
-		$local_css = 'assets/css/components.css';
+		$local_css = 'assets/css/components.min.css';
 		wp_register_style( 'fixture-local', plugins_url( $local_css, SHEYDA_PANEL_FILE ), array( 'fixture-remote' ), '1' );
 		$manager->collect( array( Libraries::asset( 'fixture-local', $local_css, 'style', '1' ) ) );
 		$check( is_wp_error( $manager->enqueue() ) && ! wp_style_is( 'fixture-local', 'enqueued' ), 'local handle rejects a remote dependency inherited from WordPress' );

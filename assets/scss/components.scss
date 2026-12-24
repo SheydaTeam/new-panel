@@ -1,0 +1,134 @@
+@use "general/font_yekan-bakh" as yekan-bakh;
+@use "general/root";
+@use "components/button" as button;
+@use "components/switch" as switch;
+@use "components/color_picker" as color_picker;
+@use "components/select" as select;
+@use "components/checkbox" as checkbox;
+@use "components/radio_btn" as radio_btn;
+@use "components/tab" as tab;
+@use "components/button_set" as button_set;
+@use "components/notice" as notice;
+@use "components/textarea" as textarea;
+@use "components/spinner" as spinner;
+@use "components/slider" as slider;
+@use "components/datepicker" as datepicker;
+@use "components/input" as input;
+@use "components/repeater" as repeater;
+@use "components/multi_text" as multi_text;
+@use "components/icon_picker" as icon_picker;
+@use "components/searchbox" as searchbox;
+@use "components/animation" as animation;
+@include button.styles();
+@include switch.styles();
+@include color_picker.styles();
+@include select.styles();
+@include checkbox.styles();
+@include radio_btn.styles();
+@include tab.styles();
+@include button_set.styles();
+@include notice.styles();
+@include textarea.styles();
+@include spinner.styles();
+@include slider.styles();
+@include datepicker.styles();
+@include input.styles();
+@include repeater.styles();
+@include multi_text.styles();
+@include icon_picker.styles();
+@include searchbox.styles();
+@include animation.styles();
+
+@include yekan-bakh.font-faces();
+
+// Disable style
+.shp_disabled:has(:not(> *:disabled)),
+.shp_disabled *:not(:disabled),
+*:disabled,
+.shp_content-body-disabled {
+	opacity: 0.4 !important;
+	pointer-events: none;
+	touch-action: none;
+}
+
+// Delete default style
+input[class^="shp_"]:not([type='checkbox']):not([type='radio']) {
+	font-size: 1rem;
+	padding: 0 8px;
+	margin: 0;
+	background: unset !important;
+	border: 0;
+}
+
+// Delete input type number arrows
+input[class^="shp_"]::-webkit-inner-spin-button,
+input[class^="shp_"]::-webkit-outer-spin-button {
+	-webkit-appearance: none;
+	margin: 0;
+}
+
+input[class^="shp_"][type=number] {
+	direction: ltr;
+	-moz-appearance: textfield;
+}
+
+// Focus style
+input[class^="shp_"],
+button[class^="shp_"] {
+	outline: unset !important;
+
+	&:focus {
+		border: 0;
+		box-shadow: unset;
+		outline: unset;
+	}
+	&:focus-visible {
+		outline: unset !important;
+	}
+}
+input[class^="shp_"]:not(.shp_input):not([type='checkbox']):not([type='radio']),
+button[class^="shp_"] {
+	outline: unset !important;
+
+	&:focus {
+		border-color: var(--sheyda-focus);
+		box-shadow: 0 0 0 var(--wp-admin-border-width-focus, 1.5px) var(--sheyda-focus);
+	}
+	&:focus-visible {
+		outline: unset !important;
+	}
+}
+.shp_searchbox-input,
+.shp_spinner,
+.shp_datepicker-input {
+	&:focus {
+		border-color: unset !important;
+		box-shadow: unset !important;
+	}
+}
+.shp_searchbox-wrap:has(.shp_searchbox-input),
+.shp_spinner-wrap:has(.shp_spinner),
+.shp_datepicker-wrap:has(.shp_datepicker-input),
+.shp_input-wrap:has(.shp_input) {
+	transition: var(--sheyda-transition-02);
+}
+.shp_searchbox-wrap:has(.shp_searchbox-input:focus),
+.shp_spinner-wrap:has(.shp_spinner:focus),
+.shp_datepicker-wrap:has(.shp_datepicker-input:focus),
+.shp_input-wrap:has(.shp_input:focus) {
+	border-color: var(--sheyda-focus);
+	box-shadow: 0 0 0 var(--wp-admin-border-width-focus, 1.5px) var(--sheyda-focus);
+}
+
+// Responsive for laptops or smaller devices
+@media (max-width: 1440px) {
+	input[class^="shp_"]:not([type='checkbox']):not([type='radio']) {
+		font-size: .875rem;
+	}	
+}
+// Responsive for mobile devices
+@media (max-width: 480px) {
+	input[class^="shp_"]:not([type='checkbox']):not([type='radio']) {
+		min-height: 34px;
+	}
+}

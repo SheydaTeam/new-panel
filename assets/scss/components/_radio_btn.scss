@@ -1,0 +1,41 @@
+@mixin styles() {
+
+	.shp_radio_btn-wrap {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		cursor: pointer;
+		margin-inline-end: 24px;
+	}
+	.shp_radio_btn.shp_radio_btn {
+		width: 24px;
+		height: 24px;
+		border: 1px solid var(--sheyda-radio_btn-border);
+		margin: 0;
+		transition: all .2s ease-in-out;
+
+		&:checked {
+			background: var(--sheyda-radio_btn-primary);
+    		border-color: var(--sheyda-radio_btn-primary);
+		}
+		&:focus {
+			border-color:  var(--sheyda-radio_btn-primary);
+			box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--sheyda-primary1);
+			outline: 2px solid transparent;
+		}
+	}
+	.shp_radio_btn-text {
+		cursor: inherit;
+		font-size: 1rem;
+    	font-weight: 600;
+		color: var(--sheyda-title);
+	}
+
+	// Responsive for mobile
+	@media (max-width: 480px) {	
+		.shp_radio_btn.shp_radio_btn.shp_radio_btn {
+			width: 20px;
+			height: 20px;
+		}
+	}
+}
