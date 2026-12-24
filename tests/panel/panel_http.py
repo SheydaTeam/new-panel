@@ -3,6 +3,7 @@ from pathlib import Path
 import json
 import socket
 import subprocess
+import sys
 import time
 from urllib.error import HTTPError
 from urllib.parse import urlencode
@@ -83,28 +84,37 @@ def run_panel_browser(site, php, executable, profile):
                 assert not post(subscriber, {"action": "sheyda_panel_" + operation}, 403)["success"]
                 assert not post(admin, {"action": "sheyda_panel_" + operation, "nonce": "invalid"}, 403)["success"]
             print("Panel HTTP: 15 authenticated AJAX checks passed", flush=True)
-            with subprocess.Popen([executable, "--headless", "--disable-gpu", "--disable-dev-shm-usage",
-                                   "--disable-background-networking", "--disable-extensions",
-                                   "--remote-debugging-address=127.0.0.1", "--remote-debugging-port=0",
-                                   "--user-data-dir=" + str(profile), "about:blank"],
-                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) as chrome:
+            profile = Path(profile)
+            profile.mkdir(parents=True, exist_ok=True)
+            chrome_log = Path(str(profile) + ".log")
+            with open(chrome_log, "wb") as log:
                 try:
-                    subprocess.run(["node", str(HERE / "browser.mjs"), str(profile), origin],
-                                   input=json.dumps(admin["cookies"]), text=True, check=True, timeout=70)
-                    docs = HERE.parent.parent / "docs/index.html"
-                    output = profile.parent / "generated-registration.php"
-                    subprocess.run(["node", str(HERE.parent / "extensibility/builders.mjs"), str(profile),
-                                    docs.as_uri(), str(output)], check=True, timeout=45)
-                    subprocess.run([php, str(HERE.parent / "extensibility/snippets.php"), str(site), str(output)], check=True)
-                    downloads = profile.parent / "generator-downloads"
-                    downloads.mkdir()
-                    generator = site / "wp-content/plugins/sheyda-panel/tools/generator.html"
-                    subprocess.run(["node", str(HERE.parent / "extensibility/generator.mjs"), str(profile),
-                                    generator.as_uri(), str(downloads)], check=True, timeout=45)
-                    for stage in ("install", "verify"):
-                        subprocess.run([php, str(HERE.parent / "extensibility/generator.php"),
-                                        str(site), str(downloads), stage], check=True)
-                finally:
-                    chrome.terminate()
+                    with subprocess.Popen([executable, "--headless", "--no-sandbox", "--no-first-run",
+                                           "--no-default-browser-check", "--disable-gpu", "--disable-dev-shm-usage",
+                                           "--disable-background-networking", "--disable-extensions",
+                                           "--remote-debugging-address=127.0.0.1", "--remote-debugging-port=0",
+                                           "--user-data-dir=" + str(profile), "about:blank"],
+                                          stdout=subprocess.DEVNULL, stderr=log) as chrome:
+                        try:
+                            subprocess.run(["node", str(HERE / "browser.mjs"), str(profile), origin],
+                                           input=json.dumps(admin["cookies"]), text=True, check=True, timeout=70)
+                            docs = HERE.parent.parent / "docs/index.html"
+                            output = profile.parent / "generated-registration.php"
+                            subprocess.run(["node", str(HERE.parent / "extensibility/builders.mjs"), str(profile),
+                                            docs.as_uri(), str(output)], check=True, timeout=45)
+                            subprocess.run([php, str(HERE.parent / "extensibility/snippets.php"), str(site), str(output)], check=True)
+                            downloads = profile.parent / "generator-downloads"
+                            downloads.mkdir()
+                            generator = site / "wp-content/plugins/sheyda-panel/tools/generator.html"
+                            subprocess.run(["node", str(HERE.parent / "extensibility/generator.mjs"), str(profile),
+                                            generator.as_uri(), str(downloads)], check=True, timeout=45)
+                            for stage in ("install", "verify"):
+                                subprocess.run([php, str(HERE.parent / "extensibility/generator.php"),
+                                                str(site), str(downloads), stage], check=True)
+                        finally:
+                            chrome.terminate()
+                except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+                    print(chrome_log.read_text(errors="replace"), file=sys.stderr)
+                    raise
         finally:
             server.terminate()

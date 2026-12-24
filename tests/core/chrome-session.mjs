@@ -4,11 +4,11 @@ import { readFile } from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
 export async function connect(profile) {
 	let port;
-	for (let i = 0; i < 100 && !port; i++) {
+	for (let i = 0; i < 300 && !port; i++) {
 		try {
 			port = (await readFile(profile + '/DevToolsActivePort', 'utf8')).split('\n')[0];
 		} catch {
-			await delay(50);
+			await delay(100);
 		}
 	}
 	assert.ok(port, 'Chrome debugging endpoint');
