@@ -15,6 +15,7 @@ final class Libraries {
 	public static function runtime(): array {
 		return array(
 			self::asset( 'sheyda-panel-ui', 'assets/css/components.min.css', 'style', SHEYDA_PANEL_VERSION ),
+			self::asset( 'sheyda-panel-icons', 'assets/css/iconly.min.css', 'style', SHEYDA_PANEL_VERSION ),
 			self::asset( 'sheyda-panel-conditions', 'assets/js/backend/conditions.js', 'script', SHEYDA_PANEL_VERSION ),
 			self::asset( 'sheyda-panel-widgets', 'assets/js/backend/widgets.js', 'script', SHEYDA_PANEL_VERSION, array( 'jquery' ) ),
 			self::asset( 'sheyda-panel-rows', 'assets/js/backend/rows.js', 'script', SHEYDA_PANEL_VERSION ),

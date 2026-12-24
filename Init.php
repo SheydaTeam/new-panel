@@ -57,4 +57,4 @@ if ( ! class_exists( Init::class, false ) ) {
 }
 
 Init::init();
-include_once( SHEYDA_DIR . "/Examples/PluginPanel.php" );
+include_once( SHEYDA_DIR . "/Examples/MixedPanel.php" );

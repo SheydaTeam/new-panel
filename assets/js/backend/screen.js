@@ -37,7 +37,7 @@
 			active = id;
 			const page = pages.get(id);
 			for (const [key, section] of sections)
-				section.classList.toggle('sheyda-panel-active-section', key === page.dataset.owner);
+				section.classList.toggle('open', key === page.dataset.owner);
 			for (const [key, container] of pages) {
 				if (container.hidden !== (key !== id)) container.hidden = key !== id;
 				if (key === id) links.get(key).setAttribute('aria-current', 'page');
