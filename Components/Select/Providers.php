@@ -11,8 +11,20 @@ use Sheyda\Panel\Core\Exceptions\RegistrationException;
 
 /** Trusted provider declarations return value => label maps. */
 final class Providers {
+	/**
+	 * Stores the Providers value.
+	 *
+	 * @var array
+	 */
 	private static $providers = array();
 
+	/**
+	 * Handle Register.
+	 *
+	 * @param string   $id Id.
+	 * @param callable $provider Provider.
+	 * @throws RegistrationException When the operation fails.
+	 */
 	public static function register( string $id, callable $provider ): void {
 		if ( isset( self::$providers[ $id ] ) || in_array( $id, self::BUILTINS, true ) || ! \Sheyda\Panel\Utils\Identity::is_valid( $id ) ) {
 			throw new RegistrationException( 'Invalid or duplicate Select provider.' );
@@ -21,6 +33,12 @@ final class Providers {
 	}
 	const BUILTINS = array( 'categories', 'menus', 'sidebars', 'pages', 'terms', 'taxonomies', 'post_types', 'posts', 'tags', 'image_sizes', 'menu_locations', 'roles', 'users', 'capabilities', 'callback', 'iran_provinces', 'countries' );
 
+	/**
+	 * Handle Options.
+	 *
+	 * @param array $args Args.
+	 * @throws RegistrationException When the operation fails.
+	 */
 	public static function options( array $args ): array {
 		$id    = $args['data'] ?? '';
 		$query = $args['data_args'] ?? array();
@@ -92,6 +110,7 @@ final class Providers {
 				return (array) call_user_func( $query['callback'], $query );
 			case 'iran_provinces':
 			case 'countries':
+				// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reads a bundled local data file.
 				return json_decode( file_get_contents( __DIR__ . '/data/' . $id . '.json' ), true );
 		}
 		throw new RegistrationException( 'Unknown Select data provider.' );

@@ -24,23 +24,96 @@ use Sheyda\Panel\Panel\ImportExport\Transfer;
 
 /** A Client's named Panel configuration and its independent Component scope. */
 final class Panel {
-	/** @var array Programmer-supplied configuration with Core defaults. */
+	/**
+	 * Stores the Args value.
+	 *
+	 * @var array Programmer-supplied configuration with Core defaults.
+	 */
 	private $args;
 
-	/** @var Registry */
+	/**
+	 * Stores the Components value.
+	 *
+	 * @var Registry
+	 */
 	private $components;
+	/**
+	 * Stores the Engine value.
+	 *
+	 * @var mixed
+	 */
 	private $engine;
-	private $sections         = array();
-	private $pages            = array();
+	/**
+	 * Stores the Sections value.
+	 *
+	 * @var array
+	 */
+	private $sections = array();
+	/**
+	 * Stores the Pages value.
+	 *
+	 * @var array
+	 */
+	private $pages = array();
+	/**
+	 * Stores the Invalid sections value.
+	 *
+	 * @var array
+	 */
 	private $invalid_sections = array();
-	private $invalid_pages    = array();
-	private $notices          = array();
+	/**
+	 * Stores the Invalid pages value.
+	 *
+	 * @var array
+	 */
+	private $invalid_pages = array();
+	/**
+	 * Stores the Notices value.
+	 *
+	 * @var array
+	 */
+	private $notices = array();
+	/**
+	 * Stores the View value.
+	 *
+	 * @var mixed
+	 */
 	private $view;
+	/**
+	 * Stores the Processor value.
+	 *
+	 * @var mixed
+	 */
 	private $processor;
+	/**
+	 * Stores the Storage value.
+	 *
+	 * @var mixed
+	 */
 	private $storage;
+	/**
+	 * Stores the Update value.
+	 *
+	 * @var mixed
+	 */
 	private $update;
+	/**
+	 * Stores the Migrations value.
+	 *
+	 * @var mixed
+	 */
 	private $migrations;
+	/**
+	 * Stores the Css value.
+	 *
+	 * @var mixed
+	 */
 	private $css;
+	/**
+	 * Stores the Transfer value.
+	 *
+	 * @var mixed
+	 */
 	private $transfer;
 
 	/**
@@ -71,7 +144,7 @@ final class Panel {
 		);
 		foreach ( array( 'page_title', 'menu_title', 'menu_slug', 'menu_capability' ) as $key ) {
 			if ( array_key_exists( $key, $args ) && ( ! is_string( $args[ $key ] ) || '' === trim( $args[ $key ] ) ) ) {
-				throw new RegistrationException( 'Expected a nonempty string for Panel argument: ' . $key );
+				throw new RegistrationException( 'Expected a nonempty string for Panel argument: ' . esc_html( $key ) );
 			}
 		}
 		if ( sanitize_key( $this->args['menu_slug'] ) !== $this->args['menu_slug'] ) {
@@ -79,7 +152,7 @@ final class Panel {
 		}
 		foreach ( array( 'menu_parent', 'menu_icon', 'default_page' ) as $key ) {
 			if ( ! is_string( $this->args[ $key ] ) ) {
-				throw new RegistrationException( 'Expected a string for Panel argument: ' . $key );
+				throw new RegistrationException( 'Expected a string for Panel argument: ' . esc_html( $key ) );
 			}
 		}
 		if ( ! is_bool( $this->args['admin_bar'] ) || ! is_int( $this->args['schema_version'] ) || $this->args['schema_version'] < 0 || ! is_string( $this->args['version'] ) ||
@@ -106,32 +179,55 @@ final class Panel {
 	 */
 	public function get_name(): string {
 		if ( ! Identity::is_valid( $this->args['name'] ?? null ) ) {
-			throw new RegistrationException( __( 'Give this Panel a name containing only ASCII letters, digits, underscores or hyphens.', 'sheyda-panel' ) );
+			throw new RegistrationException( esc_html__( 'Give this Panel a name containing only ASCII letters, digits, underscores or hyphens.', 'sheyda-panel' ) );
 		}
 		return $this->args['name'];
 	}
 
-	/** Return a copy of the Panel configuration (TDD §5.2). */
+	/**
+	 * Return a copy of the Panel configuration (TDD §5.2).
+	 */
 	public function get_args(): array {
 		return $this->args;
 	}
 
-	/** Return this Panel's mutable registry, including inherited base Components. */
+	/**
+	 * Return this Panel's mutable registry, including inherited base Components.
+	 */
 	public function components(): Registry {
 		return $this->components;
 	}
+	/**
+	 * Handle Component engine.
+	 */
 	public function component_engine(): ComponentEngine {
 		return $this->engine;
 	}
 
+	/**
+	 * Render the Component.
+	 *
+	 * @param mixed $type Type.
+	 * @param array $args Args.
+	 * @param array $context Context.
+	 */
 	public function render_component( $type, array $args = array(), array $context = array() ): string {
 		return $this->view->component( $type, $args, $context );
 	}
 
+	/**
+	 * Handle Registration error.
+	 *
+	 * @param string $message Message.
+	 * @param string $page Page.
+	 */
 	public function registration_error( string $message, string $page = '' ): \WP_Error {
 		$this->notices[ $page ][] = $message;
 		return new \WP_Error( 'invalid_registration', $message );
 	}
+	/**
+	 * Handle Notices.
+	 */
 	public function notices(): array {
 		$all = $this->notices;
 		foreach ( $this->pages as $id => $page ) {
@@ -139,6 +235,11 @@ final class Panel {
 		}
 		return array_filter( $all );
 	}
+	/**
+	 * Handle Add section.
+	 *
+	 * @param array $args Args.
+	 */
 	public function add_section( array $args ) {
 		$id = $args['id'] ?? '';
 		if ( ! Identity::is_valid( $id ) || ! is_string( $args['label'] ?? null ) || '' === trim( $args['label'] ) ) {
@@ -158,12 +259,26 @@ final class Panel {
 		$this->sections[ $id ] = new Section( $this, $args );
 		return $this->sections[ $id ];
 	}
+	/**
+	 * Return the Sections.
+	 */
 	public function get_sections(): array {
 		return $this->sections;
 	}
+	/**
+	 * Return the Section.
+	 *
+	 * @param mixed $id Id.
+	 */
 	public function get_section( $id ) {
 		return Identity::is_valid( $id ) ? ( $this->sections[ $id ] ?? null ) : null;
 	}
+	/**
+	 * Handle Register page.
+	 *
+	 * @param Section $section Section.
+	 * @param array   $args Args.
+	 */
 	public function register_page( Section $section, array $args ) {
 		$id = $args['id'] ?? '';
 		if ( $this->get_section( $section->get_id() ) !== $section || ! Identity::is_valid( $id ) || in_array( $id, array( '__sheyda_panel_meta', '_page_parts', '__page_present', '__sheyda_panel_order' ), true ) ) {
@@ -199,27 +314,56 @@ final class Panel {
 		}
 		return $page;
 	}
+	/**
+	 * Return the Pages.
+	 */
 	public function get_pages(): array {
 		return $this->pages;
 	}
+	/**
+	 * Return the Page.
+	 *
+	 * @param mixed $id Id.
+	 */
 	public function get_page( $id ) {
 		return Identity::is_valid( $id ) ? ( $this->pages[ $id ] ?? null ) : null;
 	}
+	/**
+	 * Handle Submission processor.
+	 */
 	public function submission_processor(): PanelSubmissionProcessor {
 		return $this->processor;
 	}
+	/**
+	 * Handle Add migration.
+	 *
+	 * @param int      $target Target.
+	 * @param callable $callback Callback.
+	 */
 	public function add_migration( int $target, callable $callback ): void {
 		$this->update->add( $target, $callback );
 	}
+	/**
+	 * Handle Migrations.
+	 */
 	public function migrations(): MigrationManager {
 		return $this->migrations;
 	}
+	/**
+	 * Handle Css.
+	 */
 	public function css(): CSSCompiler {
 		return $this->css;
 	}
+	/**
+	 * Handle Transfer.
+	 */
 	public function transfer(): Transfer {
 		return $this->transfer;
 	}
+	/**
+	 * Handle Automatic pages.
+	 */
 	public function automatic_pages(): array {
 		return array_filter(
 			$this->pages,
@@ -228,21 +372,44 @@ final class Panel {
 			}
 		);
 	}
+	/**
+	 * Handle Storage.
+	 */
 	public function storage(): OptionStorage {
 		return $this->storage;
 	}
+	/**
+	 * Render the Page part.
+	 *
+	 * @param mixed    $part_or_id Part or id.
+	 * @param callable $content_callback Content callback.
+	 * @param array    $args Args.
+	 * @param array    $context Context.
+	 */
 	public function render_page_part( $part_or_id, callable $content_callback, array $args = array(), array $context = array() ): string {
 		return $this->view->part( $part_or_id, $content_callback, $args, $context );
 	}
+	/**
+	 * Render the Sidebar.
+	 *
+	 * @param array $args Args.
+	 */
 	public function render_sidebar( array $args = array() ): string {
 		return $this->view->sidebar( $args );
 	}
+	/**
+	 * Render the Markup.
+	 */
 	public function render(): void {
 		if ( ! current_user_can( $this->args['menu_capability'] ) ) {
 			wp_die( esc_html__( 'You cannot access this Panel.', 'sheyda-panel' ), '', array( 'response' => 403 ) );
 		}
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer returns composed, escaped template HTML.
 		echo $this->view->document();
 	}
+	/**
+	 * Handle Register menu.
+	 */
 	public function register_menu(): void {
 		$a = $this->args;
 		if ( '' === $a['menu_parent'] ) {
@@ -251,6 +418,11 @@ final class Panel {
 			add_submenu_page( $a['menu_parent'], $a['page_title'], $a['menu_title'], $a['menu_capability'], $a['menu_slug'], array( $this, 'render' ) );
 		}
 	}
+	/**
+	 * Handle Admin bar.
+	 *
+	 * @param mixed $bar Bar.
+	 */
 	public function admin_bar( $bar ): void {
 		if ( $this->args['admin_bar'] && current_user_can( $this->args['menu_capability'] ) ) {
 			$bar->add_node(
@@ -262,6 +434,9 @@ final class Panel {
 			);
 		}
 	}
+	/**
+	 * Handle Menu path.
+	 */
 	private function menu_path(): string {
 		$parent = $this->args['menu_parent'];
 		return add_query_arg( 'page', $this->args['menu_slug'], $parent && false !== strpos( $parent, '.php' ) ? $parent : 'admin.php' );

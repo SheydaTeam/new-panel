@@ -12,68 +12,145 @@ use Sheyda\Panel\Utils\Identity;
 
 /** Inspect the complete Page before allowing any colliding identity into a render tree. */
 final class Definitions {
-	private $counts     = array();
-	private $errors     = array();
+	/**
+	 * Stores the Counts value.
+	 *
+	 * @var array
+	 */
+	private $counts = array();
+	/**
+	 * Stores the Errors value.
+	 *
+	 * @var array
+	 */
+	private $errors = array();
+	/**
+	 * Stores the Registered value.
+	 *
+	 * @var array
+	 */
 	private $registered = array();
+	/**
+	 * Stores the Engine value.
+	 *
+	 * @var mixed
+	 */
 	private $engine;
+	/**
+	 * Stores the Locale value.
+	 *
+	 * @var mixed
+	 */
 	private $locale;
 
+	/**
+	 * Construct the instance.
+	 *
+	 * @param ComponentEngine $engine Engine.
+	 * @param string          $locale Locale.
+	 */
 	public function __construct( ComponentEngine $engine, string $locale ) {
 		$this->engine = $engine;
 		$this->locale = $locale;
 	}
 
-	/** Register a Component instance in this definition scope. Nested IDs share the scope. */
+	/**
+	 * Register a Component instance in this definition scope. Nested IDs share the scope.
+	 *
+	 * @param string $type Type.
+	 * @param array  $args Args.
+	 * @throws RegistrationException When the operation fails.
+	 */
 	public function register( string $type, array $args ): Definition {
 		$definition = $this->engine->define( $type, $args, $this->locale );
 		$id         = $definition->get_args()['id'];
 		if ( isset( $this->registered[ $id ] ) ) {
-			throw new RegistrationException( 'Duplicate Component ID: ' . $id );
+			throw new RegistrationException( 'Duplicate Component ID: ' . esc_html( $id ) );
 		}
 		return $this->store( $definition );
 	}
 
+	/**
+	 * Handle Get.
+	 *
+	 * @param string $id Id.
+	 */
 	public function get( string $id ): ?Definition {
 		return $this->registered[ $id ] ?? null;
 	}
 
+	/**
+	 * Handle All.
+	 */
 	public function all(): array {
 		return array_values( $this->registered );
 	}
 
+	/**
+	 * Handle Replace.
+	 *
+	 * @param string $id Id.
+	 * @param string $type Type.
+	 * @param array  $args Args.
+	 * @throws RegistrationException When the operation fails.
+	 */
 	public function replace( string $id, string $type, array $args ): Definition {
 		if ( ! isset( $this->registered[ $id ] ) || ( isset( $args['id'] ) && $id !== $args['id'] ) ) {
-			throw new RegistrationException( 'Cannot replace Component identity: ' . $id );
+			throw new RegistrationException( 'Cannot replace Component identity: ' . esc_html( $id ) );
 		}
 		return $this->store( $this->engine->define( $type, $args + array( 'id' => $id ), $this->locale ) );
 	}
 
+	/**
+	 * Handle Modify.
+	 *
+	 * @param string $id Id.
+	 * @param array  $changes Changes.
+	 * @throws RegistrationException When the operation fails.
+	 */
 	public function modify( string $id, array $changes ): Definition {
 		$definition = $this->get( $id );
 		if ( null === $definition ) {
-			throw new RegistrationException( 'Unknown Component ID: ' . $id );
+			throw new RegistrationException( 'Unknown Component ID: ' . esc_html( $id ) );
 		}
 		return $this->replace( $id, $definition->get_type(), $changes + $definition->base_args() );
 	}
 
+	/**
+	 * Handle Remove.
+	 *
+	 * @param string $id Id.
+	 * @throws RegistrationException When the operation fails.
+	 */
 	public function remove( string $id ): void {
 		if ( ! isset( $this->registered[ $id ] ) ) {
-			throw new RegistrationException( 'Unknown Component ID: ' . $id );
+			throw new RegistrationException( 'Unknown Component ID: ' . esc_html( $id ) );
 		}
 		unset( $this->registered[ $id ] );
 	}
 
+	/**
+	 * Handle Store.
+	 *
+	 * @param Definition $definition Definition.
+	 * @throws RegistrationException When the operation fails.
+	 */
 	private function store( Definition $definition ): Definition {
 		$next                                  = $this->registered;
 		$next[ $definition->get_args()['id'] ] = $definition;
 		list( , $errors )                      = $this->prepare( $next );
 		if ( $errors ) {
-			throw new RegistrationException( implode( ' ', $errors ) );
+			throw new RegistrationException( esc_html( implode( ' ', $errors ) ) );
 		}
 		$this->registered = $next;
 		return $definition;
 	}
 
+	/**
+	 * Handle Prepare.
+	 *
+	 * @param array $definitions Definitions.
+	 */
 	public function prepare( array $definitions ): array {
 		$this->counts = array();
 		$this->errors = array();
@@ -82,6 +159,14 @@ final class Definitions {
 		return array( $valid, array_values( array_unique( $this->errors ) ) );
 	}
 
+	/**
+	 * Handle Walk.
+	 *
+	 * @param array  $fields Fields.
+	 * @param string $prefix Prefix.
+	 * @param bool   $count Count.
+	 * @param bool   $buttons Buttons.
+	 */
 	private function walk( array $fields, string $prefix, bool $count, bool $buttons = false ): array {
 		$result = array();
 		$names  = array();

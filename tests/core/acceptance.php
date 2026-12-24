@@ -44,16 +44,40 @@ if ( 'install' === $stage ) {
 require_once __DIR__ . '/LocalDivider.php';
 require_once __DIR__ . '/Field.php';
 
+/**
+ * Acceptance implementation.
+ */
 final class Acceptance {
+	/**
+	 * Stores the Count value.
+	 *
+	 * @var int
+	 */
 	private static $count = 0;
 
+	/**
+	 * Handle Check.
+	 *
+	 * @param mixed  $ok Ok.
+	 * @param string $label Label.
+	 * @throws \RuntimeException When the operation fails.
+	 */
 	private static function check( $ok, string $label ): void {
 		if ( ! $ok ) {
+			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- CLI test diagnostic.
 			throw new \RuntimeException( 'FAIL: ' . $label );
 		}
 		++self::$count;
 	}
 
+	/**
+	 * Handle Rejects.
+	 *
+	 * @param string   $exception Exception.
+	 * @param callable $call Call.
+	 * @param string   $label Label.
+	 * @throws \RuntimeException When the operation fails.
+	 */
 	private static function rejects( string $exception, callable $call, string $label ): void {
 		try {
 			$call();
@@ -61,9 +85,15 @@ final class Acceptance {
 			self::check( $error instanceof $exception, $label . ' (exception class)' );
 			return;
 		}
+		// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- CLI test diagnostic.
 		throw new \RuntimeException( 'FAIL: ' . $label . ' (accepted)' );
 	}
 
+	/**
+	 * Handle Run.
+	 *
+	 * @param string $stage Stage.
+	 */
 	public static function run( string $stage ): void {
 		$app     = Application::instance();
 		$manager = $app->panel_manager();
@@ -78,9 +108,15 @@ final class Acceptance {
 			self::hooks( $first );
 			self::rendering();
 		}
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CLI test report.
 		printf( "%s: %d assertions passed (PHP %s, WP %s)\n", $stage, self::$count, PHP_VERSION, get_bloginfo( 'version' ) );
 	}
 
+	/**
+	 * Handle Bootstrap.
+	 *
+	 * @param Application $app App.
+	 */
 	private static function bootstrap( Application $app ): void {
 		global $wpdb, $wp_filter;
 		self::check( true === $GLOBALS['sheyda_panel_test_incomplete'], 'incomplete copy defers initialization and queues a dependency notice' );
@@ -149,6 +185,12 @@ final class Acceptance {
 		self::check( is_wp_error( $manager->register( null ) ) && null === $manager->get( array() ), 'invalid Panel registration and lookup' );
 	}
 
+	/**
+	 * Handle Registry.
+	 *
+	 * @param Application $app App.
+	 * @param Panel       $panel Panel.
+	 */
 	private static function registry( Application $app, Panel $panel ): void {
 		$base  = $app->components();
 		$local = $panel->components();
@@ -219,6 +261,9 @@ final class Acceptance {
 		);
 	}
 
+	/**
+	 * Handle Component contract.
+	 */
 	private static function component_contract(): void {
 		// Assert the contract independently of the implementation including optional default arrays.
 		$methods  = array(
@@ -254,6 +299,11 @@ final class Acceptance {
 		self::check( is_wp_error( $field->sanitize( 'raw', array() ) ) && is_wp_error( $field->validate( false, array() ) ), 'missing field rules fail closed' );
 	}
 
+	/**
+	 * Handle Hooks.
+	 *
+	 * @param Panel $panel Panel.
+	 */
 	private static function hooks( Panel $panel ): void {
 		$events  = array();
 		$page    = new \stdClass();
@@ -330,6 +380,11 @@ final class Acceptance {
 		self::check( $new === $manager->register( $new ) && is_wp_error( $manager->register( $new ) ) && 1 === $calls, 'successful registration only fires hook once' );
 	}
 
+	/**
+	 * Handle Notices.
+	 *
+	 * @param string $stage Stage.
+	 */
 	private static function notices( string $stage ): void {
 		$admin = get_user_by( 'login', 'testadmin' );
 		wp_set_current_user( 0 );
@@ -352,12 +407,18 @@ final class Acceptance {
 		self::check( '' === self::capture_notices(), 'no repeat during same request' );
 	}
 
+	/**
+	 * Handle Capture notices.
+	 */
 	private static function capture_notices(): string {
 		ob_start();
 		do_action( 'admin_notices' );
 		return ob_get_clean();
 	}
 
+	/**
+	 * Render the Ing.
+	 */
 	private static function rendering(): void {
 		$renderer = new Renderer( dirname( SHEYDA_PANEL_FILE ) . '/Templates' );
 		ob_start();

@@ -41,6 +41,15 @@ class RepeaterComponent extends BuiltinComponent {
 		return is_array( $value ) && count( $value ) >= ( $args['min'] ?? 0 ) && count( $value ) <= ( $args['max'] ?? PHP_INT_MAX ) && count( array_filter( $value, 'is_array' ) ) === count( $value ) ? true : $this->invalid();
 	}
 
+	/**
+	 * Handle Row html.
+	 *
+	 * @param array $args Args.
+	 * @param array $ctx Ctx.
+	 * @param mixed $key Key.
+	 * @param array $row Row.
+	 * @param bool  $prototype Prototype.
+	 */
 	private function row_html( array $args, array $ctx, $key, array $row, bool $prototype ): string {
 		$path                   = $ctx['component_path'];
 		$row_ctx                = \Sheyda\Panel\Condition\Path::row( array_intersect_key( $ctx, array_flip( array( 'repeater', 'parent_repeaters' ) ) ), $path, $key );

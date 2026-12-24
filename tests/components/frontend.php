@@ -21,10 +21,11 @@ if ( ! defined( 'SHEYDA_PANEL_TEST_SITE' ) ) {
 $app    = Application::instance();
 $engine = $app->component_engine();
 $before = array( wp_styles()->queue, wp_scripts()->queue, has_action( 'wp_print_footer_scripts', array( '_WP_Editors', 'editor_js' ) ) );
-foreach ( array_unique( Catalog::TYPES ) as $type => $class ) {
-	$html = $engine->render( $type, array( 'id' => 'standalone' ) );
+foreach ( array_unique( Catalog::TYPES ) as $component_type => $class ) {
+	$html = $engine->render( $component_type, array( 'id' => 'standalone' ) );
 	if ( false === strpos( $html, 'data-sheyda-component' ) ) {
-		throw new \RuntimeException( $type );
+		// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- CLI fixture diagnostic.
+		throw new \RuntimeException( $component_type );
 	}
 }
 $after = array( wp_styles()->queue, wp_scripts()->queue, has_action( 'wp_print_footer_scripts', array( '_WP_Editors', 'editor_js' ) ) );
@@ -42,7 +43,7 @@ $records = $app->assets()->records();
 if ( 1 !== count( $records ) || true !== $app->assets()->enqueue() ) {
 	throw new \RuntimeException( 'Icon opt-in' );
 }
-if ( array_merge( $before[0], array( array_key_first( $records ) ) ) !== wp_styles()->queue || $before[1] !== wp_scripts()->queue ) {
+if ( array_merge( $before[0], array( array_key_first( $records ) ) ) !== wp_styles()->queue || wp_scripts()->queue !== $before[1] ) {
 	throw new \RuntimeException( 'Opted-in Icon Picker must enqueue only its stylesheet' );
 }
 echo "Frontend: 24 standalone types, unchanged queues, deduplicated icon opt-in passed\n";

@@ -9,6 +9,11 @@ namespace Sheyda\Panel\Components;
 
 /** Escaping boundary for framework-owned controls. Custom attributes are allowlisted. */
 final class Html {
+	/**
+	 * Handle Attrs.
+	 *
+	 * @param array $attributes Attributes.
+	 */
 	public static function attrs( array $attributes ): string {
 		$html = '';
 		foreach ( $attributes as $key => $value ) {
@@ -20,6 +25,11 @@ final class Html {
 		return $html;
 	}
 
+	/**
+	 * Handle Custom.
+	 *
+	 * @param array $attrs Attrs.
+	 */
 	public static function custom( array $attrs ): array {
 		return array_filter(
 			$attrs,
@@ -30,6 +40,13 @@ final class Html {
 		);
 	}
 
+	/**
+	 * Handle Control.
+	 *
+	 * @param array $a A.
+	 * @param array $ctx Ctx.
+	 * @param array $extra Extra.
+	 */
 	public static function control( array $a, array $ctx, array $extra = array() ): string {
 		if ( ! empty( $extra['class'] ) && ! empty( $a['classes'] ) ) {
 			$extra['class'] = implode( ' ', array_unique( array_filter( preg_split( '/\s+/', implode( ' ', (array) $extra['class'] ) . ' ' . implode( ' ', (array) $a['classes'] ) ) ) ) );
@@ -48,6 +65,13 @@ final class Html {
 		);
 	}
 
+	/**
+	 * Handle Button.
+	 *
+	 * @param string $action Action.
+	 * @param string $label Label.
+	 * @param string $classes Classes.
+	 */
 	public static function button( string $action, string $label, string $classes = '' ): string {
 		return '<button type="button"' . self::attrs(
 			array(

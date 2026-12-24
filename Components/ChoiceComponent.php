@@ -12,6 +12,11 @@ use Sheyda\Panel\Core\Exceptions\RegistrationException;
 
 /** Shared normalized choices for dropdowns and grouped controls. */
 abstract class ChoiceComponent extends BuiltinComponent {
+	/**
+	 * Handle Choices.
+	 *
+	 * @param array $a A.
+	 */
 	public function choices( array $a ): array {
 		$options = 'image_select' === static::TYPE ? ( $a['items'] ?? array() ) : Providers::options( $a );
 		$list    = array();

@@ -11,6 +11,12 @@ use Sheyda\Panel\Utils\Identity;
 
 /** Index structural definitions once, expanding wildcards only against runtime rows. */
 final class DependencyAnalyzer {
+	/**
+	 * Handle Nodes.
+	 *
+	 * @param array $definitions Definitions.
+	 * @param array $context Context.
+	 */
 	public static function nodes( array $definitions, array $context = array() ) {
 		$nodes  = array();
 		$ids    = array();
@@ -19,6 +25,17 @@ final class DependencyAnalyzer {
 		return null !== $error ? $error : $nodes;
 	}
 
+	/**
+	 * Handle Index.
+	 *
+	 * @param array  $fields Fields.
+	 * @param array  $ctx Ctx.
+	 * @param array  $prefix Prefix.
+	 * @param string $parent_path Parent path.
+	 * @param array  $guards Guards.
+	 * @param array  $nodes Nodes.
+	 * @param array  $ids Ids.
+	 */
 	private static function index( array $fields, array $ctx, array $prefix, string $parent_path, array $guards, array &$nodes, array &$ids ) {
 		foreach ( $fields as $key => $args ) {
 			if ( $args instanceof \Sheyda\Panel\Panel\Component\Definition ) {
@@ -86,6 +103,12 @@ final class DependencyAnalyzer {
 		return null;
 	}
 
+	/**
+	 * Handle Analyze.
+	 *
+	 * @param array $definitions Definitions.
+	 * @param array $context Context.
+	 */
 	public static function analyze( array $definitions, array $context ) {
 		$nodes = self::nodes( $definitions, $context );
 		if ( is_wp_error( $nodes ) ) {
@@ -177,6 +200,14 @@ final class DependencyAnalyzer {
 		);
 	}
 
+	/**
+	 * Handle Instances.
+	 *
+	 * @param array $pattern Pattern.
+	 * @param array $values Values.
+	 * @param array $ctx Ctx.
+	 * @param array $path Path.
+	 */
 	public static function instances( array $pattern, array $values, array $ctx, array $path = array() ): \Generator {
 		if ( ! $pattern ) {
 			$ctx['component_path'] = $path;
@@ -195,6 +226,14 @@ final class DependencyAnalyzer {
 		}
 	}
 
+	/**
+	 * Handle State.
+	 *
+	 * @param array $node Node.
+	 * @param array $ctx Ctx.
+	 * @param array $values Values.
+	 * @param array $states States.
+	 */
 	public static function state( array $node, array $ctx, array $values, array $states ) {
 		$path = $ctx['component_path'];
 		if ( '' !== $node['parent'] ) {
@@ -225,6 +264,13 @@ final class DependencyAnalyzer {
 		return PhpEvaluator::get_component_state( $node['args'], $values, $ctx );
 	}
 
+	/**
+	 * Handle States.
+	 *
+	 * @param array $definitions Definitions.
+	 * @param array $values Values.
+	 * @param array $context Context.
+	 */
 	public static function states( array $definitions, array $values, array $context ) {
 		$graph = self::analyze( $definitions, $context );
 		if ( is_wp_error( $graph ) ) {

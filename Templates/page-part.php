@@ -27,5 +27,5 @@ $toggle_label = $toggle['label'] ?? sprintf( __( 'Enable %s', 'sheyda-panel' ), 
 			<span><?php echo esc_html( $toggle_label ); ?></span>
 		</label></div>
 	</header>
-	<fieldset class="shp_page_part-body" data-part-body aria-label="<?php echo esc_attr( $part['title'] ); ?>" <?php disabled( ! $data['enabled'] || ! $data['visible'] ); ?>><?php echo $data['content']; ?></fieldset>
+	<fieldset class="shp_page_part-body" data-part-body aria-label="<?php echo esc_attr( $part['title'] ); ?>" <?php disabled( ! $data['enabled'] || ! $data['visible'] ); ?>><?php /* phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Prepared inner component markup. */ echo $data['content']; ?></fieldset>
 </section>

@@ -9,6 +9,7 @@ namespace Sheyda\Panel\Tests\Panel;
 
 if ( 'cli' !== PHP_SAPI || count( $argv ) < 3 ) {
 	exit( 1 ); }
+// phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- WordPress is not loaded yet before the host is set.
 $_SERVER['HTTP_HOST'] = parse_url( $argv[2], PHP_URL_HOST );
 require $argv[1] . '/wp-load.php';
 if ( ! defined( 'SHEYDA_PANEL_TEST_SITE' ) ) {

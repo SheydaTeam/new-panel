@@ -42,21 +42,22 @@ if ( is_array( $translations ) ) {
 		<header class="shp_header">
 			<div class="shp_header-wrap">
 				<div class="shp_header-name-wrap">
-					<?php if( !empty( $a['logo'] ) ) { ?>
-						<img class="shp_header-name-img" src="<?php echo esc_url( $a['logo'] ) ?>" alt="<?php echo esc_attr( $a['page_title'] ); ?>">
+					<?php if ( ! empty( $a['logo'] ) ) { ?>
+						<img class="shp_header-name-img" src="<?php echo esc_url( $a['logo'] ); ?>" alt="<?php echo esc_attr( $a['page_title'] ); ?>">
 					<?php } ?>
 					<span class="shp_header-name-title"><?php echo esc_html( $a['page_title'] ); ?></span>
 				</div>
 				
 				<label class="shp_header-search-wrap">
 					<div class="shp_searchbox-wrap">
-						<input type="search" id="shp_header-search" class="shp_searchbox-input" autocomplete="off" placeholder="<?php esc_attr_e( "Search...", 'sheyda' ) ?>" data-panel-search>
+						<input type="search" id="shp_header-search" class="shp_searchbox-input" autocomplete="off" placeholder="<?php esc_attr_e( 'Search...', 'sheyda' ); ?>" data-panel-search>
 						<i class="shp_searchbox-icon sheyda-icon-minimalistic-magnifer"></i>
 					</div>
 				</label>
 
 				<div class="shp_header-version-wrap">
-					<span class="shp_header-version-title"><?php printf( esc_html__( "Version: %s", 'sheyda' ), esc_html( $a['version'] ) ) ?></span>
+					<?php /* translators: %s: Panel version. */ ?>
+					<span class="shp_header-version-title"><?php printf( esc_html__( 'Version: %s', 'sheyda' ), esc_html( $a['version'] ) ); ?></span>
 				</div>
 			</label>
 		</header>
@@ -79,19 +80,20 @@ if ( is_array( $translations ) ) {
 			<input type="hidden" name="action" value="sheyda_panel_save">
 			<input type="hidden" name="nonce" value="<?php echo esc_attr( $data['nonce'] ); ?>">
 			<input type="hidden" name="sheyda_panel_submission[panel]" value="<?php echo esc_attr( $a['name'] ); ?>">
-			<div class="shp_menu" <?php echo false === ( $a['sidebar']['enabled'] ?? $a['sidebar'] ) ? 'hidden' : ''; ?>><?php echo $data['sidebar']; ?></div>
+			<div class="shp_menu" <?php echo false === ( $a['sidebar']['enabled'] ?? $a['sidebar'] ) ? 'hidden' : ''; ?>><?php /* phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Prepared navigation markup. */ echo $data['sidebar']; ?></div>
 			<div class="shp_content">
 				<div data-panel-status role="status" aria-live="polite"></div>
 				<p data-no-pages hidden><?php echo esc_html( $labels['noPages'] ); ?></p>
-				<?php foreach ( $data['pages'] as $page ) : ?>
-					<section id="<?php echo esc_attr( $page['dom_id'] ); ?>" data-panel-page="<?php echo esc_attr( $page['id'] ); ?>" data-owner="<?php echo esc_attr( $page['section'] ); ?>" data-type="<?php echo esc_attr( $page['type'] ); ?>" hidden>
-						<h2 tabindex="-1"><?php echo esc_html( $page['title'] ); ?></h2>
-						<input type="hidden" name="sheyda_panel_submission[pages][<?php echo esc_attr( $page['id'] ); ?>][__page_present]" value="1" <?php disabled( ! $page['rendered'] ); ?>>
+				<?php foreach ( $data['pages'] as $panel_page ) : ?>
+					<section id="<?php echo esc_attr( $panel_page['dom_id'] ); ?>" data-panel-page="<?php echo esc_attr( $panel_page['id'] ); ?>" data-owner="<?php echo esc_attr( $panel_page['section'] ); ?>" data-type="<?php echo esc_attr( $panel_page['type'] ); ?>" hidden>
+						<h2 tabindex="-1"><?php echo esc_html( $panel_page['title'] ); ?></h2>
+						<input type="hidden" name="sheyda_panel_submission[pages][<?php echo esc_attr( $panel_page['id'] ); ?>][__page_present]" value="1" <?php disabled( ! $panel_page['rendered'] ); ?>>
 						<div data-page-status role="status"></div>
-						<?php foreach ( $data['notices'][ $page['id'] ] ?? array() as $notice ) : ?>
+						<?php foreach ( $data['notices'][ $panel_page['id'] ] ?? array() as $notice ) : ?>
 							<p class="notice notice-error"><?php echo esc_html( $notice ); ?></p>
 						<?php endforeach; ?>
-						<?php echo $page['content']; ?>
+						<?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Prepared page component markup. ?>
+						<?php echo $panel_page['content']; ?>
 					</section>
 				<?php endforeach; ?>
 			</div>

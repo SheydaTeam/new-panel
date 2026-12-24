@@ -24,13 +24,16 @@ final class PluginPanel {
 		'note'      => '',
 	);
 
+	/**
+	 * Handle Register.
+	 */
 	public static function register(): void {
 		$panel = new Panel(
 			array(
 				'name'       => 'plugin_delivery',
 				'page_title' => __( 'Delivery settings', 'sheyda-panel' ),
-				'logo'		 => SHEYDA_URI . "/assets/img/sheyda.svg",
-				'version'	=> '1.0.0.0'
+				'logo'       => SHEYDA_URI . '/assets/img/sheyda.svg',
+				'version'    => '1.0.0.0',
 			)
 		);
 		if ( is_wp_error( Application::instance()->panel_manager()->register( $panel ) ) ) {
@@ -90,17 +93,25 @@ final class PluginPanel {
 						esc_textarea( get_option( self::HELP, '' ) ) . '</textarea></label>';
 				},
 				'save_callback'   => static function () {
-					$raw = $_POST['sheyda_panel_submission']['pages']['help']['instructions'] ?? null;
+					// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Shared AJAX transport authenticated the request.
+					$raw = isset( $_POST['sheyda_panel_submission']['pages']['help']['instructions'] ) && is_string( $_POST['sheyda_panel_submission']['pages']['help']['instructions'] ) ? sanitize_textarea_field( wp_unslash( $_POST['sheyda_panel_submission']['pages']['help']['instructions'] ) ) : null;
 					if ( ! is_string( $raw ) ) {
 						return new \WP_Error( 'invalid_instructions', __( 'Enter delivery instructions as text.', 'sheyda-panel' ) );
 					}
-					$text = sanitize_textarea_field( wp_unslash( $raw ) );
+					$text = $raw;
 					return get_option( self::HELP, '' ) === $text || update_option( self::HELP, $text, false ) ? true : new \WP_Error( 'help_write_failed', __( 'Could not save the delivery instructions.', 'sheyda-panel' ) );
 				},
 			)
 		);
 	}
 
+	/**
+	 * Render the Markup.
+	 *
+	 * @param mixed $panel Panel.
+	 * @param mixed $page Page.
+	 * @param mixed $context Context.
+	 */
 	public static function render( $panel, $page, $context ): string {
 		$values = get_option( self::OPTION, array() ) + self::BASE;
 		$html   = '<label>' . esc_html__( 'Delivery note', 'sheyda-panel' ) . '<input name="sheyda_panel_submission[pages][delivery][note]" value="' . esc_attr( $values['note'] ) . '"></label>';
@@ -119,9 +130,16 @@ final class PluginPanel {
 		return $html . '<label><input type="checkbox" name="sheyda_panel_submission[pages][delivery][restore]" value="1"> ' . esc_html__( 'Restore delivery defaults on Save', 'sheyda-panel' ) . '</label>';
 	}
 
-	/** Called only after the shared Panel request authenticates its user. */
-	public static function save( $panel, $page, $context ) {
+	/**
+	 * Called only after the shared Panel request authenticates its user.
+	 *
+	 * @param mixed $panel Panel.
+	 * @param mixed $page Page.
+	 * @param mixed $context Context.
+	 */
+	public static function save( $panel, $page, $context ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Callback keeps the published Page save signature.
 		$old = get_option( self::OPTION, array() ) + self::BASE;
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Shared AJAX transport authenticated the request; the Panel engine validates Page fields.
 		$raw = wp_unslash( $_POST['sheyda_panel_submission']['pages'][ $page->get_id() ] ?? array() );
 		if ( '1' === ( $raw['restore'] ?? null ) ) {
 			$next = self::BASE;

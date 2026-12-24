@@ -17,10 +17,10 @@ defined( 'ABSPATH' ) || exit;
 			</button>
 
 			<div class="shp_menu-item-sub-wrap" id="<?php echo esc_attr( $section['dom_id'] ); ?>">
-				<?php foreach ( $section['pages'] as $page ) : ?>
-					<button type="button" class="shp_menu-item-sub-item" data-destination="<?php echo esc_attr( $page['id'] ); ?>" data-condition="<?php echo esc_attr( wp_json_encode( $page['condition'] ?? null ) ); ?>">
-						<i aria-hidden="true" class="shp_menu-item-sub-item-icon <?php echo esc_attr( $page['icon'] ?? '' ); ?>"></i>
-						<span class="shp_menu-item-sub-item-title"><?php echo esc_html( $page['label'] ); ?></span>
+				<?php foreach ( $section['pages'] as $panel_page ) : ?>
+					<button type="button" class="shp_menu-item-sub-item" data-destination="<?php echo esc_attr( $panel_page['id'] ); ?>" data-condition="<?php echo esc_attr( wp_json_encode( $panel_page['condition'] ?? null ) ); ?>">
+						<i aria-hidden="true" class="shp_menu-item-sub-item-icon <?php echo esc_attr( $panel_page['icon'] ?? '' ); ?>"></i>
+						<span class="shp_menu-item-sub-item-title"><?php echo esc_html( $panel_page['label'] ); ?></span>
 					</button>
 				<?php endforeach; ?>
 			</div>

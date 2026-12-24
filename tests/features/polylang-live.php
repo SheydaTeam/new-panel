@@ -20,6 +20,7 @@ require_once ABSPATH . 'wp-admin/includes/admin.php';
 if ( 'activate' === $argv[2] ) {
 	$result = activate_plugin( 'polylang/polylang.php' );
 	if ( is_wp_error( $result ) ) {
+		// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- CLI test diagnostic.
 		throw new \RuntimeException( $result->get_error_message() ); }
 	exit;
 }
@@ -27,11 +28,11 @@ wp_set_current_user( 1 );
 foreach ( array(
 	'en' => 'en_US',
 	'de' => 'de_DE',
-) as $slug => $locale ) {
+) as $slug => $language_locale ) {
 	$result = PLL()->model->add_language(
 		array(
 			'slug'       => $slug,
-			'locale'     => $locale,
+			'locale'     => $language_locale,
 			'name'       => $slug,
 			'flag'       => 'en' === $slug ? 'us' : 'de',
 			'rtl'        => 0,
@@ -39,6 +40,7 @@ foreach ( array(
 		)
 	);
 	if ( is_wp_error( $result ) ) {
+		// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- CLI test diagnostic.
 		throw new \RuntimeException( $result->get_error_message() ); }
 }
 PLL()->model->update_default_lang( 'en' );
@@ -58,4 +60,5 @@ if ( array(
 	throw new \RuntimeException( 'Real Polylang locale, AJAX language or Option key mismatch.' );
 }
 deactivate_plugins( 'polylang/polylang.php' );
+// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CLI test report.
 echo 'Polylang ' . POLYLANG_VERSION . ": 3 provider checks passed\n";

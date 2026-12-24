@@ -19,20 +19,68 @@ use Sheyda\Panel\Panel\Component\Definition;
 
 /** Prepare one admin document. A scoped context follows Client-placed Page Part callbacks. */
 final class PanelRenderer {
+	/**
+	 * Stores the Panel value.
+	 *
+	 * @var mixed
+	 */
 	private $panel;
+	/**
+	 * Stores the Context value.
+	 *
+	 * @var array
+	 */
 	private $context = array();
+	/**
+	 * Stores the Root value.
+	 *
+	 * @var mixed
+	 */
 	private $root;
-	private $placed            = array();
-	private $placed_parts      = array();
+	/**
+	 * Stores the Placed value.
+	 *
+	 * @var array
+	 */
+	private $placed = array();
+	/**
+	 * Stores the Placed parts value.
+	 *
+	 * @var array
+	 */
+	private $placed_parts = array();
+	/**
+	 * Stores the Placement notices value.
+	 *
+	 * @var array
+	 */
 	private $placement_notices = array();
+	/**
+	 * Construct the instance.
+	 *
+	 * @param Panel $panel Panel.
+	 */
 	public function __construct( Panel $panel ) {
 		$this->panel = $panel;
 		$this->root  = dirname( __DIR__, 2 ) . '/Templates';
 	}
+	/**
+	 * Handle Template.
+	 *
+	 * @param string $name Name.
+	 * @param array  $data Data.
+	 */
 	private function template( string $name, array $data ): string {
 		$root = apply_filters( 'sheyda/panel/' . $this->panel->get_name() . '/template_root', $this->root, $name, $this->panel );
 		return ( new Renderer( $root ) )->render( $name . '.php', $data );
 	}
+	/**
+	 * Handle Component.
+	 *
+	 * @param mixed $type Type.
+	 * @param array $args Args.
+	 * @param array $extra Extra.
+	 */
 	public function component( $type, array $args, array $extra ): string {
 		$ctx = $this->context + $extra;
 		if ( 'custom' === ( $this->context['mode'] ?? null ) ) {
@@ -58,6 +106,13 @@ final class PanelRenderer {
 		}
 		return $this->panel->component_engine()->render( $type, $args, $ctx );
 	}
+	/**
+	 * Handle Callback.
+	 *
+	 * @param callable $callback Callback.
+	 * @param array    $params Params.
+	 * @throws RenderingException When the operation fails.
+	 */
 	private function callback( callable $callback, array $params ): string {
 		$level = ob_get_level();
 		ob_start();
@@ -76,7 +131,12 @@ final class PanelRenderer {
 			}
 		}
 	}
-	/** WordPress 6.0-compatible inspection without rewriting trusted Client markup. */
+	/**
+	 * WordPress 6.0-compatible inspection without rewriting trusted Client markup.
+	 *
+	 * @param string $html Html.
+	 * @throws RenderingException When the operation fails.
+	 */
 	private function check_inner_html( string $html ): void {
 		foreach ( wp_html_split( $html ) as $tag ) {
 			if ( preg_match( '~^</?form(?:\s|/?>)~i', $tag ) ) {
@@ -93,6 +153,9 @@ final class PanelRenderer {
 			}
 		}
 	}
+	/**
+	 * Handle Nav.
+	 */
 	private function nav(): array {
 		$sections = array();
 		foreach ( $this->panel->get_sections() as $section ) {
@@ -107,9 +170,23 @@ final class PanelRenderer {
 		}
 		return $sections;
 	}
+	/**
+	 * Handle Sidebar.
+	 *
+	 * @param array $args Args.
+	 */
 	public function sidebar( array $args ): string {
 		return $this->template( 'sidebar', array( 'sections' => $this->nav() ) + $args );
 	}
+	/**
+	 * Handle Part.
+	 *
+	 * @param mixed    $part Part.
+	 * @param callable $callback Callback.
+	 * @param array    $args Args.
+	 * @param array    $context Context.
+	 * @throws RenderingException When the operation fails.
+	 */
 	public function part( $part, callable $callback, array $args, array $context ): string {
 		$ctx  = $this->context + $context;
 		$page = $this->panel->get_page( $ctx['page_id'] ?? '' );
@@ -172,6 +249,12 @@ final class PanelRenderer {
 			)
 		);
 	}
+	/**
+	 * Handle Automatic.
+	 *
+	 * @param mixed $page Page.
+	 * @param array $ctx Ctx.
+	 */
 	private function automatic( $page, array $ctx ): string {
 		$defs          = $page->get_component_definitions();
 		$engine        = $this->panel->component_engine();
@@ -201,6 +284,9 @@ final class PanelRenderer {
 		}
 		return $this->template( 'automatic-page', compact( 'root', 'parts' ) );
 	}
+	/**
+	 * Handle Transfer scopes.
+	 */
 	private function transfer_scopes(): array {
 		$items = array();
 		foreach ( $this->panel->get_sections() as $section ) {
@@ -242,6 +328,9 @@ final class PanelRenderer {
 		}
 		return $items;
 	}
+	/**
+	 * Handle Document.
+	 */
 	public function document(): string {
 		$panel             = $this->panel;
 		$a                 = $panel->get_args();

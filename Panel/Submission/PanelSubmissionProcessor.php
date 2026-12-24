@@ -17,7 +17,17 @@ use Sheyda\Panel\Utils\Identity;
 
 /** Coordinates already authenticated submissions. Custom callbacks receive metadata only. */
 final class PanelSubmissionProcessor {
+	/**
+	 * Stores the Panel value.
+	 *
+	 * @var mixed
+	 */
 	private $panel;
+	/**
+	 * Stores the Storage value.
+	 *
+	 * @var mixed
+	 */
 	private $storage;
 	/**
 	 * Bind authenticated request processing to the Panel and its concrete Automatic settings store.

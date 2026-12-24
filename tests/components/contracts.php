@@ -11,7 +11,16 @@ use Sheyda\Panel\Condition\PhpEvaluator;
 use Sheyda\Panel\Panel\Assets\AssetManager;
 use Sheyda\Panel\Panel\Assets\Libraries;
 
+/**
+ * Contracts implementation.
+ */
 final class Contracts {
+	/**
+	 * Handle Run.
+	 *
+	 * @param mixed $panel Panel.
+	 * @param mixed $ctx Ctx.
+	 */
 	public static function run( $panel, $ctx ): void {
 		$engine   = $panel->component_engine();
 		$check    = array( Acceptance::class, 'check' );
@@ -366,6 +375,7 @@ final class Contracts {
 			),
 		);
 		$check( array( 'tags' => array() ) === $engine->process_submission( $defs, array( 'tags' => '' ), array( 'tags' => array( 'old' ) ), $ctx ), 'clear all multiple choices' );
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reads a local test fixture file.
 		foreach ( json_decode( file_get_contents( __DIR__ . '/states.json' ), true ) as $f ) {
 			$check( array_values( PhpEvaluator::get_component_state( $f['args'], $f['values'], $f['context'] ) ) === $f['result'], 'three state channels parity' );
 		}

@@ -231,9 +231,12 @@ $html  .= $engine->render_many(
 	)
 );
 ob_start();
+// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Browser fixture markup.
 echo '<!doctype html><html><head><meta charset="utf-8"><title>Component acceptance</title></head><body><form id="form"><section id="page" hidden>' . $html . '</section></form><pre id="out"></pre>';
 do_action( 'admin_footer', '' );
 do_action( 'admin_print_footer_scripts' );
+// phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedScript, WordPress.Security.EscapeOutput.OutputNotEscaped -- Outputs collected admin footer scripts into the browser fixture.
 echo '<script src="/fixture.js"></script></body></html>';
 $markup = str_replace( array( 'http://example.test', 'http:\/\/example.test' ), '', ob_get_clean() );
+// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Writes a local browser fixture file.
 file_put_contents( $argv[1] . '/fixture.html', $markup );

@@ -1,5 +1,10 @@
 <?php
-/** @package SheydaPanel */
+/**
+ * Compile Panel settings into stylesheet files.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Panel\Assets;
 
 use Sheyda\Panel\Condition\DependencyAnalyzer;
@@ -8,15 +13,39 @@ use Sheyda\Panel\Panel\Component\Definition;
 use Sheyda\Panel\Panel\Component\Schema;
 use Sheyda\Panel\Panel\Panel;
 
+/**
+ * Csscompiler implementation.
+ */
 final class CSSCompiler {
+	/**
+	 * Stores the Panel value.
+	 *
+	 * @var mixed
+	 */
 	private $panel;
+	/**
+	 * Stores the Files value.
+	 *
+	 * @var mixed
+	 */
 	private $files;
 
+	/**
+	 * Construct the instance.
+	 *
+	 * @param Panel $panel Panel.
+	 */
 	public function __construct( Panel $panel ) {
 		$this->panel = $panel;
 		$this->files = new AssetStorage( $panel );
 	}
 
+	/**
+	 * Handle Effective value.
+	 *
+	 * @param mixed $value Value.
+	 * @param array $args Args.
+	 */
 	public static function effective_value( $value, array $args ) {
 		$empty = array( null, '', array() );
 		if ( in_array( $value, $empty, true ) ) {
@@ -24,12 +53,24 @@ final class CSSCompiler {
 		}
 		return in_array( $value, $empty, true ) ? null : $value;
 	}
+	/**
+	 * Handle Compile.
+	 *
+	 * @param array $settings Settings.
+	 * @param array $ctx Ctx.
+	 */
 	public function compile( array $settings, array $ctx ) {
 		$rules = $this->collect_rules( $this->panel->automatic_pages(), $settings, $ctx );
 		return is_wp_error( $rules ) ? $rules : $rules->stylesheet();
 	}
 
-	/** Inspect generated declaration structure for one Automatic Page using caller-supplied values. */
+	/**
+	 * Inspect generated declaration structure for one Automatic Page using caller-supplied values.
+	 *
+	 * @param string $page_id Page id.
+	 * @param array  $values Values.
+	 * @param array  $ctx Ctx.
+	 */
 	public function inspect_page( string $page_id, array $values, array $ctx ) {
 		$pages = $this->panel->automatic_pages();
 		if ( ! isset( $pages[ $page_id ] ) ) {
@@ -39,6 +80,13 @@ final class CSSCompiler {
 		return is_wp_error( $rules ) ? $rules : $rules->describe();
 	}
 
+	/**
+	 * Handle Collect rules.
+	 *
+	 * @param array $pages Pages.
+	 * @param array $settings Settings.
+	 * @param array $ctx Ctx.
+	 */
 	private function collect_rules( array $pages, array $settings, array $ctx ) {
 		$rules         = new CSSRules();
 		$engine        = $this->panel->component_engine();
@@ -76,6 +124,15 @@ final class CSSCompiler {
 		}
 	}
 
+	/**
+	 * Handle Instance rules.
+	 *
+	 * @param mixed $component Component.
+	 * @param mixed $value Value.
+	 * @param array $args Args.
+	 * @param array $ctx Ctx.
+	 * @throws \UnexpectedValueException When the operation fails.
+	 */
 	private function instance_rules( $component, $value, array $args, array $ctx ): array {
 		$level = ob_get_level();
 		ob_start();
@@ -94,13 +151,28 @@ final class CSSCompiler {
 			}
 		}
 	}
+	/**
+	 * Handle Diagnostic key.
+	 *
+	 * @param string $language Language.
+	 */
 	private function diagnostic_key( string $language ): string {
 		return 'sheyda_css_error_' . md5( $this->panel->get_name() . '/' . $language );
 	}
+	/**
+	 * Handle Diagnostic.
+	 *
+	 * @param string $language Language.
+	 */
 	public function diagnostic( string $language ) {
 		return get_transient( $this->diagnostic_key( $language ) );
 	}
-	/** Called by OptionStorage after a commit, while the same site writer lock is held. */
+	/**
+	 * Called by OptionStorage after a commit, while the same site writer lock is held.
+	 *
+	 * @param array $settings Settings.
+	 * @param array $context Context.
+	 */
 	public function publish( array $settings, array $context ) {
 		$output = $this->compile( $settings, $context );
 		$key    = $this->diagnostic_key( $context['language'] );
@@ -116,6 +188,9 @@ final class CSSCompiler {
 		set_transient( $key, $output->get_error_message(), DAY_IN_SECONDS );
 		return $output;
 	}
+	/**
+	 * Handle Regenerate.
+	 */
 	public function regenerate() {
 		$s   = $this->panel->storage();
 		$ctx = $s->context();
@@ -126,6 +201,11 @@ final class CSSCompiler {
 			}
 		);
 	}
+	/**
+	 * Handle Current.
+	 *
+	 * @param string|null $language Language.
+	 */
 	public function current( ?string $language = null ): ?array {
 		$language = $language ?? $this->panel->storage()->languages()['current'];
 		try {
@@ -135,12 +215,18 @@ final class CSSCompiler {
 			return null;
 		}
 	}
+	/**
+	 * Handle Enqueue.
+	 */
 	public function enqueue(): void {
 		$file = $this->current();
 		if ( $file ) {
 			wp_enqueue_style( 'sheyda-panel-generated-' . $this->panel->get_name(), $file['url'], array(), $file['hash'] );
 		}
 	}
+	/**
+	 * Handle Cleanup.
+	 */
 	public function cleanup() {
 		return $this->panel->storage()->locked(
 			function () {

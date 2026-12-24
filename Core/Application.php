@@ -16,20 +16,49 @@ use Sheyda\Panel\Panel\Renderer\Renderer;
 
 /** Owns one framework registration lifecycle for the current WordPress request. */
 final class Application {
-	/** @var self|null */
+	/**
+	 * Stores the Instance value.
+	 *
+	 * @var self|null
+	 */
 	private static $instance;
 
-	/** @var Registry Sealed base catalog. */
+	/**
+	 * Stores the Components value.
+	 *
+	 * @var Registry Sealed base catalog.
+	 */
 	private $components;
 
-	/** @var PanelManager */
+	/**
+	 * Stores the Panels value.
+	 *
+	 * @var PanelManager
+	 */
 	private $panels;
+	/**
+	 * Stores the Engine value.
+	 *
+	 * @var mixed
+	 */
 	private $engine;
+	/**
+	 * Stores the Assets value.
+	 *
+	 * @var mixed
+	 */
 	private $assets;
 
-	/** @var bool */
+	/**
+	 * Stores the Initialized value.
+	 *
+	 * @var bool
+	 */
 	private $initialized = false;
 
+	/**
+	 * Construct the instance.
+	 */
 	private function __construct() {
 		$this->components = Registry::base( Catalog::TYPES );
 		$this->assets     = new AssetManager();
@@ -37,9 +66,14 @@ final class Application {
 		$this->panels     = new PanelManager( new Renderer( dirname( __DIR__ ) . '/Templates' ) );
 	}
 
+	/**
+	 * Prevent cloning the instance.
+	 */
 	private function __clone() {}
 
-	/** Return the request-wide Application. Construction performs no settings I/O. */
+	/**
+	 * Return the request-wide Application. Construction performs no settings I/O.
+	 */
 	public static function instance(): self {
 		if ( null === self::$instance ) {
 			self::$instance = new self();
@@ -47,7 +81,9 @@ final class Application {
 		return self::$instance;
 	}
 
-	/** Attach WordPress integrations once. Clients may call before or after WP init. */
+	/**
+	 * Attach WordPress integrations once. Clients may call before or after WP init.
+	 */
 	public function init(): void {
 		if ( $this->initialized ) {
 			return;
@@ -60,7 +96,9 @@ final class Application {
 		$this->load_translations();
 	}
 
-	/** Register the project's translation path and load Whitebox at WordPress init or later. */
+	/**
+	 * Register the project's translation path and load Whitebox at WordPress init or later.
+	 */
 	public function load_translations(): void {
 		if ( ! did_action( 'init' ) ) {
 			add_action( 'init', array( $this, 'load_translations' ), 1 );
@@ -70,24 +108,38 @@ final class Application {
 		load_textdomain( 'mj-whitebox', dirname( SHEYDA_PANEL_FILE ) . '/Libs/vendor/mjkhajeh/whitebox/languages/mj-whitebox-' . get_locale() . '.mo' );
 	}
 
-	/** Return the single Panel Manager for this request. */
+	/**
+	 * Return the single Panel Manager for this request.
+	 */
 	public function panel_manager(): PanelManager {
 		return $this->panels;
 	}
 
-	/** Return the framework's sealed base registry. Clients extend their own Panel scope. */
+	/**
+	 * Return the framework's sealed base registry. Clients extend their own Panel scope.
+	 */
 	public function components(): Registry {
 		return $this->components;
 	}
+	/**
+	 * Handle Component engine.
+	 */
 	public function component_engine(): ComponentEngine {
 		return $this->engine;
 	}
 
+	/**
+	 * Handle Assets.
+	 */
 	public function assets(): AssetManager {
 		return $this->assets;
 	}
 
-	/** Open a fresh standalone definition/registry scope, sharing request-wide asset collection. */
+	/**
+	 * Open a fresh standalone definition/registry scope, sharing request-wide asset collection.
+	 *
+	 * @param string $instance_id Instance id.
+	 */
 	public function form( string $instance_id ): FormEngine {
 		return new FormEngine( $instance_id, $this->components, $this->assets );
 	}

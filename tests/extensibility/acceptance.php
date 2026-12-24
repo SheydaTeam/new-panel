@@ -30,17 +30,18 @@ if ( ! defined( 'SHEYDA_PANEL_TEST_SITE' ) ) {
 }
 require_once ABSPATH . 'wp-admin/includes/admin.php';
 wp_set_current_user( 1 );
-$count  = 0;
-$check  = static function ( $ok, string $message ) use ( &$count ) {
+$count        = 0;
+$check        = static function ( $ok, string $message ) use ( &$count ) {
 	if ( ! $ok ) {
+		// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- CLI test diagnostic.
 		throw new \RuntimeException( $message );
 	}
 	++$count;
 };
-$app    = Application::instance();
-$theme  = $app->panel_manager()->get( 'theme_brand' );
-$plugin = $app->panel_manager()->get( 'plugin_delivery' );
-$check( $theme && $plugin, 'Both normal plugin and theme lifecycles registered their Panel' );
+$app          = Application::instance();
+$theme        = $app->panel_manager()->get( 'theme_brand' );
+$plugin_panel = $app->panel_manager()->get( 'plugin_delivery' );
+$check( $theme && $plugin_panel, 'Both normal plugin and theme lifecycles registered their Panel' );
 $check( 'Translated brand settings' === $theme->get_args()['page_title'], 'Theme Panel registration uses the active WordPress translation catalog at init' );
 if ( ! SHEYDA_DEV ) {
 	$check( 'debug_unavailable' === Inspector::page( $theme, 'appearance' )->get_error_code(), 'Disabled inspector rejects administrator access' );
@@ -60,9 +61,9 @@ foreach ( array( 'theme_brand_settings', 'sheyda_test_mixed' ) as $option_name )
 get_option( 'theme_brand_settings' );
 $check( array( 'theme_brand_settings' ) === $option_io, 'Panel Option read spy observes native WordPress reads' );
 $option_io = array();
-foreach ( array( 'added_option', 'updated_option', 'deleted_option' ) as $action ) {
+foreach ( array( 'added_option', 'updated_option', 'deleted_option' ) as $event_hook ) {
 	add_action(
-		$action,
+		$event_hook,
 		static function ( $name ) use ( &$option_io ) {
 			if ( preg_match( '/^(theme_brand_settings|sheyda_test_mixed)(_|$)/', $name ) ) {
 				$option_io[] = $name;
@@ -89,7 +90,7 @@ try {
 }
 $form->components()->extend( 'input', BrandInput::class );
 $check( $form->components()->resolve( 'input' ) === BrandInput::class && $other->components()->resolve( 'input' ) === $app->components()->resolve( 'input' ) && $other->components()->resolve( 'input' ) !== BrandInput::class, 'Form-local extension isolation' );
-$check( $theme->components()->resolve( 'input' ) === BrandInput::class && $plugin->components()->resolve( 'input' ) !== BrandInput::class, 'Panel-local extension isolation' );
+$check( $theme->components()->resolve( 'input' ) === BrandInput::class && $plugin_panel->components()->resolve( 'input' ) !== BrandInput::class, 'Panel-local extension isolation' );
 $fields = $form->fields();
 $fields->register(
 	'switch',
@@ -200,30 +201,30 @@ $app->component_engine()->render( 'icon_picker', $asset );
 $check( 1 === count( $before ) && $app->assets()->records() === $before, 'Form and standalone renderer collect the same opted-in asset exactly once' );
 $check( $form->fields() === $fields && 0 === count( $app->form( 'first' )->fields()->all() ), 'Repeat factory call starts with an empty definition list' );
 
-$post_id = wp_insert_post(
+$fixture_post_id = wp_insert_post(
 	array(
 		'post_title'  => 'Fixture',
 		'post_status' => 'draft',
 	)
 );
-$post    = get_post( $post_id );
-do_action( 'add_meta_boxes_post', $post );
+$fixture_post    = get_post( $fixture_post_id );
+do_action( 'add_meta_boxes_post', $fixture_post );
 ob_start();
-do_meta_boxes( 'post', 'advanced', $post );
+do_meta_boxes( 'post', 'advanced', $fixture_post );
 $box = ob_get_clean();
 $check( false !== strpos( $box, 'name="sheyda_panel_example_credit[byline]"' ) && false !== strpos( $box, 'name="sheyda_panel_credit_nonce"' ), 'Native Meta Box rendered the Form and bound nonce' );
 $_POST['sheyda_panel_example_credit'] = array( 'byline' => wp_slash( "<b>O'Reilly</b>" ) );
 $_POST['sheyda_panel_credit_nonce']   = 'bad';
-do_action( 'save_post_post', $post_id, $post, true );
-$check( ! metadata_exists( 'post', $post_id, PostCredit::META ), 'Invalid nonce rejected' );
+do_action( 'save_post_post', $fixture_post_id, $fixture_post, true );
+$check( ! metadata_exists( 'post', $fixture_post_id, PostCredit::META ), 'Invalid nonce rejected' );
 wp_set_current_user( 0 );
-$_POST['sheyda_panel_credit_nonce'] = wp_create_nonce( 'sheyda-panel-credit-' . $post_id );
-do_action( 'save_post_post', $post_id, $post, true );
-$check( ! metadata_exists( 'post', $post_id, PostCredit::META ), 'Unauthenticated save rejected' );
+$_POST['sheyda_panel_credit_nonce'] = wp_create_nonce( 'sheyda-panel-credit-' . $fixture_post_id );
+do_action( 'save_post_post', $fixture_post_id, $fixture_post, true );
+$check( ! metadata_exists( 'post', $fixture_post_id, PostCredit::META ), 'Unauthenticated save rejected' );
 wp_set_current_user( 1 );
-$_POST['sheyda_panel_credit_nonce'] = wp_create_nonce( 'sheyda-panel-credit-' . $post_id );
-do_action( 'save_post_post', $post_id, $post, true );
-$check( "O'Reilly" === get_post_meta( $post_id, PostCredit::META, true ), 'Meta Box stored the sanitized unslashed value on its post' );
+$_POST['sheyda_panel_credit_nonce'] = wp_create_nonce( 'sheyda-panel-credit-' . $fixture_post_id );
+do_action( 'save_post_post', $fixture_post_id, $fixture_post, true );
+$check( "O'Reilly" === get_post_meta( $fixture_post_id, PostCredit::META, true ), 'Meta Box stored the sanitized unslashed value on its post' );
 $check( array() === $option_io, 'Standalone, Form and Meta Box had zero Panel settings reads or writes' );
 foreach ( array( 'theme_brand_settings', 'sheyda_test_mixed' ) as $option_name ) {
 	remove_filter( 'pre_option_' . $option_name, $spy );
@@ -290,11 +291,11 @@ $cycle = $theme->get_section( 'tools' )->add_page(
 foreach ( array(
 	'first'  => 'second',
 	'second' => 'first',
-) as $id => $ref ) {
+) as $reference_id => $ref ) {
 	$cycle->add_component(
 		'switch',
 		array(
-			'id'         => $id,
+			'id'         => $reference_id,
 			'conditions' => array(
 				'name'     => $ref,
 				'operator' => '===',
@@ -307,10 +308,10 @@ $cycle_graph = Inspector::page( $theme, 'cycle', array() )['graph'];
 $check( 'circular_condition_dependency' === $cycle_graph['error'] && array( 'first', 'second', 'first' ) === $cycle_graph['cycles'][0], 'Inspector identifies the complete dependency cycle' );
 
 ob_start();
-$plugin->render();
+$plugin_panel->render();
 $view = ob_get_clean();
 $check( false !== strpos( $view, 'name="sheyda_panel_submission[pages][delivery][note]"' ) && false !== strpos( $view, 'data-part="alerts"' ) && 1 === substr_count( $view, '<form ' ) && false !== strpos( $view, 'sheyda_panel_submission[pages][help][instructions]' ), 'Custom plugin Page, native controls, placed Part and Help Page' );
-$save   = static function ( $notify, $recipient, $restore = false ) use ( $plugin ) {
+$save   = static function ( $notify, $recipient, $restore = false ) use ( $plugin_panel ) {
 	$raw = array(
 		'__page_present' => '1',
 		'_page_parts'    => array( 'alerts' => '1' ),
@@ -325,7 +326,7 @@ $save   = static function ( $notify, $recipient, $restore = false ) use ( $plugi
 		'instructions'   => 'Deliver before noon',
 	);
 	$_POST['sheyda_panel_submission']['pages']['help'] = wp_slash( $help );
-	return $plugin->submission_processor()->submit(
+	return $plugin_panel->submission_processor()->submit(
 		array(
 			'delivery' => $raw,
 			'help'     => $help,
@@ -340,4 +341,5 @@ $report = $save( '0', 'ignored@example.org' );
 $check( $report['success'] && 'editor@example.org' === get_option( PluginPanel::OPTION )['recipient'], 'Explicit Custom evaluation preserves inactive value' );
 $report = $save( '0', '', true );
 $check( $report['success'] && PluginPanel::BASE === get_option( PluginPanel::OPTION ), 'Client-owned Reset' );
+// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CLI test report.
 echo "Phase 5: $count checks passed\n";

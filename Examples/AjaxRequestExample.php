@@ -12,8 +12,15 @@ use Sheyda\Panel\AJAXFactory;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Notices implementation.
+ */
 class Notices extends AJAX {
-	/** The Client may define SHEYDA_URL as its trusted notices service URL. */
+	/**
+	 * The Client may define SHEYDA_URL as its trusted notices service URL.
+	 *
+	 * @param string $path Path.
+	 */
 	private function request( string $path ) {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			$this->result( 'error', $this->nonce_error(), 403 );
@@ -28,6 +35,9 @@ class Notices extends AJAX {
 		return wp_remote_retrieve_body( $response );
 	}
 
+	/**
+	 * Return the Notices.
+	 */
 	public function get_notices(): void {
 		$messages = json_decode( $this->request( 'api/sheyda/v2/messages' ) );
 		if ( JSON_ERROR_NONE !== json_last_error() ) {
@@ -36,6 +46,9 @@ class Notices extends AJAX {
 		$this->result( 'success', $messages );
 	}
 
+	/**
+	 * Handle Dismiss notice.
+	 */
 	public function dismiss_notice(): void {
 		$id = $this->data['id'] ?? null;
 		if ( ! current_user_can( 'read' ) || ! is_string( $id ) || ! ctype_digit( $id ) || 0 === absint( $id ) ) {
@@ -49,6 +62,9 @@ class Notices extends AJAX {
 		$this->result( 'success', array( 'dismissed' => absint( $id ) ) );
 	}
 
+	/**
+	 * Handle Test.
+	 */
 	public function test(): void {
 		$this->request( 'test.html' );
 		$this->result( 'success', __( 'The notices service is available.', 'sheyda-panel' ) );

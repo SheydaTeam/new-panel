@@ -9,8 +9,19 @@ namespace Sheyda\Panel\Panel\Assets;
 
 /** Validate complete rule records, coalesce by media and selector in registration order. */
 final class CSSRules {
+	/**
+	 * Stores the Scopes value.
+	 *
+	 * @var array
+	 */
 	private $scopes = array();
 
+	/**
+	 * Handle Value.
+	 *
+	 * @param string $property Property.
+	 * @param string $value Value.
+	 */
 	public static function value( string $property, string $value ): bool {
 		if ( ! preg_match( '/\A(?:--[\w-]+|[a-z][a-z0-9-]*)\z/', $property ) || '' === trim( $value ) ||
 			preg_match( '~[;{}<>\\\\\x00-\x1f]|/\*|(?:expression|image-set)\s*\(~i', $value ) ) {
@@ -33,11 +44,22 @@ final class CSSRules {
 		return '' !== safecss_filter_attr( $property . ':' . $value );
 	}
 
+	/**
+	 * Handle Url.
+	 *
+	 * @param mixed $value Value.
+	 */
 	public static function url( $value ): bool {
 		return is_string( $value ) && preg_match( '~\Ahttps?://~i', $value ) && (bool) wp_parse_url( $value, PHP_URL_HOST ) &&
 			! preg_match( '~[\s"\x27()<>;{}\\\\]~', $value ) && esc_url_raw( $value, array( 'http', 'https' ) ) === $value;
 	}
 
+	/**
+	 * Handle Spacing.
+	 *
+	 * @param string $text Text.
+	 * @param bool   $media Media.
+	 */
 	private static function spacing( string $text, bool $media ): string {
 		// Preserve quoted attribute values and descendant combinators.
 		$tokens = preg_split( '/("[^"]*"|\x27[^\x27]*\x27)/', $text, -1, PREG_SPLIT_DELIM_CAPTURE );
@@ -49,6 +71,12 @@ final class CSSRules {
 		return trim( implode( '', $tokens ) );
 	}
 
+	/**
+	 * Handle Add.
+	 *
+	 * @param array $rules Rules.
+	 * @throws \UnexpectedValueException When the operation fails.
+	 */
 	public function add( array $rules ): void {
 		foreach ( $rules as $rule ) {
 			$selector = $rule['selector'] ?? null;
@@ -66,6 +94,9 @@ final class CSSRules {
 		}
 	}
 
+	/**
+	 * Handle Stylesheet.
+	 */
 	public function stylesheet(): string {
 		$output = '';
 		foreach ( $this->scopes as $media => $rules ) {
@@ -82,7 +113,9 @@ final class CSSRules {
 		return $output;
 	}
 
-	/** Describe each merged rule without exposing selectors, media expressions or setting values. */
+	/**
+	 * Describe each merged rule without exposing selectors, media expressions or setting values.
+	 */
 	public function describe(): array {
 		$rules = array();
 		foreach ( $this->scopes as $media => $selectors ) {

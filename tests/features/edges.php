@@ -11,7 +11,15 @@ use Sheyda\Panel\Panel\Panel;
 use Sheyda\Panel\Panel\Assets\AssetStorage;
 use Sheyda\Panel\Panel\ImportExport\UrlConverter;
 
+/**
+ * Edges implementation.
+ */
 final class Edges {
+	/**
+	 * Handle Run.
+	 *
+	 * @param callable $check Check.
+	 */
 	public static function run( callable $check ): void {
 		$args    = array(
 			'name'           => 'Edges',
@@ -113,6 +121,7 @@ final class Edges {
 		$fail = true;
 		$p->add_migration(
 			2,
+			// phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Migration fixture keeps the published callback signature.
 			static function ( $v, $ctx ) use ( &$fail ) {
 				if ( $fail ) {
 					return false; }
@@ -170,6 +179,7 @@ final class Edges {
 			$css->store( '.test{color:blue}', 'en_US' );
 			$check( false, 'CSS index failure must abort publication' );
 		} catch ( \RuntimeException $error ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reads the generated local CSS fixture file.
 			$check( '.test{color:red}' === file_get_contents( $original['path'] ) && $p->css()->current() === $original, 'index rejection restores prior bytes and cache hash' );
 		}
 		remove_filter( $key, $refuse );
@@ -189,6 +199,7 @@ final class Edges {
 			$bad->store( '.test{color:red}', 'en_US' );
 			$check( false, 'invalid CSS path' );
 		} catch ( \RuntimeException $error ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reads the generated local CSS fixture file.
 			$check( is_file( $current['path'] ) && '.test{color:green}' === file_get_contents( $current['path'] ), 'invalid output path preserves last valid file' );
 		}
 		$new->store( '', 'en_US' );

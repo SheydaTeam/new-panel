@@ -61,7 +61,13 @@ abstract class BuiltinComponent extends AbstractComponent {
 		return Libraries::for_component( static::TYPE, $context['args'] ?? array() );
 	}
 
-	/** Produce per-instance rule records for the CSS compiler (TDD §§14.2–14.4). */
+	/**
+	 * Produce per-instance rule records for the CSS compiler (TDD §§14.2–14.4).
+	 *
+	 * @param mixed $value Value.
+	 * @param array $args Args.
+	 * @param array $context Context.
+	 */
 	public function get_css_rules( $value, array $args, array $context = array() ): array {
 		if ( 'none' === $this->get_value_type( $args ) || empty( $args['css'] ) || 'password' === ( $args['input_type'] ?? '' ) ) {
 			return array();
@@ -119,6 +125,11 @@ abstract class BuiltinComponent extends AbstractComponent {
 		return array_values( $rules );
 	}
 
+	/**
+	 * Handle Invalid.
+	 *
+	 * @param string $reason Reason.
+	 */
 	protected function invalid( string $reason = 'invalid_value' ): \WP_Error {
 		/* translators: %s: registered Component type. */
 		return new \WP_Error( $reason, sprintf( __( 'Invalid value for %s.', 'sheyda-panel' ), static::TYPE ) );

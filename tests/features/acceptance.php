@@ -23,14 +23,15 @@ if ( ! defined( 'SHEYDA_PANEL_TEST_SITE' ) ) {
 }
 wp_set_current_user( 1 );
 require_once ABSPATH . 'wp-admin/includes/admin.php';
-$count = 0;
-$check = static function ( $ok, $label ) use ( &$count ) {
+$count         = 0;
+$check         = static function ( $ok, $label ) use ( &$count ) {
 	if ( ! $ok ) {
+		// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- CLI test diagnostic.
 		throw new \RuntimeException( $label );
 	}
 	++$count;
 };
-$make  = static function ( array $overrides = array() ) {
+$make          = static function ( array $overrides = array() ) {
 	return new Panel(
 		$overrides + array(
 			'name'           => 'Transfer_A',
@@ -40,21 +41,21 @@ $make  = static function ( array $overrides = array() ) {
 		)
 	);
 };
-$p     = $make();
-$s     = $p->add_section(
+$p             = $make();
+$section       = $p->add_section(
 	array(
 		'id'    => 'main',
 		'label' => 'Main',
 	)
 );
-$page  = $s->add_page(
+$settings_page = $section->add_page(
 	array(
 		'type'  => 'automatic',
 		'id'    => 'general',
 		'title' => 'General',
 	)
 );
-$other = $s->add_page(
+$other         = $section->add_page(
 	array(
 		'type'            => 'custom',
 		'id'              => 'client',
@@ -64,7 +65,7 @@ $other = $s->add_page(
 		},
 	)
 );
-$part  = $page->add_part(
+$part          = $settings_page->add_part(
 	array(
 		'id'       => 'brand',
 		'title'    => 'Brand',
@@ -88,15 +89,15 @@ $part->add_component(
 		),
 	)
 );
-$page->add_component(
+$settings_page->add_component(
 	'input',
 	array(
 		'id'         => 'password',
 		'input_type' => 'password',
 	)
 );
-$page->add_component( 'input', array( 'id' => 'api_key' ) );
-$page->add_component(
+$settings_page->add_component( 'input', array( 'id' => 'api_key' ) );
+$settings_page->add_component(
 	'input',
 	array(
 		'id'         => 'send_secret',
@@ -104,15 +105,15 @@ $page->add_component(
 		'exportable' => true,
 	)
 );
-$page->add_component( 'input', array( 'id' => 'unmapped' ) );
-$page->add_component(
+$settings_page->add_component( 'input', array( 'id' => 'unmapped' ) );
+$settings_page->add_component(
 	'input',
 	array(
 		'id'         => 'mail',
 		'input_type' => 'email',
 	)
 );
-$page->add_component(
+$settings_page->add_component(
 	'repeater',
 	array(
 		'id'     => 'links',
@@ -128,7 +129,7 @@ $page->add_component(
 		),
 	)
 );
-$page->add_component(
+$settings_page->add_component(
 	'color',
 	array(
 		'id'       => 'brand_color',
@@ -137,7 +138,7 @@ $page->add_component(
 		'css'      => array( 'color' => array( 'format' => 'color' ) ),
 	)
 );
-$page->add_component(
+$settings_page->add_component(
 	'spinner',
 	array(
 		'id'       => 'width',
@@ -151,7 +152,7 @@ $page->add_component(
 		),
 	)
 );
-$page->add_component(
+$settings_page->add_component(
 	'switch',
 	array(
 		'id'       => 'visible',
@@ -159,7 +160,7 @@ $page->add_component(
 		'css'      => array( 'opacity' => array() ),
 	)
 );
-$page->add_component(
+$settings_page->add_component(
 	'multi_text',
 	array(
 		'id'       => 'dims',
@@ -173,7 +174,7 @@ $page->add_component(
 	)
 );
 $bad_css = false;
-$page->add_component(
+$settings_page->add_component(
 	'input',
 	array(
 		'id'           => 'accent',
@@ -190,7 +191,7 @@ $page->add_component(
 		},
 	)
 );
-$page->add_component(
+$settings_page->add_component(
 	'input',
 	array(
 		'id'       => 'empty',
@@ -198,7 +199,7 @@ $page->add_component(
 		'css'      => array( 'color' => array() ),
 	)
 );
-$page->add_component(
+$settings_page->add_component(
 	'input',
 	array(
 		'id'       => 'confidential_note',
@@ -215,16 +216,16 @@ $base  = array(
 );
 $check( null === $p->css()->current() && ! $store->snapshot( 'en_US' )['exists'] && false === get_option( $key ), 'fresh load creates no output' );
 update_option( $key, $base );
-$order  = array();
-$writes = 0;
+$migration_order = array();
+$writes          = 0;
 add_action(
 	'update_option_' . $key,
 	static function () use ( &$writes ) {
 		++$writes;
 	}
 );
-$step2 = static function ( $v, $ctx ) use ( &$order ) {
-	$order[]               = $ctx['target_schema_version'];
+$step2 = static function ( $v, $ctx ) use ( &$migration_order ) {
+	$migration_order[]     = $ctx['target_schema_version'];
 	$v['general']['title'] = $v['general']['old'];
 	unset( $v['general']['old'] );
 	return $v;
@@ -239,8 +240,8 @@ try {
 $fail = true;
 $p->add_migration(
 	3,
-	static function ( $v, $ctx ) use ( &$fail, &$order ) {
-		$order[] = $ctx['target_schema_version'];
+	static function ( $v, $ctx ) use ( &$fail, &$migration_order ) {
+		$migration_order[] = $ctx['target_schema_version'];
 		if ( $fail ) {
 			return new \WP_Error( 'bad', 'private diagnostic' );
 		}
@@ -267,7 +268,7 @@ try {
 }
 remove_filter( 'pre_update_option_' . $key, $deny );
 $state = $store->snapshot( 'en_US' )['values'];
-$check( 1 === $writes && array( 2, 3 ) === array_slice( $order, -2 ) && ! isset( $state['general']['old'] ) && 'old title' === $state['general']['title'], 'retry sequential and one write' );
+$check( 1 === $writes && array( 2, 3 ) === array_slice( $migration_order, -2 ) && ! isset( $state['general']['old'] ) && 'old title' === $state['general']['title'], 'retry sequential and one write' );
 $meta = $state['__sheyda_panel_meta'];
 $check( 3 === $meta['schema_version'] && '1.5' === $meta['panel_version'] && SHEYDA_PANEL_VERSION === $meta['framework_version'], 'distinct versions' );
 $check( $state === $make( array( 'version' => '8' ) )->storage()->snapshot( 'en_US' )['values'] && 1 === $writes, 'equal schema with changed software does nothing' );
@@ -294,6 +295,7 @@ try {
 	$check( get_option( $key ) === $state, 'missing selected file keeps Option' );
 }
 remove_filter( $file_hook, $missing );
+// phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Reverse migration fixture keeps the published callback signature.
 $reverse = static function ( $step, $from, $to ) {
 	return array(
 		'from' => 3,
@@ -330,10 +332,12 @@ $state['general'] = $data + array( 'confidential_note' => 'ProtectedFixtureColor
 update_option( $key, $state );
 $gold = '.card{color:#def;width:0px;opacity:0;margin-inline-start:2em}@media (max-width:600px){.card{width:0%}}';
 $check( $p->css()->compile( $state, $store->context() ) === $gold, 'CSS golden (owner, override, arrays, zero, false and media)' );
+// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reads the generated local CSS fixture file.
 $check( true === $p->css()->regenerate() && file_get_contents( $p->css()->current()['path'] ) === $gold, 'atomic generated file contents' );
 $css_file = $p->css()->current();
 $check( 'panel-Transfer_A.min.css' === basename( $css_file['path'] ) && hash( 'sha256', $gold ) === $css_file['hash'], 'default filename and cache version' );
 $bad_css = true;
+// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reads the generated local CSS fixture file.
 $check( is_wp_error( $p->css()->regenerate() ) && file_get_contents( $css_file['path'] ) === $gold && $p->css()->diagnostic( 'en_US' ), 'callback failure retains last file and diagnoses' );
 $bad_css = false;
 $empty   = $make(
@@ -385,9 +389,9 @@ $doc['settings']['general']['title']    = 'Imported';
 $json                                   = wp_json_encode( $doc );
 $name                                   = $file['filename'];
 $start                                  = $writes;
-$preview                                = $x->preview( $json, $name );
-$check( 4 === count( $preview['skipped'] ) && $preview['warnings'] && false === strpos( wp_json_encode( $preview ), 'ALLOW_THIS' ) && $writes === $start, 'compatibility preview is read-only and redacted' );
-$check( array( 'general', 'obsolete' ) === $preview['skipped'][2]['path'] && array() === $preview['conversions'], 'exact unsupported paths, URL converter off' );
+$transfer_preview                       = $x->preview( $json, $name );
+$check( 4 === count( $transfer_preview['skipped'] ) && $transfer_preview['warnings'] && false === strpos( wp_json_encode( $transfer_preview ), 'ALLOW_THIS' ) && $writes === $start, 'compatibility preview is read-only and redacted' );
+$check( array( 'general', 'obsolete' ) === $transfer_preview['skipped'][2]['path'] && array() === $transfer_preview['conversions'], 'exact unsupported paths, URL converter off' );
 $options  = array(
 	'convert' => true,
 	'from'    => 'https://old.example/shop',
@@ -395,13 +399,13 @@ $options  = array(
 );
 $preview2 = $x->preview( $json, $name, $options );
 $check( 1 === count( $preview2['conversions'] ) && 'https://new.example/blog/a?item=1#top' === $preview2['conversions'][0]['to'], 'URL preview with exact authority and nested row' );
-$check( is_wp_error( $x->apply( $json, $name, $options, $preview['receipt'] ) ) && $writes === $start, 'conversion requires confirmation of matching preview' );
+$check( is_wp_error( $x->apply( $json, $name, $options, $transfer_preview['receipt'] ) ) && $writes === $start, 'conversion requires confirmation of matching preview' );
 $result = $x->apply( $json, $name, $options, $preview2['receipt'] );
 $now    = get_option( $key )['general'];
 $check( ! is_wp_error( $result ) && $start + 1 === $writes && 'Imported' === $now['title'] && $now['mail'] === $data['mail'] && ! isset( $now['obsolete'] ), 'one compatible write, missing and incompatible values skipped' );
 $check( $now['links'][ $uuid2 ]['url'] === $preview2['conversions'][0]['to'] && 'HIDDEN_ROW' === $now['links'][ $uuid2 ]['row_secret'] && array_keys( $now['links'] ) === array_keys( $data['links'] ), 'row IDs/order and excluded nested data survive' );
 $check( is_wp_error( $x->apply( $json, $name, $options, $preview2['receipt'] ) ), 'stale preview rejected' );
-$opts    = array(
+$opts             = array(
 	'defaults'  => true,
 	'selection' => array(
 		'scope'   => 'component',
@@ -409,8 +413,8 @@ $opts    = array(
 		'page_id' => 'general',
 	),
 );
-$preview = $x->preview( $json, $name, $opts );
-$check( ! is_wp_error( $x->apply( $json, $name, $opts, $preview['receipt'] ) ) && 'Base' === get_option( $key )['general']['title'] && get_option( $key )['general']['links'] === $now['links'], 'selective defaults apply, other values unchanged' );
+$transfer_preview = $x->preview( $json, $name, $opts );
+$check( ! is_wp_error( $x->apply( $json, $name, $opts, $transfer_preview['receipt'] ) ) && 'Base' === get_option( $key )['general']['title'] && get_option( $key )['general']['links'] === $now['links'], 'selective defaults apply, other values unchanged' );
 $original = get_option( $key );
 foreach ( array( array( '{', $name ), array( str_repeat( 'x', 2097153 ), $name ), array( $json, 'mismatch-de_DE.json' ), array( str_replace( 'sheyda-panel-export', 'other-format', $json ), $name ), array( str_replace( '"panel_name":"Transfer_A"', '"panel_name":"other"', $json ), $name ) ) as $invalid ) {
 	$check( is_wp_error( $x->apply( $invalid[0], $invalid[1], array(), 'bad' ) ) && get_option( $key ) === $original, 'fatal input rollback' );
@@ -429,9 +433,9 @@ $check(
 	),
 	'invalid conversion fails closed'
 );
-$preview = $x->preview( $json, $name );
+$transfer_preview = $x->preview( $json, $name );
 add_filter( 'pre_update_option_' . $key, $deny, 10, 2 );
-$check( is_wp_error( $x->apply( $json, $name, array(), $preview['receipt'] ) ) && get_option( $key ) === $original, 'failed confirmed Option write preserves old values' );
+$check( is_wp_error( $x->apply( $json, $name, array(), $transfer_preview['receipt'] ) ) && get_option( $key ) === $original, 'failed confirmed Option write preserves old values' );
 remove_filter( 'pre_update_option_' . $key, $deny );
 
 $code    = static function () {
@@ -458,10 +462,10 @@ $check(
 );
 $check( ! $store->snapshot( 'fa_IR' )['exists'] && $p->css()->current() === $css_file, 'whole language Option and file fallback' );
 $check( is_wp_error( $x->preview( $json, $name ) ), 'cross-language selection must be explicit' );
-$langopts = array( 'target_language' => 'fa_IR' ) + $opts;
-$preview  = $x->preview( $json, $name, $langopts );
-$check( 'fa_IR' === $preview['target']['language'] && false === get_option( $key . '_fa_IR' ), 'language preview cannot initialize' );
-$x->apply( $json, $name, $langopts, $preview['receipt'] );
+$langopts         = array( 'target_language' => 'fa_IR' ) + $opts;
+$transfer_preview = $x->preview( $json, $name, $langopts );
+$check( 'fa_IR' === $transfer_preview['target']['language'] && false === get_option( $key . '_fa_IR' ), 'language preview cannot initialize' );
+$x->apply( $json, $name, $langopts, $transfer_preview['receipt'] );
 $fa = get_option( $key . '_fa_IR' );
 $check( 'fa_IR' === $fa['__sheyda_panel_meta']['language'] && $fa['general']['links'] === $original['general']['links'] && get_option( $key ) === $original, 'first confirmed import copies effective fallback and isolates locale' );
 $check( true === $p->css()->regenerate() && 'panel-Transfer_A-fa_IR.min.css' === basename( $p->css()->current()['path'] ) && is_file( $css_file['path'] ), 'locale-specific CSS asset' );
@@ -481,7 +485,7 @@ $check(
 	) === $store->languages() && false !== strpos( $store->ajax_url(), 'lang=de' ),
 	'Polylang independently resolves locale and transport'
 );
-$def  = $page->get_component_definition( 'title' );
+$def  = $settings_page->get_component_definition( 'title' );
 $html = $p->render_component(
 	$def,
 	array(),
@@ -492,4 +496,5 @@ $html = $p->render_component(
 	)
 );
 $check( false !== strpos( $html, '>Titel</label>' ) && false !== strpos( $html, '[my_title]' ) && 'title' === $def->get_args()['id'], 'locale override preserves name and ID' );
+// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CLI test report.
 echo "Additional features: $count WordPress assertions passed\n";

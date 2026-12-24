@@ -15,12 +15,47 @@ use Sheyda\Panel\Panel\Panel;
 
 /** Visit registered data by stable storage ID. Structural Components own their children's shape. */
 final class Projection {
+	/**
+	 * Stores the Panel value.
+	 *
+	 * @var mixed
+	 */
 	private $panel;
+	/**
+	 * Stores the Scope value.
+	 *
+	 * @var mixed
+	 */
 	private $scope;
+	/**
+	 * Stores the Ctx value.
+	 *
+	 * @var mixed
+	 */
 	private $ctx;
+	/**
+	 * Stores the Mode value.
+	 *
+	 * @var mixed
+	 */
 	private $mode;
+	/**
+	 * Stores the Converter value.
+	 *
+	 * @var mixed
+	 */
 	private $converter;
+	/**
+	 * Stores the Submission value.
+	 *
+	 * @var mixed
+	 */
 	private $submission;
+	/**
+	 * Stores the Report value.
+	 *
+	 * @var array
+	 */
 	public $report = array(
 		'applied'     => array(),
 		'skipped'     => array(),
@@ -29,6 +64,15 @@ final class Projection {
 		'conversions' => array(),
 	);
 
+	/**
+	 * Construct the instance.
+	 *
+	 * @param Panel             $panel Panel.
+	 * @param Scope             $scope Scope.
+	 * @param array             $ctx Ctx.
+	 * @param string            $mode Mode.
+	 * @param UrlConverter|null $converter Converter.
+	 */
 	public function __construct( Panel $panel, Scope $scope, array $ctx, string $mode, ?UrlConverter $converter = null ) {
 		$this->panel      = $panel;
 		$this->scope      = $scope;
@@ -38,6 +82,13 @@ final class Projection {
 		$this->submission = new Submission( $panel->component_engine() );
 	}
 
+	/**
+	 * Handle Skip.
+	 *
+	 * @param array  $ctx Ctx.
+	 * @param array  $path Path.
+	 * @param string $reason Reason.
+	 */
 	private function skip( array $ctx, array $path, string $reason ): void {
 		$this->report['skipped'][] = array(
 			'path'   => array_merge( array( $ctx['page_id'] ), $path ),
@@ -45,6 +96,13 @@ final class Projection {
 		);
 	}
 
+	/**
+	 * Handle Project.
+	 *
+	 * @param array $source Source.
+	 * @param array $previous Previous.
+	 * @throws \UnexpectedValueException When the operation fails.
+	 */
 	public function project( array $source, array $previous = array() ): array {
 		$import = 'import' === $this->mode;
 		$output = $import ? $previous : array();
@@ -100,6 +158,15 @@ final class Projection {
 		return $output;
 	}
 
+	/**
+	 * Handle Accepted.
+	 *
+	 * @param array $ctx Ctx.
+	 * @param array $path Path.
+	 * @param mixed $value Value.
+	 * @param mixed $previous Previous.
+	 * @param bool  $sensitive Sensitive.
+	 */
 	private function accepted( array $ctx, array $path, $value, $previous, bool $sensitive ): void {
 		$entry = array(
 			'path'    => array_merge( array( $ctx['page_id'] ), $path ),
@@ -111,6 +178,16 @@ final class Projection {
 		$this->report['applied'][] = $entry;
 	}
 
+	/**
+	 * Handle Fields.
+	 *
+	 * @param array $defs Defs.
+	 * @param array $data Data.
+	 * @param array $previous Previous.
+	 * @param array $prefix Prefix.
+	 * @param array $ctx Ctx.
+	 * @throws \UnexpectedValueException When the operation fails.
+	 */
 	private function fields( array $defs, array $data, array $previous, array $prefix, array $ctx ): array {
 		$import   = 'import' === $this->mode;
 		$defaults = 'defaults' === $this->mode;

@@ -19,10 +19,14 @@ final class Inspector {
 	/**
 	 * Inspect one registered Page. An explicit Automatic tree enables state and CSS inspection.
 	 *
+	 * @param Panel      $panel Panel.
+	 * @param string     $page_id Page id.
+	 * @param array|null $values Values.
 	 * @return array|\WP_Error Report or an access/lookup error.
 	 */
 	public static function page( Panel $panel, string $page_id, ?array $values = null ) {
-		if ( ! SHEYDA_DEV || ! current_user_can( $panel->get_args()['menu_capability'] ) ) {
+		$dev_mode = defined( 'SHEYDA_DEV' ) ? (bool) constant( 'SHEYDA_DEV' ) : false;
+		if ( ! $dev_mode || ! current_user_can( $panel->get_args()['menu_capability'] ) ) {
 			return new \WP_Error( 'debug_unavailable', __( 'Panel inspection is unavailable.', 'sheyda-panel' ) );
 		}
 		$page = $panel->get_page( $page_id );

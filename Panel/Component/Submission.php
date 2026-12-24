@@ -14,11 +14,28 @@ use Sheyda\Panel\Core\Exceptions\RegistrationException;
 
 /** Per-Page calculation against trusted definitions. Owns no persistence. */
 final class Submission {
+	/**
+	 * Stores the Engine value.
+	 *
+	 * @var mixed
+	 */
 	private $engine;
+	/**
+	 * Construct the instance.
+	 *
+	 * @param ComponentEngine $engine Engine.
+	 */
 	public function __construct( ComponentEngine $engine ) {
 		$this->engine = $engine;
 	}
 
+	/**
+	 * Handle Error.
+	 *
+	 * @param string $code Code.
+	 * @param array  $ctx Ctx.
+	 * @param string $message Message.
+	 */
 	private function error( string $code, array $ctx, string $message = '' ): \WP_Error {
 		$data               = array_intersect_key( $ctx, array_flip( array( 'page_id', 'component_id', 'component_path' ) ) );
 		$data['reason']     = $code;
@@ -26,7 +43,13 @@ final class Submission {
 		return new \WP_Error( $code, '' !== $message ? $message : __( 'Invalid Component submission.', 'sheyda-panel' ), $data );
 	}
 
-	/** Consume a declared relative HTML name. Empty enclosing maps are pruned. */
+	/**
+	 * Consume a declared relative HTML name. Empty enclosing maps are pruned.
+	 *
+	 * @param array $tree Tree.
+	 * @param array $parts Parts.
+	 * @param mixed $exists Exists.
+	 */
 	private static function take( array &$tree, array $parts, &$exists ) {
 		$key    = array_shift( $parts );
 		$exists = array_key_exists( $key, $tree );
@@ -49,6 +72,14 @@ final class Submission {
 		return $value;
 	}
 
+	/**
+	 * Handle Extract.
+	 *
+	 * @param array $defs Defs.
+	 * @param array $input Input.
+	 * @param array $orders Orders.
+	 * @param array $ctx Ctx.
+	 */
 	private function extract( array $defs, array $input, array $orders, array $ctx ) {
 		$data = array();
 		foreach ( $defs as $field ) {
@@ -73,7 +104,16 @@ final class Submission {
 		return $input || $orders ? $this->error( 'unregistered_field_path', $ctx ) : $data;
 	}
 
-	/** Delay structural value errors until the owning field's authoritative state is known. */
+	/**
+	 * Delay structural value errors until the owning field's authoritative state is known.
+	 *
+	 * @param array $field Field.
+	 * @param mixed $raw Raw.
+	 * @param bool  $exists Exists.
+	 * @param mixed $order Order.
+	 * @param bool  $has_order Has order.
+	 * @param array $child Child.
+	 */
 	private function extract_field( array $field, $raw, bool $exists, $order, bool $has_order, array $child ) {
 		if ( 'repeater' === $field['type'] ) {
 			if ( $exists && ! is_array( $raw ) ) {
@@ -132,6 +172,15 @@ final class Submission {
 		return $raw;
 	}
 
+	/**
+	 * Handle Toggle.
+	 *
+	 * @param string $id Id.
+	 * @param array  $part Part.
+	 * @param array  $values Values.
+	 * @param array  $submitted Submitted.
+	 * @param array  $ctx Ctx.
+	 */
 	private function toggle( string $id, array $part, array &$values, array &$submitted, array $ctx ) {
 		$visible = isset( $part['condition'] ) ? PhpEvaluator::evaluate( $part['condition'], $values, $ctx ) : true;
 		if ( is_wp_error( $visible ) ) {
@@ -150,6 +199,14 @@ final class Submission {
 		return true;
 	}
 
+	/**
+	 * Handle Process.
+	 *
+	 * @param array $defs Defs.
+	 * @param array $submitted Submitted.
+	 * @param array $previous Previous.
+	 * @param array $ctx Ctx.
+	 */
 	public function process( array $defs, array $submitted, array $previous, array $ctx ) {
 		try {
 			$ctx['page_value_tree'] = true;
@@ -260,7 +317,14 @@ final class Submission {
 		}
 	}
 
-	/** Validate one registered value identically for form and JSON input. */
+	/**
+	 * Validate one registered value identically for form and JSON input.
+	 *
+	 * @param mixed $c C.
+	 * @param mixed $input Input.
+	 * @param array $a A.
+	 * @param array $instance Instance.
+	 */
 	public function accepted_value( $c, $input, array $a, array $instance ) {
 		try {
 			$value = isset( $a['sanitize_callback'] ) ? call_user_func( $a['sanitize_callback'], $input, $a, $instance ) : $c->sanitize( $input, $a, $instance );
@@ -283,6 +347,12 @@ final class Submission {
 		return $this->error( is_wp_error( $valid ) ? $valid->get_error_code() : 'validation_failed', $instance, is_wp_error( $valid ) ? $valid->get_error_message() : '' );
 	}
 
+	/**
+	 * Handle Rules.
+	 *
+	 * @param mixed $value Value.
+	 * @param array $rules Rules.
+	 */
 	private static function rules( $value, array $rules ): bool {
 		foreach ( $rules as $name => $limit ) {
 			if ( false === $limit ) {

@@ -22,24 +22,60 @@ use Sheyda\Panel\Utils\Identity;
 
 /** Shared render and Automatic processing entry points. All values come from the caller. */
 final class ComponentEngine {
+	/**
+	 * Stores the Registry value.
+	 *
+	 * @var mixed
+	 */
 	private $registry;
+	/**
+	 * Stores the Assets value.
+	 *
+	 * @var mixed
+	 */
 	private $assets;
+	/**
+	 * Stores the Panel value.
+	 *
+	 * @var mixed
+	 */
 	private $panel;
 
+	/**
+	 * Construct the instance.
+	 *
+	 * @param Registry     $registry Registry.
+	 * @param AssetManager $assets Assets.
+	 * @param Panel|null   $panel Panel.
+	 */
 	public function __construct( Registry $registry, AssetManager $assets, ?Panel $panel = null ) {
 		$this->registry = $registry;
 		$this->assets   = $assets;
 		$this->panel    = $panel;
 	}
 
+	/**
+	 * Handle Component.
+	 *
+	 * @param string $type Type.
+	 * @throws RegistrationException When the operation fails.
+	 */
 	public function component( string $type ) {
 		$class = $this->registry->resolve( $type );
 		if ( null === $class ) {
-			throw new RegistrationException( 'Unknown Component type: ' . $type );
+			throw new RegistrationException( 'Unknown Component type: ' . esc_html( $type ) );
 		}
 		return new $class();
 	}
 
+	/**
+	 * Handle Normalize.
+	 *
+	 * @param string $type Type.
+	 * @param array  $args Args.
+	 * @param string $locale Locale.
+	 * @throws RegistrationException When the operation fails.
+	 */
 	public function normalize( string $type, array $args, string $locale ): array {
 		$component = $this->component( $type );
 		$args      = Schema::normalize( $component, $args, $locale );
@@ -66,10 +102,20 @@ final class ComponentEngine {
 		return $args;
 	}
 
+	/**
+	 * Handle Name parts.
+	 *
+	 * @param array $args Args.
+	 */
 	public static function name_parts( array $args ): array {
 		return preg_split( '/\[|\]\[|\]/', $args['name'] ?? $args['id'], -1, PREG_SPLIT_NO_EMPTY );
 	}
 
+	/**
+	 * Handle Name.
+	 *
+	 * @param array $parts Parts.
+	 */
 	private static function name( array $parts ): string {
 		$name = array_shift( $parts );
 		foreach ( $parts as $part ) {
@@ -78,6 +124,12 @@ final class ComponentEngine {
 		return $name;
 	}
 
+	/**
+	 * Handle Context.
+	 *
+	 * @param array $context Context.
+	 * @throws RegistrationException When the operation fails.
+	 */
 	private function context( array $context ): array {
 		$context                   += array(
 			'mode'    => $this->panel ? 'custom' : 'standalone',
@@ -95,6 +147,12 @@ final class ComponentEngine {
 		return $context;
 	}
 
+	/**
+	 * Handle Fallback.
+	 *
+	 * @param array  $a A.
+	 * @param string $type Type.
+	 */
 	public static function fallback( array $a, string $type ) {
 		if ( array_key_exists( 'value', $a ) ) {
 			return $a['value'];
@@ -131,11 +189,22 @@ final class ComponentEngine {
 		)[ $type ] ?? null;
 	}
 
-	/** Freeze a normalized registration for repeated rendering with value overrides. */
+	/**
+	 * Freeze a normalized registration for repeated rendering with value overrides.
+	 *
+	 * @param string $locale Locale.
+	 */
 	public function definitions( string $locale = '' ): Definitions {
 		return new Definitions( $this, '' !== $locale ? $locale : get_locale() );
 	}
 
+	/**
+	 * Handle Define.
+	 *
+	 * @param string $type Type.
+	 * @param array  $args Args.
+	 * @param string $locale Locale.
+	 */
 	public function define( string $type, array $args, string $locale = '' ): Definition {
 		// Freeze base presentation. Each render applies the selected content locale once.
 		$normalized = $this->normalize( $type, $args, '' );
@@ -155,6 +224,14 @@ final class ComponentEngine {
 		return new Definition( $type, $localized, $normalized );
 	}
 
+	/**
+	 * Render the Markup.
+	 *
+	 * @param mixed $type Type.
+	 * @param array $args Args.
+	 * @param array $context Context.
+	 * @throws RegistrationException When the operation fails.
+	 */
 	public function render( $type, array $args = array(), array $context = array() ): string {
 		$ctx = $this->context( $context );
 		try {
@@ -201,16 +278,32 @@ final class ComponentEngine {
 		}
 	}
 
+	/**
+	 * Handle Notice.
+	 *
+	 * @param string $message Message.
+	 * @param array  $ctx Ctx.
+	 */
 	private function notice( string $message, array $ctx ): string {
 		return '<div role="alert" class="notice notice-error sheyda-panel-component-notice"><p>' . esc_html( ( $ctx['page_id'] ?? 'Component' ) . ': ' . $message ) . '</p></div>';
 	}
 
-	/** Render a complete definition list with one dependency graph and resolved value tree. */
+	/**
+	 * Render a complete definition list with one dependency graph and resolved value tree.
+	 *
+	 * @param array $definitions Definitions.
+	 * @param array $context Context.
+	 */
 	public function render_many( array $definitions, array $context = array() ): string {
 		return implode( '', $this->render_fields( $definitions, $context ) );
 	}
 
-	/** Render the complete Page graph once. The empty key holds configuration notices. */
+	/**
+	 * Render the complete Page graph once. The empty key holds configuration notices.
+	 *
+	 * @param array $definitions Definitions.
+	 * @param array $context Context.
+	 */
 	public function render_fields( array $definitions, array $context = array() ): array {
 		$ctx                          = $this->context( $context );
 		list( $definitions, $issues ) = ( new Definitions( $this, $ctx['locale'] ) )->prepare( $definitions );
@@ -252,10 +345,22 @@ final class ComponentEngine {
 		return $html;
 	}
 
+	/**
+	 * Handle Uses value tree.
+	 *
+	 * @param array $ctx Ctx.
+	 */
 	private function uses_value_tree( array $ctx ): bool {
 		return 'automatic' === $ctx['mode'] || ( 'standalone' === $ctx['mode'] && isset( $ctx['values'] ) );
 	}
 
+	/**
+	 * Handle Effective values.
+	 *
+	 * @param array $definitions Definitions.
+	 * @param array $previous Previous.
+	 * @param array $ctx Ctx.
+	 */
 	public function effective_values( array $definitions, array $previous, array $ctx ): array {
 		foreach ( $definitions as $raw ) {
 			$type       = $raw['type'];
@@ -285,6 +390,13 @@ final class ComponentEngine {
 		return $previous;
 	}
 
+	/**
+	 * Handle Field.
+	 *
+	 * @param string $type Type.
+	 * @param array  $args Args.
+	 * @param array  $ctx Ctx.
+	 */
 	private function field( string $type, array $args, array $ctx ): string {
 		$c                     = $this->component( $type );
 		$a                     = $this->normalize( $type, $args, $ctx['locale'] );
@@ -409,6 +521,14 @@ final class ComponentEngine {
 		return $this->panel ? Hooks::component_after_render( $html, $a, $this->panel, $ctx ) : $html;
 	}
 
+	/**
+	 * Handle Process submission.
+	 *
+	 * @param array $definitions Definitions.
+	 * @param array $submitted Submitted.
+	 * @param array $previous Previous.
+	 * @param array $context Context.
+	 */
 	public function process_submission( array $definitions, array $submitted, array $previous, array $context = array() ) {
 		if ( 'automatic' !== ( $context['mode'] ?? 'automatic' ) ) {
 			return new \WP_Error( 'invalid_processing_mode', 'Component submission processing requires an Automatic Page.' );

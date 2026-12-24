@@ -46,6 +46,12 @@ final class Schema {
 		'searchable'          => 'boolean',
 	);
 
+	/**
+	 * Handle Accepts.
+	 *
+	 * @param mixed $value Value.
+	 * @param mixed $type Type.
+	 */
 	public static function accepts( $value, $type ): bool {
 		if ( is_array( $type ) ) {
 			return in_array( $value, $type, true );
@@ -77,10 +83,23 @@ final class Schema {
 		return false;
 	}
 
+	/**
+	 * Handle Sensitive.
+	 *
+	 * @param array $args Args.
+	 */
 	public static function sensitive( array $args ): bool {
 		return 'password' === ( $args['input_type'] ?? '' ) || in_array( 'password', array_column( is_array( $args['items'] ?? null ) ? $args['items'] : array(), 'type' ), true ) || preg_match( '/password|secret|token|credential|(?:api|private)[_-]?key/i', ( $args['id'] ?? '' ) . ' ' . ( $args['name'] ?? '' ) );
 	}
 
+	/**
+	 * Handle Normalize.
+	 *
+	 * @param ComponentInterface $component Component.
+	 * @param array              $args Args.
+	 * @param string             $locale Locale.
+	 * @throws RegistrationException When the operation fails.
+	 */
 	public static function normalize( ComponentInterface $component, array $args, string $locale ): array {
 		$schema = $component->get_schema() + self::COMMON;
 		if ( ! Identity::is_valid( $args['id'] ?? null ) || in_array( $args['id'], array( '_page_parts', '__page_present', '__sheyda_panel_meta', '__sheyda_panel_order' ), true ) ) {
@@ -98,12 +117,12 @@ final class Schema {
 		foreach ( $args as $key => $value ) {
 			$rule = $schema[ $key ] ?? null;
 			if ( null === $rule || ! self::accepts( $value, $rule['type'] ?? $rule ) ) {
-				throw new RegistrationException( 'Unknown or invalid argument for ' . $component->get_type() . ': ' . $key );
+				throw new RegistrationException( 'Unknown or invalid argument for ' . esc_html( $component->get_type() ) . ': ' . esc_html( $key ) );
 			}
 		}
 		foreach ( $schema as $key => $rule ) {
 			if ( is_array( $rule ) && ! empty( $rule['required'] ) && ! array_key_exists( $key, $args ) ) {
-				throw new RegistrationException( 'Missing Component argument: ' . $key );
+				throw new RegistrationException( 'Missing Component argument: ' . esc_html( $key ) );
 			}
 		}
 		if ( ! is_array( $args['i18n'][ $locale ] ?? array() ) ) {
@@ -116,7 +135,7 @@ final class Schema {
 			if ( ( in_array( $key, array( 'step', 'columns', 'rows' ), true ) && $args[ $key ] <= 0 ) ||
 				( in_array( $key, array( 'max_file_upload', 'max_size' ), true ) && $args[ $key ] < 0 ) ||
 				( in_array( $component->get_type(), array( 'multi_text', 'repeater' ), true ) && in_array( $key, array( 'min', 'max' ), true ) && $args[ $key ] < 0 ) ) {
-				throw new RegistrationException( 'Invalid Component limit: ' . $key );
+				throw new RegistrationException( 'Invalid Component limit: ' . esc_html( $key ) );
 			}
 		}
 		if ( isset( $args['min'], $args['max'] ) && $args['min'] > $args['max'] ) {
@@ -147,6 +166,12 @@ final class Schema {
 		return $args;
 	}
 
+	/**
+	 * Handle Translate.
+	 *
+	 * @param array $args Args.
+	 * @param array $overrides Overrides.
+	 */
 	private static function translate( array $args, array $overrides ): array {
 		foreach ( array( 'title', 'label', 'subtitle', 'description', 'tooltip', 'placeholder', 'start_placeholder', 'end_placeholder', 'alt', 'text', 'start_text', 'end_text', 'add_button_text', 'remove_button_text', 'title_field', 'unit_label' ) as $key ) {
 			if ( isset( $overrides[ $key ] ) && is_string( $overrides[ $key ] ) ) {

@@ -32,14 +32,35 @@ require_once __DIR__ . '/contracts.php';
 require_once __DIR__ . '/providers.php';
 set_current_screen( 'toplevel_page_test' );
 
+/**
+ * Acceptance implementation.
+ */
 final class Acceptance {
+	/**
+	 * Stores the Count value.
+	 *
+	 * @var int
+	 */
 	private static $count = 0;
+	/**
+	 * Handle Check.
+	 *
+	 * @param mixed  $ok Ok.
+	 * @param string $label Label.
+	 * @throws \RuntimeException When the operation fails.
+	 */
 	public static function check( $ok, string $label ): void {
 		if ( ! $ok ) {
+			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- CLI test diagnostic.
 			throw new \RuntimeException( 'FAIL: ' . $label );
 		}
 		++self::$count;
 	}
+	/**
+	 * Handle Run.
+	 *
+	 * @param Panel $panel Panel.
+	 */
 	public static function run( Panel $panel ): void {
 		$engine  = $panel->component_engine();
 		$ctx     = array(
@@ -184,6 +205,7 @@ final class Acceptance {
 			);
 			self::check( ! in_array( 'ignored-sentinel', array_column( $opts['_choices'], 'value' ), true ), $provider . ' overrides static options' );
 		}
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reads a local test fixture file.
 		$fixtures = json_decode( file_get_contents( __DIR__ . '/conditions.json' ), true );
 		foreach ( $fixtures as $f ) {
 			$result = PhpEvaluator::evaluate( $f['definition'], $f['values'], $f['context'] );
@@ -318,6 +340,7 @@ final class Acceptance {
 		self::check( 'asset_dependency_cycle' === $assets->enqueue()->get_error_code(), 'asset cycle detection' );
 		self::check( true === Application::instance()->assets()->enqueue(), 'real WP component asset registration' );
 		Contracts::run( $panel, $ctx );
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CLI test report.
 		printf( "Component Engine: %d assertions passed, %d types, %d shared fixtures (PHP %s, WP %s)\n", self::$count, count( $cases ), count( $fixtures ), PHP_VERSION, get_bloginfo( 'version' ) );
 	}
 }

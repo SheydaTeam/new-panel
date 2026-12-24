@@ -12,9 +12,25 @@ use Sheyda\Panel\Panel\Panel;
 
 /** Resolve a selection against the registered Automatic hierarchy before inspecting a file. */
 final class Scope {
-	private $pages   = array();
+	/**
+	 * Stores the Pages value.
+	 *
+	 * @var array
+	 */
+	private $pages = array();
+	/**
+	 * Stores the Targets value.
+	 *
+	 * @var array
+	 */
 	private $targets = array();
 
+	/**
+	 * Construct the instance.
+	 *
+	 * @param Panel $panel Panel.
+	 * @param array $selection Selection.
+	 */
 	public function __construct( Panel $panel, array $selection ) {
 		$list = isset( $selection[0] ) ? $selection : array( $selection );
 		foreach ( $list as $item ) {
@@ -22,6 +38,13 @@ final class Scope {
 		}
 		$this->pages = array_intersect_key( $panel->automatic_pages(), $this->targets );
 	}
+	/**
+	 * Handle Resolve.
+	 *
+	 * @param Panel $panel Panel.
+	 * @param array $selection Selection.
+	 * @throws \InvalidArgumentException When the operation fails.
+	 */
 	private function resolve( Panel $panel, array $selection ): void {
 		$scope = $selection['scope'] ?? ( ! $selection ? 'panel' : '' );
 		$id    = $selection['id'] ?? '';
@@ -30,7 +53,7 @@ final class Scope {
 			if ( 'section' === $scope ) {
 				$section = $panel->get_section( $id );
 				if ( ! $section ) {
-					throw new \InvalidArgumentException( __( 'Choose a registered Section.', 'sheyda-panel' ) );
+					throw new \InvalidArgumentException( esc_html__( 'Choose a registered Section.', 'sheyda-panel' ) );
 				}
 				$pages = array_intersect_key( $pages, $section->get_pages() );
 			}
@@ -67,12 +90,22 @@ final class Scope {
 				}
 			}
 		}
-		throw new \InvalidArgumentException( __( 'Choose a registered Automatic settings scope.', 'sheyda-panel' ) );
+		throw new \InvalidArgumentException( esc_html__( 'Choose a registered Automatic settings scope.', 'sheyda-panel' ) );
 	}
+	/**
+	 * Handle Pages.
+	 */
 	public function pages(): array {
 		return $this->pages;
 	}
-	/** 0 excludes, 1 traverses a structural ancestor, 2 selects the entire subtree. */
+	/**
+	 * Return how the path matches the selected scope.
+	 *
+	 * @param string $page Page ID.
+	 * @param string $part Part ID.
+	 * @param array  $path Component path segments.
+	 * @return int 0 excludes, 1 traverses a structural ancestor, 2 selects the entire subtree.
+	 */
 	public function match( string $page, string $part, array $path ): int {
 		$best = 0;
 		foreach ( $this->targets[ $page ] as $target ) {
@@ -92,6 +125,12 @@ final class Scope {
 		}
 		return $best;
 	}
+	/**
+	 * Handle Toggle.
+	 *
+	 * @param string $page Page.
+	 * @param string $part Part.
+	 */
 	public function toggle( string $page, string $part ): bool {
 		foreach ( $this->targets[ $page ] as $target ) {
 			if ( ! isset( $target['path'] ) && ( ! isset( $target['part'] ) || $target['part'] === $part ) ) {

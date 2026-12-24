@@ -16,19 +16,39 @@ use Sheyda\Panel\Utils\Identity;
 final class PanelManager {
 	private const NOTICE_KEY = 'sheyda_panel_registration_notices';
 
-	/** @var Panel[] Accepted Panels, indexed by their stable names. */
+	/**
+	 * Stores the Panels value.
+	 *
+	 * @var Panel[] Accepted Panels, indexed by their stable names.
+	 */
 	private $panels = array();
 
-	/** @var string[] Source labels for accepted registrations. */
+	/**
+	 * Stores the Sources value.
+	 *
+	 * @var string[] Source labels for accepted registrations.
+	 */
 	private $sources = array();
 
-	/** @var string[] Notices indexed by conflict fingerprint. */
+	/**
+	 * Stores the Notices value.
+	 *
+	 * @var string[] Notices indexed by conflict fingerprint.
+	 */
 	private $notices = array();
 
-	/** @var Renderer */
+	/**
+	 * Stores the Renderer value.
+	 *
+	 * @var Renderer
+	 */
 	private $renderer;
 
-	/** Construct an empty manager using the provided notice renderer. */
+	/**
+	 * Construct an empty manager using the provided notice renderer.
+	 *
+	 * @param Renderer $renderer Renderer.
+	 */
 	public function __construct( Renderer $renderer ) {
 		$this->renderer = $renderer;
 	}
@@ -43,6 +63,7 @@ final class PanelManager {
 		if ( ! $panel instanceof Panel ) {
 			return new \WP_Error( 'sheyda_panel_invalid_panel', __( 'Expected a Sheyda Panel instance.', 'sheyda-panel' ) );
 		}
+		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_debug_backtrace -- Reports the registration call site in diagnostics, not debug output.
 		$caller = debug_backtrace( DEBUG_BACKTRACE_IGNORE_ARGS, 1 );
 		$source = $this->source_label( $caller[0], $panel );
 		try {
@@ -57,7 +78,7 @@ final class PanelManager {
 			$accepted = $this->sources[ $name ];
 			/* translators: 1: Panel name, 2: accepted registration, 3: rejected registration. */
 			$message               = sprintf( __( 'Duplicate Sheyda Panel name "%1$s". Kept %2$s and rejected %3$s. Give each Panel a unique name or remove the repeated registration.', 'sheyda-panel' ), $name, $accepted, $source );
-			$key                   = hash( 'sha256', serialize( array( $name, $accepted, $source ) ) );
+			$key                   = hash( 'sha256', (string) wp_json_encode( array( $name, $accepted, $source ) ) );
 			$this->notices[ $key ] = $message;
 			return new \WP_Error(
 				'sheyda_panel_duplicate_name',
@@ -87,7 +108,11 @@ final class PanelManager {
 		return $panel;
 	}
 
-	/** Retrieve the original registration, or null for an unknown/invalid name. */
+	/**
+	 * Retrieve the original registration, or null for an unknown/invalid name.
+	 *
+	 * @param mixed $panel_name Panel name.
+	 */
 	public function get( $panel_name ): ?Panel {
 		return Identity::is_valid( $panel_name ) ? ( $this->panels[ $panel_name ] ?? null ) : null;
 	}
@@ -118,6 +143,12 @@ final class PanelManager {
 		}
 	}
 
+	/**
+	 * Handle Source label.
+	 *
+	 * @param array $caller Caller.
+	 * @param Panel $panel Panel.
+	 */
 	private function source_label( array $caller, Panel $panel ): string {
 		$path    = wp_normalize_path( $caller['file'] ?? '' );
 		$content = trailingslashit( wp_normalize_path( WP_CONTENT_DIR ) );

@@ -29,6 +29,7 @@ require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
 $entry = 'sheyda-panel/Init.php';
 $check = static function ( $ok, $message ) {
 	if ( ! $ok || is_wp_error( $ok ) ) {
+		// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- CLI test diagnostic.
 		throw new \RuntimeException( $message . ( is_wp_error( $ok ) ? ': ' . $ok->get_error_code() : '' ) );
 	}
 };

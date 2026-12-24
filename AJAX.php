@@ -9,10 +9,20 @@ namespace Sheyda\Panel;
 
 /** Register WordPress AJAX actions and dispatch requests to their configured handlers. */
 abstract class AJAX {
+	/**
+	 * Stores the Data value.
+	 *
+	 * @var array
+	 */
 	public $data = array();
 
-	public function __construct( $action ) {
-		return $this;
+	/**
+	 * Construct the instance.
+	 *
+	 * @param mixed $action Action.
+	 */
+	public function __construct( $action ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Signature is part of the public AJAX constructor API.
+		unset( $action );
 	}
 
 	/**
@@ -21,6 +31,7 @@ abstract class AJAX {
 	 * @return array
 	 */
 	public function set_request_data() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.NonceVerification.Missing -- Handlers validate their nonce through check_nonce().
 		$this->data = array_change_key_case( SHEYDA_DEV ? $_REQUEST : ( ! empty( $_POST ) ? $_POST : $_GET ) );
 		return $this;
 	}
@@ -28,8 +39,9 @@ abstract class AJAX {
 	/**
 	 * Send result to response
 	 *
-	 * @param string $type Accepts: error | success
-	 * @param mixed  $data Your data
+	 * @param string $type Accepts: error | success.
+	 * @param mixed  $data Your data.
+	 * @param mixed  $response_code Response code.
 	 * @return void
 	 */
 	public function result( $type, $data = '', $response_code = null ) {
@@ -56,8 +68,8 @@ abstract class AJAX {
 	/**
 	 * Check nonce
 	 *
-	 * @param string  $action The nonce action
-	 * @param boolean $send_error Automatically send error in response or return boolean
+	 * @param string  $action The nonce action.
+	 * @param boolean $send_error Automatically send error in response or return boolean.
 	 * @return void|boolean
 	 */
 	public function check_nonce( $action, $send_error = true ) {
@@ -74,7 +86,7 @@ abstract class AJAX {
 	/**
 	 * Array of requires error
 	 *
-	 * @param array $requires List of requires
+	 * @param array $requires List of requires.
 	 * @return array
 	 */
 	public function requires_error( $requires ) {
@@ -95,8 +107,8 @@ abstract class AJAX {
 	/**
 	 * Check data requires
 	 *
-	 * @param array[string] $requires List of required keys
-	 * @param boolean       $send_error Automatically send error in response or return boolean
+	 * @param array[string] $requires List of required keys.
+	 * @param boolean       $send_error Automatically send error in response or return boolean.
 	 * @return void|boolean
 	 */
 	public function check_requires( $requires, $send_error = true ) {
@@ -110,7 +122,10 @@ abstract class AJAX {
 	}
 }
 
-// phpcs:ignore Generic.Files.OneObjectStructurePerFile.MultipleFound -- Preserve the existing public AJAX module.
+// phpcs:disable Generic.Files.OneObjectStructurePerFile.MultipleFound -- Preserve the existing public AJAX module.
+/**
+ * Ajaxfactory implementation.
+ */
 class AJAXFactory {
 	/**
 	 * Active AJAX handlers keyed by action.
@@ -176,8 +191,18 @@ class AJAXFactory {
 		return $ajax;
 	}
 
+	/**
+	 * Stores the Callbacks value.
+	 *
+	 * @var array
+	 */
 	private static $callbacks = array();
 
+	/**
+	 * Handle Unregister.
+	 *
+	 * @param mixed $name Name.
+	 */
 	public static function unregister( $name ) {
 		if ( isset( self::$callbacks[ $name ] ) ) {
 			remove_action( 'wp_ajax_sheyda_' . $name, self::$callbacks[ $name ] );
@@ -187,7 +212,11 @@ class AJAXFactory {
 		return ! isset( self::$actions[ $name ] );
 	}
 
+	/**
+	 * Return the Actions.
+	 */
 	public static function get_actions() {
 		return self::$actions;
 	}
 }
+// phpcs:enable Generic.Files.OneObjectStructurePerFile.MultipleFound

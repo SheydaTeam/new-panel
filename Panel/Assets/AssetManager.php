@@ -9,12 +9,43 @@ namespace Sheyda\Panel\Panel\Assets;
 
 /** One request-wide catalog. Collection is separate from WordPress queue mutation. */
 final class AssetManager {
-	private $records   = array();
-	private $sources   = array();
-	private $aliases   = array();
-	private $errors    = array();
+	/**
+	 * Stores the Records value.
+	 *
+	 * @var array
+	 */
+	private $records = array();
+	/**
+	 * Stores the Sources value.
+	 *
+	 * @var array
+	 */
+	private $sources = array();
+	/**
+	 * Stores the Aliases value.
+	 *
+	 * @var array
+	 */
+	private $aliases = array();
+	/**
+	 * Stores the Errors value.
+	 *
+	 * @var array
+	 */
+	private $errors = array();
+	/**
+	 * Stores the Scheduled value.
+	 *
+	 * @var bool
+	 */
 	private $scheduled = false;
 
+	/**
+	 * Handle Fail.
+	 *
+	 * @param string $reason Reason.
+	 * @param string $handle Handle.
+	 */
 	private function fail( string $reason, string $handle ) {
 		/* translators: %1$s: asset handle; %2$s: diagnostic code. */
 		$error          = new \WP_Error( $reason, sprintf( __( 'Component asset %1$s: %2$s.', 'sheyda-panel' ), $handle, $reason ), array( 'handle' => $handle ) );
@@ -22,6 +53,11 @@ final class AssetManager {
 		return $error;
 	}
 
+	/**
+	 * Handle Local.
+	 *
+	 * @param string $source Source.
+	 */
 	private function local( string $source ): ?array {
 		$base = trailingslashit( plugin_dir_url( SHEYDA_PANEL_FILE ) );
 		$root = dirname( SHEYDA_PANEL_FILE );
@@ -112,7 +148,13 @@ final class AssetManager {
 		return $this->errors;
 	}
 
-	/** Verify the actual registered source and dependencies, including core alias handles. */
+	/**
+	 * Verify the actual registered source and dependencies, including core alias handles.
+	 *
+	 * @param mixed  $queue Queue.
+	 * @param string $handle Handle.
+	 * @param array  $stack Stack.
+	 */
 	private function registered_local( $queue, string $handle, array $stack = array() ): bool {
 		if ( isset( $stack[ $handle ] ) || ! isset( $queue->registered[ $handle ] ) ) {
 			return false;

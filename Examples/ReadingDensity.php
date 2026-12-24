@@ -12,7 +12,9 @@ use Sheyda\Panel\Components\Html;
 
 /** Render a native select and store its selected density as a string. */
 final class ReadingDensity extends AbstractComponent {
-	/** Return the type used when registering the Component on a Panel. */
+	/**
+	 * Return the type used when registering the Component on a Panel.
+	 */
 	public function get_type(): string {
 		return 'reading_density';
 	}
@@ -27,7 +29,9 @@ final class ReadingDensity extends AbstractComponent {
 		return 'string';
 	}
 
-	/** Return translated captions keyed by their stable storage values. */
+	/**
+	 * Return translated captions keyed by their stable storage values.
+	 */
 	private function choices(): array {
 		return array(
 			'compact'     => __( 'Compact', 'sheyda-panel' ),
@@ -39,8 +43,8 @@ final class ReadingDensity extends AbstractComponent {
 	/**
 	 * Render the control inside the framework's labeled field wrapper.
 	 *
-	 * @param array $args    Normalized Component arguments.
-	 * @param mixed $value   Resolved field value.
+	 * @param array $args Normalized Component arguments.
+	 * @param mixed $value Resolved field value.
 	 * @param array $context Current field identity, form name and Condition state.
 	 * @return string
 	 */
@@ -55,8 +59,8 @@ final class ReadingDensity extends AbstractComponent {
 	/**
 	 * Normalize a submitted string before checking its membership.
 	 *
-	 * @param mixed $value   Unslashed submitted value.
-	 * @param array $args    Normalized Component arguments.
+	 * @param mixed $value Unslashed submitted value.
+	 * @param array $args Normalized Component arguments.
 	 * @param array $context Current field context.
 	 * @return string|\WP_Error
 	 */
@@ -70,8 +74,8 @@ final class ReadingDensity extends AbstractComponent {
 	/**
 	 * Accept only a key offered by the control.
 	 *
-	 * @param mixed $value   Sanitized value.
-	 * @param array $args    Normalized Component arguments.
+	 * @param mixed $value Sanitized value.
+	 * @param array $args Normalized Component arguments.
 	 * @param array $context Current field context.
 	 * @return bool|\WP_Error
 	 */

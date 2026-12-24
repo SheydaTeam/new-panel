@@ -9,9 +9,27 @@ namespace Sheyda\Panel\Panel\Assets;
 
 /** Bundled resources and core handles. A source of null denotes a WordPress handle. */
 final class Libraries {
+	/**
+	 * Handle Asset.
+	 *
+	 * @param string $handle Handle.
+	 * @param mixed  $source Source.
+	 * @param string $type Type.
+	 * @param string $version Version.
+	 * @param array  $dependencies Dependencies.
+	 */
 	public static function asset( string $handle, $source, string $type, string $version, array $dependencies = array() ): array {
-		return compact( 'handle', 'source', 'type', 'version', 'dependencies' );
+		return array(
+			'handle'       => $handle,
+			'source'       => $source,
+			'type'         => $type,
+			'version'      => $version,
+			'dependencies' => $dependencies,
+		);
 	}
+	/**
+	 * Handle Runtime.
+	 */
 	public static function runtime(): array {
 		return array(
 			self::asset( 'sheyda-panel-ui', 'assets/css/components.min.css', 'style', SHEYDA_PANEL_VERSION ),
@@ -22,6 +40,12 @@ final class Libraries {
 			self::asset( 'sheyda-panel-components', 'assets/js/backend/components.js', 'script', SHEYDA_PANEL_VERSION, array( 'jquery', 'sheyda-panel-conditions', 'sheyda-panel-widgets', 'sheyda-panel-rows' ) ),
 		);
 	}
+	/**
+	 * Handle For component.
+	 *
+	 * @param string $type Type.
+	 * @param array  $a A.
+	 */
 	public static function for_component( string $type, array $a ): array {
 		switch ( $type ) {
 			case 'select':
@@ -58,6 +82,14 @@ final class Libraries {
 		return array();
 	}
 
+	/**
+	 * Handle Pair.
+	 *
+	 * @param string $handle Handle.
+	 * @param string $file File.
+	 * @param string $version Version.
+	 * @param array  $deps Deps.
+	 */
 	private static function pair( string $handle, string $file, string $version, array $deps = array() ): array {
 		return array( self::asset( 'sheyda-panel-' . $handle, 'assets/libs/' . $file . '.js', 'script', $version, $deps ), self::asset( 'sheyda-panel-' . $handle . '-style', 'assets/libs/' . $file . '.css', 'style', $version ) );
 	}

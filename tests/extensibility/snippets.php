@@ -30,10 +30,11 @@ $settings = $client->get_page( 'settings' );
 if ( '<p>&lt;Help&gt;</p>' !== $help->get_args()['render_callback']( $client, $help, array() ) || ! $settings->get_part( 'brand' ) ) {
 	throw new \RuntimeException( 'Generated Page or Part failed' );
 }
-foreach ( Catalog::TYPES as $type => $class ) {
-	$field = $settings->get_component_definition( 'example_' . $type );
-	if ( ! $field || $type !== $field->get_type() ) {
-		throw new \RuntimeException( 'Invalid generated Component: ' . $type );
+foreach ( Catalog::TYPES as $component_type => $class ) {
+	$field = $settings->get_component_definition( 'example_' . $component_type );
+	if ( ! $field || $component_type !== $field->get_type() ) {
+		// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- CLI test diagnostic.
+		throw new \RuntimeException( 'Invalid generated Component: ' . $component_type );
 	}
 }
 if ( "Editor's \\file <input>" !== $settings->get_component_definition( 'example_input' )->get_args()['placeholder'] ) {

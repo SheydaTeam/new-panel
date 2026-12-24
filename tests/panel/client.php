@@ -160,6 +160,7 @@ add_action(
 					if ( isset( $ctx['values'] ) || isset( $ctx['submitted'] ) || isset( $ctx['previous'] ) ) {
 						throw new \LogicException( 'Custom context leaked.' );
 					}
+					// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Test callback reproduces an authenticated AJAX request fixture.
 					$raw = $_POST['client_note'] ?? '';
 					if ( 'throw' === $raw ) {
 						throw new \RuntimeException( '/private/never-show-secret' );

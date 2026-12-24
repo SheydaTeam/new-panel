@@ -25,25 +25,27 @@ if ( ! defined( 'SHEYDA_PANEL_TEST_SITE' ) ) {
 require_once ABSPATH . 'wp-admin/includes/admin.php';
 wp_set_current_user( 1 );
 
-$check = static function ( $ok, $message ) {
+$check        = static function ( $ok, $message ) {
 	if ( true !== $ok ) {
+		// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- CLI test diagnostic.
 		throw new \RuntimeException( $message );
 	}
 };
-$plugins = array( 'sheyda-panel-site_settings', 'sheyda-metabox-post_details' );
+$plugin_slugs = array( 'sheyda-panel-site_settings', 'sheyda-metabox-post_details' );
 if ( 'install' === $stage ) {
 	require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
 	foreach ( array( 'wp_version_check', 'wp_update_plugins', 'wp_update_themes' ) as $poll ) {
 		remove_action( 'upgrader_process_complete', $poll );
 	}
 	$upgrader = new \Plugin_Upgrader( new \Automatic_Upgrader_Skin() );
-	foreach ( $plugins as $slug ) {
+	foreach ( $plugin_slugs as $slug ) {
 		$check( $upgrader->install( "$directory/$slug.zip" ), "Install $slug" );
 		$check( null === activate_plugin( "$slug/$slug.php" ), "Activate $slug" );
 	}
 	exit;
 }
 
+// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reads a local generated fixture file.
 $config = json_decode( file_get_contents( $directory . '/byline.json' ), true );
 $check( 'input' === $config['type'] && 'story[byline]' === $config['args']['name'], 'Standalone JSON config' );
 ob_start();
@@ -59,48 +61,63 @@ $html = ob_get_clean();
 $check( 1 === substr_count( $html, '<form ' ) && false !== strpos( $html, 'name="sheyda_panel_submission[pages][details][theme]"' ), 'Generated Panel rendered its shared form' );
 $result = $panel->submission_processor()->submit(
 	array(
-		'appearance' => array( '__page_present' => '1', 'site_title' => 'News' ),
-		'details'    => array( '__page_present' => '1', 'theme' => 'light' ),
+		'appearance' => array(
+			'__page_present' => '1',
+			'site_title'     => 'News',
+		),
+		'details'    => array(
+			'__page_present' => '1',
+			'theme'          => 'light',
+		),
 	)
 );
 $stored = get_option( 'sheyda_panel_site_settings' );
 $check( $result['success'] && 'News' === $stored['appearance']['site_title'] && 'light' === $stored['details']['theme'], 'Generated Panel saved both Pages' );
 
-$id   = wp_insert_post( array( 'post_type' => 'page', 'post_title' => 'Fixture' ) );
-$post = get_post( $id );
+$fixture_page_id = wp_insert_post(
+	array(
+		'post_type'  => 'page',
+		'post_title' => 'Fixture',
+	)
+);
+$fixture_post    = get_post( $fixture_page_id );
 set_current_screen( 'page' );
-do_action( 'add_meta_boxes_page', $post );
+do_action( 'add_meta_boxes_page', $fixture_post );
 ob_start();
-do_meta_boxes( 'page', 'advanced', $post );
+do_meta_boxes( 'page', 'advanced', $fixture_post );
 $box = ob_get_clean();
 $check( false !== strpos( $box, 'name="sheyda_box_post_details[email]"' ) && false !== strpos( $box, 'sheyda_box_post_details_nonce' ), 'Native Meta Box on selected post type' );
-$_POST['sheyda_box_post_details'] = array( 'credit' => 'Alice', 'email' => 'editor@example.org' );
-do_action( 'save_post_page', $id, $post, true );
-$check( ! metadata_exists( 'post', $id, '_sheyda_box_post_details' ), 'Missing nonce rejects writes' );
+$_POST['sheyda_box_post_details'] = array(
+	'credit' => 'Alice',
+	'email'  => 'editor@example.org',
+);
+do_action( 'save_post_page', $fixture_page_id, $fixture_post, true );
+$check( ! metadata_exists( 'post', $fixture_page_id, '_sheyda_box_post_details' ), 'Missing nonce rejects writes' );
 wp_set_current_user( 0 );
-$_POST['sheyda_box_post_details_nonce'] = wp_create_nonce( 'sheyda_box_post_details-' . $id );
-do_action( 'save_post_page', $id, $post, true );
-$check( ! metadata_exists( 'post', $id, '_sheyda_box_post_details' ), 'Capability check rejects writes' );
+$_POST['sheyda_box_post_details_nonce'] = wp_create_nonce( 'sheyda_box_post_details-' . $fixture_page_id );
+do_action( 'save_post_page', $fixture_page_id, $fixture_post, true );
+$check( ! metadata_exists( 'post', $fixture_page_id, '_sheyda_box_post_details' ), 'Capability check rejects writes' );
 wp_set_current_user( 1 );
-$_POST['sheyda_box_post_details_nonce'] = wp_create_nonce( 'sheyda_box_post_details-' . $id );
-do_action( 'save_post_page', $id, $post, true );
-$values = get_post_meta( $id, '_sheyda_box_post_details', true );
+$_POST['sheyda_box_post_details_nonce'] = wp_create_nonce( 'sheyda_box_post_details-' . $fixture_page_id );
+do_action( 'save_post_page', $fixture_page_id, $fixture_post, true );
+$values = get_post_meta( $fixture_page_id, '_sheyda_box_post_details', true );
+// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotValidated -- Test verifies metadata written by the authenticated Form save.
 $check( $_POST['sheyda_box_post_details'] === $values, 'Validated Form fields saved in post metadata' );
 unset( $_POST['sheyda_box_post_details'] );
-do_action( 'save_post_page', $id, $post, true );
+do_action( 'save_post_page', $fixture_page_id, $fixture_post, true );
 ob_start();
-do_meta_boxes( 'page', 'advanced', $post );
+do_meta_boxes( 'page', 'advanced', $fixture_post );
 $box = ob_get_clean();
-$check( false === strpos( $box, 'previous values were kept' ) && $values === get_post_meta( $id, '_sheyda_box_post_details', true ), 'An absent field group preserves the values without reporting an invalid field' );
+$check( false === strpos( $box, 'previous values were kept' ) && get_post_meta( $fixture_page_id, '_sheyda_box_post_details', true ) === $values, 'An absent field group preserves the values without reporting an invalid field' );
 $_POST['sheyda_box_post_details']          = $values;
 $_POST['sheyda_box_post_details']['email'] = 'invalid';
-do_action( 'save_post_page', $id, $post, true );
-$check( $values === get_post_meta( $id, '_sheyda_box_post_details', true ), 'Invalid Form preserves prior metadata' );
+do_action( 'save_post_page', $fixture_page_id, $fixture_post, true );
+$check( get_post_meta( $fixture_page_id, '_sheyda_box_post_details', true ) === $values, 'Invalid Form preserves prior metadata' );
 ob_start();
-do_meta_boxes( 'page', 'advanced', $post );
+do_meta_boxes( 'page', 'advanced', $fixture_post );
 $box = ob_get_clean();
 $check( false !== strpos( $box, 'previous values were kept' ) && false !== strpos( $box, 'editor@example.org' ), 'Meta Box reports the failed save when showing the stored values' );
-foreach ( $plugins as $slug ) {
+foreach ( $plugin_slugs as $slug ) {
 	deactivate_plugins( "$slug/$slug.php" );
 }
 echo "Generated artifacts: both ZIPs installed and activated, Panel and Meta Box round trips, invalid submissions and standalone PHP/JSON passed\n";

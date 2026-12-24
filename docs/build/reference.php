@@ -16,10 +16,10 @@ if ( 'cli' !== PHP_SAPI ) {
 }
 require dirname( __DIR__, 2 ) . '/Libs/vendor/autoload.php';
 $catalog = array();
-foreach ( Catalog::TYPES as $type => $class ) {
-	$component        = new $class();
-	$defaults         = $component->get_defaults();
-	$catalog[ $type ] = array(
+foreach ( Catalog::TYPES as $type_id => $class ) {
+	$component           = new $class();
+	$defaults            = $component->get_defaults();
+	$catalog[ $type_id ] = array(
 		'canonical' => $component->get_type(),
 		'schema'    => (object) ( $component->get_schema() + Schema::COMMON ),
 		'defaults'  => (object) $defaults,
@@ -54,14 +54,15 @@ foreach ( array(
 	foreach ( $reflection->getMethods( \ReflectionMethod::IS_PUBLIC ) as $method ) {
 		$body                          = implode( '', array_slice( $lines, $method->getStartLine() - 1, $method->getEndLine() - $method->getStartLine() + 1 ) );
 		$signature                     = trim( substr( $body, 0, strcspn( $body, '{;' ) ) );
-		$comment                       = preg_replace( '~^/\*\*|\*/$|^\s*\* ?~m', '', (string) $method->getDocComment() );
+		$doc_comment                   = preg_replace( '~^/\*\*|\*/$|^\s*\* ?~m', '', (string) $method->getDocComment() );
 		$methods[ $method->getName() ] = array(
 			'signature' => $signature,
-			'doc'       => trim( $comment ),
+			'doc'       => trim( $doc_comment ),
 		);
 	}
 	$api[ $class ] = $methods;
 }
+// phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- Offline docs generator runs without WordPress.
 echo json_encode(
 	array(
 		'catalog' => $catalog,

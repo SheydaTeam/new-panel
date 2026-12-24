@@ -13,13 +13,33 @@ use Sheyda\Panel\Utils\Identity;
 /** Preview and apply use the same projection. A signed receipt binds consent to the exact outcome. */
 final class Transfer {
 	const LIMIT = 2097152;
+	/**
+	 * Stores the Panel value.
+	 *
+	 * @var mixed
+	 */
 	private $panel;
+	/**
+	 * Construct the instance.
+	 *
+	 * @param Panel $panel Panel.
+	 */
 	public function __construct( Panel $panel ) {
 		$this->panel = $panel;
 	}
+	/**
+	 * Handle Hook.
+	 *
+	 * @param string $name Name.
+	 */
 	private function hook( string $name ): string {
 		return 'sheyda/panel/' . $this->panel->get_name() . '/transfer/' . $name;
 	}
+	/**
+	 * Handle Metadata.
+	 *
+	 * @param string $language Language.
+	 */
 	private function metadata( string $language ): array {
 		global $wp_version;
 		$a = $this->panel->get_args();
@@ -37,6 +57,12 @@ final class Transfer {
 			'php_version'       => PHP_VERSION,
 		);
 	}
+	/**
+	 * Handle State.
+	 *
+	 * @param Scope $scope Scope.
+	 * @param array $ctx Ctx.
+	 */
 	private function state( Scope $scope, array $ctx ) {
 		if ( ! $scope->pages() ) {
 			return array(
@@ -47,7 +73,14 @@ final class Transfer {
 		$store = $this->panel->storage();
 		return $store->prepare( $store->raw_snapshot( $ctx['language'] ), $ctx );
 	}
-	/** Export and backup are read-only, including when the destination needs a schema upgrade. */
+	/**
+	 * Export and backup are read-only, including when the destination needs a schema upgrade.
+	 *
+	 * @param array $selection Selection.
+	 * @param bool  $defaults Defaults.
+	 * @param bool  $backup Backup.
+	 * @throws \UnexpectedValueException When the operation fails.
+	 */
 	public function export( array $selection = array(), bool $defaults = false, bool $backup = false ) {
 		try {
 			$scope = new Scope( $this->panel, $backup ? array() : $selection );
@@ -99,6 +132,12 @@ final class Transfer {
 			return new \WP_Error( 'export_failed', __( 'Could not export this settings scope. Check the selection, extension and file size.', 'sheyda-panel' ) );
 		}
 	}
+	/**
+	 * Handle Decode.
+	 *
+	 * @param string $json Json.
+	 * @param string $filename Filename.
+	 */
 	private function decode( string $json, string $filename ) {
 		if ( strlen( $json ) > self::LIMIT ) {
 			return new \WP_Error( 'import_size', __( 'Select a JSON export of at most 2 MiB.', 'sheyda-panel' ) );
@@ -170,6 +209,14 @@ final class Transfer {
 			}
 		);
 	}
+	/**
+	 * Handle Run.
+	 *
+	 * @param string      $json Json.
+	 * @param string      $filename Filename.
+	 * @param array       $options Options.
+	 * @param string|null $receipt Receipt.
+	 */
 	private function run( string $json, string $filename, array $options, ?string $receipt ) {
 		try {
 			$doc = $this->decode( $json, $filename );
@@ -236,6 +283,7 @@ final class Transfer {
 					'client_owned' => true,
 				);
 			}
+			// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize -- Deterministic HMAC input; never unserialized.
 			$signature = hash_hmac( 'sha256', serialize( array( $json, $filename, $options, $state, $next, $extensions, $ctx['site_id'], $ctx['user_id'], $ctx['language'] ) ), wp_salt( 'nonce' ) );
 			if ( null === $receipt ) {
 				$report['receipt'] = $signature;
@@ -265,6 +313,12 @@ final class Transfer {
 			return new \WP_Error( 'import_failed', __( 'Import failed during preparation. Check the file structure and registered adapters.', 'sheyda-panel' ) );
 		}
 	}
+	/**
+	 * Handle Overlay defaults.
+	 *
+	 * @param array $settings Settings.
+	 * @param array $defaults Defaults.
+	 */
 	private function overlay_defaults( array $settings, array $defaults ): array {
 		foreach ( $defaults as $id => $values ) {
 			$page = $this->panel->get_page( (string) $id );
@@ -274,6 +328,13 @@ final class Transfer {
 		}
 		return $settings;
 	}
+	/**
+	 * Handle Overlay fields.
+	 *
+	 * @param array $saved Saved.
+	 * @param array $defaults Defaults.
+	 * @param array $defs Defs.
+	 */
 	private function overlay_fields( array $saved, array $defaults, array $defs ): array {
 		foreach ( $defs as $field ) {
 			$id = $field['id'];

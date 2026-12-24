@@ -12,8 +12,8 @@ final class Loader {
 	/**
 	 * Load dependencies from this copy of the framework.
 	 *
-	 * @internal Called by Init.php with its own absolute filename.
 	 * @param string $entry Framework entry file.
+	 * @internal Called by Init.php with its own absolute filename.
 	 * @return bool Whether a packaged loader is available.
 	 */
 	public static function load( string $entry ): bool {
@@ -28,7 +28,9 @@ final class Loader {
 		return true;
 	}
 
-	/** Report a missing build to an administrator who can manage plugins. */
+	/**
+	 * Report a missing build to an administrator who can manage plugins.
+	 */
 	public static function missing_dependencies(): void {
 		if ( current_user_can( 'activate_plugins' ) ) {
 			echo '<div class="notice notice-error"><p>' .

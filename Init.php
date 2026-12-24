@@ -43,13 +43,15 @@ defined( 'SHEYDA_DIR' ) || define( 'SHEYDA_DIR', __DIR__ . '/' );
 defined( 'SHEYDA_URI' ) || define( 'SHEYDA_URI', plugin_dir_url( __FILE__ ) );
 defined( 'SHEYDA_VERSION' ) || define( 'SHEYDA_VERSION', SHEYDA_PANEL_VERSION );
 defined( 'SHEYDA_DEV' ) || define( 'SHEYDA_DEV', true );
-defined( 'SHEYDA_IS_LOCAL' ) || define( 'SHEYDA_IS_LOCAL', !empty( $_SERVER['SERVER_NAME'] ) && $_SERVER['SERVER_NAME'] == 'localhost' );
+defined( 'SHEYDA_IS_LOCAL' ) || define( 'SHEYDA_IS_LOCAL', ! empty( $_SERVER['SERVER_NAME'] ) && 'localhost' === $_SERVER['SERVER_NAME'] );
 
 // Conditional declaration lets clients include the entry file more than once.
 if ( ! class_exists( Init::class, false ) ) {
 	/** Backwards-compatible entry point for plugin and theme clients. */
 	final class Init {
-		/** Attach Core once per request. */
+		/**
+		 * Attach Core once per request.
+		 */
 		public static function init(): void {
 			Application::instance()->init();
 		}
@@ -57,4 +59,4 @@ if ( ! class_exists( Init::class, false ) ) {
 }
 
 Init::init();
-include_once( SHEYDA_DIR . "/Examples/MixedPanel.php" );
+require_once SHEYDA_DIR . '/Examples/MixedPanel.php';

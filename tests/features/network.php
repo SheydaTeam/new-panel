@@ -33,38 +33,40 @@ if ( $install ) {
 	install_network();
 	$result = populate_network( 1, 'example.test', 'network@example.test', 'Feature verification', '/', false );
 	if ( true !== $result ) {
+		// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- CLI test diagnostic.
 		throw new \RuntimeException( $result->get_error_message() ); }
 	exit;
 }
 $count = 0;
 $check = static function ( $ok, $message ) use ( &$count ) {
 	if ( ! $ok ) {
+		// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- CLI test diagnostic.
 		throw new \RuntimeException( $message );
 	} ++$count;
 };
 $check( is_multisite() && 1 === get_current_blog_id(), 'network boot' );
-$id = wpmu_create_blog( 'example.test', '/second/', 'Second', 1 );
-$check( ! is_wp_error( $id ) && $id > 1, 'second site' );
-$p    = new Panel(
+$site_id = wpmu_create_blog( 'example.test', '/second/', 'Second', 1 );
+$check( ! is_wp_error( $site_id ) && $site_id > 1, 'second site' );
+$p           = new Panel(
 	array(
 		'name'         => 'Isolated',
 		'options_name' => 'sheyda_network_sample',
 	)
 );
-$s    = $p->add_section(
+$section     = $p->add_section(
 	array(
 		'id'    => 'main',
 		'label' => 'Main',
 	)
 );
-$page = $s->add_page(
+$colors_page = $section->add_page(
 	array(
 		'id'    => 'colors',
 		'type'  => 'automatic',
 		'title' => 'Colors',
 	)
 );
-$page->add_component(
+$colors_page->add_component(
 	'color',
 	array(
 		'id'       => 'accent',
@@ -83,10 +85,10 @@ $save = static function ( $value ) use ( $p ) {
 	);
 };
 $check( $save( '#111' )['success'], 'primary save' );
-$first   = $p->css()->current();
-$export  = $p->transfer()->export();
-$preview = $p->transfer()->preview( $export['json'], $export['filename'] );
-switch_to_blog( $id );
+$first            = $p->css()->current();
+$export           = $p->transfer()->export();
+$transfer_preview = $p->transfer()->preview( $export['json'], $export['filename'] );
+switch_to_blog( $site_id );
 $available = static function ( $languages ) {
 	$languages[] = 'de_DE';
 	return $languages;
@@ -104,11 +106,13 @@ $check(
 $check( null === $p->css()->current() && ! $p->storage()->snapshot( 'de_DE' )['exists'], 'no cross-site cache/file/Option fallback' );
 $check( $save( '#222' )['success'] && '#222' === get_option( 'sheyda_network_sample' )['colors']['accent'], 'independent settings' );
 $second = $p->css()->current();
+// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reads the generated local CSS fixture file.
 $check( $first['path'] !== $second['path'] && 0 === strpos( $second['path'], wp_upload_dir()['basedir'] ) && '.example{color:#222}' === file_get_contents( $second['path'] ), 'uses second site uploads' );
 $check( 'http://example.test/second' === rtrim( json_decode( $p->transfer()->export()['json'], true )['metadata']['source_site'], '/' ), 'export carries current site' );
-$check( is_wp_error( $p->transfer()->apply( $export['json'], $export['filename'], array(), $preview['receipt'] ) ), 'receipt cannot cross sites' );
+$check( is_wp_error( $p->transfer()->apply( $export['json'], $export['filename'], array(), $transfer_preview['receipt'] ) ), 'receipt cannot cross sites' );
 $p->css()->cleanup();
 $check( ! is_file( $second['path'] ) && is_file( $first['path'] ), 'cleanup confined to selected site' );
 restore_current_blog();
 $check( $p->css()->current() === $first && '#111' === get_option( 'sheyda_network_sample' )['colors']['accent'], 'restoring blog restores cache and settings' );
+// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CLI test report.
 echo "Multisite: $count assertions passed on two WordPress sites\n";

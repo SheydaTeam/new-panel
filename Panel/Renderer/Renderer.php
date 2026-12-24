@@ -11,7 +11,11 @@ use Sheyda\Panel\Core\Exceptions\RenderingException;
 
 /** Render trusted PHP templates with prepared data and capture their HTML. */
 final class Renderer {
-	/** @var string Canonical directory, including its trailing separator. */
+	/**
+	 * Stores the Root value.
+	 *
+	 * @var string Canonical directory, including its trailing separator.
+	 */
 	private $root;
 
 	/**
@@ -32,10 +36,9 @@ final class Renderer {
 	 * Return HTML without emitting it. Templates receive $data and escape at output.
 	 *
 	 * @param string $template Relative PHP filename under the configured root.
-	 * @param array  $data     Prepared named values. No variable extraction.
+	 * @param array  $data Prepared named values. No variable extraction.
 	 * @return string Captured markup.
 	 * @throws RenderingException On a missing/invalid file or an unbalanced buffer.
-	 * @throws \Throwable         Template exceptions propagate after buffer cleanup.
 	 */
 	public function render( string $template, array $data = array() ): string {
 		if ( ! preg_match( '~\A(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.php\z~', $template ) ) {
@@ -61,8 +64,13 @@ final class Renderer {
 		}
 	}
 
-	/** Limit the template scope to the filename and prepared data. */
-	private static function include_template( string $file, array $data ): void {
+	/**
+	 * Limit the template scope to the filename and prepared data.
+	 *
+	 * @param string $file File.
+	 * @param array  $data Data.
+	 */
+	private static function include_template( string $file, array $data ): void { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- $data is extracted into the included template scope.
 		include $file;
 	}
 }

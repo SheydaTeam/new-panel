@@ -15,14 +15,32 @@ use Sheyda\Panel\Condition\Path;
 
 /** Reset uses the registered scope, never the browser's proposed values. */
 final class Reset {
+	/**
+	 * Stores the Panel value.
+	 *
+	 * @var mixed
+	 */
 	private $panel;
+	/**
+	 * Construct the instance.
+	 *
+	 * @param Panel $panel Panel.
+	 */
 	public function __construct( Panel $panel ) {
 		$this->panel = $panel;
 	}
+	/**
+	 * Handle Invalid.
+	 */
 	private function invalid() {
 		return new \WP_Error( 'invalid_reset_scope', __( 'Choose a registered Automatic reset target.', 'sheyda-panel' ) );
 	}
-	/** Build typed defaults recursively. Every materialized Repeater row gets a new key. */
+	/**
+	 * Build typed defaults recursively. Every materialized Repeater row gets a new key.
+	 *
+	 * @param array $field Field.
+	 * @param array $overrides Overrides.
+	 */
 	private function default_for( array $field, array $overrides ): array {
 		$type       = $field['type'];
 		$engine     = $this->panel->component_engine();
@@ -62,6 +80,12 @@ final class Reset {
 			'value' => $value,
 		);
 	}
+	/**
+	 * Handle Children.
+	 *
+	 * @param array $fields Fields.
+	 * @param array $row Row.
+	 */
 	private function children( array $fields, array $row ): array {
 		$result = array();
 		foreach ( $fields as $field ) {
@@ -72,6 +96,11 @@ final class Reset {
 		}
 		return $result;
 	}
+	/**
+	 * Handle Run.
+	 *
+	 * @param array $target Target.
+	 */
 	public function run( array $target ) {
 		$scope = $target['scope'] ?? '';
 		if ( ! in_array( $scope, array( 'panel', 'section', 'page', 'part', 'component' ), true ) ) {

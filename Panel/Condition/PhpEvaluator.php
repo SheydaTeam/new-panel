@@ -17,6 +17,13 @@ final class PhpEvaluator {
 	const UNARY    = array( 'empty', 'not_empty', 'is_null', 'is_set' );
 	const BINARY   = array( '==', '!=', '===', '!==', '>', '>=', '<', '<=', 'contains', 'not_contains', 'in', 'not_in' );
 
+	/**
+	 * Handle Error.
+	 *
+	 * @param string $reason Reason.
+	 * @param array  $context Context.
+	 * @param array  $leaf Leaf.
+	 */
 	public static function error( string $reason, array $context, array $leaf = array() ): \WP_Error {
 		$data           = array_intersect_key( $context, array_flip( array( 'page_id', 'component_id', 'component_path', 'condition_channel' ) ) );
 		$data['reason'] = $reason;
@@ -32,6 +39,11 @@ final class PhpEvaluator {
 		return new \WP_Error( $reason, 'Invalid Component condition: ' . $reason . $where, $data );
 	}
 
+	/**
+	 * Handle Numeric.
+	 *
+	 * @param mixed $value Value.
+	 */
 	private static function numeric( $value ): bool {
 		return is_int( $value ) || is_float( $value ) || ( is_string( $value ) && preg_match( '/\A[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?\z/', trim( $value ) ) );
 	}
@@ -46,6 +58,12 @@ final class PhpEvaluator {
 		return self::inspect( $definition, array() );
 	}
 
+	/**
+	 * Handle Inspect.
+	 *
+	 * @param mixed $d D.
+	 * @param array $ctx Ctx.
+	 */
 	private static function inspect( $d, array $ctx ) {
 		if ( ! is_array( $d ) ) {
 			return self::error( 'invalid_definition', $ctx );
@@ -128,6 +146,13 @@ final class PhpEvaluator {
 		return true === $valid ? self::tree( $definition, $values, $context ) : $valid;
 	}
 
+	/**
+	 * Handle Tree.
+	 *
+	 * @param array $d D.
+	 * @param array $values Values.
+	 * @param array $ctx Ctx.
+	 */
 	private static function tree( array $d, array $values, array $ctx ) {
 		$results = array();
 		if ( isset( $d['relation'] ) ) {
@@ -157,6 +182,13 @@ final class PhpEvaluator {
 		return $results && ( 'all' === ( $d['quantifier'] ?? 'any' ) ? ! in_array( false, $results, true ) : in_array( true, $results, true ) );
 	}
 
+	/**
+	 * Handle Equal.
+	 *
+	 * @param mixed $a A.
+	 * @param mixed $b B.
+	 * @param bool  $strict Strict.
+	 */
 	private static function equal( $a, $b, bool $strict ): bool {
 		if ( is_array( $a ) && is_array( $b ) ) {
 			if ( count( $a ) !== count( $b ) || array_diff_key( $a, $b ) ) {
@@ -175,6 +207,13 @@ final class PhpEvaluator {
 		return $a === $b;
 	}
 
+	/**
+	 * Handle Compare.
+	 *
+	 * @param mixed  $a A.
+	 * @param string $op Op.
+	 * @param mixed  $b B.
+	 */
 	private static function compare( $a, string $op, $b ): ?bool {
 		switch ( $op ) {
 			case 'is_set':

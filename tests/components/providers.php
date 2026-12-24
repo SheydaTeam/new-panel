@@ -9,7 +9,11 @@ namespace Sheyda\Panel\Tests\Components;
 
 use Sheyda\Panel\Components\Select\Providers;
 
-/** Exercise the same choice normalization used by rendering and validation. */
+/**
+ * Exercise the same choice normalization used by rendering and validation.
+ *
+ * @param mixed $engine Engine.
+ */
 function check_providers( $engine ): void {
 	register_taxonomy(
 		'sheyda_topic',

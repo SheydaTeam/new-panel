@@ -12,16 +12,38 @@ use Sheyda\Panel\Utils\Identity;
 
 /** Stable public files and a site-local index. Mutations run under the Panel's writer lock. */
 final class AssetStorage {
+	/**
+	 * Stores the Panel value.
+	 *
+	 * @var mixed
+	 */
 	private $panel;
+	/**
+	 * Construct the instance.
+	 *
+	 * @param Panel $panel Panel.
+	 */
 	public function __construct( Panel $panel ) {
 		$this->panel = $panel;
 	}
+	/**
+	 * Handle Index key.
+	 */
 	private function index_key(): string {
 		return 'sheyda_panel_css_' . hash( 'sha256', $this->panel->get_name() );
 	}
+	/**
+	 * Handle Root.
+	 */
 	private function root(): string {
 		return 'sheyda-panel/site-' . get_current_blog_id() . '/panel-' . $this->panel->get_name();
 	}
+	/**
+	 * Handle Relative.
+	 *
+	 * @param string $language Language.
+	 * @throws \RuntimeException When the operation fails.
+	 */
 	private function relative( string $language ): string {
 		$a    = $this->panel->get_args();
 		$dir  = $a['css_path'] ?? '';
@@ -33,7 +55,12 @@ final class AssetStorage {
 		$suffix = $language === $this->panel->storage()->languages()['default'] ? '' : '-' . $language;
 		return $this->root() . '/' . ( '' === $dir ? '' : $dir . '/' ) . $base . $suffix . '.min.css';
 	}
-	/** Never follow a symlink below the configured uploads base, including on cleanup. */
+	/**
+	 * Never follow a symlink below the configured uploads base, including on cleanup.
+	 *
+	 * @param string $relative Relative.
+	 * @throws \RuntimeException When the operation fails.
+	 */
 	private function location( string $relative ): array {
 		if ( 0 !== strpos( $relative, $this->root() . '/' ) || ! preg_match( '~\A(?:[A-Za-z0-9_-]+/)+[A-Za-z0-9_-]+\.min\.css\z~', $relative ) ) {
 			throw new \RuntimeException( 'Invalid generated asset path.' );
@@ -54,6 +81,11 @@ final class AssetStorage {
 			'url'  => trailingslashit( $uploads['baseurl'] ) . $relative,
 		);
 	}
+	/**
+	 * Handle Current.
+	 *
+	 * @param string $locale Locale.
+	 */
 	public function current( string $locale ): ?array {
 		$index = get_option( $this->index_key(), array() );
 		foreach ( array_unique( array( $locale, $this->panel->storage()->languages()['default'] ) ) as $language ) {
@@ -66,24 +98,46 @@ final class AssetStorage {
 		}
 		return null;
 	}
+	/**
+	 * Handle Remove.
+	 *
+	 * @param string $relative Relative.
+	 * @throws \RuntimeException When the operation fails.
+	 */
 	private function remove( string $relative ): void {
 		$file = $this->location( $relative );
-		if ( is_file( $file['path'] ) && ! unlink( $file['path'] ) ) {
-			throw new \RuntimeException( 'Could not remove obsolete stylesheet.' );
+		if ( is_file( $file['path'] ) ) {
+			wp_delete_file( $file['path'] );
+			if ( file_exists( $file['path'] ) ) {
+				throw new \RuntimeException( 'Could not remove obsolete stylesheet.' );
+			}
 		}
 	}
+	/**
+	 * Handle Temp file.
+	 *
+	 * @param string $dir Dir.
+	 * @throws \RuntimeException When the operation fails.
+	 */
 	private function temp_file( string $dir ): string {
 		$tmp = tempnam( $dir, '.sheyda-' );
 		if ( false === $tmp ) {
 			throw new \RuntimeException( 'Cannot create temporary stylesheet.' );
 		}
 		if ( realpath( dirname( $tmp ) ) !== realpath( $dir ) ) {
-			unlink( $tmp );
+			wp_delete_file( $tmp );
 			throw new \RuntimeException( 'Cannot publish outside CSS directory.' );
 		}
 		return $tmp;
 	}
 
+	/**
+	 * Handle Store.
+	 *
+	 * @param string $css Css.
+	 * @param string $language Language.
+	 * @throws \RuntimeException When the operation fails.
+	 */
 	public function store( string $css, string $language ): void {
 		$key = $this->index_key();
 		// Drop any request-local copy read before acquiring the site writer lock.
@@ -111,15 +165,20 @@ final class AssetStorage {
 						throw new \RuntimeException( 'Cannot create stylesheet directory.' );
 					}
 					$tmp = $this->temp_file( $dir );
-					if ( strlen( $css ) !== file_put_contents( $tmp, $css ) || ! chmod( $tmp, fileperms( $dir ) & 0666 ) ) {
+					// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Atomic publication requires writing the temporary uploads file directly.
+					$written = file_put_contents( $tmp, $css );
+					// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_chmod -- Match upload directory permissions on the temporary uploads file.
+					if ( strlen( $css ) !== $written || ! chmod( $tmp, fileperms( $dir ) & 0666 ) ) {
 						throw new \RuntimeException( 'Cannot write stylesheet.' );
 					}
 					if ( is_file( $path ) ) {
 						$backup = $this->temp_file( $dir );
+						// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_chmod -- Preserve the previous uploads file's permissions on the backup copy.
 						if ( ! copy( $path, $backup ) || ! chmod( $backup, fileperms( $path ) & 0777 ) ) {
 							throw new \RuntimeException( 'Cannot retain previous stylesheet.' );
 						}
 					}
+					// phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- Atomic rename is required to publish a completed stylesheet in uploads.
 					if ( ! rename( $tmp, $path ) ) {
 						throw new \RuntimeException( 'Cannot publish stylesheet.' );
 					}
@@ -138,9 +197,10 @@ final class AssetStorage {
 			if ( ! $ok ) {
 				if ( $published ) {
 					if ( $backup ) {
+						// phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- Restore the previous published stylesheet atomically.
 						rename( $backup, $path );
 					} else {
-						unlink( $path );
+						wp_delete_file( $path );
 					}
 				}
 				throw new \RuntimeException( 'Cannot update stylesheet index.' );
@@ -151,11 +211,14 @@ final class AssetStorage {
 		} finally {
 			foreach ( array_filter( array( $tmp, $backup ) ) as $temporary ) {
 				if ( is_file( $temporary ) ) {
-					unlink( $temporary );
+					wp_delete_file( $temporary );
 				}
 			}
 		}
 	}
+	/**
+	 * Handle Cleanup.
+	 */
 	public function cleanup(): void {
 		$key = $this->index_key();
 		foreach ( get_option( $key, array() ) as $entry ) {

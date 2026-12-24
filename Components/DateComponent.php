@@ -9,6 +9,11 @@ namespace Sheyda\Panel\Components;
 
 /** Visible Persian calendar dates and hidden Gregorian machine values. */
 abstract class DateComponent extends BuiltinComponent {
+	/**
+	 * Handle Timestamp.
+	 *
+	 * @param string $value Value.
+	 */
 	private function timestamp( string $value ) {
 		if ( ! preg_match( '/\A(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?)?\z/', $value, $parts ) || ! checkdate( (int) $parts[2], (int) $parts[3], (int) $parts[1] ) ||
 			( $parts[4] ?? 0 ) > 23 || ( $parts[5] ?? 0 ) > 59 || ( $parts[6] ?? 0 ) > 59 ) {

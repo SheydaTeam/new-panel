@@ -12,13 +12,35 @@ use Sheyda\Panel\Panel\Panel;
 
 /** The Client Update provider selects explicit transitions. File layout belongs to the Client. */
 final class Update {
+	/**
+	 * Stores the Panel value.
+	 *
+	 * @var mixed
+	 */
 	private $panel;
+	/**
+	 * Stores the Steps value.
+	 *
+	 * @var array
+	 */
 	private $steps = array();
 
+	/**
+	 * Construct the instance.
+	 *
+	 * @param Panel $panel Panel.
+	 */
 	public function __construct( Panel $panel ) {
 		$this->panel = $panel;
 	}
 
+	/**
+	 * Handle Add.
+	 *
+	 * @param int      $target Target.
+	 * @param callable $callback Callback.
+	 * @throws RegistrationException When the operation fails.
+	 */
 	public function add( int $target, callable $callback ): void {
 		if ( $target < 1 || isset( $this->steps[ $target ] ) ) {
 			throw new RegistrationException( 'Expected a unique positive migration target.' );
@@ -26,6 +48,12 @@ final class Update {
 		$this->steps[ $target ] = $callback;
 	}
 
+	/**
+	 * Handle Transition.
+	 *
+	 * @param int $from From.
+	 * @param int $to To.
+	 */
 	public function transition( int $from, int $to ) {
 		$record = null;
 		if ( $from + 1 === $to && isset( $this->steps[ $to ] ) ) {
