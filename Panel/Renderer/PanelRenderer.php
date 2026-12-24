@@ -1,119 +1,414 @@
 <?php
+/**
+ * Sheyda Panel Panel Renderer.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Panel\Renderer;
 
+use Sheyda\Panel\Core\Application;
+use Sheyda\Panel\Core\Hooks;
+use Sheyda\Panel\Core\Exceptions\RenderingException;
 use Sheyda\Panel\Panel\Panel;
-use Sheyda\Panel\Panel\Storage\AutomaticOptionStorage;
+use Sheyda\Panel\Panel\PagePart\PagePart;
+use Sheyda\Panel\Panel\Assets\Libraries;
+use Sheyda\Panel\Condition\PhpEvaluator;
+use Sheyda\Panel\Condition\DependencyAnalyzer;
+use Sheyda\Panel\Panel\Component\Definition;
 
-class PanelRenderer {
-
+/** Prepare one admin document. A scoped context follows Client-placed Page Part callbacks. */
+final class PanelRenderer {
+	/**
+	 * Stores the Panel value.
+	 *
+	 * @var mixed
+	 */
 	private $panel;
-
+	/**
+	 * Stores the Context value.
+	 *
+	 * @var array
+	 */
+	private $context = array();
+	/**
+	 * Stores the Root value.
+	 *
+	 * @var mixed
+	 */
+	private $root;
+	/**
+	 * Stores the Placed value.
+	 *
+	 * @var array
+	 */
+	private $placed = array();
+	/**
+	 * Stores the Placed parts value.
+	 *
+	 * @var array
+	 */
+	private $placed_parts = array();
+	/**
+	 * Stores the Placement notices value.
+	 *
+	 * @var array
+	 */
+	private $placement_notices = array();
+	/**
+	 * Construct the instance.
+	 *
+	 * @param Panel $panel Panel.
+	 */
 	public function __construct( Panel $panel ) {
 		$this->panel = $panel;
+		$this->root  = dirname( __DIR__, 2 ) . '/Templates';
 	}
-
-	public function render_sidebar() {
-		$html = '<nav class="sheyda-panel-sidebar" aria-label="' . esc_attr__( 'Panel navigation', 'sheyda' ) . '"><div class="shp_menu-wrap">';
-		foreach ( $this->panel->get_sections() as $section ) {
-			$args = $section->get_args();
-			$html .= '<div class="shp_menu-item" data-section-id="' . esc_attr( $section->get_id() ) . '">';
-			$html .= '<div class="shp_menu-item-title-wrap"><span class="shp_menu-item-title">' . esc_html( isset( $args['label'] ) ? $args['label'] : $section->get_id() ) . '</span></div>';
-			$html .= '<div class="shp_menu-item-sub-wrap">';
-			foreach ( $section->get_pages() as $page ) {
-				$page_args = $page->get_args();
-				$html .= '<button type="button" class="shp_menu-item-sub-item" data-page-id="' . esc_attr( $page->get_id() ) . '">';
-				$html .= '<span class="shp_menu-item-sub-item-title">' . esc_html( $page->get_title() ) . '</span></button>';
-			}
-			$html .= '</div></div>';
-		}
-		$html .= '</div></nav>';
-		return $html;
+	/**
+	 * Handle Template.
+	 *
+	 * @param string $name Name.
+	 * @param array  $data Data.
+	 */
+	private function template( string $name, array $data ): string {
+		$root = apply_filters( 'sheyda/panel/' . $this->panel->get_name() . '/template_root', $this->root, $name, $this->panel );
+		return ( new Renderer( $root ) )->render( $name . '.php', $data );
 	}
-
-	public function render_page_part( $part, $content_callback, $args = array(), $context = array() ) {
-		$part_args = $part->get_args();
-		$checked = isset( $args['value'] ) && false !== $args['value'] && '0' !== (string) $args['value'] && 0 !== $args['value'];
-		$page_id = isset( $context['page_id'] ) ? $context['page_id'] : '';
-		$name = 'sheyda_panel_submission[pages][' . $page_id . '][_page_parts][' . $part->get_id() . ']';
-		$content = is_callable( $content_callback ) ? call_user_func( $content_callback ) : '';
-		$html = '<div class="shp_page_part" data-page-part-id="' . esc_attr( $part->get_id() ) . '">';
-		$html .= '<div class="shp_page_part-head"><div class="shp_page_part-head-info"><span class="shp_page_part-head-title">' . esc_html( $part_args['title'] ) . '</span>';
-		$html .= '<span class="shp_page_part-head-subtitle">' . esc_html( $part_args['subtitle'] ) . '</span></div>';
-		$html .= '<div class="shp_page_part-head-status"><label class="shp_switch"><input type="hidden" name="' . esc_attr( $name ) . '" value="0">';
-		$html .= '<input type="checkbox" name="' . esc_attr( $name ) . '" value="1"' . ( $checked ? ' checked' : '' ) . '><div></div></label></div></div>';
-		$html .= '<div class="shp_page_part-body">' . $content . '</div></div>';
-		return $html;
-	}
-
-	public function render() {
-		$args = $this->panel->get_args();
-		$nonce_action = 'sheyda_panel_save_' . $this->panel->get_name();
-		$nonce = function_exists( 'wp_create_nonce' ) ? wp_create_nonce( $nonce_action ) : '';
-		$html = '<div class="sheyda-panel" data-panel-name="' . esc_attr( $this->panel->get_name() ) . '">';
-		$html .= '<form class="sheyda-panel-form" method="post" novalidate>';
-		$html .= '<input type="hidden" name="sheyda_panel_nonce" value="' . esc_attr( $nonce ) . '">';
-		$html .= '<input type="hidden" name="sheyda_panel_submission[panel]" value="' . esc_attr( $this->panel->get_name() ) . '">';
-		$html .= '<input type="hidden" name="action" value="sheyda_panel_save">';
-		$html .= '<div class="shp_container">';
-		$html .= '<aside>' . $this->render_sidebar() . '</aside><main class="shp_content">';
-
-		$storage = new AutomaticOptionStorage( isset( $args['options_name'] ) ? $args['options_name'] : '' );
-		$values = $storage->read( function_exists( 'determine_locale' ) ? determine_locale() : '' );
-
-		foreach ( $this->panel->get_sections() as $section ) {
-			foreach ( $section->get_pages() as $page ) {
-				$page_args = $page->get_args();
-				$html .= '<section class="shp_page" data-page-id="' . esc_attr( $page->get_id() ) . '" data-page-type="' . esc_attr( $page->get_type() ) . '">';
-				$html .= '<input type="hidden" name="sheyda_panel_submission[pages][' . esc_attr( $page->get_id() ) . '][__page_present]" value="1">';
-				$html .= '<h2>' . esc_html( $page->get_title() ) . '</h2>';
-				if ( 'custom' === $page->get_type() ) {
-					if ( isset( $page_args['render_callback'] ) && is_callable( $page_args['render_callback'] ) ) {
-						$custom = call_user_func( $page_args['render_callback'], $this->panel, $page, array( 'mode' => 'custom' ) );
-						$html .= is_string( $custom ) ? $custom : '';
-					}
-				} else {
-					$page_values = isset( $values[ $page->get_id() ] ) && is_array( $values[ $page->get_id() ] ) ? $values[ $page->get_id() ] : array();
-					foreach ( $page->get_parts() as $part ) {
-						$part_args = $part->get_args();
-						$part_value = isset( $page_values['_page_parts'][ $part->get_id() ] ) ? $page_values['_page_parts'][ $part->get_id() ] : ( isset( $part_args['default_enabled'] ) ? $part_args['default_enabled'] : true );
-						$part_html = '';
-						foreach ( $page->get_component_definitions() as $component_id => $definition ) {
-							if ( $definition->get_part() && $definition->get_part()->get_id() === $part->get_id() ) {
-								$component_args = $definition->get_args();
-								$saved_exists = array_key_exists( $component_id, $page_values );
-								$context = array(
-									'mode' => 'automatic',
-									'panel_name' => $this->panel->get_name(),
-									'page_id' => $page->get_id(),
-									'component_path' => array( $component_id ),
-									'saved' => $saved_exists ? $page_values[ $component_id ] : null,
-									'saved_exists' => $saved_exists,
-								);
-								$part_html .= $this->panel->render_component( $definition, array(), $context );
-							}
-						}
-						$html .= $this->render_page_part( $part, function () use ( $part_html ) { return $part_html; }, array( 'value' => $part_value ), array( 'page_id' => $page->get_id() ) );
-					}
-					foreach ( $page->get_component_definitions() as $component_id => $definition ) {
-						if ( null === $definition->get_part() ) {
-							$saved_exists = array_key_exists( $component_id, $page_values );
-							$context = array(
-								'mode' => 'automatic',
-								'panel_name' => $this->panel->get_name(),
-								'page_id' => $page->get_id(),
-								'component_path' => array( $component_id ),
-								'saved' => $saved_exists ? $page_values[ $component_id ] : null,
-								'saved_exists' => $saved_exists,
-							);
-							$html .= $this->panel->render_component( $definition, array(), $context );
-						}
-					}
+	/**
+	 * Handle Component.
+	 *
+	 * @param mixed $type Type.
+	 * @param array $args Args.
+	 * @param array $extra Extra.
+	 */
+	public function component( $type, array $args, array $extra ): string {
+		$ctx = $this->context + $extra;
+		if ( 'custom' === ( $this->context['mode'] ?? null ) ) {
+			$record         = $type instanceof Definition ? $args + $type->record() : $args;
+			$record['type'] = $type instanceof Definition ? $type->get_type() : $type;
+			$nodes          = DependencyAnalyzer::nodes( array( $record ), $ctx );
+			$issue          = is_wp_error( $nodes ) ? $nodes->get_error_message() : '';
+			$ids            = array();
+			foreach ( is_array( $nodes ) ? $nodes : array() as $node ) {
+				$id = $node['args']['id'];
+				if ( isset( $this->placed[ $id ] ) ) {
+					/* translators: %s: stable registration ID. */
+					$issue = sprintf( __( 'Duplicate Component placement: %s.', 'sheyda-panel' ), $id );
+					break;
 				}
-				$html .= '</section>';
+				$ids[ $id ] = true;
+			}
+			if ( '' !== $issue ) {
+				$this->placement_notices[] = $issue;
+				return '';
+			}
+			$this->placed += $ids;
+		}
+		return $this->panel->component_engine()->render( $type, $args, $ctx );
+	}
+	/**
+	 * Handle Callback.
+	 *
+	 * @param callable $callback Callback.
+	 * @param array    $params Params.
+	 * @throws RenderingException When the operation fails.
+	 */
+	private function callback( callable $callback, array $params ): string {
+		$level = ob_get_level();
+		ob_start();
+		try {
+			$html = $callback( ...$params );
+			if ( ob_get_level() !== $level + 1 || '' !== ob_get_contents() || ! is_string( $html ) ) {
+				throw new RenderingException( 'Page callbacks must return inner HTML.' );
+			}
+			if ( 'custom' === ( $this->context['mode'] ?? null ) ) {
+				$this->check_inner_html( $html );
+			}
+			return $html;
+		} finally {
+			while ( ob_get_level() > $level ) {
+				ob_end_clean();
 			}
 		}
-		$html .= '<div class="sheyda-panel-actions"><button type="submit" class="button button-primary">' . esc_html__( 'Save', 'sheyda' ) . '</button></div>';
-		$html .= '</main></div></form></div>';
-		return $html;
+	}
+	/**
+	 * WordPress 6.0-compatible inspection without rewriting trusted Client markup.
+	 *
+	 * @param string $html Html.
+	 * @throws RenderingException When the operation fails.
+	 */
+	private function check_inner_html( string $html ): void {
+		foreach ( wp_html_split( $html ) as $tag ) {
+			if ( preg_match( '~^</?form(?:\s|/?>)~i', $tag ) ) {
+				throw new RenderingException( 'The Panel owns the outer form.' );
+			}
+			if ( ! preg_match( '~^<(button|input|select|textarea)\b(.*?)\/?>$~is', $tag, $parts ) ) {
+				continue;
+			}
+			$attrs = array_change_key_case( wp_kses_hair( trim( $parts[2] ), wp_allowed_protocols() ), CASE_LOWER );
+			$type  = strtolower( $attrs['type']['value'] ?? ( 'button' === strtolower( $parts[1] ) ? 'submit' : 'text' ) );
+			$name  = html_entity_decode( $attrs['name']['value'] ?? '', ENT_QUOTES, 'UTF-8' );
+			if ( in_array( $type, array( 'submit', 'image' ), true ) || preg_match( '/\Asheyda_panel_submission\[pages\]\[[^]]+\]\[__page_present\](?:\[|$)/', $name ) || in_array( $name, array( 'nonce', 'action', 'sheyda_panel_complete', 'sheyda_panel_submission[panel]' ), true ) ) {
+				throw new RenderingException( 'The Panel owns the shared submission controls.' );
+			}
+		}
+	}
+	/**
+	 * Handle Nav.
+	 */
+	private function nav(): array {
+		$sections = array();
+		foreach ( $this->panel->get_sections() as $section ) {
+			$s          = $section->get_args();
+			$s['pages'] = array();
+			foreach ( $section->get_pages() as $page ) {
+				$a            = $page->get_args();
+				$s['pages'][] = array_intersect_key( $a, array_flip( array( 'id', 'label', 'title', 'condition', 'icon' ) ) );
+			}
+			$s['dom_id'] = 'sheyda-section-' . bin2hex( $this->panel->get_name() ) . '-' . bin2hex( $section->get_id() );
+			$sections[]  = $s;
+		}
+		return $sections;
+	}
+	/**
+	 * Handle Sidebar.
+	 *
+	 * @param array $args Args.
+	 */
+	public function sidebar( array $args ): string {
+		return $this->template( 'sidebar', array( 'sections' => $this->nav() ) + $args );
+	}
+	/**
+	 * Handle Part.
+	 *
+	 * @param mixed    $part Part.
+	 * @param callable $callback Callback.
+	 * @param array    $args Args.
+	 * @param array    $context Context.
+	 * @throws RenderingException When the operation fails.
+	 */
+	public function part( $part, callable $callback, array $args, array $context ): string {
+		$ctx  = $this->context + $context;
+		$page = $this->panel->get_page( $ctx['page_id'] ?? '' );
+		$id   = $part instanceof PagePart ? $part->get_id() : $part;
+		if ( ! $page || ! is_string( $id ) || ! $page->get_part( $id ) || ( is_object( $part ) && $part !== $page->get_part( $id ) ) || array_key_exists( 'toggle_name', $args ) ) {
+			throw new RenderingException( 'Invalid Page Part owner or Toggle name.' );
+		}
+		if ( 'custom' === ( $this->context['mode'] ?? null ) ) {
+			if ( isset( $this->placed_parts[ $id ] ) ) {
+				/* translators: %s: stable registration ID. */
+				$this->placement_notices[] = sprintf( __( 'Duplicate Page Part placement: %s.', 'sheyda-panel' ), $id );
+				return '';
+			}
+			$this->placed_parts[ $id ] = true;
+		}
+		$part    = $page->get_part( $id );
+		$a       = $part->get_args();
+		$visible = true;
+		if ( 'custom' === $page->get_type() ) {
+			if ( ! array_key_exists( 'value', $args ) || ! in_array( $args['value'], array( true, false, 1, 0, '1', '0' ), true ) ) {
+				throw new RenderingException( 'Custom Page Parts require an explicit Toggle value.' );
+			}
+			$enabled = (bool) $args['value'];
+		} else {
+			if ( ! isset( $ctx['values'] ) ) {
+				$stored        = $this->panel->storage()->snapshot( $this->panel->storage()->languages()['current'] );
+				$ctx['values'] = $this->panel->component_engine()->effective_values( $page->get_component_definitions(), $stored['values'][ $page->get_id() ] ?? array(), $ctx );
+			}
+			$enabled = $ctx['values']['_page_parts'][ $id ] ?? $a['default_enabled'];
+			if ( isset( $a['condition'] ) ) {
+				$visible = PhpEvaluator::evaluate( $a['condition'], $ctx['values'], $ctx );
+				if ( is_wp_error( $visible ) ) {
+					throw new RenderingException( 'Invalid Page Part condition.' );
+				}
+			}
+		}
+		$old           = $this->context;
+		$this->context = array(
+			'page_id'         => $page->get_id(),
+			'part_id'         => $id,
+			'mode'            => $page->get_type(),
+			'inherited_state' => array(
+				'visible'  => $visible,
+				'disabled' => ! $enabled,
+			),
+		) + $ctx;
+		try {
+			$content = $this->callback( $callback, array( $this->panel, $page, $part, $this->context ) );
+		} finally {
+			$this->context = $old;
+		}
+		return $this->template(
+			'page-part',
+			array(
+				'part'    => $a,
+				'enabled' => $enabled,
+				'visible' => $visible,
+				'content' => $content,
+				'name'    => 'sheyda_panel_submission[pages][' . $page->get_id() . '][_page_parts][' . $id . ']',
+			)
+		);
+	}
+	/**
+	 * Handle Automatic.
+	 *
+	 * @param mixed $page Page.
+	 * @param array $ctx Ctx.
+	 */
+	private function automatic( $page, array $ctx ): string {
+		$defs          = $page->get_component_definitions();
+		$engine        = $this->panel->component_engine();
+		$ctx['values'] = $engine->effective_values( $defs, $ctx['values'], $ctx );
+		$this->context = $ctx;
+		$fields        = $engine->render_fields( $defs, $ctx );
+		$root          = $fields[''];
+		$groups        = array();
+		foreach ( $defs as $field ) {
+			$html = $fields[ $field['id'] ] ?? '';
+			if ( isset( $field['part_id'] ) ) {
+				$groups[ $field['part_id'] ][] = $html;
+			} else {
+				$root .= $html;
+			}
+		}
+		$parts = '';
+		foreach ( $page->get_parts() as $part ) {
+			$parts .= $this->part(
+				$part,
+				static function () use ( $groups, $part ) {
+					return implode( '', $groups[ $part->get_id() ] ?? array() );
+				},
+				array(),
+				$ctx
+			);
+		}
+		return $this->template( 'automatic-page', compact( 'root', 'parts' ) );
+	}
+	/**
+	 * Handle Transfer scopes.
+	 */
+	private function transfer_scopes(): array {
+		$items = array();
+		foreach ( $this->panel->get_sections() as $section ) {
+			$pages = array_intersect_key( $this->panel->automatic_pages(), $section->get_pages() );
+			if ( ! $pages ) {
+				continue;
+			}
+			$label   = $section->get_args()['label'];
+			$items[] = array(
+				$label,
+				array(
+					'scope' => 'section',
+					'id'    => $section->get_id(),
+				),
+			);
+			foreach ( $pages as $page ) {
+				$owner   = array( 'page_id' => $page->get_id() );
+				$prefix  = $label . ' › ' . $page->get_title();
+				$items[] = array( $prefix, array( 'scope' => 'page' ) + $owner );
+				foreach ( $page->get_parts() as $part ) {
+					$items[] = array(
+						$prefix . ' › ' . $part->get_args()['title'],
+						array(
+							'scope' => 'part',
+							'id'    => $part->get_id(),
+						) + $owner,
+					);
+				}
+				foreach ( \Sheyda\Panel\Condition\DependencyAnalyzer::nodes( $page->get_component_definitions() ) as $node ) {
+					$items[] = array(
+						$prefix . ' › ' . implode( '.', $node['path'] ),
+						array(
+							'scope' => 'component',
+							'id'    => $node['args']['id'],
+						) + $owner,
+					);
+				}
+			}
+		}
+		return $items;
+	}
+	/**
+	 * Handle Document.
+	 */
+	public function document(): string {
+		$panel             = $this->panel;
+		$a                 = $panel->get_args();
+		$context           = $panel->storage()->context();
+		$context['locale'] = $context['language'];
+		Hooks::before_render( $panel, $context );
+		$assets = Application::instance()->assets();
+		$assets->collect(
+			array_merge(
+				Libraries::runtime(),
+				array(
+					Libraries::asset( 'sheyda-panel-screen', 'assets/js/backend/screen.js', 'script', SHEYDA_PANEL_VERSION, array( 'sheyda-panel-components' ) ),
+					Libraries::asset( 'sheyda-panel-transfer', 'assets/js/backend/transfer.js', 'script', SHEYDA_PANEL_VERSION, array( 'sheyda-panel-screen' ) ),
+					Libraries::asset( 'sheyda-panel-screen-css', 'assets/css/panel-screen.min.css', 'style', SHEYDA_PANEL_VERSION ),
+				)
+			)
+		);
+		$pages     = array();
+		$snapshot  = null;
+		$notices   = $panel->notices();
+		$css_error = $panel->css()->diagnostic( $context['language'] );
+		if ( $css_error ) {
+			$notices[''][] = $css_error;
+		}
+		foreach ( $panel->get_pages() as $id => $page ) {
+			$this->placed            = array();
+			$this->placed_parts      = array();
+			$this->placement_notices = array();
+			$ctx                     = array(
+				'page_id' => $page->get_id(),
+				'mode'    => $page->get_type(),
+				'parts'   => $page->part_settings(),
+			) + $context;
+			$this->context           = $ctx;
+			$rendered                = true;
+			try {
+				Hooks::page_before_render( $page, $panel, $ctx );
+				if ( 'automatic' === $page->get_type() ) {
+					$snapshot      = $snapshot ?? $panel->storage()->snapshot( $context['language'] );
+					$ctx['values'] = $snapshot['values'][ $id ] ?? array();
+					$html          = $this->automatic( $page, $ctx );
+				} else {
+					$inner = $this->callback( $page->get_args()['render_callback'], array( $panel, $page, $ctx ) );
+					$html  = $this->template( 'custom-page', array( 'content' => $inner ) );
+				}
+			} catch ( \Throwable $exception ) {
+				$rendered         = false;
+				$html             = '';
+				$notices[ $id ][] = $exception instanceof \Sheyda\Panel\Panel\Migration\MigrationException ? $exception->getMessage() : __( 'This Page could not render. Check its configuration and the callback that returns its inner HTML.', 'sheyda-panel' );
+			} finally {
+				$this->context = array();
+			}
+			$notices[ $id ] = array_merge( $notices[ $id ] ?? array(), $this->placement_notices );
+			$pages[]        = array(
+				'id'       => $page->get_id(),
+				'section'  => $page->get_section()->get_id(),
+				'title'    => $page->get_title(),
+				'type'     => $page->get_type(),
+				'content'  => $html,
+				'rendered' => $rendered,
+				'dom_id'   => 'sheyda-page-' . bin2hex( $panel->get_name() ) . '-' . bin2hex( $page->get_id() ),
+			);
+		}
+		$sidebar = $this->sidebar( array() );
+		return $this->template(
+			'panel',
+			array(
+				'args'               => $a,
+				'pages'              => $pages,
+				'sidebar'            => $sidebar,
+				'notices'            => $notices,
+				'nonce'              => wp_create_nonce( 'sheyda-panel-' . $panel->get_name() . '-' . $context['language'] ),
+				'locale'             => $context['locale'],
+				'ajax_url'           => $panel->storage()->ajax_url(),
+				'transfer_scopes'    => $this->transfer_scopes(),
+				'transfer_extension' => has_filter( 'sheyda/panel/' . $panel->get_name() . '/transfer/export' ),
+				'search'             => apply_filters( 'sheyda/panel/' . $panel->get_name() . '/search/entries', array(), $panel, $context ),
+			)
+		);
 	}
 }

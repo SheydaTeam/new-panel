@@ -1,0 +1,85 @@
+@use "general/font_yekan-bakh" as yekan-bakh;
+@use "panel/header" as header;
+@use "panel/menu" as menu;
+@use "panel/content" as content;
+@use "panel/toolbox" as toolbox;
+@include header.styles();
+@include menu.styles();
+@include content.styles();
+@include toolbox.styles();
+
+html,
+body {
+	scroll-behavior: smooth;
+}
+#wpwrap:has(.shp_container) {
+	background: var(--sheyda-body-back);
+}
+.shp_container {
+	font-family: Yekan Bakh;
+	display: grid;
+	gap: 24px;
+	margin-top: 24px;
+	max-width: 1920px;
+	margin-inline: auto;
+	& > form {
+		display: grid;
+		gap: inherit;
+		grid-template-columns: 2fr 7fr;
+	}
+}
+.shp_header {
+	grid-column: 1 / 3;
+	max-height: 96px;
+}
+// Overlay style
+.shp_overlay {
+	position: fixed;
+	inset: 0;
+	background: rgba(0, 0, 0, 0.05);
+	backdrop-filter: blur(6px);
+	z-index: 999999999;
+}
+
+// Responsive for laptops or smaller devices
+@media (max-width: 1440px) {
+	.shp_container {
+		gap: 18px;
+	}
+}
+// Responsive for small laptops or smaller devices
+@media (max-width: 1024px) {
+	.shp_container > form {
+		grid-template-columns: 54px 1fr;
+	}
+}
+// Responsive for tablet or smaller devices
+@media (max-width: 768px) {
+	.shp_container > form {
+		grid-template-columns: 1fr;
+	}
+	.shp_header {
+		grid-column: unset;
+	}
+}
+
+
+// Responsive for desktops and bigger devices
+@media (min-width: 1441px) {
+	html {
+		font-size: 16px !important;
+	}
+}
+// Responsive for laptops and small laptops and tablets
+@media (max-width: 1440px) and (min-width: 481px) {
+	html {
+		font-size: 14px !important;
+	}
+}
+
+// Responsive for phones
+@media (max-width: 480px) {
+	html {
+		font-size: 12px !important;
+	}
+}

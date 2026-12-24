@@ -1,225 +1,223 @@
 <?php
+/**
+ * Sheyda Panel Panel Submission Processor.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Panel\Submission;
 
+use Sheyda\Panel\Condition\DependencyAnalyzer;
+use Sheyda\Panel\Core\Hooks;
+use Sheyda\Panel\Panel\Component\Definition;
+use Sheyda\Panel\Panel\Component\Schema;
 use Sheyda\Panel\Panel\Panel;
-use Sheyda\Panel\Panel\Storage\AutomaticOptionStorage;
-use Sheyda\Panel\Core\Exceptions\InvalidArgumentException;
+use Sheyda\Panel\Panel\Storage\OptionStorage;
+use Sheyda\Panel\Utils\Identity;
 
-class PanelSubmissionProcessor {
-
+/** Coordinates already authenticated submissions. Custom callbacks receive metadata only. */
+final class PanelSubmissionProcessor {
+	/**
+	 * Stores the Panel value.
+	 *
+	 * @var mixed
+	 */
 	private $panel;
-
-	public function __construct( Panel $panel ) {
-		$this->panel = $panel;
+	/**
+	 * Stores the Storage value.
+	 *
+	 * @var mixed
+	 */
+	private $storage;
+	/**
+	 * Bind authenticated request processing to the Panel and its concrete Automatic settings store.
+	 *
+	 * @param Panel         $panel Owner of the registered Page definitions.
+	 * @param OptionStorage $storage Site-local, language-aware Option writer.
+	 */
+	public function __construct( Panel $panel, OptionStorage $storage ) {
+		$this->panel   = $panel;
+		$this->storage = $storage;
 	}
-
-	public function submit( array $submitted_pages, array $context = array() ) {
-		$pages = array();
-		$all_success = true;
-		$partial = false;
-		$has_success = false;
-		$has_failure = false;
-		$automatic_changes = array();
-
-		$args = $this->panel->get_args();
-		$language = isset( $context['language'] ) ? $context['language'] : '';
-		$storage = new AutomaticOptionStorage( isset( $args['options_name'] ) ? $args['options_name'] : '' );
-		$previous = $storage->read( $language );
-
-		foreach ( $this->get_all_pages() as $page_id => $page ) {
-			$presence = isset( $submitted_pages[ $page_id ] ) && is_array( $submitted_pages[ $page_id ] )
-				&& isset( $submitted_pages[ $page_id ]['__page_present'] );
-			if ( ! $presence ) {
-				$has_success = true;
-				$pages[ $page_id ] = array(
-					'type' => $page->get_type(),
-					'success' => true,
-					'status' => 'skipped',
-					'errors' => array(),
-				);
-				continue;
-			}
-
-			$submitted = $submitted_pages[ $page_id ];
-			unset( $submitted['__page_present'] );
-
-			if ( 'automatic' === $page->get_type() ) {
-				$result = $this->process_automatic_page( $page, $submitted, $previous, $context );
-				if ( is_wp_error( $result ) ) {
-					$has_failure = true;
-					$pages[ $page_id ] = array(
-						'type' => 'automatic',
-						'success' => false,
-						'status' => 'failed',
-						'errors' => $this->normalize_wp_error( $result ),
-					);
-					$all_success = false;
-					continue;
-				}
-				$automatic_changes[ $page_id ] = $result['values'];
-				$has_success = true;
-				$pages[ $page_id ] = array(
-					'type' => 'automatic',
-					'success' => true,
-					'status' => $result['changed'] ? 'saved' : 'unchanged',
-					'errors' => array(),
-				);
-				continue;
-			}
-
-			$callback = isset( $page->get_args()['save_callback'] ) ? $page->get_args()['save_callback'] : null;
-			if ( null === $callback ) {
-				$has_success = true;
-				$pages[ $page_id ] = array(
-					'type' => 'custom',
-					'success' => true,
-					'status' => 'skipped',
-					'errors' => array(),
-				);
-				continue;
-			}
-			if ( ! is_callable( $callback ) ) {
-				$has_failure = true;
-				$pages[ $page_id ] = array(
-					'type' => 'custom',
-					'success' => false,
-					'status' => 'failed',
-					'errors' => array( array( 'code' => 'invalid_save_callback', 'message' => 'Custom Page save callback is not callable.', 'reason' => 'invalid_save_callback' ) ),
-				);
-				$all_success = false;
-				continue;
-			}
-			$callback_result = call_user_func( $callback, $this->panel, $page, $context );
-			if ( true === $callback_result ) {
-				$has_success = true;
-				$pages[ $page_id ] = array(
-					'type' => 'custom',
-					'success' => true,
-					'status' => 'saved',
-					'errors' => array(),
-				);
-			} elseif ( is_wp_error( $callback_result ) ) {
-				$has_failure = true;
-				$pages[ $page_id ] = array(
-					'type' => 'custom',
-					'success' => false,
-					'status' => 'failed',
-					'errors' => $this->normalize_wp_error( $callback_result ),
-				);
-				$all_success = false;
-			} else {
-				$has_failure = true;
-				$pages[ $page_id ] = array(
-					'type' => 'custom',
-					'success' => false,
-					'status' => 'failed',
-					'errors' => array( array( 'code' => 'invalid_save_callback_result', 'message' => 'Custom Page save callback returned an invalid result.', 'reason' => 'invalid_save_callback_result' ) ),
-				);
-				$all_success = false;
-			}
-		}
-
-		if ( ! empty( $automatic_changes ) ) {
-			$next = $previous;
-			foreach ( $automatic_changes as $page_id => $values ) {
-				$next[ $page_id ] = $values;
-			}
-			if ( $next !== $previous && '' !== $storage->get_option_name() ) {
-				$storage->write( $next, $language );
-			}
-		}
-
-		$partial = $has_success && $has_failure;
-
-		return array(
-			'success' => $all_success,
-			'partial' => $partial,
-			'pages' => $pages,
-		);
-	}
-
-	private function get_all_pages() {
-		$pages = array();
-		foreach ( $this->panel->get_sections() as $section ) {
-			foreach ( $section->get_pages() as $page_id => $page ) {
-				$pages[ $page_id ] = $page;
-			}
-		}
-		return $pages;
-	}
-
-	private function process_automatic_page( $page, array $submitted, array $previous, array $context ) {
-		$page_id = $page->get_id();
-		$previous_page = isset( $previous[ $page_id ] ) && is_array( $previous[ $page_id ] ) ? $previous[ $page_id ] : array();
-		$next = $previous_page;
+	/**
+	 * Build a Page result from trusted registration metadata and public error details.
+	 *
+	 * @param \Sheyda\Panel\Panel\Page\Page $page Registered Page.
+	 * @param string                        $status Per-Page completion status.
+	 * @param \WP_Error|null                $error Optional processing or Client callback error.
+	 * @return array Type, success flag, status and path-specific errors safe for display.
+	 */
+	private function result( $page, string $status, $error = null ): array {
 		$errors = array();
-
-		foreach ( $page->get_component_definitions() as $component_id => $definition ) {
-			$args = $definition->get_args();
-			$class = $this->panel->components()->resolve( $args['type'] );
-			if ( null === $class ) {
-				continue;
-			}
-			$component = new $class();
-			$exists = array_key_exists( $component_id, $submitted );
-			if ( ! $exists ) {
-				continue;
-			}
-			$raw = $submitted[ $component_id ];
-			$value = call_user_func_array( array( $component, 'sanitize' ), array( $raw, $args, $context ) );
-			if ( is_wp_error( $value ) ) {
-				$errors[] = $this->normalize_wp_error( $value, $component_id );
-				continue;
-			}
-			$valid = call_user_func_array( array( $component, 'validate' ), array( $value, $args, $context ) );
-			if ( true !== $valid ) {
-				if ( is_wp_error( $valid ) ) {
-					$errors[] = $this->normalize_wp_error( $valid, $component_id );
-				} else {
-					$errors[] = array(
-						'code' => 'invalid_component_value',
-						'message' => 'The submitted value is invalid.',
-						'component_id' => $component_id,
-						'field_path' => $page_id . '.' . $component_id,
-						'reason' => 'invalid_component_value',
-					);
+		if ( is_wp_error( $error ) ) {
+			$protected = array();
+			$nodes     = DependencyAnalyzer::nodes( $page->get_component_definitions() );
+			foreach ( is_array( $nodes ) ? $nodes : array() as $node ) {
+				$definition = $node['args'];
+				try {
+					$arguments = Definition::arguments( $definition ) + $this->panel->component_engine()->component( $definition['type'] )->get_defaults();
+					$sensitive = Schema::sensitive( $arguments );
+				} catch ( \Throwable $error_metadata ) {
+					// A removed or failing extension cannot establish that its callback text is public.
+					$sensitive = true;
 				}
-				continue;
+				if ( $sensitive ) {
+					$protected[] = $definition['id'];
+				}
 			}
-			$next[ $component_id ] = $value;
-		}
-
-		if ( ! empty( $errors ) ) {
-			if ( function_exists( 'wp_create_nonce' ) ) {
-				// WP_Error is canonical; expose details for the caller below.
+			foreach ( $error->get_error_codes() as $code ) {
+				$records = $error->get_all_error_data( $code );
+				foreach ( $error->get_error_messages( $code ) as $i => $message ) {
+					$data    = is_array( $records[ $i ] ?? null ) ? $records[ $i ] : array();
+					$details = array(
+						'page_id' => $page->get_id(),
+						'code'    => sanitize_key( $code ),
+						'message' => wp_strip_all_tags( $message ),
+					);
+					if ( preg_match( '~(?:Stack trace:|SQLSTATE\[|Fatal error:|(?:^|[\s(])/(?:[\w.-]+/)+|[A-Z]:[\\\\/])~i', $message ) ) {
+						$details['message'] = __( 'The Page could not be saved.', 'sheyda-panel' );
+					}
+					foreach ( array( 'component_id', 'condition_channel', 'reason' ) as $key ) {
+						if ( Identity::is_valid( $data[ $key ] ?? null ) ) {
+							$details[ $key ] = $data[ $key ];
+						}
+					}
+					$path = $data['component_path'] ?? $data['field_path'] ?? ( $details['component_id'] ?? null );
+					if ( is_string( $path ) ) {
+						$path = explode( '.', $path );
+					}
+					if ( $path && is_array( $path ) && count( array_filter( $path, array( Identity::class, 'is_valid' ) ) ) === count( $path ) ) {
+						$details['component_path'] = array_values( $path );
+						$details['field_path']     = implode( '.', $path );
+					}
+					if ( array_intersect( $protected, $details['component_path'] ?? array() ) || Schema::sensitive( array( 'id' => $details['field_path'] ?? '' ) ) ) {
+						$details['code']    = 'validation_failed';
+						$details['reason']  = 'validation_failed';
+						$details['message'] = __( 'Check the value of this protected field.', 'sheyda-panel' );
+					}
+					$errors[] = $details;
+				}
 			}
-			return new \WP_Error( 'automatic_page_validation_failed', 'Automatic Page validation failed.', array( 'errors' => $errors ) );
 		}
 		return array(
-			'values' => $next,
-			'changed' => $next !== $previous_page,
+			'type'    => $page->get_type(),
+			'success' => 'failed' !== $status,
+			'status'  => $status,
+			'errors'  => $errors,
 		);
 	}
-
-	private function normalize_wp_error( $error, $component_id = '' ) {
-		if ( ! is_wp_error( $error ) ) {
-			return array();
+	/**
+	 * Dispatch an authenticated Panel submission, continuing after Page-local failures.
+	 *
+	 * @param array $submitted_pages Raw Page envelopes keyed by registered Page ID, including presence markers.
+	 * @param array $context Optional Panel identity and wp_slashed flag from the transport.
+	 * @return array|\WP_Error Panel summary and Page results, or an error for an invalid envelope. Successful Automatic Pages share a single Option write. Custom callbacks read their own request data.
+	 */
+	public function submit( array $submitted_pages, array $context = array() ) {
+		$pages = $this->panel->get_pages();
+		if ( ( isset( $context['panel'] ) && $this->panel->get_name() !== $context['panel'] ) || array_diff_key( $submitted_pages, $pages ) ) {
+			return new \WP_Error( 'invalid_submission', __( 'The submission contains an unknown Panel or Page.', 'sheyda-panel' ) );
 		}
-		$data = method_exists( $error, 'get_error_data' ) ? $error->get_error_data() : array();
-		if ( ! is_array( $data ) ) {
-			$data = array();
+		foreach ( $submitted_pages as $payload ) {
+			if ( ! is_array( $payload ) || '1' !== ( $payload['__page_present'] ?? null ) ) {
+				return new \WP_Error( 'invalid_presence', __( 'A Page presence marker is missing or invalid.', 'sheyda-panel' ) );
+			}
 		}
-		if ( isset( $data['errors'] ) && is_array( $data['errors'] ) ) {
-			return $data['errors'];
+		$slashed   = ! empty( $context['wp_slashed'] );
+		$context   = $this->storage->context();
+		$results   = array();
+		$automatic = array();
+		foreach ( $pages as $id => $page ) {
+			$results[ $id ] = $this->result( $page, 'skipped' );
+			if ( isset( $submitted_pages[ $id ] ) && 'automatic' === $page->get_type() ) {
+				$automatic[ $id ] = $page;
+			}
 		}
+		$prefix = 'sheyda/panel/' . $this->panel->get_name() . '/';
+		do_action( $prefix . 'save/before', $this->panel, $context );
+		if ( $automatic ) {
+			$initialized = false;
+			try {
+				$ok = $this->storage->locked(
+					function () use ( $automatic, &$results, &$initialized, $context, $slashed, $submitted_pages, $prefix ) {
+						$snapshot = $this->storage->prepare( $this->storage->raw_snapshot( $context['language'] ), $context );
+						if ( is_wp_error( $snapshot ) ) {
+							return $snapshot;
+						}
+						$initialized = $snapshot['exists'] && ! isset( $snapshot['original'] );
+						$next        = $snapshot['values'];
+						$accepted    = array();
+						foreach ( $automatic as $id => $page ) {
+							$ctx = array(
+								'page_id' => $page->get_id(),
+								'mode'    => 'automatic',
+								'parts'   => $page->part_settings(),
+							) + $context;
+							try {
+								do_action( $prefix . 'page/' . $id . '/save/before', $page, $this->panel, $ctx );
+								$input = $submitted_pages[ $id ];
+								unset( $input['__page_present'] );
+								$old    = $next[ $id ] ?? array();
+								$values = $this->panel->component_engine()->process_submission( $page->get_component_definitions(), $slashed ? wp_unslash( $input ) : $input, $old, $ctx );
+							} catch ( \Throwable $exception ) {
+								$values = new \WP_Error( 'processing_failed', __( 'The Automatic Page could not be processed.', 'sheyda-panel' ) );
+							}
+							if ( is_wp_error( $values ) ) {
+								$results[ $id ] = $this->result( $page, 'failed', $values );
+							} else {
+								$accepted[ $id ] = $page;
+								$results[ $id ]  = $this->result( $page, $old === $values ? 'unchanged' : 'saved' );
+								if ( $values !== $old ) {
+									$next[ $id ] = $values;
+								}
+							}
+						}
+						return $accepted ? $this->storage->write( $snapshot, $next, $context, $accepted ) : true;
+					}
+				);
+			} catch ( \Throwable $exception ) {
+				$ok = new \WP_Error( 'storage_failed', __( 'WordPress could not complete the settings update.', 'sheyda-panel' ) );
+			}
+			if ( is_wp_error( $ok ) ) {
+				foreach ( $automatic as $id => $page ) {
+					if ( $results[ $id ]['success'] && ! ( $initialized && 'unchanged' === $results[ $id ]['status'] ) ) {
+						$results[ $id ] = $this->result( $page, 'failed', $ok );
+					}
+				}
+			}
+		}
+		foreach ( $pages as $id => $page ) {
+			$ctx      = array(
+				'page_id' => $page->get_id(),
+				'mode'    => $page->get_type(),
+			) + $context;
+			$callback = $page->get_args()['save_callback'] ?? null;
+			if ( 'custom' === $page->get_type() && isset( $submitted_pages[ $id ] ) && $callback ) {
+				$level = ob_get_level();
+				ob_start();
+				try {
+					do_action( $prefix . 'page/' . $id . '/save/before', $page, $this->panel, $ctx );
+					$value = $callback( $this->panel, $page, $ctx );
+					if ( true !== $value && ! is_wp_error( $value ) ) {
+						$value = new \WP_Error( 'invalid_callback_result', __( 'The Custom save callback must return true or WP_Error.', 'sheyda-panel' ) );
+					}
+				} catch ( \Throwable $exception ) {
+					$value = new \WP_Error( 'callback_failed', __( 'The Custom save callback could not complete.', 'sheyda-panel' ) );
+				} finally {
+					while ( ob_get_level() > $level ) {
+						ob_end_clean();
+					}
+				}
+				$results[ $id ] = $this->result( $page, true === $value ? 'saved' : 'failed', $value );
+			}
+			do_action( $prefix . 'page/' . $id . '/save/' . ( $results[ $id ]['success'] ? 'after' : 'failed' ), $page, $results[ $id ], $ctx );
+		}
+		$passed = count( array_filter( array_column( $results, 'success' ) ) );
+		Hooks::save_after( $this->panel, $results, $context );
 		return array(
-			array(
-				'code' => $error->get_error_code(),
-				'message' => $error->get_error_message(),
-				'component_id' => isset( $data['component_id'] ) ? $data['component_id'] : $component_id,
-				'field_path' => isset( $data['field_path'] ) ? $data['field_path'] : ( isset( $data['component_id'] ) ? $data['component_id'] : $component_id ),
-				'reason' => isset( $data['reason'] ) ? $data['reason'] : $error->get_error_code(),
-			),
+			'success' => count( $pages ) === $passed,
+			'partial' => 0 < $passed && count( $pages ) > $passed,
+			'pages'   => $results,
 		);
 	}
 }

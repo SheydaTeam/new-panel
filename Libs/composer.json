@@ -1,12 +1,27 @@
 {
+    "name": "sheyda/panel",
+    "description": "WordPress settings panel and shared component framework.",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "php": ">=7.4",
+        "mjkhajeh/wporm": "^4.6",
+        "mjkhajeh/whitebox": "^2.16",
+        "mjkhajeh/logger": "^1.0.1"
+    },
+    "scripts": {
+        "post-autoload-dump": "Sheyda\\Panel\\Libs\\WpormCompatibility::apply"
+    },
     "autoload": {
         "psr-4": {
-            "Sheyda\\Panel\\": "../"
-        }
-    },
-    "require": {
-        "mjkhajeh/wporm": "*",
-        "mjkhajeh/whitebox": "*",
-        "mjkhajeh/logger": "*"
+            "Sheyda\\Panel\\": "../",
+            "Sheyda\\Panel\\Condition\\": "../Panel/Condition/"
+        },
+        "classmap": [
+            "../AJAX.php"
+        ],
+        "exclude-from-classmap": [
+            "/../tests/",
+            "/../Examples/"
+        ]
     }
 }

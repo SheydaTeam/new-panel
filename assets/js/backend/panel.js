@@ -27,7 +27,7 @@
 		// Toggle status by section head toggle
 		$('.shp_content-head-status input').on('change', function() {
 			let disabledClass = 'shp_content-body-disabled';
-				body = $(this).closest('.shp_content-wrap').find('.shp_content-body');
+			const body = $(this).closest('.shp_content-wrap').find('.shp_content-body');
 			if($(this).prop('checked')) {
 				body.removeClass(disabledClass)
 			} else {
@@ -46,7 +46,7 @@
 			})
 		}
 
-		Coloris({
+		window.Coloris?.({
 			theme: 'pill',
 			themeMode: 'auto',
 			formatToggle: true,
@@ -62,10 +62,7 @@
 				'hsl(194, 100%, 39%)',
 				'#00b4d8',
 				'#48cae4'
-			],
-			onChange: (color, inputEl) => {
-				console.log(`The new color is ${color}`);
-			}
+			]
 		});
 
 		let pdConfigs = {
@@ -177,15 +174,15 @@
 		}
 		initDatePicker();
 
-		let slider1 = $('#slider-1').slider({
+		let slider1 = $('#slider-1').slider({ // For test. For production it should compatible with component system
 			range: "min",
 			min: 0,
 			slide: function( event, ui ) {
 				$( this ).parent().find('.shp_slider-value').val( ui.value );
 			}
 		});
-		$('#slider-1').data('slider', slider1);
-		let slider2 = $('#slider-2').slider({
+		$('#slider-1').data('slider', slider1); // For test. For production it should compatible with component system
+		let slider2 = $('#slider-2').slider({ // For test. For production it should compatible with component system
 			range: true,
 			min: 0,
 			max: 500,
@@ -194,19 +191,7 @@
 				$( this ).parent().find('.shp_slider-value').val( ui.values[ 0 ] + "-" + ui.values[ 1 ] );
 			}
 		});
-		$('#slider-2').data('slider', slider2);
-		let slider3 = $('#slider-3').slider({
-			range: "min",
-			min: 0,
-			create: function() {
-				$('#custom-handle').text( $( this ).slider( "value" ) );
-			},
-			slide: function( event, ui ) {
-				$('#custom-handle').text( ui.value );
-				$( this ).parent().find('.shp_slider-value').val( ui.value );
-			}
-		});
-		$('#slider-3').data('slider', slider3);
+		$('#slider-2').data('slider', slider2); // For test. For production it should compatible with component system
 
 		$('.shp_slider-value').on('change', function() {
 			let slider = $(this).closest('.shp_slider-wrap').find('.shp_slider').data('slider');
@@ -234,7 +219,6 @@
 			if(isNaN(currentValue)) {
 				currentValue = 0;
 			}
-			console.log(type)
 			if(type == 'plus') {
 				newValue = ++currentValue;
 			} else {
@@ -251,7 +235,7 @@
 		})
 
 		// Tab component
-		$('.shp_tab-head-item').on('click', function (e) {
+		$('.shp_tab-head-item').on('click', function () {
 			if ($(this).hasClass('active')) return;
 
 			if ($(this).index() > $('.shp_tab-head-item.active').index()) {

@@ -1,0 +1,90 @@
+@mixin styles() {
+	.shp_button {
+		display: flex;
+		align-items: center;	
+		cursor: pointer;
+		font-family: inherit;
+		font-size: 1rem;
+		font-weight: 600;
+		text-decoration: unset;
+		padding: 6px 16px; 
+		border: 1px solid transparent;
+		border-radius: 96px;
+		outline: 1px dashed transparent;
+		background: transparent;
+		box-shadow: unset;
+		transition: var(--sheyda-transition-02);
+
+		span {
+			position: relative;
+			white-space: nowrap;
+			line-height: 1.5;
+			margin-inline: 8px;
+		}
+		span::after {
+			content: '';
+			position: absolute;
+			inset-inline-start: 0px;
+			inset-inline-end: 100%;
+			bottom: 0;
+			height: 1px;
+			background: #fff;
+			transition: var(--sheyda-transition-02);
+		}
+		&:hover span::after {
+			inset-inline-end: 0px;
+		}
+		&:focus {
+			border-radius: 96px;
+			box-shadow: unset;
+			outline: 0
+		}
+
+		&.primary {
+			background: var(--sheyda-primary-btn-back);
+			color: var(--sheyda-primary-btn-text);
+		}
+		&.secondary {
+			color: var(--sheyda-secondary-btn-text);
+			border-color: var(--sheyda-secondary-btn-border);
+			span::after {
+				background: var(--sheyda-secondary-btn-border);
+			}
+		}
+		&.borderless {
+			color: var(--sheyda-primary-btn-back);
+			span::after {
+				background: var(--sheyda-secondary-btn-border);
+			}
+		}
+		&.icon_only {
+			padding: 6px;
+			> i {
+				font-size: 1.5rem;
+			}
+		}
+
+		&.loading {
+			pointer-events: none;
+			touch-action: none;
+			.button-text, .button-icon {
+				display: none;
+			}
+			.button-loading {
+				display: block;
+			}
+		}
+
+		.shp_button-icon {
+			font-size: 1.25rem;
+		}
+
+		// Animations
+		&.anim-bounce:hover {
+			animation: sheyda_bounce 2s ease infinite;
+		}
+		&.anim-swing:hover {
+			animation: sheyda_swing 2s ease infinite;
+		}
+	}
+}

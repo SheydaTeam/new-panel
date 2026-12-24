@@ -1,0 +1,92 @@
+@use "_colors" as colors;
+@use "_shadow" as shadow;
+
+:root {
+	// Colors
+		// Primary
+		--sheyda-primary1:	#{colors.$orange-1};
+		--sheyda-primary2:	#{colors.$orange-2};
+		--sheyda-primary3:	#{colors.$orange-3};
+		--sheyda-white:		#{colors.$white-1};
+		--sheyda-error: 	#{colors.$red-2};
+		--sheyda-success:	#{colors.$green-2};
+		--sheyda-warning:	#{colors.$yellow-2};
+		--sheyda-info:		#{colors.$blue-2};
+		--sheyda-border:	#{colors.$gray-1};
+		--sheyda-error-back: 	#{colors.$red-back};
+		--sheyda-success-back:	#{colors.$green-back};
+		--sheyda-warning-back:	#{colors.$yellow-back};
+		--sheyda-info-back:		#{colors.$blue-back};
+		// Text
+		--sheyda-title: #{colors.$black-1-8};
+		--sheyda-subtitle: #{colors.$black-3};
+		--sheyda-placeholder: #{colors.$black-3};
+		// Background
+		--sheyda-body-back: #{colors.$white-2};
+		--sheyda-back:		#{colors.$white-1};
+		// Transition
+		--sheyda-transition-02: all .2s ease-in-out;
+		// Focus color
+		--sheyda-focus: var(--sheyda-primary1);
+	//
+
+	// Components
+		// Button
+		--sheyda-primary-btn-text:		var(--sheyda-white);
+		--sheyda-primary-btn-back: 		var(--sheyda-primary1);
+		--sheyda-secondary-btn-text: 	var(--sheyda-primary1);
+		--sheyda-secondary-btn-border:	var(--sheyda-primary1);
+		// switch
+		--sheyda-switch-back-off:	var(--sheyda-border);
+		--sheyda-switch-back-on:	var(--sheyda-primary1);
+		--sheyda-switch-dot: 		var(--sheyda-white);
+		// Alert color
+		--sheyda-alert-title-error: 	var(--sheyda-error);
+		--sheyda-alert-subtitle-error:	var(--sheyda-error);
+		--sheyda-alert-title-warning:	var(--sheyda-warning);
+		--sheyda-alert-subtitle-warning:var(--sheyda-warning);
+		--sheyda-alert-title-success:	var(--sheyda-success);
+		--sheyda-alert-subtitle-success:var(--sheyda-success);
+		// Select
+		--sheyda-select-item-border:	var(--sheyda-primary1);
+		--sheyda-select-item-back:		var(--sheyda-primary2);
+		// Checkbox
+		--sheyda-checkbox-primary: 	var(--sheyda-primary1);
+		--sheyda-checkbox-border: 	var(--sheyda-border);
+		// CheckBox
+		--sheyda-radio_btn-primary: var(--sheyda-primary1);
+		--sheyda-radio_btn-border:	var(--sheyda-border);
+		// Tab
+		--sheyda-tab-head-back: 		#{colors.$white-4};
+		--sheyda-tab-head-active-text:	var(--sheyda-primary1);
+		--sheyda-tab-border: 			#{colors.$white-5};
+		--sheyda-tab-head-indicator-shadow:	#{shadow.$shadow-1};
+		// ‌button_set
+		--sheyda-button_set-border: 	#{colors.$white-5};
+		// Notice
+		--sheyda-notice-success: 		var(--sheyda-success);
+		--sheyda-notice-success-back: 	var(--sheyda-success-back);
+		--sheyda-notice-error: 			var(--sheyda-error);
+		--sheyda-notice-error-back: 	var(--sheyda-error-back);
+		--sheyda-notice-warning: 		var(--sheyda-warning);
+		--sheyda-notice-warning-back: 	var(--sheyda-warning-back);
+		--sheyda-notice-info: 			var(--sheyda-info);
+		--sheyda-notice-info-back: 		var(--sheyda-info-back);
+		// Spinner
+		--sheyda-spinner-btn-hover: var(--sheyda-white);
+		// Input
+		--sheyda-input-error-back: var(--sheyda-error-back);
+		--sheyda-input-error-text: var(--sheyda-error);
+		--sheyda-input-error-placeholder: #{colors.$red-5};
+		// multi_text
+		--sheyda-multi_text-remove: var(--sheyda-error);
+		// Icon picker
+		--sheyda-icon_picker-primary-text:	var(--sheyda-primary1);
+		--sheyda-icon_picker-solid-back: 	var(--sheyda-white-1);
+		--sheyda-icon_picker-close:		 	var(--sheyda-error);
+		--sheyda-icon_picker-hover-shadow: #{shadow.$shadow-1};
+		--sheyda-icon_picker-selected-shadow: #{shadow.$shadow-2};
+		--sheyda-icon_picker-searchbox-border: #{colors.$orange-1-5};
+
+	//
+}

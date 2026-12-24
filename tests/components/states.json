@@ -1,0 +1,78 @@
+[
+  {
+    "args": {
+      "conditions": {
+        "name": "a",
+        "operator": "is_set"
+      },
+      "disabled_conditions": {
+        "name": "b",
+        "operator": "is_set"
+      },
+      "readonly_conditions": {
+        "name": "c",
+        "operator": "is_set"
+      }
+    },
+    "values": {
+      "a": 0,
+      "c": false
+    },
+    "context": {},
+    "result": [
+      true,
+      false,
+      true,
+      false,
+      true
+    ]
+  },
+  {
+    "args": {
+      "conditions": {
+        "name": "a",
+        "operator": "is_set"
+      },
+      "disabled": true
+    },
+    "values": {},
+    "context": {},
+    "result": [
+      false,
+      true,
+      false,
+      false,
+      true
+    ]
+  },
+  {
+    "args": {},
+    "values": {},
+    "context": {
+      "inherited_state": {
+        "visible": false,
+        "disabled": false,
+        "readonly": true
+      }
+    },
+    "result": [
+      false,
+      false,
+      true,
+      false,
+      true
+    ]
+  },
+  {
+    "args": {},
+    "values": {},
+    "context": {},
+    "result": [
+      true,
+      false,
+      false,
+      true,
+      false
+    ]
+  }
+]

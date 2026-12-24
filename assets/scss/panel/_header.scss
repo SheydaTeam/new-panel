@@ -1,0 +1,58 @@
+@mixin styles() {
+	.shp_header-wrap {
+		display: flex;
+    	justify-content: space-between;
+		align-items: center;
+		background: var(--sheyda-back);
+		padding: 8px 12px;
+		border-radius: 96px;
+	}
+
+	// Name section
+	.shp_header-name-wrap {
+		display: flex;
+		gap: 8px;
+		align-items: center;
+	}
+	.shp_header-name-img {
+		height: 32px;
+	}
+	.shp_header-name-title {
+		font-size: .875rem;
+		font-weight: 700;
+		color: var(--sheyda-title);
+	}
+	// Search section
+	.shp_header-search-wrap {
+		flex: 1;
+	}
+	// Version section
+	.shp_header-version-title {
+		font-size: .875rem;
+		color: var(--sheyda-title)
+	}
+
+	// Responsive for mobile
+	@media (max-width: 480px) {
+		.shp_header-wrap {
+			display: grid;
+			grid-template-columns: auto auto;
+			gap: 0;
+			column-gap: 8px;
+			justify-content: unset;
+			justify-items: center;
+		}
+		.shp_header-search-wrap {
+			grid-row: 1 / 3;
+			grid-column: 2 / 3;
+			width: 100%;
+		}
+		.shp_searchbox-wrap {
+			width: 100%;
+			box-sizing: border-box;
+		}
+		.shp_header-version-title {
+			text-align: center;
+		}
+	}
+}

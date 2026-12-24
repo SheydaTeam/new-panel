@@ -1,145 +1,141 @@
-# Implementation Status
+# Sheyda Panel implementation status
 
-- **Audit date:** 2026-11-25
-- **Current phase:** Phase 5 - Extensibility and Future Integrations
-- **Status:** All local Phase 1-5 gates passed
-- **Implementation state:** Core, Component foundations, Panel Engine, additional features, standalone rendering, Form foundation, extension registries, Debug, Documentation, Meta Box context, and scoped future boundaries are implemented. WordPress/browser/runtime acceptance remains pending.
+## Legacy asset helper removal · 2026-11-30
 
-## Specification Sources
+Removed `PublicScripts.php` from the framework and release ZIP. Panel Components collect their libraries through the shared Asset Manager. The packaged WordPress and Chrome suite passed, including Select2 keyboard interaction and the standalone frontend asset checks. [Client migration guide](docs/component-engine.md#migrating-from-publicscripts) · [Verification](TEST_MATRIX.md#legacy-asset-helper-removal--2026-11-30)
 
-The four coordinated documents are stored in the repository instruction files because the corresponding root-level Markdown files are absent:
+## PHP 8.5 support · 2026-11-30
 
-- `TRD.md` -> `.github/instructions/TRD.instructions.md`
-- `App-Flow.md` -> `.github/instructions/App-Flow.instructions.md`
-- `TDD.md` -> `.github/instructions/TDD.instructions.md`
-- `Implementation-Plan.md` -> `.github/instructions/Implementation-Plan.instructions.md`
+The framework supports PHP 7.4 through 8.5. Composer and the ZIP builder apply the WPORM constructor correction. PHP 8.4.28 and 8.5.13 passed the native single-site and Multisite suites on all 12 tested WordPress release lines. The rebuilt ZIP also passed the PHP 8.5.13 browser and generator tests on WordPress 7.1.5. WordPress 6.0–6.5 emitted upstream core deprecations on the new PHP versions. The release issues in the November 29 audit are still open. [Compatibility evidence](TEST_MATRIX.md#php-85-support--2026-11-30)
 
-The authoritative requirements and traceability links are documented in `REQUIREMENTS_TRACEABILITY.md`.
+## Final integration and release gate · 2026-11-29
 
-## Completed Audit
+**Release on hold.** The installable 1.0.0.0 candidate passed 60 native WordPress/PHP combinations. The final ledger records 182 tested requirements, 11 blocked requirements or verification items, and 15 explicitly deferred integrations. [Requirement-level evidence](REQUIREMENTS_TRACEABILITY.md) · [Executed commands and outcomes](TEST_MATRIX.md)
 
-- Repository structure and tracked-file inventory
-- Existing PHP namespace and bootstrap review
-- Composer dependency and vendor availability review
-- Existing utility and AJAX review
-- Draft/component and asset inventory
-- Existing sidebar/Page Part/template inventory
-- Baseline PHP syntax check
-- Tracking-file setup
+| Work | Requirement and source | Verified result or next action |
+|---|---|---|
+| Compatibility and packaging | TRD §§1.1, 5.4, TDD §25.8, D29. `Init.php`, `Libs/composer.{json,lock}`, `readme.txt`, `LICENSE`, `tools/package.py`, `tests/release/`, CI | Checked PHP 7.4–8.3 at runtime across 12 WordPress release lines. Fixed minimum-WordPress CSS filtering and rebuilt the shipped class map and browser libraries from locked dependencies. Two builds produced the same ZIP. WordPress installed, activated, deactivated and upgraded it. |
+| Shared form, data ownership and security | App-Flow §§3–9, TDD §§7–8, 10–11, 15–17. `Panel/{Ajax,Renderer,Component,Submission,Storage,ImportExport}/` | Real admin and authenticated AJAX covered one form/nonce/Save request, retained inactive controls, server-resolved Page types and partial results. Only Automatic Pages entered settings processing and the Option. Custom-only fixtures observed zero framework sanitizer/validator calls or Option creation. Navigation Conditions, explicit Custom PHP evaluation, reset and transfer exclusions passed. Protected-field error codes and messages were redacted. |
+| Components, Conditions, assets and CSS | TDD §§10–15, TRD §§2.5–2.10. `Components/{MultiText,Repeater,Tab}/`, `Panel/Assets/`, `PublicScripts.php`, `assets/js/backend/` | Fixed Multi Text limits/labels and dynamic input types, protected Repeater headings, RTL Tab keyboard behavior, protected CSS values and remote dependencies inherited from a pre-registered WordPress handle. Verified 24 canonical types, 14 populated WordPress Select sources, evaluator parity, row identity/sorting, real dynamic editors and Chrome keyboard interactions. |
+| Language, Multisite, migration and transfer | TRD §§2.7–2.11, TDD §§8–9, 12, 14, 16. `tests/features/`, `tests/panel/` | Installed Polylang, WordPress without a multilingual plugin and two real network sites passed. CSS and Option paths, migrations, fallback isolation, JSON round-trip, failed-write rollback, URL consent, backups and transfer previews were exercised. |
+| Quality gate and open work | BASE-02/04/05/07, SITE-01/02/11, QA-02/05/07 and DOC-02 | WordPress-Core, JavaScript lint, PHPUnit, PHPStan and all 1,100 syntax checks passed. Full WordPress Coding Standards still reports 589 errors and 49 warnings. Resolve the [line-level findings](tests/release/results/wpcs.tsv), finish the method-level contracts and UI reviews and verify a licensed WPML installation. D07 defines the supported migration registration boundary pending an external file convention. |
+| Repository credentials | Local Git configuration, outside the distributable | A GitHub credential was found in the configured remote. Revoke or rotate it and switch the remote to a credential manager. The ZIP excludes Git metadata. Credential revocation has not been verified. |
 
-## In Progress
-- Phase 1 verification is complete for available local runtimes.
-- WordPress integration verification is pending; no wp-env or test WordPress instance is configured.
+The candidate ZIP is generated by `python3 tools/package.py` at `dist/sheyda-panel.zip`. Its SHA-256 and compatibility evidence are in the test matrix. Package and database tests used disposable installations. The upgrade baseline was a synthetic previous version. The four authoritative specification files retain their existing contracts.
 
-## Blocked
+## Historical Phase 5 handoff
 
-- Vendor directory is ignored and restored locally by Composer; it must not be committed or edited.
-- No formal test runner, WordPress test environment, or CI configuration exists.
-- No readme.txt, plugin license file, or WordPress.org packaging metadata is present.
-- The repository contains no root copies of the four specification Markdown files.
- - PHP 7.4/WordPress integration execution is unavailable in the current runtime.
+**2026-11-29 · Phase 5 extensibility foundations implemented.** Phases 1–4 were complete at entry and their regression suites passed again on both PHP endpoints.
 
-## Not Started
-- Production-quality markup and attributes for every built-in Component
-- Complete JS/PHP Condition path parity for Repeaters and `@page` navigation
-- Full lazy initialization and Text Editor dynamic Repeater lifecycle
-- Every built-in Component unit test and browser acceptance test
-- WordPress admin/browser verification for mixed Page rendering and shared AJAX
-- Multisite and full multilingual Option fallback integration
-- WordPress migration/Import/Export runtime integration
-- Future WP-CLI commands are not specified and are documented only as an integration boundary
+### Phase 5 results
 
-## Existing Reusable Implementations
+| State | Source and affected files | Verification or next action |
+|---|---|---|
+| Completed | TRD §2.14, TDD §§4.4, 18–19, 24.5.1 and Plan §6 P5. `Core/{Application,Registry}.php`, `Form/FormEngine.php`, shared Component Engine. | Independent Forms register scoped types and fields, render caller values and process a nominated input array with shared Conditions and validators. WordPress spies observed zero reads or writes to the registered Panel settings Options during standalone, Form and Meta Box use. |
+| Completed | TDD §§18–19, 24.3–24.5. `Examples/{BrandInput,MixedPanel,PluginPanel,PostCredit}.php`. | A real plugin and theme exercise isolated extensions, nested row-relative Conditions, arbitrary Custom inputs, optional PHP Conditions and Client-owned Reset. The native post editor example stores the sanitized credit on the authorized post. |
+| Completed | TRD §5.1 and Plan §3.1 P5. `Debug/Inspector.php`, `Panel/Assets/{CSSCompiler,CSSRules}.php`. | Developer-only inspection reports registered types, argument/schema metadata, graph/state, asset diagnostics and generated CSS properties. WordPress checks cover capability, disabled debug mode, cycle paths, redaction and Custom ownership. |
+| Completed | TDD §24 and Plan §§5–6. `docs/build/`, `docs/index.html`, `docs/builders.js` and `tests/extensibility/`. | Open the offline reference directly. Chrome exercised five registration builders, both Page types, all 27 registered type names and all 17 topics. Generated PHP ran against the actual WordPress registration APIs. |
+| Verified | Plan §6 P1–5. Disposable WordPress 7.1.5 with PHP 7.4.3 and 8.3.6. | Each runtime passed the previous phases, 37 Phase 5 assertions and a separate debug-disabled test. The PHP 8.3 run also exercised the existing browser and authenticated HTTP suites. PHPStan reported zero errors. PHPCS reproduced four pre-existing Registry parameter warnings and found no errors. Exact commands are in the test matrix. |
+| Future scope | TRD §2.14, TDD §§13.24, 19, Plan §3.1 P5 and D28. | Dynamic Tags, WP-CLI commands, profile/taxonomy, widgets/blocks and optional types await concrete consumer contracts. Their integration points are documented. |
+| Remaining release work | See BASE-02/05/06, QA and DOC-02. | Hosted compatibility jobs, licensed WPML, broader accessibility and packaging checks, and a full internal API documentation audit remain outside this behavioral gate. |
 
-- `Init.php`: plugin constants, plugin-header metadata, i18n entry point, init/admin/frontend hooks
-- `Includes.php`: scaffold loader for utilities and AJAX
-- `AJAX.php`: basic nonce/request/result helpers and `AJAXFactory`
-- `Utils.php`: bridge to `MJ\Whitebox\Utils`
-- `Utils/Users.php`: bridge to Whitebox users utility
-- `PublicScripts.php`: centralized framework asset enqueue entry point
-- `Core/Application.php`: idempotent framework application singleton and explicit global registration
-- `Core/Hooks.php`: slash-namespaced WordPress action/filter wrapper
-- `Core/Utils.php`: path-ID and escaping helpers
-- `Components/ComponentInterface.php`, `Components/AbstractComponent.php`: exact base Component contract
-- `Components/ComponentRegistry.php`, `Components/ComponentEngine.php`: global registry and standalone engine foundation
-- `Panel/ComponentManager.php`: panel-local registry inheritance and override precedence
-- `Panel/PanelManager.php`: Panel registration, lookup, menu lifecycle, and duplicate conflict notices
-- `Panel/Panel.php`, `Section.php`, `Page.php`, `PagePart.php`, `ComponentDefinition.php`: core hierarchy
-- `Panel/Renderer/TemplateRenderer.php`: template output boundary
-- `Components/BuiltInComponents.php`: canonical built-in Component registry implementations
-- `Components/RepeaterUuid.php`: UUIDv4 generation and persistent row normalization
-- `Panel/Condition/PhpEvaluator.php`: pure PHP Condition evaluator
-- `Panel/Assets/AssetManager.php`: deduplication and version conflict foundation
-- `Panel/Storage/AutomaticOptionStorage.php`: concrete language-specific WordPress Option storage
-- `Panel/Submission/PanelSubmissionProcessor.php`: mixed Page submission and per-Page results
-- `Panel/Renderer/PanelRenderer.php`: shared form, sidebar, and Page rendering
-- `Panel/Search/PanelSearch.php`: server-side Panel metadata search
-- `Panel/Ajax/PanelSaveController.php`: authenticated Panel-wide save dispatch
-- `Panel/Update/UpdateManager.php`: migration discovery and explicit transition integration
-- `Panel/Migration/MigrationManager.php`: sequential in-memory migration and atomic persistence
-- `Panel/Localization/LocaleManager.php`: locale, filename, and direction detection
-- `Panel/CSS/CssCompiler.php`: normalized CSS aggregation and minification
-- `Panel/CSS/CssAssetStorage.php`: site/language/Panel isolated CSS file storage
-- `Panel/ImportExport/PanelImportExport.php`: metadata, preview, rollback, URL conversion, and Automatic-only export/import
-- `Form/Form.php`: panel-independent reusable Form foundation
-- `Extensions/ExtensionRegistry.php`: Component and integration extension registration
-- `DynamicTags/DynamicTagRegistry.php`: scoped Dynamic Tag foundation
-- `MetaBox/MetaBoxExtension.php`: Meta Box context/integration boundary
-- `Debug/DebugDiagnostics.php`: Panel, registry, and Component diagnostic snapshots
-- `Documentation/DocumentationGenerator.php`: structured Markdown-style documentation projection
-- `WPCLI/README.md`: explicit boundary; no speculative commands
-- `assets/libs/vendor/`: bundled Coloris, Persian Datepicker, Ace, Swapy, Dropzone, and jQuery UI distributions
-- `Drafts/Components/`: prepared HTML for the documented component inventory
-- `Drafts/sidebar.html`, `Drafts/page-part.html`, `Drafts/header.html`, `Drafts/main.html`: reusable panel UI structure
-- `assets/scss/sheyda.scss` and `assets/css/sheyda.min.css`: existing UI source/compiled CSS
-- `assets/js/backend/panel.js`: initial sidebar, Select2, Coloris, datepicker, slider, spinner, Tab, Repeater, and switch behavior
-- Select2 assets under `assets/libs/select2/`
-- Composer dependencies: `mjkhajeh/whitebox`, `mjkhajeh/wporm`, `mjkhajeh/logger`
+[Independent Form and debug contracts](docs/extensibility.md) · [Interactive reference](docs/index.html) · [Verification results](TEST_MATRIX.md) · [Requirement status](REQUIREMENTS_TRACEABILITY.md)
 
-## Known Defects
+## Phase 4 handoff at the start of Phase 5
 
-| Area | Defect | Impact | Source |
-|---|---|---|---|
-| `Init.php` | Bootstrap now loads through Composer and calls the idempotent application initializer | WordPress runtime verification remains pending | TDD 3.3; Implementation-Plan 6 |
-| `Includes.php` | `main()` is now called from `Init.php` | Utility/AJAX loading behavior still needs WordPress integration verification | TDD 3.3 |
-| `AJAX.php` | `register()` checks `self::$actions` but never writes it and writes a separate `$actions` local | AJAX registrations are not retained or discoverable | TDD 17; existing AJAXFactory contract |
-| `AJAX.php` | Registration is conditional on `wp_doing_ajax()` | An AJAX action cannot follow normal static registration conventions on plugins_loaded/admin_init | TDD 17 |
-| `PublicScripts.php` | References paths/handles not present in `assets/` (`frontend/sheyda.min.css`, `js/sheyda.js`, `css/icons.min.css`) | Enqueue calls can target missing assets | Asset reuse/implementation audit |
-| `Init.php` | Plugin URI has a misspelling (`plguins`) and header metadata is incomplete for WordPress.org packaging | Packaging/discovery quality issue | TRD 1.1 |
-| Repository | No `readme.txt`, license file, PHPUnit suite, PHP lint config, CI workflow, wp-env, or package build script | Required validation and WordPress.org release evidence are absent | TRD 5.4; Implementation-Plan 6 |
-| Bootstrap | Spec documents exist only as `.github/instructions/*.instructions.md` | Root-document discoverability and audit traceability are weaker than the coordinated document layout | Prompt audit requirement |
+| State | Requirement and implementation | Observed result |
+|---|---|---|
+| Completed | TDD §§8–9, 24.3.5, TRD §2.7, App-Flow §11. `Panel/{Update,Migration}/`, `Panel/Panel.php` and `Panel/Storage/OptionStorage.php` implement version metadata, exact transition selection, in-memory steps and a single commit. | Missing files, missing upgrades, invalid returns, a refused final write, retry, equal version and an explicit reverse transition were exercised. Reads of fallback data and transfer previews performed no initialization. |
+| Completed | TRD §2.8, TDD §§10.7, 12. `OptionStorage`, Component definitions, the Panel template and Component styles resolve the content language, preserve stable field identity and use native direction. | Native WordPress and installed Polylang 3.7.3 passed. WPML filters were exercised with controlled language metadata. Two real Multisite sites used the same Panel/Option names and distinct settings, locales, CSS, caches and confirmation receipts. |
+| Completed | TRD §2.9, TDD §14, Plan §5 step 7. `Panel/Assets/{CSSCompiler,CSSRules,AssetStorage}.php` and `Components/BuiltinComponent.php` generate and publish CSS through the existing Automatic settings writer. | Golden minified output, scalar and structured values, defaults, false/zero, override precedence, media rules, failed callbacks, refused index updates, cleanup and no initial file passed. An unrelated schema migration leaves a fresh CSS directory untouched. |
+| Completed | TRD §2.11, App-Flow §10, TDD §§12.4, 16, 24.5.2. `Panel/ImportExport/`, `Panel/Ajax/PanelActions.php`, `Templates/panel.php` and `assets/js/backend/transfer.js` implement scoped JSON, defaults, backup, compatible subset preview, URL conversion and confirmed application. | Native HTTP and Chrome exercised authorization, downloads, multipart preview, confirmation invalidation and persisted values after reload. Fixtures checked multi-selection, nested defaults with saved row identities, sensitive exclusions, rollback and independent Client extensions. |
+| Verified | Plan §§4–6 P1–4. `tests/core/run.py`, `tests/features/`, Component and Panel suites. | Each PHP runtime passed 102 Core, 304 Component, 53 Panel, 69 Phase 4, 3 installed Polylang and 12 two-site assertions, plus 24 standalone Component types. PHP 8.3 also passed 32 Component browser, 19 Panel browser, 8 transfer browser and 15 native AJAX checks. |
+| External evidence | D07 leaves the external Update file convention with its owner. A licensed WPML installation, the intermediate PHP versions, other WordPress releases and hosted CI were unavailable or unexecuted in this run. | The transition interface and a real selected file are tested. A deployment with WPML should repeat content-language/locale, AJAX and fallback checks with its licensed distribution. |
+| Next | No open defect from the executed Phase 4 gate. Release compatibility and full accessibility review remain tracked separately. Plan §3.1 P5 begins with the Form Engine. | Phase 5 implementation remains pending. |
 
-## Tests Run
+See the [public API and Client examples](docs/additional-features.md), [verification commands and limits](TEST_MATRIX.md), [requirements ledger](REQUIREMENTS_TRACEABILITY.md) and [decisions D07, D13, D25–D27](DECISIONS.md).
 
-| Command | Result |
-|---|---|
-| `cd Libs && composer install --no-interaction --no-progress` | Passed; locked dependencies installed and Composer autoload generated |
-| `find . -path './Libs/vendor' -prune -o -name '*.php' -print0 \| xargs -0 -n1 php -l` | Passed on PHP 8.3.6: all existing project PHP files have valid syntax |
-| WordPress project triage script | Not executable: skill script path was not present in the supplied router skill directory |
-| PHPUnit/PHPStan/CI/WP test suite | Not run; no suite or runner exists |
+## Phase 3 handoff at the start of Phase 4
 
-## Requirement References
+| State | Source requirements and affected files | Verification |
+|---|---|---|
+| Completed | TRD §§2.1–2.4, 2.13, App-Flow §§2–5, TDD §§5–7, 20, 24. `Panel/Panel.php`, `Panel/{Section,Page,PagePart,Renderer}/` and `Templates/` implement mixed Pages, menu entry, one shared form and template overrides. | A real theme and test plugin registered Panels. Chrome switched Pages without reloading and submitted controls on inactive and navigation-hidden Pages. |
+| Completed | TRD §§2.2–2.4, 2.7, 2.12, App-Flow §§6–8, 12, TDD §§7.5, 8, 17. `AJAX.php`, `Panel/Ajax/PanelActions.php`, `Panel/Submission/PanelSubmissionProcessor.php` and `Panel/Storage/` handle authenticated Save and Reset. | Real Options and callbacks verified one write, rejected writes, unchanged values, independent outcomes, nested UUID order, five Reset scopes and language fallback. |
+| Completed | TRD §§2.10, 5.1–5.2, App-Flow §§3, 9, 12, TDD §§6.6, 11, 15. `assets/js/backend/{components,screen}.js` connects navigation, Search, the Part Toggle and result presentation to the shared Component Engine. | Browser assertions cover focus, keyboard Search, safe live values, hidden targets, raw Client fields and Component-level errors. |
+| Corrected Phase 2 prerequisite | TDD §§10.10, 13 and Plan §4. The local Component libraries used in the previous gate were ignored by Git, and CI could not reproduce them. `assets/libs/{package.json,package-lock.json,build.mjs}` and the CI build step restore the pinned files and licenses. | A build into an empty directory produced all 272 runtime/library files with exactly the hashes of the previously tested copies. Both PHP suites and Chrome passed using the rebuilt files. |
+| Verified | Implementation Plan §3.1, §6 P1–3. PHP 7.4.3 and 8.3.6, WordPress 7.1.5. | Each runtime passed 102 Core, 304 Component and 53 Panel assertions, plus standalone checks for 24 types. PHP 8.3 also passed 9 native HTTP, 19 Panel browser and 32 Component browser checks. [Commands and results](TEST_MATRIX.md) |
+| Remaining | Implementation Plan §3.1 P4, TDD §§8–9, 12, 14, 16. No outstanding Phase 3 blocker. | The next phase owns JSON Import/Export, migrations, live multilingual/Multisite integration and the CSS compiler. Phase 3 supplies the post-persistence CSS change hook. D07 remains open for downstream migration discovery. |
 
-- TRD: Sections 1-6
-- App-Flow: Sections 2-12
-- TDD: Sections 3-25
-- Implementation-Plan: Sections 2-7
+Public contracts and the runnable theme example are in the [Panel Engine API](docs/panel-engine.md) and [MixedPanel.php](Examples/MixedPanel.php). The [requirements ledger](REQUIREMENTS_TRACEABILITY.md) distinguishes this gate from downstream work.
 
-## Tests Run
+## Phase 2 handoff at the start of Phase 3
 
-| Command | Result |
-|---|---|
-| `cd Libs && composer dump-autoload --no-interaction` | Passed; PSR-4 autoload for `Sheyda\Panel\` generated |
-| `php tests/Phase1CoreTest.php` | Passed; idempotency, registries, duplicate Panel behavior, hierarchy, hooks, and template renderer |
-| `php tests/Phase2ComponentTest.php` | Passed; built-in registry, falsey values, PHP Condition fixtures, and cycle detection |
-| `node tests/Phase2ParityTest.js` | Passed; JavaScript shared Condition fixtures |
-| `php tests/Phase3PanelTest.php` | Passed; mixed Panel rendering, storage names, shared form, Custom dispatch, and per-Page results |
-| `php tests/Phase4AdditionalTest.php` | Passed; migration, language fallback, CSS golden output, CSS storage, export/import metadata, skips, URL preview, and backup |
-| `php tests/Phase5ExtensibilityTest.php` | Passed; standalone rendering, Form foundation, extension registry, Dynamic Tags, Meta Box context, debug, and documentation |
-| `find . -path './Libs/vendor' -prune -o -name '*.php' -print0 \| xargs -0 -n1 php -l` | Passed on PHP 8.3.6 for existing and Phase 1/2 PHP files |
+| State | Source requirements and implementation | Evidence |
+|---|---|---|
+| Completed | TRD §§2.5–2.6, TDD §§4.3–4.4, 10, 13 and 24.2, Plan §3.1 P2. `Components/Catalog.php`, the 24 concrete types, `Panel/Component/{Schema,Definition,Definitions,ComponentEngine,Submission}.php`, `Core/Application.php` and `Panel/Panel.php` implement scoped registrations, immutable definitions, normalization, Page-safe rendering and Automatic value processing. | 304 Component assertions per PHP runtime, including individual contract cases for every type. A separate frontend request rendered all 24 and checked the WordPress queues. |
+| Completed | App-Flow §§5–6, TDD §§6.5–6.6, 10.13–10.15, 11 and 13.18–13.23. `Panel/Condition/`, `assets/js/backend/{conditions,components,rows,widgets}.js` and the structural Components implement the shared definition, three channels, scoped paths, dependencies, preservation and editor lifecycle. | Both languages passed the 44 evaluation and four state fixtures. Chrome passed 32 assertions, including live Quicktags and TinyMCE, nested row duplication, disabled and enabled pointer drags, exact field names, cleanup, hidden Page/Tab activation, display-only value absence and navigation isolation. |
+| Completed | TDD §§10.10–10.11, 13 and 18. `Panel/Assets/` collects local resources for the current screen, resolves aliases/versions and applies frontend restrictions. The shipped library inventory includes provenance and the two compatibility changes. | WordPress queues, metadata errors, source aliases, printed versions, frontend opt-in and local widget initialization were exercised. [Library manifest](assets/libs/COMPONENT-LIBRARIES.md) |
+| Verified | Plan §6 P1–2. Core retained all 102 assertions on each runtime. All 68 first-party PHP files parsed with each interpreter. PHPStan passed at level 4 targeting PHP 7.4. | Exact commands, environment and limits are in the [verification matrix](TEST_MATRIX.md). |
+| Remaining | Plan §3.1 P3 and TDD §§5–7. Next task is to register Sections, Pages and Page Parts against the existing Panel and Component definition APIs. | Full Panel navigation, the shared form, authenticated submission coordination, Option persistence and Custom callback dispatch belong to Phase 3. |
+| Known downstream work | D02 AJAXFactory, D04–D05 Reset and D07 migration discovery remain assigned to their owning phases. Release-wide compatibility and packaging remain open. | Hosted CI, installation-wide Multisite behavior and other WordPress versions have no new recorded result here. |
 
-## Phase Gate
+The [Component Engine API](docs/component-engine.md) describes public methods, errors, callbacks and runtime ownership. The [requirements ledger](REQUIREMENTS_TRACEABILITY.md) maps the individual type and subsystem cases.
 
-**Phase 1 complete.**
+## Phase 1 handoff at the start of Phase 2
 
-**Phase 2 partial:** the local PHP/JS foundation and built-in registry exist, and the local fixtures pass. The phase cannot be marked fully complete until production Component markup/validation, complete Repeaters, local third-party libraries, lazy initialization, and browser tests are implemented.
+| State | Requirement and working implementation | Verification or next action |
+|---|---|---|
+| Completed | TDD §§3.2–4.2, 24.2, App-Flow §2 steps 1–3, Plan §§3.1, 4, 6 P1. `Init.php`, `Core/Loader.php`, `Libs/composer.json`, `Includes.php` and `Core/Application.php` provide immediate, repeatable startup and the singleton manager. | Repeated includes, missing-dependency recovery, plugin/theme registration, deferred bootstrap and regenerated Composer mappings passed. |
+| Completed | TDD §§4.2, 5.2–5.4, 6.5. `Panel/Panel.php`, `Panel/PanelManager.php` and `Utils/Identity.php` retain the original Panel and diagnose invalid/conflicting identities. | Two real Clients, four separate requests, escaped diagnostics at the WP notice hook, conflict suppression and recurrence passed. |
+| Completed | TDD §§4.3–4.4, 10.2, Plan §5 step 1. `Core/Registry.php`, `Components/ComponentInterface.php`, `Components/AbstractComponent.php` and `Components/Divider/DividerComponent.php` implement the Component foundation. | Tested effective class lookup, scope isolation, all eleven interface signatures, display defaults and explicit rejection of unsupported values. |
+| Completed | TDD §§3.1, 5.3, 20, 24.1. `Panel/Renderer/Renderer.php`, `Templates/Core/admin-notice.php`, `Core/Hooks.php` and `Core/Exceptions/` implement template capture, exceptions and native action/filter dispatch. | Render success, missing templates, buffer cleanup, hook names, argument order, priority and HTML propagation passed. Production Page rendering and final Save dispatch are P2–3 integration tasks. |
+| Completed | TDD §§24.1–24.3.5. Core API contracts, D10 theme lifecycle and D11 hook arity corrections. | [Core API reference](docs/core-api.md), [decisions](DECISIONS.md), [requirements](REQUIREMENTS_TRACEABILITY.md), [verification matrix](TEST_MATRIX.md). |
+| Verified | Plan §6 P1. `tests/core/run.py`, `tests/core/acceptance.php`, `tests/core/templates/failure.php`. | 102 assertions per runtime on PHP 7.4.3 and 8.3.6. All 23 first-party PHP files and all 104 installed dependency PHP files parsed on each. Composer validation exited 0 with four existing warnings. |
+| In progress / blocked | No open Phase 1 implementation task or acceptance blocker. Release-wide compatibility evidence remains open under BASE-02 and BASE-06. | The CI workflow covers all five PHP minors. Hosted jobs, PHP 8.0–8.2, Multisite and remaining WP release combinations have no run recorded here. |
+| Next | **Phase 2 task 1, Component Schema.** Plan §3.1 P2 first bullet, §5 step 2 and TDD §§10.1–10.5, 13.0. | Start with the shared schema and normalized Component arguments. Use the tested registry and interface. Value resolution, Conditions, asset management and the built-in catalog follow their dependencies. |
+| Known downstream defects | Audit D02, D04–D05 and D07. AJAXFactory registration/removal, Reset semantics and Update discovery remain open for their owning phases. | The loader resolves AJAXFactory. Its action registration defect is separate and still belongs to P3. P3 owns menus and the shared Page document. Release packaging, readme/license files and missing local UI libraries remain in the audit inventory. |
+
+## Bootstrap audit at commit `06fca90`
+
+The following inventory and handoff describe the repository before Phase 1. Current implementation status and verification appear above.
+
+### Original handoff
+
+| State | Work and source | Files / acceptance |
+|---|---|---|
+| Completed | Source and dependency inventory, UI reuse assessment and four-specification review. TRD §§1–1.2, TDD §§3.2, 17, 20, 25, Plan §2 | Findings below, [decisions](DECISIONS.md), [requirement rows](REQUIREMENTS_TRACEABILITY.md), [test ledger](TEST_MATRIX.md), [repository instructions](.github/copilot-instructions.md) |
+| In progress | None at handoff | No framework feature earned acceptance from a syntax check or a draft. |
+| Next | **Phase 1 task 1, “Application and framework initialization (`Init.php`).”** Plan §3.1 Phase 1 first bullet, §6 Phase 1, TDD §§3.2–3.3, 4.1, 24.2, App-Flow §2 steps 1–2 | Start at `Init.php`, the loader/Composer declaration and `Core/Application.php`. Make `Application::instance()->init()` available to plugin and theme clients. Exercise two includes and repeated initialization with hooks, base registrations and handles counted once. Bootstrap defers Option reads, CSS generation and heavy assets. |
+| Remaining P1 | Manager, registry scopes, Component interface/base, Renderer, Hooks, exceptions/utilities, duplicate Panel notice | Plan §§3.1, 4–6, TDD §§3–6, 10.2, 24.2. Complete the Core gate before full Component implementations. |
+| Remaining P2 | Schema, values, sanitization, validation, nested Components, UUIDs, paths, Conditions, assets, lazy lifecycle, built-ins and extensions | Plan §§3.1, 5–6, TDD §§10–13, 18. See per-type draft and test mappings. |
+| Remaining P3 | Hierarchy, mixed render, templates, shared submission, Automatic Option storage, Custom dispatch, results, Reset, Search and menu | Plan §§3.1, 5–6, TDD §§5–8, 15, 17, 20, App-Flow §§2–9, 12. Repair the existing factory before integrating Save. |
+| Remaining P4 | Import/Export, conversion, CSS, Multisite, WPML/Polylang, Update and Migration | Plan §§3.1, 5–6, TDD §§8–9, 12, 14, 16, App-Flow §§10–11. |
+| Deferred P5 | Form consumers, Dynamic Tags, extensions, debug tools, docs generator and WP-CLI where useful | Plan §§3.1, 4–6, TRD §2.14, TDD §§13.24, 18–19, 24. Public API contracts accompany their implementation. Executable examples and interactive docs depend on stable APIs. |
+| Blocked downstream | Automatic Reset edge cases need the specification reconciliations in D04–D05. Concrete Update file discovery awaits the separately promised layout (D07). | `Panel/Storage/`, Reset, `Panel/Update/`, `Panel/Migration/`. The Update integration point and in-memory migration runner can be designed against §9 when their phase arrives. |
+| Release evidence outstanding | TRD §§1.1, 5.1–5.4, Plan §6 | PHP/WordPress compatibility, packaging, accessibility, security and end-to-end suites. See the matrix for actual runs and prerequisites. |
+
+### Original repository inventory and reusable work
+
+76 tracked files at the audit baseline. The four authoritative documents cover product, flows, technical contracts and phase gates respectively. `panel.md` is an earlier combined specification with overlapping examples. It supplies historical context. The four coordinated documents govern delivery. No project-root architecture graph, root Composer/npm manifest, first-party test directory or CI workflow is present.
+
+| Location | Observed implementation | Reuse and gaps |
+|---|---|---|
+| `Init.php` | WordPress plugin header, constants, translation loading, `init`, admin and frontend hooks. Current sources use `Sheyda\Panel` and subnamespaces. | The guard tests `Sheyda\Panel\Panel` instead of the entry class or Application lifecycle. A second raw include fails with class redeclaration. Composer currently loads at WP `init`, after example plugin registration on `plugins_loaded`. Dev mode defaults on. |
+| `Includes.php` | `Includes::main()` lists Utils, Users and AJAX. | The bootstrap includes the file but never calls the method. `AJAXFactory` shares `AJAX.php`, so ordinary PSR-4 lookup by factory name alone cannot load it. Account for both class names and repeated loads. |
+| `Libs/composer.json`, `Libs/composer.lock`, ignored `Libs/vendor/` | Locked and locally installed Whitebox v2.16.0.1, WPORM v4.6.0.0, logger v1.0.1 and psr/log 1.1.4. The three direct requirements use `*`. Third-party namespaces are their upstream namespaces. | Generated loader currently maps `Sheyda\Panel\` to the plugin root. The manifest declares no project mapping. Regenerating the loader in a temporary copy lost that mapping. A release must include reproducibly resolved runtime dependencies. WPORM and logger are available libraries. Automatic persistence specifically uses WordPress Options. |
+| `Utils.php`, `Utils/Users.php` | Extend `MJ\Whitebox\Utils` and `MJ\Whitebox\Utils\Users`. The former supplies framework dev/version defaults. | Inspect Whitebox before adding helpers. Existing candidates include `check_default`, `convert_chars`, `prepare_html_classes`, media/size helpers, date and Iranian formatters, validators/sanitizers, sidebar lists, and user lookups. Check each helper against the Component contract. |
+| Whitebox `Utils.php`, `Utils/Options.php` | Nested lookup, language helpers, enqueue helper, default-filling Option reader. | `get_nested_value()` returns null on a missing key as well as an explicit null. `check_requires()` uses emptiness/isset. Neither alone implements presence-aware value or Condition logic. Language helpers return slugs and can prefer request language. Resolve trusted locale/site context for storage. Whitebox Files::get_upload_dir() caches a path without a blog key, so it needs site-aware handling under switch_to_blog(). The vendor Option helper merges defaults and cannot provide the required language fallback, metadata or one-write policy on its own. |
+| `AJAX.php` | Abstract `AJAX` handles request data, Nonce, required keys and WP JSON responses. `AJAXFactory` exposes register/unregister/get_actions and authenticated/guest hooks. | At lines 141 and 159, registration requires an existing static entry, then assigns a local variable instead of the static registry. Unregister drops the array entry without removing a registered WP hook. No configured Panel capability check or production Save/Reset/Import/Export handler exists. Guest defaults true. Keep factory API and response conventions. See D02. |
+| `Examples/AjaxRequestExample.php` | Illustrative notices actions, separate from the bootstrap. | Uses undefined-in-project `SHEYDA_URL` and `User::add_dismissed_message()`, disables TLS verification on external requests, and passes a `need_login` option the factory does not implement. It is neither a working Panel example nor a test. |
+| `Drafts/` | Six shared HTML files. `main.html` places header, menu, content and floating toolbox. `header.html` includes Search. `sidebar.html` has expandable groups and selected children. `page-part.html` has the icon, title, subtitle, Toggle and body. `component-base.html` supplies field structure. `toolbox.html` supplies Save, Reset and shortcuts. | No runtime `Templates/`, PHP Page template or override loader. Main references the placeholder `{menu.html}` while the actual file is `sidebar.html`. Bind the existing groups to Section > Page and add stable targets and accessible interactions. Bind Page-root/Part regions, explicit Toggle 0/1, error areas and the single outer form. Keep the toolbox at the end. |
+| `Drafts/Components/` | 43 HTML variants across 16 directories. Inventory and missing dedicated drafts are mapped per type in the traceability file. | Preserve the markup and interaction design. Replace sample names, literal IDs, Persian sample options and Repeater `{index}` placeholders with escaped runtime data, unique DOM IDs and persistent row keys. Reuse button elements in the toolbox and Icon Picker as appropriate. |
+| `assets/js/backend/panel.js` | jQuery sidebar expansion, toolbox Search focus, Part-like toggling, Select2, Coloris config, Persian datepicker template, slider, notice close, spinner, tabs, Repeater expansion and Multi Text removal. | Uses eager initializers, demo slider IDs, global Tab selectors, physical left/right positions, and some selectors from an older Part wrapper (`shp_content-*` vs `shp_page_part-*`). Missing libraries can interrupt initialization. Bind per instance, preserve identity on moves, and add the specified page/condition/asset lifecycle. |
+| `assets/scss/`, `assets/css/`, `assets/libs/`, `.vscode/` | SCSS, matching compressed CSS and source map contain an overlay rule. Local Select2 CSS/JS (4.1.0-rc.0 JS banner). npm locks `mj-css-framework` 1.2.3. Editor Sass settings, extension suggestion and translation snippets. | No checked-in full Panel stylesheet or icon font. npm lists no test/build scripts and the dependency is not installed in this checkout. Coloris, Persian datepicker and its date dependency, Swapy, Dropzone and Ace are missing locally. Use WordPress core handles/APIs for jQuery/UI Slider, media and editor. Keep third-party notices and reconcile the draft datepicker method with the chosen local build. |
+| `PublicScripts.php` and enqueue callbacks in `Init.php` | Has local Select2 enqueues and a guard around common assets. | Enqueued paths `assets/css/frontend/sheyda.min.css`, `assets/js/sheyda.js`, `assets/css/icons.min.css` and `assets/css/backend/plugins.min.css` are absent. The actual backend JS is not wired. Current hooks broadly enqueue across admin/frontend, including unconditional frontend icon CSS. Asset Manager must collect only invoked assets. |
+| Distribution and tooling | Header specifies version 1.0.0.0, PHP 7.4, WP 6.0 through “Tested up to: 7.1”, text domain `sheyda` and `/languages`. Git ignores vendor and node_modules. | Plugin URI contains `plguins`. Missing plugin license/header license, `readme.txt`, project translations, release manifest/build and first-party WPCS, PHPUnit, WP integration, JS and browser configurations. Select2 references its upstream license without a local license file. Check text domain against the final directory slug. Do not infer compatibility or redistribution rights from a header. |
+
+The target `Core/`, `Panel/`, `Components/` and `Templates/` trees in TDD §3.2 are absent. The source needed for the Panel Manager, registries, Component contract, shared Engine, submission processor, concrete Option storage, both evaluators, Asset Manager, CSS Compiler and remaining subsystems is tracked by target and test below. Existing drafts and libraries establish reuse candidates, not completed features.
+
+### Original verification baseline
+
+PHP 8.3.6 parsed all seven first-party and 104 installed dependency PHP files. Node 26.9.0 parsed both shipped JS files. Composer validated with warnings. Focused checks exposed the repeat-include failure, the undeclared project autoload mapping and failure to register a first AJAX action against WordPress hook functions (zero registry entries and zero hooks). No integrated Panel run or support-matrix pass is claimed. Commands, detailed outcomes and future acceptance cases are in the [test matrix](TEST_MATRIX.md).

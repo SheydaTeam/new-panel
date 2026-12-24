@@ -1,11 +1,28 @@
 <?php
+/**
+ * Register WordPress AJAX actions and dispatch requests to their configured handlers.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel;
 
+/** Register WordPress AJAX actions and dispatch requests to their configured handlers. */
 abstract class AJAX {
-	public $data = [];
+	/**
+	 * Stores the Data value.
+	 *
+	 * @var array
+	 */
+	public $data = array();
 
-	public function __construct( $action ) {
-		return $this;
+	/**
+	 * Construct the instance.
+	 *
+	 * @param mixed $action Action.
+	 */
+	public function __construct( $action ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Signature is part of the public AJAX constructor API.
+		unset( $action );
 	}
 
 	/**
@@ -14,19 +31,21 @@ abstract class AJAX {
 	 * @return array
 	 */
 	public function set_request_data() {
-		$this->data = array_change_key_case( SHEYDA_DEV ? $_REQUEST : ( !empty( $_POST ) ? $_POST : $_GET ) );
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.NonceVerification.Missing -- Handlers validate their nonce through check_nonce().
+		$this->data = array_change_key_case( SHEYDA_DEV ? $_REQUEST : ( ! empty( $_POST ) ? $_POST : $_GET ) );
 		return $this;
 	}
 
 	/**
 	 * Send result to response
 	 *
-	 * @param string $type Accepts: error | success
-	 * @param mixed $data Your data
+	 * @param string $type Accepts: error | success.
+	 * @param mixed  $data Your data.
+	 * @param mixed  $response_code Response code.
 	 * @return void
 	 */
 	public function result( $type, $data = '', $response_code = null ) {
-		if( $type == 'error' ) {
+		if ( 'error' === $type ) {
 			wp_send_json_error( $data, $response_code );
 		} else {
 			wp_send_json_success( $data, $response_code );
@@ -40,138 +59,164 @@ abstract class AJAX {
 	 * @return array
 	 */
 	public function nonce_error() {
-		return [
-			'code'		=> 'security_error',
-			'message'	=> __( "Security error", 'sheyda' ),
-		];
+		return array(
+			'code'    => 'security_error',
+			'message' => __( 'Security error', 'sheyda-panel' ),
+		);
 	}
 
 	/**
 	 * Check nonce
 	 *
-	 * @param string $action The nonce action
-	 * @param boolean $send_error Automatically send error in response or return boolean
+	 * @param string  $action The nonce action.
+	 * @param boolean $send_error Automatically send error in response or return boolean.
 	 * @return void|boolean
 	 */
 	public function check_nonce( $action, $send_error = true ) {
-		$result = !empty( $this->data ) && !empty( $this->data['nonce'] ) && wp_verify_nonce( Utils::convert_chars( $this->data['nonce'] ), $action );
-		if( $result ) {
+		$result = ! empty( $this->data ) && is_string( $this->data['nonce'] ?? null ) && wp_verify_nonce( Utils::convert_chars( $this->data['nonce'] ), $action );
+		if ( $result ) {
 			return true;
-		} else {
-			if( $send_error ) {
+		} elseif ( $send_error ) {
 				$this->result( 'error', $this->nonce_error() );
-			} else {
-				return false;
-			}
+		} else {
+			return false;
 		}
 	}
 
 	/**
 	 * Array of requires error
 	 *
-	 * @param array $requires List of requires
+	 * @param array $requires List of requires.
 	 * @return array
 	 */
 	public function requires_error( $requires ) {
-		$requires = array_map( function( $require ) {
-			return str_replace( '_', ' ', $require );
-		}, $requires );
-		$requires = implode( ", ", $requires );
-		return [
-			'code'		=> 'invalid_requires',
-			'message'	=> sprintf( __( '%s are required', 'sheyda' ), $requires ),
-		];
+		$requires = array_map(
+			function ( $key ) {
+				return str_replace( '_', ' ', $key );
+			},
+			$requires
+		);
+		$requires = implode( ', ', $requires );
+		return array(
+			'code'    => 'invalid_requires',
+			/* translators: %s: required request fields. */
+			'message' => sprintf( __( '%s are required', 'sheyda-panel' ), $requires ),
+		);
 	}
 
 	/**
 	 * Check data requires
 	 *
-	 * @param array[string] $requires List of required keys
-	 * @param boolean $send_error Automatically send error in response or return boolean
+	 * @param array[string] $requires List of required keys.
+	 * @param boolean       $send_error Automatically send error in response or return boolean.
 	 * @return void|boolean
 	 */
 	public function check_requires( $requires, $send_error = true ) {
-		if( empty( $requires ) || Utils::check_requires( $this->data, $requires ) ) {
+		if ( empty( $requires ) || Utils::check_requires( $this->data, $requires ) ) {
 			return true;
-		} else {
-			if( $send_error ) {
+		} elseif ( $send_error ) {
 				$this->result( 'error', $this->requires_error( $requires ) );
-			} else {
-				return false;
-			}
+		} else {
+			return false;
 		}
 	}
 }
 
+// phpcs:disable Generic.Files.OneObjectStructurePerFile.MultipleFound -- Preserve the existing public AJAX module.
+/**
+ * Ajaxfactory implementation.
+ */
 class AJAXFactory {
 	/**
-	 * An associative array to store instances of the Panel class, indexed by their unique names.
+	 * Active AJAX handlers keyed by action.
 	 *
 	 * @var array
 	 */
-	private static $actions = [];
+	private static $actions = array();
 
 	/**
-	 * Register a new instance of the AJAX class with the provided arguments.
+	 * Register a handler during an AJAX request. Repeated registration returns its original instance.
 	 *
-	 * @param array $args An array of arguments required to create a new Panel instance. Required keys in the $args array: 'class', 'name', 'page_title', and 'menu_title'.
-	 * @return \Sheyda\AJAX|false Returns the newly created Panel instance if successful, or false if arguments are invalid.
+	 * @param array $args Required action and handler class, optional method, nonce, user/guest and required keys.
+	 * @return AJAX|\WP_Error|null Registered handler, registration error or null outside an AJAX request.
 	 */
 	public static function register( $args ) {
-		if( !Utils::check_requires( $args, ['action', 'class'] ) ) return new \WP_Error( 'sheyda_add_ajax_error', __( 'Missing required in add ajax action', 'sheyda' ) );
+		if ( ! wp_doing_ajax() ) {
+			return;
+		}
+		if ( ! is_array( $args ) || ! is_string( $args['action'] ?? null ) || '' === $args['action'] || ! is_string( $args['class'] ?? null ) || ! is_subclass_of( $args['class'], AJAX::class ) ) {
+			return new \WP_Error( 'sheyda_add_ajax_error', __( 'Missing required in add ajax action', 'sheyda-panel' ) );
+		}
 
-		$default_action = [
-			'action'		=> '',
-			'class'			=> '',
-			'guest'			=> true,
-			'user'			=> true,
-			'function'		=> '',
-			'nonce'			=> '',
-			'requires'		=> [],
-		];
-		$action = Utils::check_default( $args, $default_action );
+		$default_action   = array(
+			'action'   => '',
+			'class'    => '',
+			'guest'    => true,
+			'user'     => true,
+			'function' => '',
+			'nonce'    => '',
+			'requires' => array(),
+		);
+		$action           = Utils::check_default( $args, $default_action );
 		$action['action'] = strtolower( $action['action'] );
-		
+
 		$action['function'] = empty( $action['function'] ) ? $action['action'] : $action['function'];
-		
+
+		$name = $action['action'];
+		if ( isset( self::$actions[ $name ] ) ) {
+			return self::$actions[ $name ];
+		}
 		$ajax = new $args['class']( $action );
-		$ajax->set_request_data();
-		if( empty( $ajax->data['action'] ) ) return;
-
-		Utils::show_errors();
-
-		if( !empty( $action['nonce'] ) ) {
-			$ajax->check_nonce( $action['nonce'] );
+		if ( ! $ajax instanceof AJAX || ! is_callable( array( $ajax, $action['function'] ) ) ) {
+			return new \WP_Error( 'sheyda_invalid_action', __( 'Invalid AJAX handler.', 'sheyda-panel' ) );
 		}
-		if( !empty( $action['requires'] ) ) {
-			$ajax->check_requires( $action['requires'] );
+		$dispatch                 = static function () use ( $ajax, $action ) {
+			$ajax->set_request_data();
+			if ( ! empty( $action['nonce'] ) ) {
+				$ajax->check_nonce( $action['nonce'] );
+			}
+			if ( ! empty( $action['requires'] ) ) {
+				$ajax->check_requires( $action['requires'] );
+			}
+			call_user_func( array( $ajax, $action['function'] ) );
+		};
+		self::$actions[ $name ]   = $ajax;
+		self::$callbacks[ $name ] = $dispatch;
+		if ( $action['user'] ) {
+			add_action( 'wp_ajax_sheyda_' . $name, $dispatch );
 		}
-		
-		if( $action['user'] ) {
-			add_action( "wp_ajax_sheyda_{$action['action']}", [$ajax, $action['function']] );
+		if ( $action['guest'] ) {
+			add_action( 'wp_ajax_nopriv_sheyda_' . $name, $dispatch );
 		}
-		if( $action['guest'] ) {
-			add_action( "wp_ajax_nopriv_sheyda_{$action['action']}", [$ajax, $action['function']] );
-		}
-
-		self::$actions[$action['action']] = $ajax;
 		return $ajax;
 	}
 
 	/**
-	 * Unregister the Panel instance associated with the specified name.
+	 * Stores the Callbacks value.
 	 *
-	 * @param string $name The unique name of the Panel instance to unregister.
-	 * @return bool Returns true if the instance was successfully unregistered,
-	 *              or false if the instance with the specified name does not exist.
+	 * @var array
+	 */
+	private static $callbacks = array();
+
+	/**
+	 * Handle Unregister.
+	 *
+	 * @param mixed $name Name.
 	 */
 	public static function unregister( $name ) {
-		if( isset( self::$actions[$name] ) ) unset( self::$actions[$name] );
-
-		return !isset( self::$actions[$name] );
+		if ( isset( self::$callbacks[ $name ] ) ) {
+			remove_action( 'wp_ajax_sheyda_' . $name, self::$callbacks[ $name ] );
+			remove_action( 'wp_ajax_nopriv_sheyda_' . $name, self::$callbacks[ $name ] );
+			unset( self::$callbacks[ $name ], self::$actions[ $name ] );
+		}
+		return ! isset( self::$actions[ $name ] );
 	}
 
+	/**
+	 * Return the Actions.
+	 */
 	public static function get_actions() {
 		return self::$actions;
 	}
 }
+// phpcs:enable Generic.Files.OneObjectStructurePerFile.MultipleFound

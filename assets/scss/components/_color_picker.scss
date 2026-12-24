@@ -1,0 +1,77 @@
+@mixin styles() {
+	.shp_container {
+		.clr-field {
+			> button {
+				all: initial !important;
+				background: currentColor !important;
+				color: inherit !important;
+
+				&::after {
+					border-radius: 96px;
+				}
+			}
+			> input {
+				all: initial !important;
+				width: 32px !important;
+				height: 32px !important;
+				border-radius: 96px;
+				cursor: pointer !important;
+				font-size: 0 !important;
+				border: 0 !important;
+				box-shadow: unset;
+				border-radius: 96px;
+			}
+		}
+	}
+	.shp_color_picker-swatch-wrap {
+		position: relative;
+		margin-inline: 2px;
+
+		&:hover {
+			.shp_color_picker-swatch-icon {
+				top: -8px;
+    			color: var(--sheyda-title);
+			}
+		}
+
+		&.active {
+			order: -1;
+			.shp_color_picker-swatch-color {
+				outline: var(--sheyda-primary-btn-back) solid 2px;
+				outline-offset: 2px;
+			}
+			.shp_color_picker-swatch-icon {
+				display: none;
+			}
+		}
+	}
+	.shp_color_picker-swatch-color {
+		cursor: pointer;
+		width: 36px;
+		height: 36px;
+		border-radius: 96px;
+	}
+	.shp_color_picker-swatch-icon {
+		position: absolute;
+		right: 50%;
+		top: 8px;
+		cursor: pointer;
+		color: transparent;
+		transform: translate(50%,-50%);
+		transition: all .3s ease-in-out;
+	}
+	.shp_color_picker-add-icon {
+		cursor: pointer;
+		font-size: 1.125rem;
+		padding: 9px;
+		color: var(--sheyda-title);
+	}
+
+	// Responsive for mobile
+	@media (max-width: 480px) {
+		.shp_color_picker-swatch-color {
+			width: 32px;
+			height: 32px;
+		}
+	}
+}

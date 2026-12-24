@@ -1,75 +1,62 @@
 <?php
-/*
-Plugin Name: Sheyda Panel
-Version: 1.0.0.0
-Plugin URI: https://www.wordpress.org/plguins/sheyda-panel
-Description: Modern and fast settings panel creator
-Author: Sheyda Team
-Author URI: https://www.rtl-theme.com/author/sheydateam/products/
-Text Domain: sheyda
-Domain Path: /languages
-Requires PHP: 7.4
-Requires at least: 6.0
-Tested up to: 7.1
-*/
+/**
+ * Plugin Name: Sheyda Panel
+ * Version: 1.0.0.0
+ * Plugin URI: https://wordpress.org/plugins/sheyda-panel/
+ * Description: Modern and fast settings panel creator
+ * Author: Sheyda Team
+ * Author URI: https://www.rtl-theme.com/author/sheydateam/products/
+ * License: GPL-2.0-or-later
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
+ * Text Domain: sheyda-panel
+ * Domain Path: /languages
+ * Requires PHP: 7.4
+ * Requires at least: 6.0
+ * Tested up to: 7.1
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel;
 
-if( !defined( 'SHEYDA_DIR' ) ) {
-	define( 'SHEYDA_DIR', trailingslashit( plugin_dir_path( __FILE__ ) ) );
-}
+use Sheyda\Panel\Core\Application;
+use Sheyda\Panel\Core\Loader;
 
-if( !defined( 'SHEYDA_URI' ) ) {
-	define( 'SHEYDA_URI', trailingslashit( plugin_dir_url( __FILE__ ) ) );
-}
+defined( 'ABSPATH' ) || exit;
 
-if( !defined( 'SHEYDA_VERSION' ) ) {
-	define( 'SHEYDA_VERSION', '1.0.0.0' );
+// Multiple Clients can bundle a copy. Use the first one with installed dependencies.
+if ( defined( 'SHEYDA_PANEL_FILE' ) ) {
+	return;
 }
-
-if( !defined( 'SHEYDA_DEV' ) ) {
-	define( 'SHEYDA_DEV', true );
+if ( ! class_exists( Loader::class, false ) ) {
+	require_once __DIR__ . '/Core/Loader.php';
 }
-
-if( !defined( 'SHEYDA_IS_LOCAL' ) ) {
-	define( 'SHEYDA_IS_LOCAL', !empty( $_SERVER['SERVER_NAME'] ) && $_SERVER['SERVER_NAME'] == 'localhost' );
-}
-
-if ( class_exists( '\\Sheyda\\Panel\\Init' ) ) {
+if ( ! Loader::load( __FILE__ ) ) {
 	return;
 }
 
-class Init {
-	public static function init() {
-		self::i18n();
+define( 'SHEYDA_PANEL_FILE', __FILE__ );
+define( 'SHEYDA_PANEL_VERSION', '1.0.0.0' );
 
-		include( SHEYDA_DIR . "Libs/vendor/autoload.php" );
-		include( SHEYDA_DIR . "Includes.php" );
-		Includes::main();
-		Core\Application::instance()->init();
-	}
+// Retain the constants used by the existing public helpers and AJAX factory.
+defined( 'SHEYDA_DIR' ) || define( 'SHEYDA_DIR', __DIR__ . '/' );
+defined( 'SHEYDA_URI' ) || define( 'SHEYDA_URI', plugin_dir_url( __FILE__ ) );
+defined( 'SHEYDA_VERSION' ) || define( 'SHEYDA_VERSION', SHEYDA_PANEL_VERSION );
+defined( 'SHEYDA_DEV' ) || define( 'SHEYDA_DEV', true );
+defined( 'SHEYDA_IS_LOCAL' ) || define( 'SHEYDA_IS_LOCAL', ! empty( $_SERVER['SERVER_NAME'] ) && 'localhost' === $_SERVER['SERVER_NAME'] );
 
-	private static function i18n() {
-		load_plugin_textdomain( 'sheyda', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
-		load_textdomain( 'mj-whitebox',  SHEYDA_DIR . 'Libs/vendor/mjkhajeh/whitebox/languages/mj-whitebox-' . get_locale() . '.mo' );
-	}
-
-	public static function admin_enqueue( $hook ) {
-		if( $hook == 'plugins.php' ) {
-			wp_enqueue_style( 'sheyda-plugins', SHEYDA_URI . "assets/css/backend/plugins.min.css", [], SHEYDA_VERSION );
+// Conditional declaration lets clients include the entry file more than once.
+if ( ! class_exists( Init::class, false ) ) {
+	/** Backwards-compatible entry point for plugin and theme clients. */
+	final class Init {
+		/**
+		 * Attach Core once per request.
+		 */
+		public static function init(): void {
+			Application::instance()->init();
 		}
-
-		include( SHEYDA_DIR . "PublicScripts.php" );
-
-		PublicScripts::sheyda();
-	}
-
-	public static function enqueue() {
-		include( SHEYDA_DIR . "PublicScripts.php" );
-
-		PublicScripts::sheyda();
-		PublicScripts::icons();
 	}
 }
-add_action( 'init', [Init::class, 'init'], 1 );
-add_action( 'admin_enqueue_scripts', [Init::class, 'admin_enqueue'], 9 );
-add_action( 'wp_enqueue_scripts', [Init::class, 'enqueue'], 9 );
+
+Init::init();
+require_once SHEYDA_DIR . '/Examples/MixedPanel.php';

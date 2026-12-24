@@ -1,42 +1,85 @@
 <?php
+/**
+ * Sheyda Panel Hooks.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Core;
 
-class Hooks {
+use Sheyda\Panel\Panel\Panel;
+use Sheyda\Panel\Panel\PanelManager;
+use Sheyda\Panel\Core\Exceptions\RenderingException;
 
-	private static $instance = null;
-
-	private function __construct() {}
-
-	public static function instance() {
-		if ( null === self::$instance ) {
-			self::$instance = new self();
-		}
-		return self::$instance;
+/** Typed dispatch points for the public WordPress hooks in TDD §5.3. */
+final class Hooks {
+	/**
+	 * Action after a valid registration is available through manager->get().
+	 *
+	 * @param Panel        $panel Panel.
+	 * @param PanelManager $manager Manager.
+	 */
+	public static function registered( Panel $panel, PanelManager $manager ): void {
+		do_action( 'sheyda/panel/register', $panel, $manager );
 	}
 
-	public function do_action( $hook, $args = array() ) {
-		if ( function_exists( 'do_action' ) ) {
-			return call_user_func_array( 'do_action', array_merge( array( $hook ), $args ) );
-		}
-		return null;
+	/**
+	 * Action before the Panel renderer emits the document.
+	 *
+	 * @param Panel $panel Panel.
+	 * @param array $render_context Render context.
+	 */
+	public static function before_render( Panel $panel, array $render_context ): void {
+		do_action( self::prefix( $panel ) . 'before_render', $panel, $render_context );
 	}
 
-	public function apply_filters( $hook, $value, $args = array() ) {
-		if ( function_exists( 'apply_filters' ) ) {
-			return call_user_func_array( 'apply_filters', array_merge( array( $hook, $value ), $args ) );
-		}
-		return $value;
+	/**
+	 * Action before rendering the registered Page in the given Panel.
+	 *
+	 * @param object $page Page.
+	 * @param Panel  $panel Panel.
+	 * @param array  $render_context Render context.
+	 */
+	public static function page_before_render( object $page, Panel $panel, array $render_context ): void {
+		do_action( self::prefix( $panel ) . 'page/before_render', $page, $panel, $render_context );
 	}
 
-	public function action( $hook, $callback, $priority = 10, $accepted_args = 1 ) {
-		if ( function_exists( 'add_action' ) ) {
-			add_action( $hook, $callback, $priority, $accepted_args );
+	/**
+	 * Filter after rendering a Component, before composing its HTML into a Page.
+	 * Callbacks receive ($html, $component_args, $panel, $render_context).
+	 *
+	 * @param string $html Html.
+	 * @param array  $component_args Component args.
+	 * @param Panel  $panel Panel.
+	 * @param array  $render_context Render context.
+	 * @return string Filtered, output-ready HTML.
+	 * @throws RenderingException If a callback breaks the HTML result contract.
+	 */
+	public static function component_after_render( string $html, array $component_args, Panel $panel, array $render_context ): string {
+		$result = apply_filters( self::prefix( $panel ) . 'component/after_render', $html, $component_args, $panel, $render_context );
+		if ( ! is_string( $result ) ) {
+			throw new RenderingException( 'The component/after_render filter must return HTML as a string.' );
 		}
+		return $result;
 	}
 
-	public function filter( $hook, $callback, $priority = 10, $accepted_args = 1 ) {
-		if ( function_exists( 'add_filter' ) ) {
-			add_filter( $hook, $callback, $priority, $accepted_args );
-		}
+	/**
+	 * Action after all Page outcomes are known. Results are keyed by Page ID.
+	 *
+	 * @param Panel $panel Panel.
+	 * @param array $page_results Page results.
+	 * @param array $save_context Save context.
+	 */
+	public static function save_after( Panel $panel, array $page_results, array $save_context ): void {
+		do_action( self::prefix( $panel ) . 'save/after', $panel, $page_results, $save_context );
+	}
+
+	/**
+	 * Handle Prefix.
+	 *
+	 * @param Panel $panel Panel.
+	 */
+	private static function prefix( Panel $panel ): string {
+		return 'sheyda/panel/' . $panel->get_name() . '/';
 	}
 }

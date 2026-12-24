@@ -1,72 +1,87 @@
 <?php
+/**
+ * Sheyda Panel Migration Manager.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Panel\Migration;
 
-use Sheyda\Panel\Panel\Update\UpdateManager;
-use Sheyda\Panel\Panel\Storage\AutomaticOptionStorage;
+use Sheyda\Panel\Panel\Panel;
+use Sheyda\Panel\Panel\Update\Update;
 
-class MigrationManager {
+/** Pure settings transformation. The Option owner commits only a complete result. */
+final class MigrationManager {
+	/**
+	 * Stores the Panel value.
+	 *
+	 * @var mixed
+	 */
+	private $panel;
+	/**
+	 * Stores the Update value.
+	 *
+	 * @var mixed
+	 */
+	private $update;
 
-	private $update_manager;
-	private $storage;
-	private $notices = array();
-
-	public function __construct( UpdateManager $update_manager, AutomaticOptionStorage $storage ) {
-		$this->update_manager = $update_manager;
-		$this->storage = $storage;
+	/**
+	 * Construct the instance.
+	 *
+	 * @param Panel  $panel Panel.
+	 * @param Update $update Update.
+	 */
+	public function __construct( Panel $panel, Update $update ) {
+		$this->panel  = $panel;
+		$this->update = $update;
 	}
 
-	public function migrate( array $settings, $from_version, $target_version, array $context = array() ) {
-		$from_version = (int) $from_version;
-		$target_version = (int) $target_version;
-		if ( $from_version === $target_version ) {
-			return $settings;
+	/**
+	 * Handle Transform.
+	 *
+	 * @param array $values Values.
+	 * @param int   $source Source.
+	 * @param array $context Context.
+	 * @param bool  $import Import.
+	 */
+	public function transform( array $values, int $source, array $context, bool $import = false ) {
+		$target = $this->panel->get_args()['schema_version'];
+		// Bound work for corrupt metadata and untrusted import versions.
+		if ( $source < 0 || $target - $source > 10000 ) {
+			return new \WP_Error( 'invalid_schema', __( 'Invalid settings schema range.', 'sheyda-panel' ) );
 		}
-		if ( $target_version > $from_version ) {
-			for ( $version = $from_version + 1; $version <= $target_version; $version++ ) {
-				$available = $this->update_manager->get_migrations( $version - 1, $version );
-				if ( empty( $available ) ) {
-					$this->notices[] = 'Missing migration for schema version ' . $version . '.';
-					return new \WP_Error( 'missing_migration', 'Missing required settings migration.', array( 'target_version' => $version ) );
+		for ( $from = $source; $from !== $target; $from = $to ) {
+			$to     = $from > $target ? $target : $from + 1;
+			$result = null;
+			try {
+				$callback = $this->update->transition( $from, $to );
+				// A transfer is a projection onto registered fields, even for a newer source.
+				if ( null === $callback && $import ) {
+					continue;
 				}
+				if ( ! $callback ) {
+					/* translators: 1: source schema version, 2: destination schema version. */
+					$message = $from > $to ? __( 'Stored schema %1$d is newer than schema %2$d. Install an explicit reverse migration.', 'sheyda-panel' ) : __( 'Install the missing settings migration from schema %1$d to %2$d.', 'sheyda-panel' );
+					return new \WP_Error( 'missing_migration', sprintf( $message, $from, $to ) );
+				}
+				$result = $callback(
+					$values,
+					array(
+						'source_schema_version' => $from,
+						'target_schema_version' => $to,
+					) + $context
+				);
+			} catch ( \Throwable $error ) {
+				// Callback messages can contain credentials or private file paths.
+				$result = null;
 			}
-		}
-		$migrations = $this->update_manager->get_migrations( $from_version, $target_version );
-		if ( empty( $migrations ) ) {
-			$this->notices[] = 'No explicit migration transition is registered for schema downgrade.';
-			return new \WP_Error( 'missing_migration_transition', 'No explicit migration transition is available.', array( 'from' => $from_version, 'target' => $target_version ) );
-		}
-		$copy = $settings;
-		foreach ( $migrations as $migration ) {
-			$callback_context = array_merge(
-				$context,
-				array(
-					'from_schema_version' => $from_version,
-					'target_schema_version' => $migration['target'],
-				)
-			);
-			$result = call_user_func( $migration['callback'], $copy, $callback_context );
-			if ( is_wp_error( $result ) ) {
-				$this->notices[] = $result->get_error_message();
-				return $result;
+			if ( is_array( $result ) && count( array_filter( $result, 'is_array' ) ) === count( $result ) ) {
+				$values = $result;
+				continue;
 			}
-			if ( ! is_array( $result ) ) {
-				$this->notices[] = 'Migration did not return a settings array.';
-				return new \WP_Error( 'invalid_migration_result', 'Migration did not return a settings array.' );
-			}
-			$copy = $result;
+			/* translators: 1: source schema version, 2: destination schema version. */
+			return new \WP_Error( 'migration_failed', sprintf( __( 'Settings migration from schema %1$d to %2$d failed. Check the registered transition and retry.', 'sheyda-panel' ), $from, $to ) );
 		}
-		if ( ! isset( $copy['__sheyda_panel_meta'] ) || ! is_array( $copy['__sheyda_panel_meta'] ) ) {
-			$copy['__sheyda_panel_meta'] = array();
-		}
-		$copy['__sheyda_panel_meta']['schema_version'] = $target_version;
-		return $copy;
-	}
-
-	public function persist_migration( array $settings, $language = '' ) {
-		return $this->storage->write( $settings, $language );
-	}
-
-	public function get_notices() {
-		return $this->notices;
+		return $values;
 	}
 }

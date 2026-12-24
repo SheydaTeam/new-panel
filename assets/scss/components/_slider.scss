@@ -1,0 +1,64 @@
+@mixin styles() {
+
+
+	.shp_slider-wrap {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		width: 100%;
+	}
+	.shp_slider-value-wrap {
+		display: flex;
+    	justify-content: flex-end;
+		.shp_slider-value {
+			text-align-last: left;
+			border-radius: 96px;
+			width: 80px;
+			min-height: unset;
+			height: 24px;
+		}
+	}
+
+	.shp_slider {
+		direction: ltr;
+		position: relative;
+		width: 100%;
+		height: 14px;
+		border-radius: 96px;
+		background: #E9E9EA;
+		
+		> .ui-slider-handle {
+			cursor: pointer;
+			position: absolute;
+			width: 28px;
+			height: calc(100% + 4px);
+			border: 2px solid var(--sheyda-primary1);
+			border-radius: 96px;
+			background: #fff;
+			transform: translate(-50%, -50%);
+			top: 50%;
+			outline: 1px solid #fff;
+			font-size: 1rem;
+			font-weight: 600;
+			justify-content: center;
+			display: flex;
+			align-items: center;
+			color: var(--sheyda-checkbox-primary);
+			box-shadow: 0px 0px 28px -4px #fff;
+			transition: var(--sheyda-transition-02), inset 0s;
+			z-index: 1;
+
+			&.ui-state-active {
+				transform: translate(-50%, -50%) scale(1.15);
+				background: rgba(255, 255, 255, 0.55);
+				outline: 1px solid rgba(255, 255, 255, 0.55);
+			}
+		}
+		> div.ui-slider-range {
+			position: absolute;
+			height: 100%;
+			background: var(--sheyda-primary1);
+			border-radius: 96px;
+		}
+	}
+}

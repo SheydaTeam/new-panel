@@ -1,0 +1,262 @@
+@use "_colors" as colors;
+
+body {
+	display: flex;
+	flex-wrap: wrap;
+    gap: 16px;
+	background: #000;
+}
+.color-box {
+	width: fit-content;
+	border-radius: 24px;
+	overflow: hidden;
+}
+.color-item {
+	width: 240px;
+	height: 32px;
+}
+
+.color-box:nth-child(1) {
+	.color-item:nth-child(1) {
+		background: colors.$gray-1;
+	}
+		.color-item:nth-child(2) {
+		background: colors.$gray-2;
+	}
+		.color-item:nth-child(3) {
+		background: colors.$gray-3;
+	}
+		.color-item:nth-child(4) {
+		background: colors.$gray-4;
+	}
+		.color-item:nth-child(5) {
+		background: colors.$gray-5;
+	}
+}
+.color-box:nth-child(2) {
+	.color-item:nth-child(1) {
+		background: colors.$black-1;
+	}
+		.color-item:nth-child(2) {
+		background: colors.$black-1-5;
+	}
+		.color-item:nth-child(3) {
+		background: colors.$black-2;
+	}
+		.color-item:nth-child(4) {
+		background: colors.$black-3;
+	}
+		.color-item:nth-child(5) {
+		background: colors.$black-4;
+	}
+}
+.color-box:nth-child(3) {
+	.color-item:nth-child(1) {
+		background: colors.$blue-1;
+	}
+		.color-item:nth-child(2) {
+		background: colors.$blue-2;
+	}
+		.color-item:nth-child(3) {
+		background: colors.$blue-3;
+	}
+		.color-item:nth-child(4) {
+		background: colors.$blue-4;
+	}
+		.color-item:nth-child(5) {
+		background: colors.$blue-5;
+	}
+}
+.color-box:nth-child(4) {
+	.color-item:nth-child(1) {
+		background: colors.$red-1;
+	}
+		.color-item:nth-child(2) {
+		background: colors.$red-2;
+	}
+		.color-item:nth-child(3) {
+		background: colors.$red-3;
+	}
+		.color-item:nth-child(4) {
+		background: colors.$red-4;
+	}
+		.color-item:nth-child(5) {
+		background: colors.$red-5;
+	}
+}
+.color-box:nth-child(5) {
+	.color-item:nth-child(1) {
+		background: colors.$orange-1;
+	}
+		.color-item:nth-child(2) {
+		background: colors.$orange-2;
+	}
+		.color-item:nth-child(3) {
+		background: colors.$orange-3;
+	}
+		.color-item:nth-child(4) {
+		background: colors.$orange-4;
+	}
+		.color-item:nth-child(5) {
+		background: colors.$orange-5;
+	}
+}
+.color-box:nth-child(6) {
+	.color-item:nth-child(1) {
+		background: colors.$yellow-1;
+	}
+		.color-item:nth-child(2) {
+		background: colors.$yellow-2;
+	}
+		.color-item:nth-child(3) {
+		background: colors.$yellow-3;
+	}
+		.color-item:nth-child(4) {
+		background: colors.$yellow-4;
+	}
+		.color-item:nth-child(5) {
+		background: colors.$yellow-5;
+	}
+}
+.color-box:nth-child(7) {
+	.color-item:nth-child(1) {
+		background: colors.$green-1;
+	}
+		.color-item:nth-child(2) {
+		background: colors.$green-2;
+	}
+		.color-item:nth-child(3) {
+		background: colors.$green-3;
+	}
+		.color-item:nth-child(4) {
+		background: colors.$green-4;
+	}
+		.color-item:nth-child(5) {
+		background: colors.$green-5;
+	}
+}
+.color-box:nth-child(8) {
+	.color-item:nth-child(1) {
+		background: colors.$mint-1;
+	}
+		.color-item:nth-child(2) {
+		background: colors.$mint-2;
+	}
+		.color-item:nth-child(3) {
+		background: colors.$mint-3;
+	}
+		.color-item:nth-child(4) {
+		background: colors.$mint-4;
+	}
+		.color-item:nth-child(5) {
+		background: colors.$mint-5;
+	}
+}
+.color-box:nth-child(9) {
+	.color-item:nth-child(1) {
+		background: colors.$cyan-1;
+	}
+		.color-item:nth-child(2) {
+		background: colors.$cyan-2;
+	}
+		.color-item:nth-child(3) {
+		background: colors.$cyan-3;
+	}
+		.color-item:nth-child(4) {
+		background: colors.$cyan-4;
+	}
+		.color-item:nth-child(5) {
+		background: colors.$cyan-5;
+	}
+}
+.color-box:nth-child(10) {
+	.color-item:nth-child(1) {
+		background: colors.$indigo-1;
+	}
+		.color-item:nth-child(2) {
+		background: colors.$indigo-2;
+	}
+		.color-item:nth-child(3) {
+		background: colors.$indigo-3;
+	}
+		.color-item:nth-child(4) {
+		background: colors.$indigo-4;
+	}
+		.color-item:nth-child(5) {
+		background: colors.$indigo-5;
+	}
+}
+.color-box:nth-child(11) {
+	.color-item:nth-child(1) {
+		background: colors.$purple-1;
+	}
+		.color-item:nth-child(2) {
+		background: colors.$purple-2;
+	}
+		.color-item:nth-child(3) {
+		background: colors.$purple-3;
+	}
+		.color-item:nth-child(4) {
+		background: colors.$purple-4;
+	}
+		.color-item:nth-child(5) {
+		background: colors.$purple-5;
+	}
+}
+.color-box:nth-child(12) {
+	.color-item:nth-child(1) {
+		background: colors.$brown-1;
+	}
+		.color-item:nth-child(2) {
+		background: colors.$brown-2;
+	}
+		.color-item:nth-child(3) {
+		background: colors.$brown-3;
+	}
+		.color-item:nth-child(4) {
+		background: colors.$brown-4;
+	}
+		.color-item:nth-child(5) {
+		background: colors.$brown-5;
+	}
+}
+.color-box:nth-child(13) {
+	.color-item:nth-child(1) {
+		background: colors.$pink-1;
+	}
+		.color-item:nth-child(2) {
+		background: colors.$pink-2;
+	}
+		.color-item:nth-child(3) {
+		background: colors.$pink-3;
+	}
+		.color-item:nth-child(4) {
+		background: colors.$pink-4;
+	}
+		.color-item:nth-child(5) {
+		background: colors.$pink-5;
+	}
+}
+.color-box:nth-child(14) {
+	.color-item:nth-child(1) {
+		background: colors.$white-1;
+	}
+		.color-item:nth-child(2) {
+		background: colors.$white-1-85;
+	}
+		.color-item:nth-child(3) {
+		background: colors.$white-1-55;
+	}
+		.color-item:nth-child(4) {
+		background: colors.$white-1-25;
+	}
+		.color-item:nth-child(5) {
+		background: colors.$white-2;
+	}
+	.color-item:nth-child(6) {
+		background: colors.$white-3;
+	}
+	.color-item:nth-child(7) {
+		background: colors.$white-4;
+	}
+}

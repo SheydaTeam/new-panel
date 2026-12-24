@@ -1,0 +1,37 @@
+@mixin styles() {
+	// Search box Component
+	.shp_searchbox-wrap {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		width: clamp(72px, 60%, 420px);
+		background: var(--sheyda-body-back);
+		padding: 2px 12px;
+		margin-inline: auto;
+		border-radius: 96px;
+	}
+	.shp_searchbox-input.shp_searchbox-input.shp_searchbox-input.shp_searchbox-input.shp_searchbox-input {
+		width: 100%;
+		color: var(--sheyda-title);
+		font-weight: 600;
+		background: unset;
+		border: unset;
+		padding: 0;
+		margin: 0;
+
+		&:focus {
+			border: unset;
+			box-shadow: unset;
+		}
+
+		&::placeholder {
+			color: var(--sheyda-placeholder);
+			font-weight: 300;
+		}
+	}
+
+	.shp_searchbox-icon {
+		font-size: 1.125rem;
+		color: var(--sheyda-placeholder);
+	}
+}

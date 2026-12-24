@@ -1,111 +1,146 @@
 <?php
+/**
+ * Sheyda Panel Application.
+ *
+ * @package SheydaPanel
+ */
+
 namespace Sheyda\Panel\Core;
 
-use Sheyda\Panel\Components\ComponentRegistry;
-use Sheyda\Panel\Components\ComponentEngine;
+use Sheyda\Panel\Components\Catalog;
+use Sheyda\Panel\Form\FormEngine;
+use Sheyda\Panel\Panel\Component\ComponentEngine;
+use Sheyda\Panel\Panel\Assets\AssetManager;
 use Sheyda\Panel\Panel\PanelManager;
-use Sheyda\Panel\Panel\Renderer\TemplateRenderer;
-use Sheyda\Panel\Extensions\ExtensionRegistry;
-use Sheyda\Panel\DynamicTags\DynamicTagRegistry;
-use Sheyda\Panel\MetaBox\MetaBoxExtension;
+use Sheyda\Panel\Panel\Renderer\Renderer;
 
-class Application {
+/** Owns one framework registration lifecycle for the current WordPress request. */
+final class Application {
+	/**
+	 * Stores the Instance value.
+	 *
+	 * @var self|null
+	 */
+	private static $instance;
 
-	private static $instance = null;
+	/**
+	 * Stores the Components value.
+	 *
+	 * @var Registry Sealed base catalog.
+	 */
+	private $components;
+
+	/**
+	 * Stores the Panels value.
+	 *
+	 * @var PanelManager
+	 */
+	private $panels;
+	/**
+	 * Stores the Engine value.
+	 *
+	 * @var mixed
+	 */
+	private $engine;
+	/**
+	 * Stores the Assets value.
+	 *
+	 * @var mixed
+	 */
+	private $assets;
+
+	/**
+	 * Stores the Initialized value.
+	 *
+	 * @var bool
+	 */
 	private $initialized = false;
-	private $global_registry;
-	private $panel_manager;
-	private $component_engine;
-	private $renderer;
-	private $hooks;
-	private $extensions;
-	private $dynamic_tags;
-	private $metabox;
 
-	private function __construct() {}
+	/**
+	 * Construct the instance.
+	 */
+	private function __construct() {
+		$this->components = Registry::base( Catalog::TYPES );
+		$this->assets     = new AssetManager();
+		$this->engine     = new ComponentEngine( $this->components, $this->assets );
+		$this->panels     = new PanelManager( new Renderer( dirname( __DIR__ ) . '/Templates' ) );
+	}
 
-	public static function instance() {
+	/**
+	 * Prevent cloning the instance.
+	 */
+	private function __clone() {}
+
+	/**
+	 * Return the request-wide Application. Construction performs no settings I/O.
+	 */
+	public static function instance(): self {
 		if ( null === self::$instance ) {
 			self::$instance = new self();
 		}
 		return self::$instance;
 	}
 
-	public function init() {
+	/**
+	 * Attach WordPress integrations once. Clients may call before or after WP init.
+	 */
+	public function init(): void {
 		if ( $this->initialized ) {
-			return $this;
+			return;
 		}
-
-		$this->hooks = Hooks::instance();
-		$this->global_registry = new ComponentRegistry();
-		$framework_dir = defined( 'SHEYDA_DIR' ) ? SHEYDA_DIR : dirname( __DIR__ ) . '/';
-		require_once $framework_dir . 'Components/register_builtins.php';
-		\Sheyda\Panel\Components\sheyda_panel_register_builtin_components( $this->global_registry );
-		$this->panel_manager = new PanelManager();
-		$this->component_engine = new ComponentEngine( $this->global_registry );
-		$this->renderer = new TemplateRenderer();
-		$this->extensions = new ExtensionRegistry();
-		$this->dynamic_tags = new DynamicTagRegistry();
-		$this->metabox = new MetaBoxExtension();
 		$this->initialized = true;
-
-		if ( function_exists( 'add_action' ) ) {
-			add_action( 'admin_notices', array( $this->panel_manager, 'render_duplicate_notices' ) );
-			add_action( 'admin_menu', array( $this->panel_manager, 'register_menu_pages' ), 9 );
+		if ( wp_doing_ajax() ) {
+			\Sheyda\Panel\Panel\Ajax\PanelActions::register();
 		}
-		if ( class_exists( '\\Sheyda\\Panel\\AJAXFactory' ) ) {
-			\Sheyda\Panel\AJAXFactory::register(
-				array(
-					'action' => 'panel_save',
-					'class' => '\\Sheyda\\Panel\\Panel\\Ajax\\PanelSaveController',
-					'function' => 'save',
-					'guest' => false,
-					'user' => true,
-				)
-			);
+		add_action( 'admin_notices', array( $this->panels, 'display_notices' ) );
+		$this->load_translations();
+	}
+
+	/**
+	 * Register the project's translation path and load Whitebox at WordPress init or later.
+	 */
+	public function load_translations(): void {
+		if ( ! did_action( 'init' ) ) {
+			add_action( 'init', array( $this, 'load_translations' ), 1 );
+			return;
 		}
-
-		$this->hooks->do_action( 'sheyda/panel/register', array( $this ) );
-		return $this;
+		load_plugin_textdomain( 'sheyda-panel', false, dirname( plugin_basename( SHEYDA_PANEL_FILE ) ) . '/languages' );
+		load_textdomain( 'mj-whitebox', dirname( SHEYDA_PANEL_FILE ) . '/Libs/vendor/mjkhajeh/whitebox/languages/mj-whitebox-' . get_locale() . '.mo' );
 	}
 
-	public function is_initialized() {
-		return $this->initialized;
+	/**
+	 * Return the single Panel Manager for this request.
+	 */
+	public function panel_manager(): PanelManager {
+		return $this->panels;
 	}
 
-	public function panel_manager() {
-		return $this->panel_manager;
+	/**
+	 * Return the framework's sealed base registry. Clients extend their own Panel scope.
+	 */
+	public function components(): Registry {
+		return $this->components;
+	}
+	/**
+	 * Handle Component engine.
+	 */
+	public function component_engine(): ComponentEngine {
+		return $this->engine;
 	}
 
-	public function component_registry() {
-		return $this->global_registry;
+	/**
+	 * Handle Assets.
+	 */
+	public function assets(): AssetManager {
+		return $this->assets;
 	}
 
-	public function component_engine() {
-		return $this->component_engine;
-	}
-
-	public function renderer() {
-		return $this->renderer;
-	}
-
-	public function hooks() {
-		return $this->hooks;
-	}
-
-	public function extensions() {
-		return $this->extensions;
-	}
-
-	public function dynamic_tags() {
-		return $this->dynamic_tags;
-	}
-
-	public function metabox() {
-		return $this->metabox;
-	}
-
-	public function component_engine_for_registry( ComponentRegistry $registry ) {
-		return new ComponentEngine( $registry );
+	/**
+	 * Open a fresh standalone definition/registry scope, sharing request-wide asset collection.
+	 *
+	 * @param string $instance_id Instance id.
+	 */
+	public function form( string $instance_id ): FormEngine {
+		return new FormEngine( $instance_id, $this->components, $this->assets );
 	}
 }

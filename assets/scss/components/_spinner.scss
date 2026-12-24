@@ -1,0 +1,39 @@
+@mixin styles() {
+
+	.shp_spinner-wrap {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		padding: 1px;
+		border-radius: 96px;
+		background: var(--sheyda-body-back);
+	}
+	.shp_spinner-btn {
+		display: flex;
+		cursor: pointer;
+		font-size: 1.5rem;
+		border: 0;
+		border-radius: 96px;
+		padding: 8px;
+		background: unset;
+		transition: var(--sheyda-transition-02), transform 0s;
+
+		&:hover {
+			background: var(--sheyda-spinner-btn-hover);
+		}
+		&:active {
+			transform: scale(1.1);
+		}
+	}
+	.shp_spinner.shp_spinner {
+		text-align: center;
+		font-size: 1rem;
+		font-weight: 600;
+		border: 0;
+		border-radius: 96px;
+		padding: 0;
+		margin: 0;
+		background: unset;
+		transition: var(--sheyda-transition-02);
+	}
+}
