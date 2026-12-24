@@ -330,6 +330,7 @@ When a Programmer creates a Panel, the following settings must be available:
 - `menu_slug`: Unique WordPress admin menu slug.
 - `menu_icon`: Used only when `menu_parent` is empty.
 - `menu_position`: WordPress menu position.
+- `logo`: Optional URL of the Panel header image. The template renders it beside `page_title` and omits the image when the value is empty. Default is the empty string.
 - `menu_capability`: Required capability; default is `manage_options`.
 - `options_name`: WordPress Option name used by Automatic Pages. It is required if the Panel contains at least one Automatic Page and may be omitted if all Pages are Custom. All Automatic Page settings for the current language are stored as one PHP array in this Option. Custom Pages must not read or write this Option automatically.
 - `version`: Client Panel/software version, used as informational release metadata.

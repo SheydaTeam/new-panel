@@ -38,12 +38,26 @@ if ( is_array( $translations ) ) {
 }
 ?>
 <div class="wrap shp_container sheyda-panel-screen" dir="<?php echo is_rtl() ? 'rtl' : 'ltr'; ?>" data-panel="<?php echo esc_attr( $a['name'] ); ?>" data-default="<?php echo esc_attr( $a['default_page'] ); ?>" data-labels="<?php echo esc_attr( wp_json_encode( $labels ) ); ?>" data-search-entries="<?php echo esc_attr( wp_json_encode( $data['search'] ) ); ?>">
-	<header class="shp_header shp_header-wrap">
-		<h1 class="shp_header-name-title"><?php echo esc_html( $a['page_title'] ); ?></h1>
-		<label class="shp_header-search-wrap"><span><?php echo esc_html( $labels['searchSettings'] ); ?></span>
-			<input type="search" class="shp_searchbox-input" autocomplete="off" data-panel-search>
+	<header class="shp_header">
+		<div class="shp_header-wrap">
+			<div class="shp_header-name-wrap">
+				<?php if( !empty( $a['logo'] ) ) { ?>
+					<img class="shp_header-name-img" src="<?php echo esc_url( $a['logo'] ) ?>" alt="<?php echo esc_attr( $a['page_title'] ); ?>">
+				<?php } ?>
+				<span class="shp_header-name-title"><?php echo esc_html( $a['page_title'] ); ?></span>
+			</div>
+			
+			<label class="shp_header-search-wrap">
+				<div class="shp_searchbox-wrap">
+					<input type="search" id="shp_header-search" class="shp_searchbox-input" autocomplete="off" placeholder="<?php esc_attr_e( "Search...", 'sheyda' ) ?>" data-panel-search>
+					<i class="shp_searchbox-icon sheyda-icon-minimalistic-magnifer"></i>
+				</div>
+			</label>
+
+			<div class="shp_header-version-wrap">
+				<span class="shp_header-version-title"><?php printf( esc_html__( "Version: %s", 'sheyda' ), esc_html( $a['version'] ) ) ?></span>
+			</div>
 		</label>
-		<span class="shp_header-version-title"><?php echo esc_html( $a['version'] ); ?></span>
 	</header>
 	<div data-search-results aria-live="polite" hidden></div>
 	<?php foreach ( $data['notices'] as $page_id => $messages ) : ?>

@@ -20,7 +20,7 @@ A failed Section, Page, Part or Component registration returns `WP_Error`. Corre
 
 ## Render a mixed Panel
 
-`$panel->render(): void` checks the configured WordPress capability and emits the complete document. The menu defaults to `manage_options`. Configure `menu_parent` for a submenu and `admin_bar` for an optional admin-bar link. All Page containers and controls live in the same form. Navigation Conditions switch the visible Page. A hidden active Page yields to the configured visible default, then to the first visible Page, then to the empty state.
+`$panel->render(): void` checks the configured WordPress capability and emits the complete document. The menu defaults to `manage_options`. Configure `menu_parent` for a submenu and `admin_bar` for an optional admin-bar link. The shared header shows the optional `logo` image before `page_title`, the Search input and the informational `version`. All Page containers and controls live in the same form. Navigation Conditions switch the visible Page. A hidden active Page yields to the configured visible default, then to the first visible Page, then to the empty state.
 
 A Custom `render_callback( $panel, $page, $context ): string` loads Client-owned values. It returns its complete inner HTML, with escaped text and attributes. A PHP template can use output buffering. Submit controls, the named Panel nonce and the outer form belong to the Panel template. The shared renderer collects assets for Components actually rendered on this screen.
 

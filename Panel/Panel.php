@@ -62,6 +62,7 @@ final class Panel {
 			'menu_parent'     => '',
 			'menu_icon'       => '',
 			'menu_position'   => null,
+			'logo'            => '',
 			'admin_bar'       => false,
 			'sidebar'         => true,
 			'default_page'    => '',

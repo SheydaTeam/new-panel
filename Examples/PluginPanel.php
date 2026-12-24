@@ -29,6 +29,8 @@ final class PluginPanel {
 			array(
 				'name'       => 'plugin_delivery',
 				'page_title' => __( 'Delivery settings', 'sheyda-panel' ),
+				'logo'		 => SHEYDA_URI . "/assets/img/sheyda.svg",
+				'version'	=> '1.0.0.0'
 			)
 		);
 		if ( is_wp_error( Application::instance()->panel_manager()->register( $panel ) ) ) {

@@ -204,7 +204,7 @@ $html     = $renderer-&gt;render( 'Core/admin-notice.php', array( 'message' =&gt
 </table>
 <p>A failed Section, Page, Part or Component registration returns <code>WP_Error</code>. Correct the definition before chaining another call. A missing or ambiguous identity is reported in the document. Each Page has its own Component ID space. A Page with malformed Client output displays a diagnostic and its disabled presence marker prevents a browser save of a layout that could not render.</p>
 <h2 id="render-a-mixed-panel">Render a mixed Panel</h2>
-<p><code>$panel-&gt;render(): void</code> checks the configured WordPress capability and emits the complete document. The menu defaults to <code>manage_options</code>. Configure <code>menu_parent</code> for a submenu and <code>admin_bar</code> for an optional admin-bar link. All Page containers and controls live in the same form. Navigation Conditions switch the visible Page. A hidden active Page yields to the configured visible default, then to the first visible Page, then to the empty state.</p>
+<p><code>$panel-&gt;render(): void</code> checks the configured WordPress capability and emits the complete document. The menu defaults to <code>manage_options</code>. Configure <code>menu_parent</code> for a submenu and <code>admin_bar</code> for an optional admin-bar link. The shared header shows the optional <code>logo</code> image before <code>page_title</code>, the Search input and the informational <code>version</code>. All Page containers and controls live in the same form. Navigation Conditions switch the visible Page. A hidden active Page yields to the configured visible default, then to the first visible Page, then to the empty state.</p>
 <p>A Custom <code>render_callback( $panel, $page, $context ): string</code> loads Client-owned values. It returns its complete inner HTML, with escaped text and attributes. A PHP template can use output buffering. Submit controls, the named Panel nonce and the outer form belong to the Panel template. The shared renderer collects assets for Components actually rendered on this screen.</p>
 <ul>
 <li><code>$panel-&gt;render_component( $type_or_definition, array $args = array(), array $context = array() ): string</code> places a Component at the call site. In a Custom callback, pass its current <code>value</code>. Runtime overrides leave the definition intact.</li>
@@ -713,6 +713,7 @@ if ( ! is_wp_error( $report ) ) {
 <li><code>menu_slug</code>: Unique WordPress admin menu slug.</li>
 <li><code>menu_icon</code>: Used only when <code>menu_parent</code> is empty.</li>
 <li><code>menu_position</code>: WordPress menu position.</li>
+<li><code>logo</code>: Optional URL of the Panel header image. The template renders it beside <code>page_title</code> and omits the image when the value is empty. Default is the empty string.</li>
 <li><code>menu_capability</code>: Required capability; default is <code>manage_options</code>.</li>
 <li><code>options_name</code>: WordPress Option name used by Automatic Pages. It is required if the Panel contains at least one Automatic Page and may be omitted if all Pages are Custom. All Automatic Page settings for the current language are stored as one PHP array in this Option. Custom Pages must not read or write this Option automatically.</li>
 <li><code>version</code>: Client Panel/software version, used as informational release metadata.</li>
@@ -1251,6 +1252,8 @@ final class PluginPanel {
 			array(
 				&#x27;name&#x27;       =&gt; &#x27;plugin_delivery&#x27;,
 				&#x27;page_title&#x27; =&gt; __( &#x27;Delivery settings&#x27;, &#x27;sheyda-panel&#x27; ),
+				&#x27;logo&#x27;		 =&gt; SHEYDA_URI . &quot;/assets/img/sheyda.svg&quot;,
+				&#x27;version&#x27;	=&gt; &#x27;1.0.0.0&#x27;
 			)
 		);
 		if ( is_wp_error( Application::instance()-&gt;panel_manager()-&gt;register( $panel ) ) ) {
