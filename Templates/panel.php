@@ -60,7 +60,9 @@ if ( is_array( $translations ) ) {
 				</div>
 			</label>
 		</header>
+
 		<div data-search-results aria-live="polite" hidden></div>
+
 		<?php foreach ( $data['notices'] as $page_id => $messages ) : ?>
 			<?php foreach ( $messages as $message ) : ?>
 				<p class="notice notice-error">
@@ -70,37 +72,41 @@ if ( is_array( $translations ) ) {
 					<button type="button" data-open-page="<?php echo esc_attr( $page_id ); ?>"><?php echo esc_html( $page_id ); ?></button> <?php endif; ?><?php echo esc_html( $message ); ?></p>
 			<?php endforeach; ?>
 		<?php endforeach; ?>
+
 		<p class="notice notice-error" data-condition-notices role="alert" hidden></p>
+
 		<form action="<?php echo esc_url( $data['ajax_url'] ); ?>" method="post" data-panel-form novalidate>
 			<input type="hidden" name="action" value="sheyda_panel_save">
 			<input type="hidden" name="nonce" value="<?php echo esc_attr( $data['nonce'] ); ?>">
 			<input type="hidden" name="sheyda_panel_submission[panel]" value="<?php echo esc_attr( $a['name'] ); ?>">
-			<div class="sheyda-panel-body">
-				<div class="shp_menu" <?php echo false === ( $a['sidebar']['enabled'] ?? $a['sidebar'] ) ? 'hidden' : ''; ?>><?php echo $data['sidebar']; ?></div>
-				<div class="shp_content">
-					<div data-panel-status role="status" aria-live="polite"></div>
-					<p data-no-pages hidden><?php echo esc_html( $labels['noPages'] ); ?></p>
-					<?php foreach ( $data['pages'] as $page ) : ?>
-						<section id="<?php echo esc_attr( $page['dom_id'] ); ?>" data-panel-page="<?php echo esc_attr( $page['id'] ); ?>" data-owner="<?php echo esc_attr( $page['section'] ); ?>" data-type="<?php echo esc_attr( $page['type'] ); ?>" hidden>
-							<h2 tabindex="-1"><?php echo esc_html( $page['title'] ); ?></h2>
-							<input type="hidden" name="sheyda_panel_submission[pages][<?php echo esc_attr( $page['id'] ); ?>][__page_present]" value="1" <?php disabled( ! $page['rendered'] ); ?>>
-							<div data-page-status role="status"></div>
-							<?php foreach ( $data['notices'][ $page['id'] ] ?? array() as $notice ) : ?>
-								<p class="notice notice-error"><?php echo esc_html( $notice ); ?></p>
-							<?php endforeach; ?>
-							<?php echo $page['content']; ?>
-						</section>
-					<?php endforeach; ?>
+			<div class="shp_menu" <?php echo false === ( $a['sidebar']['enabled'] ?? $a['sidebar'] ) ? 'hidden' : ''; ?>><?php echo $data['sidebar']; ?></div>
+			<div class="shp_content">
+				<div data-panel-status role="status" aria-live="polite"></div>
+				<p data-no-pages hidden><?php echo esc_html( $labels['noPages'] ); ?></p>
+				<?php foreach ( $data['pages'] as $page ) : ?>
+					<section id="<?php echo esc_attr( $page['dom_id'] ); ?>" data-panel-page="<?php echo esc_attr( $page['id'] ); ?>" data-owner="<?php echo esc_attr( $page['section'] ); ?>" data-type="<?php echo esc_attr( $page['type'] ); ?>" hidden>
+						<h2 tabindex="-1"><?php echo esc_html( $page['title'] ); ?></h2>
+						<input type="hidden" name="sheyda_panel_submission[pages][<?php echo esc_attr( $page['id'] ); ?>][__page_present]" value="1" <?php disabled( ! $page['rendered'] ); ?>>
+						<div data-page-status role="status"></div>
+						<?php foreach ( $data['notices'][ $page['id'] ] ?? array() as $notice ) : ?>
+							<p class="notice notice-error"><?php echo esc_html( $notice ); ?></p>
+						<?php endforeach; ?>
+						<?php echo $page['content']; ?>
+					</section>
+				<?php endforeach; ?>
+			</div>
+			
+			<div class="shp_toolbox">
+				<div class="shp_toolbox-container">
+					<button type="submit" class="shp_button primary"><span class="shp_button-text"><?php echo esc_html( $labels['saveSettings'] ); ?></span></button>
+					<?php if ( in_array( 'automatic', array_column( $data['pages'], 'type' ), true ) ) : ?>
+						<label><?php echo esc_html( $labels['resetScope'] ); ?> <select data-reset-scope></select></label>
+						<button type="button" data-reset class="shp_button secondary"><?php echo esc_html( $labels['reset'] ); ?></button>
+					<?php endif; ?>
+					<button type="button" data-find><?php echo esc_html( $labels['search'] ); ?></button>
 				</div>
 			</div>
-			<div class="shp_toolbox"><div class="shp_toolbox-container">
-				<button type="submit" class="shp_button primary"><span class="shp_button-text"><?php echo esc_html( $labels['saveSettings'] ); ?></span></button>
-				<?php if ( in_array( 'automatic', array_column( $data['pages'], 'type' ), true ) ) : ?>
-					<label><?php echo esc_html( $labels['resetScope'] ); ?> <select data-reset-scope></select></label>
-					<button type="button" data-reset class="shp_button secondary"><?php echo esc_html( $labels['reset'] ); ?></button>
-				<?php endif; ?>
-				<button type="button" data-find><?php echo esc_html( $labels['search'] ); ?></button>
-			</div></div>
+			
 			<input type="hidden" name="sheyda_panel_complete" value="1">
 		</form>
 		<?php if ( $data['transfer_scopes'] || $data['transfer_extension'] ) : ?>

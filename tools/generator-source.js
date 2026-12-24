@@ -94,18 +94,44 @@ defined( 'ABSPATH' ) || exit;
 
 `;
 	}
+	function panelArguments(root) {
+		const settings = root.settings || {};
+		const args = {
+			name: root.id,
+			menu_title: settings.menu_title || root.label,
+			page_title: settings.page_title || root.label,
+			options_name: settings.options_name || 'sheyda_panel_' + root.id,
+		};
+		for (const key of ['menu_parent', 'menu_slug', 'menu_icon', 'logo', 'menu_capability', 'version', 'css_path', 'css_filename', 'default_page']) {
+			if (settings[key] !== undefined && settings[key] !== '') args[key] = settings[key];
+		}
+		if (settings.menu_position !== undefined && settings.menu_position !== '') {
+			const position = Number(settings.menu_position);
+			if (!Number.isFinite(position)) throw Error('Enter a finite number for Panel menu_position.');
+			args.menu_position = position;
+		}
+		if (settings.schema_version !== undefined && settings.schema_version !== '') args.schema_version = Number(settings.schema_version);
+		if (settings.admin_bar) args.admin_bar = true;
+		if (settings.sidebar === false || settings.sidebar === 'false') args.sidebar = false;
+		let i18n = settings.i18n;
+		if (typeof i18n === 'string') {
+			const raw = i18n.trim();
+			if (raw === '' || raw === '{}') i18n = null;
+			else {
+				try { i18n = JSON.parse(raw); } catch { throw Error('Enter valid JSON for Panel i18n overrides.'); }
+			}
+		}
+		if (i18n && typeof i18n === 'object' && Object.keys(i18n).length) args.i18n = i18n;
+		return window.SheydaRegistration.validatePanelArgs(args);
+	}
 	function panelSource(root) {
 		identify(root, new Set());
 		if (!root.children.length) throw Error('Add a Section to the Panel.');
 		const sections = new Set(), pages = new Set();
 		const body = [];
+		const panelArgs = panelArguments(root);
 		body.push(`    $title = esc_html( ${quote(root.label)} );
-    $panel = new \\Sheyda\\Panel\\Panel\\Panel( array(
-        'name'         => ${quote(root.id)},
-        'menu_title'   => $title,
-        'page_title'   => $title,
-        'options_name' => ${quote('sheyda_panel_' + root.id)},
-    ) );
+    $panel = new \\Sheyda\\Panel\\Panel\\Panel( ${literal(panelArgs, '    ')} );
     if ( is_wp_error( Application::instance()->panel_manager()->register( $panel ) ) ) {
         return;
     }`);
@@ -123,6 +149,7 @@ defined( 'ABSPATH' ) || exit;
 				}
 			}
 		}
+		if (root.settings?.default_page && !pages.has(root.settings.default_page)) throw Error('Choose a default Page ID that exists in this Panel.');
 		return pluginHeader('Panel', root.id) + `add_action( 'init', static function () {
     if ( ! defined( 'SHEYDA_PANEL_FILE' ) ) {
         return;

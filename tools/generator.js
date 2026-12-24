@@ -85,6 +85,7 @@
 			}
 		} else if (options.multiline) el.rows = 3;
 		else el.type = options.number ? 'number' : 'text';
+		if (options.placeholder) el.placeholder = options.placeholder;
 		el.id = id;
 		el.value = value;
 		el.addEventListener(options.items ? 'change' : 'input', () => onChange(el.value));
@@ -92,6 +93,35 @@
 		return wrap;
 	}
 	const friendly = key => key.charAt(0).toUpperCase() + key.slice(1).replaceAll('_', ' ');
+	function panelUI(node, host) {
+		if (!node.settings) node.settings = {};
+		const settings = node.settings;
+		host.append(element('h3', 'Panel arguments'));
+		const text = (key, label, placeholder = '') => host.append(control(label, 'panel-' + key.replaceAll('_', '-'),
+			settings[key] ?? '', v => {settings[key] = v; preview();}, {placeholder}));
+		const number = (key, label, placeholder = '') => host.append(control(label, 'panel-' + key.replaceAll('_', '-'),
+			settings[key] ?? '', v => {settings[key] = v; preview();}, {number: true, placeholder}));
+		const toggle = (key, label, fallback) => host.append(control(label, 'panel-' + key.replaceAll('_', '-'),
+			String(settings[key] ?? fallback), v => {settings[key] = v === 'true'; preview();}, {items: ['true', 'false']}));
+		text('options_name', 'Automatic settings Option', 'sheyda_panel_' + node.id);
+		text('page_title', 'Page title', 'Defaults to the display label');
+		text('menu_title', 'Menu title', 'Defaults to the display label');
+		text('menu_slug', 'Menu slug', 'Defaults to the Panel name');
+		text('menu_parent', 'Parent menu slug', 'Empty for a top-level menu');
+		text('menu_icon', 'Menu icon', 'WordPress dashicon class or URL');
+		number('menu_position', 'Menu position', 'WordPress menu position');
+		text('menu_capability', 'Menu capability', 'manage_options');
+		text('logo', 'Logo URL', 'Optional header image URL');
+		text('version', 'Version', 'Optional Client release version');
+		number('schema_version', 'Schema version', '1');
+		text('default_page', 'Default Page ID', 'Optional default Page ID');
+		text('css_path', 'CSS output directory', 'Relative path under the Panel uploads directory');
+		text('css_filename', 'CSS filename base', 'Defaults to panel-{name}');
+		toggle('admin_bar', 'Admin bar link', false);
+		toggle('sidebar', 'Sidebar', true);
+		const i18n = typeof settings.i18n === 'string' ? settings.i18n : settings.i18n ? JSON.stringify(settings.i18n) : '';
+		host.append(control('Panel i18n overrides (JSON object)', 'panel-i18n', i18n, v => {settings.i18n = v; preview();}, {multiline: true}));
+	}
 	function settingsUI(node, host) {
 		const schema = catalog[node.type].schema;
 		const excluded = ['id', 'label', 'name', 'value', 'title', 'data', 'file_url', 'ajax_action', 'input_id', 'button_id', 'nonce'];
@@ -164,6 +194,7 @@
 		row.append(control('Display label', 'node-label', node.label, v => {node.label = v; outline(); preview();}),
 			control(node.kind === 'Panel' ? 'Panel name' : 'ID', 'node-id', node.id, v => {node.id = v; outline();preview();}));
 		host.append(row);
+		if (node.kind === 'Panel') panelUI(node, host);
 		if (node.kind === 'Meta Box') host.append(control('Post type', 'post-type', node.postType, v => {node.postType = v;preview();}));
 		if (node.kind === 'Component') {
 			host.append(control('Component type', 'field-type', node.type, v => {
