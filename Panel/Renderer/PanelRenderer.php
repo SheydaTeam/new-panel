@@ -154,9 +154,26 @@ final class PanelRenderer {
 		}
 	}
 	/**
-	 * Handle Nav.
+	 * Keep the built-in destination outside the registered settings namespace.
 	 */
-	private function nav(): array {
+	private function transfer_page(): ?array {
+		if ( ! $this->panel->automatic_pages() && ! has_filter( 'sheyda/panel/' . $this->panel->get_name() . '/transfer/export' ) ) {
+			return null;
+		}
+		return array(
+			'id'      => '@transfer',
+			'section' => '@tools',
+			'label'   => __( 'Import, export and backup', 'sheyda-panel' ),
+			'icon'    => 'dashicons dashicons-backup',
+			'dom_id'  => 'sheyda-transfer-' . bin2hex( $this->panel->get_name() ),
+		);
+	}
+	/**
+	 * Prepare registered navigation and optional Panel tools.
+	 *
+	 * @param array|null $transfer Built-in transfer destination.
+	 */
+	private function nav( ?array $transfer ): array {
 		$sections = array();
 		foreach ( $this->panel->get_sections() as $section ) {
 			$s          = $section->get_args();
@@ -168,6 +185,15 @@ final class PanelRenderer {
 			$s['dom_id'] = 'sheyda-section-' . bin2hex( $this->panel->get_name() ) . '-' . bin2hex( $section->get_id() );
 			$sections[]  = $s;
 		}
+		if ( $transfer ) {
+			$sections[] = array(
+				'id'     => $transfer['section'],
+				'label'  => __( 'Panel tools', 'sheyda-panel' ),
+				'icon'   => 'dashicons dashicons-admin-tools',
+				'dom_id' => 'sheyda-tools-' . bin2hex( $this->panel->get_name() ),
+				'pages'  => array( $transfer ),
+			);
+		}
 		return $sections;
 	}
 	/**
@@ -176,7 +202,7 @@ final class PanelRenderer {
 	 * @param array $args Args.
 	 */
 	public function sidebar( array $args ): string {
-		return $this->template( 'sidebar', array( 'sections' => $this->nav() ) + $args );
+		return $this->template( 'sidebar', array( 'sections' => $this->nav( $this->transfer_page() ) ) + $args );
 	}
 	/**
 	 * Handle Part.
@@ -394,7 +420,8 @@ final class PanelRenderer {
 				'dom_id'   => 'sheyda-page-' . bin2hex( $panel->get_name() ) . '-' . bin2hex( $page->get_id() ),
 			);
 		}
-		$sidebar = $this->sidebar( array() );
+		$transfer = $this->transfer_page();
+		$sidebar  = $this->template( 'sidebar', array( 'sections' => $this->nav( $transfer ) ) );
 		return $this->template(
 			'panel',
 			array(
@@ -406,7 +433,7 @@ final class PanelRenderer {
 				'locale'             => $context['locale'],
 				'ajax_url'           => $panel->storage()->ajax_url(),
 				'transfer_scopes'    => $this->transfer_scopes(),
-				'transfer_extension' => has_filter( 'sheyda/panel/' . $panel->get_name() . '/transfer/export' ),
+				'transfer_page'      => $transfer,
 				'search'             => apply_filters( 'sheyda/panel/' . $panel->get_name() . '/search/entries', array(), $panel, $context ),
 			)
 		);

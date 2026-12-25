@@ -68,7 +68,7 @@ try {
 		} catch { /* Navigation replaces the old execution context. */ }
 		await delay(100);
 	}
-	assert.ok(await read("document.querySelector('[data-transfer-report]')?.textContent.includes('Import complete.')"));
+	assert.ok(await read("document.querySelector('[data-transfer]:not([hidden]) [data-transfer-report]')?.textContent.includes('Import complete.')"));
 	assert.ok(await read("Array.from(document.querySelectorAll('[data-sheyda-input]')).some(input => input.value === 'Imported through Chrome')"));
 	console.log('Transfer browser: 8 assertions passed for download, preview, confirmation and reload');
 } finally {
@@ -120,6 +120,13 @@ async function exercise() {
 		formData.has(control('custom', 'title').name) && !control('custom', 'title').disabled,
 		'navigation-hidden Custom Page submits',
 	);
+	const transfer = one('[data-transfer]');
+	check(transfer.hidden && !one('[name]', transfer) && !one('[data-reset-scope]').textContent.includes('backup'), 'transfer is separate from Save and Reset');
+	find('backup');
+	one('button', results).click();
+	check(!transfer.hidden && page('general').hidden, 'search opens the transfer page');
+	find('');
+	check(transfer.hidden && !page('general').hidden, 'clearing search restores settings');
 	find('Provided note label');
 	check(one('button', results)?.disabled, 'hidden Client provider result');
 	find('never-index-this');
@@ -220,7 +227,10 @@ async function exercise() {
 
 async function exerciseTransfer() {
 	const tools = document.querySelector('[data-transfer]');
-	tools.open = true;
+	const link = document.querySelector('[data-destination][aria-controls="' + tools.id + '"]');
+	if (!link.getClientRects().length) throw Error('Transfer link is hidden');
+	link.click();
+	if (tools.hidden || document.activeElement !== tools.querySelector('h2') || link.getAttribute('aria-current') !== 'page') throw Error('Transfer navigation failed');
 	const el = (selector) => tools.querySelector(selector);
 	let n = 0;
 	function check(ok, label) { if (!ok) throw Error(label); n++; }

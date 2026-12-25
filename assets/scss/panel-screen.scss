@@ -17,7 +17,8 @@ body {
 }
 .shp_container {
 	font-family: Yekan Bakh;
-	display: grid;
+	display: flex;
+	flex-direction: column;
 	gap: 24px;
 	margin-top: 24px;
 	max-width: 1920px;

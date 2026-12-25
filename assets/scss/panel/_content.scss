@@ -1,8 +1,28 @@
 @mixin styles() {
 	.shp_content {
+		min-width: 0;
 		display: flex;
 		flex-direction: column;
 		gap: 16px;
+	}
+	.shp_content [data-transfer] {
+		overflow-wrap: anywhere;
+		margin-block-end: 5rem;
+		label {
+			display: block;
+			margin-block: 12px;
+		}
+		select, input {
+			max-width: 100%;
+		}
+		select {
+			display: block;
+			width: 100%;
+			margin-block-start: 6px;
+		}
+		button[hidden] {
+			display: none;
+		}
 	}
 	.shp_content-wrap {
 		box-sizing: border-box;

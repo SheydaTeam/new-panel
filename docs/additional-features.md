@@ -70,7 +70,9 @@ The first visit leaves uploads untouched. Qualifying Automatic settings changes 
 
 ## Export, backup, preview and apply
 
-Open **Import, export and backup** in the Panel. Select the scopes to export, or use **Back up all Automatic settings** for a full backup. A backup includes the format and version, ISO 8601 timestamp, Panel name/version/schema, Framework version, locale, source site URL, WordPress and PHP versions. The locale also appears in the filename. The optional `component_defaults` section is separate from saved `settings`. Passwords and other detected credentials require explicit `exportable => true` to enter a download.
+In the Panel sidebar, open **Panel tools → Import, export and backup**. This page appears when the Panel has Automatic Pages or a Client export extension. You can also find it by searching for **backup**.
+
+Select the scopes to export, or use **Back up all Automatic settings** for a full backup. A backup includes the format and version, ISO 8601 timestamp, Panel name/version/schema, Framework version, locale, source site URL, WordPress and PHP versions. The locale also appears in the filename. The optional `component_defaults` section is separate from saved `settings`. Passwords and other detected credentials require explicit `exportable => true` to enter a download.
 
 | Public call on `$panel->transfer()` | Result |
 |---|---|

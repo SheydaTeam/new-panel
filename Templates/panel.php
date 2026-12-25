@@ -96,6 +96,37 @@ if ( is_array( $translations ) ) {
 						<?php echo $panel_page['content']; ?>
 					</section>
 				<?php endforeach; ?>
+				<?php if ( $data['transfer_page'] ) : ?>
+					<?php $transfer = $data['transfer_page']; ?>
+					<section class="shp_content-wrap" id="<?php echo esc_attr( $transfer['dom_id'] ); ?>" data-panel-page="<?php echo esc_attr( $transfer['id'] ); ?>" data-owner="<?php echo esc_attr( $transfer['section'] ); ?>" data-type="transfer" hidden data-transfer data-finished="<?php esc_attr_e( 'Import complete.', 'sheyda-panel' ); ?>" data-locale="<?php echo esc_attr( $data['locale'] ); ?>">
+						<h2 tabindex="-1"><?php echo esc_html( $transfer['label'] ); ?></h2>
+						<label><?php esc_html_e( 'Select one or more settings scopes', 'sheyda-panel' ); ?> <select data-transfer-scope multiple required size="4">
+							<option value='{"scope":"panel"}' selected><?php echo esc_html( $labels['panel'] ); ?></option>
+							<?php foreach ( $data['transfer_scopes'] as $item ) : ?>
+							<option value="<?php echo esc_attr( wp_json_encode( $item[1] ) ); ?>"><?php echo esc_html( $item[0] ); ?></option>
+							<?php endforeach; ?>
+						</select></label>
+						<label><input type="checkbox" data-defaults> <?php esc_html_e( 'Include declared defaults on export or apply file defaults as saved values on import', 'sheyda-panel' ); ?></label>
+						<h3><?php esc_html_e( 'Export and backup', 'sheyda-panel' ); ?></h3>
+						<p><?php esc_html_e( 'Exports and backups can contain credentials explicitly marked exportable. Store downloads securely.', 'sheyda-panel' ); ?></p>
+						<button type="button" class="button" data-transfer-op="export"><?php esc_html_e( 'Download export', 'sheyda-panel' ); ?></button>
+						<button type="button" class="button" data-transfer-op="backup"><?php esc_html_e( 'Back up all Automatic settings', 'sheyda-panel' ); ?></button>
+						<h3><?php esc_html_e( 'Import', 'sheyda-panel' ); ?></h3>
+						<p><label><?php esc_html_e( 'JSON file (2 MiB maximum)', 'sheyda-panel' ); ?> <input type="file" data-file accept=".json,application/json"></label></p>
+						<label><input type="checkbox" data-language>
+						<?php
+							/* translators: %s: selected destination locale. */
+							echo esc_html( sprintf( __( 'Allow a different file language to be imported into %s', 'sheyda-panel' ), $data['locale'] ) );
+						?>
+							</label>
+						<label><input type="checkbox" data-convert> <?php esc_html_e( 'Convert URLs', 'sheyda-panel' ); ?></label>
+						<label><?php esc_html_e( 'From URL or domain', 'sheyda-panel' ); ?> <input data-from disabled></label>
+						<label><?php esc_html_e( 'To URL or domain', 'sheyda-panel' ); ?> <input data-to disabled></label>
+						<button type="button" class="button" data-transfer-op="import_preview"><?php esc_html_e( 'Preview import', 'sheyda-panel' ); ?></button>
+						<div data-transfer-report role="status" aria-live="polite"></div>
+						<button type="button" class="button" data-transfer-op="import_apply" hidden><?php esc_html_e( 'Confirm preview and apply changes', 'sheyda-panel' ); ?></button>
+					</section>
+				<?php endif; ?>
 			</div>
 			
 			<div class="shp_toolbox">
@@ -111,34 +142,5 @@ if ( is_array( $translations ) ) {
 			
 			<input type="hidden" name="sheyda_panel_complete" value="1">
 		</form>
-
-		<?php if ( $data['transfer_scopes'] || $data['transfer_extension'] ) : ?>
-			<details data-transfer data-finished="<?php esc_attr_e( 'Import complete.', 'sheyda-panel' ); ?>" data-locale="<?php echo esc_attr( $data['locale'] ); ?>">
-				<summary><?php esc_html_e( 'Import, export and backup', 'sheyda-panel' ); ?></summary>
-				<label><?php esc_html_e( 'Select one or more settings scopes', 'sheyda-panel' ); ?> <select data-transfer-scope multiple required size="4">
-					<option value='{"scope":"panel"}' selected><?php echo esc_html( $labels['panel'] ); ?></option>
-					<?php foreach ( $data['transfer_scopes'] as $item ) : ?>
-					<option value="<?php echo esc_attr( wp_json_encode( $item[1] ) ); ?>"><?php echo esc_html( $item[0] ); ?></option>
-					<?php endforeach; ?>
-				</select></label>
-				<label><input type="checkbox" data-defaults> <?php esc_html_e( 'Include declared defaults on export or apply file defaults as saved values on import', 'sheyda-panel' ); ?></label>
-				<p><?php esc_html_e( 'Exports and backups can contain credentials explicitly marked exportable. Store downloads securely.', 'sheyda-panel' ); ?></p>
-				<button type="button" data-transfer-op="export"><?php esc_html_e( 'Download export', 'sheyda-panel' ); ?></button>
-				<button type="button" data-transfer-op="backup"><?php esc_html_e( 'Back up all Automatic settings', 'sheyda-panel' ); ?></button>
-				<p><label><?php esc_html_e( 'JSON file (2 MiB maximum)', 'sheyda-panel' ); ?> <input type="file" data-file accept=".json,application/json"></label></p>
-				<label><input type="checkbox" data-language>
-				<?php
-					/* translators: %s: selected destination locale. */
-					echo esc_html( sprintf( __( 'Allow a different file language to be imported into %s', 'sheyda-panel' ), $data['locale'] ) );
-				?>
-					</label>
-				<label><input type="checkbox" data-convert> <?php esc_html_e( 'Convert URLs', 'sheyda-panel' ); ?></label>
-				<label><?php esc_html_e( 'From URL or domain', 'sheyda-panel' ); ?> <input data-from disabled></label>
-				<label><?php esc_html_e( 'To URL or domain', 'sheyda-panel' ); ?> <input data-to disabled></label>
-				<button type="button" data-transfer-op="import_preview"><?php esc_html_e( 'Preview import', 'sheyda-panel' ); ?></button>
-				<div data-transfer-report role="status" aria-live="polite"></div>
-				<button type="button" data-transfer-op="import_apply" hidden><?php esc_html_e( 'Confirm preview and apply changes', 'sheyda-panel' ); ?></button>
-			</details>
-		<?php endif; ?>
 	</div>
 </div>

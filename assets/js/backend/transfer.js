@@ -1,4 +1,4 @@
-/* Transfer controls live outside the shared form. Only the selected file and scope travel. */
+/* Unnamed transfer controls use their own requests, independent of Save. */
 (function ($) {
 	'use strict';
 	$(function () {
@@ -20,6 +20,9 @@
 			}
 			tools.addEventListener('input', invalidate);
 			tools.addEventListener('change', invalidate);
+			tools.addEventListener('keydown', (event) => {
+				if (event.key === 'Enter' && event.target.matches('[data-from],[data-to]')) event.preventDefault();
+			});
 			function line(text) {
 				const p = document.createElement('p');
 				p.textContent = text;
@@ -48,7 +51,7 @@
 				const saved = sessionStorage.getItem(resultKey);
 				if (saved) {
 					sessionStorage.removeItem(resultKey);
-					tools.open = true;
+					root.querySelector('[data-destination][aria-controls="' + tools.id + '"]').click();
 					line(tools.dataset.finished);
 					show(JSON.parse(saved));
 				}
