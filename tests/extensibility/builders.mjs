@@ -52,6 +52,11 @@ try {
 		assert.deepEqual(await read("Array.from(document.querySelectorAll('#component-fields input, #component-fields select'), el => el.name || el.id).slice(0, 3)"), ['subtitle', 'description', 'type']);
 		const primary = ['name', 'value', 'classes', 'wrap_classes', 'conditions', 'disabled_conditions', 'readonly_conditions', 'custom_attrs'];
 		if (type === 'input') primary.unshift('input_type', 'default');
+		if (type === 'input') assert.equal(await read("document.querySelectorAll('#component-options [name=state]').length"), 0);
+		if (['button', 'switch', 'toggle'].includes(type)) {
+			const states = type === 'button' ? ['enable', 'disable'] : ['on', 'off', 'always_on'];
+			assert.deepEqual(await read("Array.from(document.querySelector('#component-options select[name=state]').options, option => option.value)"), ['', ...states]);
+		}
 		assert.deepEqual(await read(`Array.from(document.querySelectorAll('#component-options > div > label > [name], #component-options > div > button[name]'), el => el.name).slice(0, ${primary.length})`), primary, type);
 		await set('identity', 'example_' + type);
 		await set('attributes', type === 'input' ? JSON.stringify({placeholder: "Editor's \\file <input>", default: '0'}) : '{}');

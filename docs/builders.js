@@ -600,7 +600,7 @@
 				// The registered min/max schema only accepts numbers, not date strings.
 				min: bounds, max: bounds, step: bounds || temporal.includes(type),
 				arrows: numeric,
-				icon: type !== 'hidden', state: type !== 'hidden',
+				icon: type !== 'hidden',
 				placeholder: text.includes(type) || numeric,
 				max_length: text.includes(type),
 				autocomplete: !['hidden', 'range', 'color'].includes(type)
@@ -646,6 +646,7 @@
 			const readers = [];
 			for (const [key, rule] of Object.entries(schema)) {
 				if (['id', 'label', 'fields', 'tabs', choiceKey].includes(key)) continue;
+				if (type === 'input' && key === 'state') continue;
 				const target = shared.includes(key) && key !== 'default' ? more : form;
 				readers.push(first.get(key) ?? attribute(target, key, rule, defaults[key]));
 			}
