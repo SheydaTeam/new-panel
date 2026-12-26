@@ -204,6 +204,14 @@ final class MixedPanel {
 				'save_callback'   => array( self::class, 'save' ),
 			)
 		);
+		$client->add_component(
+			'input',
+			array(
+				'id'      => 'theme_brand_note',
+				'label'   => __( 'Connection note', 'sheyda-panel' ),
+				'default' => '',
+			)
+		);
 		$part   = $client->add_part(
 			array(
 				'id'       => 'endpoint',
@@ -232,7 +240,12 @@ final class MixedPanel {
 	 */
 	public static function render( $panel, $page, $context ): string {
 		$saved = get_option( 'theme_brand_connection', array() );
-		$html  = '<label>' . esc_html__( 'Connection note', 'sheyda-panel' ) . '<input name="theme_brand_note" value="' . esc_attr( $saved['note'] ?? '' ) . '"></label>';
+		$saved = is_array( $saved ) ? $saved : array();
+		$html  = $panel->render_component(
+			$page->get_component_definition( 'theme_brand_note' ),
+			array( 'value' => $saved['note'] ?? '' ),
+			$context
+		);
 		return $html . $panel->render_page_part(
 			'endpoint',
 			static function () use ( $panel, $page, $saved ) {
@@ -254,8 +267,8 @@ final class MixedPanel {
 		// The shared AJAX handler has already authenticated the user and the Panel.
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Shared AJAX transport authenticated the request; the Panel engine validates Page fields.
 		$raw = wp_unslash( $_POST['sheyda_panel_submission']['pages'][ $page->get_id() ] ?? array() );
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Shared AJAX transport authenticated the request.
-		$note = ! isset( $_POST['theme_brand_note'] ) ? '' : ( is_string( $_POST['theme_brand_note'] ) ? sanitize_text_field( wp_unslash( $_POST['theme_brand_note'] ) ) : null );
+		$raw = is_array( $raw ) ? $raw : array();
+		$note = ! array_key_exists( 'theme_brand_note', $raw ) ? '' : ( is_string( $raw['theme_brand_note'] ) ? sanitize_text_field( $raw['theme_brand_note'] ) : null );
 		if ( ! is_string( $note ) || ! in_array( $raw['_page_parts']['endpoint'] ?? null, array( '0', '1' ), true ) ) {
 			return new \WP_Error( 'invalid_connection', __( 'Check the connection settings.', 'sheyda-panel' ) );
 		}
