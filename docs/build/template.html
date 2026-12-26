@@ -53,6 +53,18 @@
 <p id="condition-error" role="alert"></p>
 <div class="attrs-actions"><button type="button" id="condition-cancel">Cancel</button><button type="submit">Save conditions</button></div>
 </form></dialog>
+<dialog id="css-editor" aria-labelledby="css-heading">
+<form method="dialog">
+<h2 id="css-heading">CSS properties</h2>
+<p>Use the component value for each property. Leave the selector blank to use the component’s selector.</p>
+<datalist id="css-properties"><option>color</option><option>background-color</option><option>background-image</option><option>border-color</option><option>border-radius</option><option>font-size</option><option>font-weight</option><option>line-height</option><option>margin</option><option>padding</option><option>width</option><option>height</option><option>opacity</option></datalist>
+<div id="css-rows"></div>
+<button type="button" id="css-add">Add property</button>
+<label for="css-json">Generated JSON</label><textarea id="css-json" rows="5" readonly spellcheck="false"></textarea>
+<p id="css-warning" role="status"></p>
+<p id="css-error" role="alert"></p>
+<div class="attrs-actions"><button type="button" id="css-cancel">Cancel</button><button type="submit">Save CSS</button></div>
+</form></dialog>
 <section id="topics"><h2>API reference</h2><nav aria-label="Reference topics">@TOPICS@</nav></section>
 @GUIDES@
 <section id="examples"><h2>Executable Client examples</h2>@EXAMPLES@</section>

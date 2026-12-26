@@ -388,7 +388,148 @@
 		};
 		return field => { if (saved) field.settings[key] = saved; };
 	}
+	function cssMapping(row, mapping, inheritedSelector, variant = false) {
+		const grid = element(row, 'div');
+		grid.className = 'mapping';
+		const inputs = {};
+		function field(host, key, label, placeholder, choices) {
+			const input = control(host, label, choices);
+			input.name = key;
+			input.placeholder = placeholder;
+			input.value = mapping[key] ?? (choices ? choices[0] : '');
+			inputs[key] = input;
+			return input;
+		}
+		field(grid, 'selector', 'Selector', inheritedSelector || '.example');
+		const formats = ['raw', 'number', 'color', 'url'];
+		if (variant) formats.unshift('');
+		const format = field(grid, 'format', 'Format', '', formats);
+		if (variant) format.options[0].text = 'Inherit';
+		const unit = field(grid, 'unit', 'Unit', '', ['inherit', '', 'px', '%', 'em', 'rem', 'vh', 'vw']);
+		unit.options[0].text = 'Inherit';
+		unit.options[1].text = 'No unit';
+		format.oninput = () => { unit.disabled = ['url', 'color'].includes(format.value); };
+		format.oninput();
+		field(grid, 'source', 'Source', variant ? 'Inherit' : 'value');
+		const more = element(row, 'details');
+		element(more, 'summary', 'More settings');
+		const extra = element(more, 'div');
+		extra.className = 'mapping';
+		field(extra, 'fallback', 'Fallback', 'If the value is empty');
+		field(extra, 'prefix', 'Prefix', 'Before the value');
+		field(extra, 'suffix', 'Suffix', 'After the unit');
+		if (!variant) field(extra, 'media_query', 'Media query', '(max-width: 600px)');
+		return () => {
+			const result = {};
+			for (const [key, input] of Object.entries(inputs)) {
+				const value = ['prefix', 'suffix'].includes(key) ? input.value : input.value.trim();
+				if (key === 'unit' ? !input.disabled && value !== 'inherit' : value !== '') result[key] = value;
+			}
+			if (result.selector && !/^[ a-zA-Z0-9_#.,:>+~*()[\]="'|-]+$/.test(result.selector)) throw Error('Check the CSS selector.');
+			if (result.media_query) checkMedia(result.media_query);
+			return result;
+		};
+	}
+	function checkMedia(query) {
+		if (!/^[ a-z0-9():.,%/-]+$/i.test(query)) throw Error('Enter a media query without @media or braces.');
+	}
+	function cssEditor(parent) {
+		const edit = element(parent, 'button', 'CSS properties');
+		edit.type = 'button';
+		edit.name = 'css';
+		edit.setAttribute('aria-haspopup', 'dialog');
+		let saved = {};
+		edit.onclick = () => {
+			const popup = node('css-editor');
+			const rows = node('css-rows');
+			const selector = parent.querySelector('[name=selector]').value;
+			rows.replaceChildren();
+			function preview() {
+				const draft = new Map();
+				node('css-error').textContent = '';
+				node('css-warning').textContent = '';
+				try {
+					for (const row of rows.children) {
+						const name = row.querySelector('[name=property]').value.trim();
+						if (!/^[a-z][a-z0-9-]*$/.test(name)) throw Error('Enter a lowercase CSS property, such as font-size.');
+						if (draft.has(name)) throw Error(`Use a responsive override for another ${name} rule.`);
+						draft.set(name, row.readMapping());
+					}
+					const css = Object.fromEntries(draft);
+					if (!selector.trim() && Object.values(css).some(item => !item.selector)) {
+						node('css-warning').textContent = 'Properties without a selector need a selector in Shared attributes to produce CSS.';
+					}
+					node('css-json').value = JSON.stringify(css, null, 2);
+					return css;
+				} catch (error) {
+					node('css-json').value = '';
+					node('css-error').textContent = error.message;
+				}
+			}
+			function removeButton(row, name, add) {
+				const remove = element(row, 'button', 'Remove ' + name);
+				remove.type = 'button';
+				remove.onclick = () => { row.remove(); add.focus(); preview(); };
+			}
+			function insert(name = '', mapping = {}) {
+				const row = element(rows, 'fieldset');
+				const property = control(row, 'CSS property');
+				property.name = 'property';
+				property.value = name;
+				property.placeholder = 'font-size';
+				property.setAttribute('list', 'css-properties');
+				const read = cssMapping(row, mapping, selector);
+				const variants = element(row, 'div');
+				const add = element(row, 'button', 'Add responsive override');
+				add.type = 'button';
+				function override(query = '', settings = {}) {
+					const variant = element(variants, 'fieldset');
+					const media = control(variant, 'Media query');
+					media.name = 'query';
+					media.placeholder = '(max-width: 600px)';
+					media.value = query;
+					variant.readMapping = cssMapping(variant, settings, 'Inherit', true);
+					removeButton(variant, 'override', add);
+					return media;
+				}
+				for (const [query, settings] of Object.entries(mapping.responsive || {})) override(query, settings);
+				add.onclick = () => { override().focus(); preview(); };
+				removeButton(row, 'property', node('css-add'));
+				row.readMapping = () => {
+					const result = read();
+					const responsive = new Map();
+					for (const variant of variants.children) {
+						const query = variant.querySelector('[name=query]').value.trim();
+						checkMedia(query);
+						if (responsive.has(query)) throw Error('Use a different media query for each override.');
+						responsive.set(query, variant.readMapping());
+					}
+					if (responsive.size) result.responsive = Object.fromEntries(responsive);
+					return result;
+				};
+				return property;
+			}
+			for (const [name, mapping] of Object.entries(saved)) insert(name, mapping);
+			preview();
+			if (!rows.children.length) insert();
+			node('css-add').onclick = () => { insert().focus(); preview(); };
+			node('css-cancel').onclick = () => popup.close();
+			popup.oninput = preview;
+			popup.onsubmit = event => {
+				event.preventDefault();
+				const result = preview();
+				if (!result) return;
+				saved = result;
+				edit.textContent = rows.children.length ? `CSS properties (${rows.children.length})` : 'CSS properties';
+				popup.close();
+				update();
+			};
+			popup.showModal();
+		};
+		return field => { if (Object.keys(saved).length) field.settings.css = saved; };
+	}
 	function attribute(parent, key, rule, fallback) {
+		if (key === 'css') return cssEditor(parent);
 		if (key === 'custom_attrs') return customAttributes(parent);
 		if (rule === 'array' && ['items', 'swatches', 'buttons'].includes(key)) return listAttribute(parent, key);
 		const choices = rule === 'boolean' ? [true, false] : Array.isArray(rule) ? rule : null;
