@@ -113,6 +113,7 @@
 			};
 		}, true);
 	}
+	const componentRows = new WeakMap();
 	function components(parent) {
 		return list(parent, 'component', row => {
 			row.open = true;
@@ -129,6 +130,7 @@
 			for (const input of [type, id, label]) input.addEventListener('input', updateSummary);
 			updateSummary();
 			const read = editor(element(row, 'div'), type);
+			componentRows.set(row, {id, label, type, read});
 			return () => read(id.value, label.value);
 		});
 	}
@@ -220,11 +222,178 @@
 			if (saved.size) field.settings.custom_attrs = Object.fromEntries(saved);
 		};
 	}
+	// A tab contributes its component ID, while a repeater also introduces a row scope.
+	function conditionSources(edit) {
+		const sources = new Map();
+		const target = edit.closest('.component-row');
+		if (!target) return sources;
+		function ancestors(row) {
+			const chain = [];
+			for (let parent = row.parentElement.closest('.component-row'); parent; parent = parent.parentElement.closest('.component-row')) {
+				chain.unshift(componentRows.get(parent));
+			}
+			return [{id: node('identity'), type: node('type')}, ...chain];
+		}
+		const scopes = ancestors(target).filter(field => field.type.value === 'repeater');
+		for (const row of node('component-options').querySelectorAll('.component-row')) {
+			const {id, label, type, read} = componentRows.get(row);
+			if (target.contains(row) || row.contains(target) || !id.value || catalog[type.value].value === 'none') continue;
+			const path = [];
+			for (const parent of ancestors(row)) {
+				path.push(parent.id.value);
+				if (parent.type.value !== 'repeater') continue;
+				const depth = scopes.findIndex(scope => scope.id === parent.id);
+				if (depth < 0) path.push('*');
+				else {
+					const up = scopes.length - depth - 1;
+					path.splice(0, path.length, up ? '@parent' + '.parent'.repeat(up - 1) : '@sibling');
+				}
+			}
+			const name = [...path, id.value].join('.');
+			let field;
+			try { field = read(id.value, label.value); } catch { continue; } // Incomplete settings.
+			sources.set(name, {label: `${label.value || id.value} (${name})`, type: valueType(field), choices: field.choices});
+		}
+		return sources;
+	}
+	const conditionHelp = {
+		conditions: 'Show this component when the following conditions match.',
+		disabled_conditions: 'Disable this component when the following conditions match.',
+		readonly_conditions: 'Make this component read-only when the following conditions match.'
+	};
+	const unary = ['empty', 'not_empty', 'is_null', 'is_set'];
+	const numeric = ['>', '>=', '<', '<='];
+	function conditionRow(parent, sources, saved = {}) {
+		const row = element(parent, 'fieldset');
+		const source = control(row, 'Component', []);
+		for (const [path, field] of sources) source.add(new Option(field.label, path));
+		source.add(new Option('Other component path…', ''));
+		if (saved.name) source.value = sources.has(saved.name) ? saved.name : '';
+		const path = control(row, 'Component path');
+		path.placeholder = 'enabled or @sibling.enabled';
+		if (!source.value && saved.name) path.value = saved.name;
+		const operator = control(row, 'Operator', ['===', '!==', '==', '!=', ...numeric, 'contains', 'not_contains', 'in', 'not_in', ...unary]);
+		const operand = element(row, 'div');
+		const remove = element(row, 'button', 'Remove condition');
+		remove.type = 'button';
+		let readValue;
+		function values(previous) {
+			operand.replaceChildren();
+			const op = operator.value;
+			if (unary.includes(op)) return;
+			const field = sources.get(source.value);
+			const many = ['in', 'not_in'].includes(op) || (field?.type === 'array' && !op.includes('contains') && !numeric.includes(op));
+			const number = numeric.includes(op) || ['number', 'integer'].includes(field?.type);
+			const bool = field?.type === 'boolean';
+			const choices = bool ? [{value: 'true', label: 'True'}, {value: 'false', label: 'False'}] : field?.choices;
+			if (choices?.length && !numeric.includes(op)) {
+				const select = control(operand, many ? 'Values' : 'Value', []);
+				select.multiple = many;
+				for (const choice of choices) select.add(new Option(choice.label, choice.value));
+				const selected = [previous].flat().map(String);
+				if (previous !== undefined) for (const item of select.options) item.selected = selected.includes(item.value);
+				readValue = () => {
+					const values = Array.from(select.selectedOptions, item => bool ? item.value === 'true' : item.value);
+					if (!values.length) throw Error('Select at least one value.');
+					return many ? values : values[0];
+				};
+			} else {
+				const input = control(operand, many ? 'Values (comma-separated)' : 'Value');
+				input.value = Array.isArray(previous) ? previous.join(', ') : previous ?? '';
+				if (number && !many) { input.type = 'number'; input.step = 'any'; }
+				const kind = !field && !number ? control(operand, 'Value type', ['text', 'number', 'boolean']) : null;
+				if (kind && previous !== undefined) kind.value = ({boolean: 'boolean', number: 'number'})[typeof [previous].flat()[0]] || 'text';
+				function parse(value) {
+					if (number || kind?.value === 'number') {
+						if (!value.trim() || !Number.isFinite(Number(value))) throw Error('Enter a number.');
+						return Number(value);
+					}
+					if (kind?.value === 'boolean') {
+						if (!['true', 'false'].includes(value)) throw Error('Enter true or false.');
+						return value === 'true';
+					}
+					return value;
+				}
+				readValue = () => many ? input.value.split(',').map(item => parse(item.trim())) : parse(input.value);
+			}
+		}
+		function choose(rule = {}) {
+			path.parentElement.hidden = !!source.value;
+			operator.value = rule.operator || (sources.get(source.value)?.type === 'array' ? 'contains' : '===');
+			values(rule.value);
+		}
+		choose(saved);
+		source.oninput = () => choose();
+		operator.oninput = () => values();
+		return {row, source, remove, read() {
+			const name = source.value || path.value.trim();
+			if (!/^(?:@(?:current|sibling|parent(?:\.parent)*)\.)?(?:[A-Za-z0-9_-]+|\*)(?:\.(?:[A-Za-z0-9_-]+|\*))*$/.test(name)) throw Error('Choose a component or enter its path.');
+			const rule = {name, operator: operator.value};
+			if (!unary.includes(rule.operator)) rule.value = readValue();
+			return rule;
+		}};
+	}
+	function conditions(parent, key, label) {
+		const edit = element(parent, 'button', label);
+		edit.type = 'button';
+		edit.name = key;
+		edit.setAttribute('aria-haspopup', 'dialog');
+		let saved;
+		edit.onclick = () => {
+			const popup = node('condition-editor');
+			const sources = conditionSources(edit);
+			const rows = node('condition-rows');
+			const relation = node('condition-relation');
+			const add = node('condition-add');
+			const rules = new Set();
+			node('condition-heading').textContent = label;
+			node('condition-help').textContent = conditionHelp[key] + (sources.size ? '' : ' Enter the path of another field on this page.');
+			rows.replaceChildren();
+			relation.value = saved?.relation || 'AND';
+			function preview() {
+				node('condition-match').hidden = rules.size < 2;
+				node('condition-error').textContent = '';
+				try {
+					const items = Array.from(rules, item => item.read());
+					const result = items.length > 1 ? {relation: relation.value, conditions: items} : items[0];
+					node('condition-json').value = JSON.stringify(result, null, 2) || 'No conditions';
+					return result;
+				} catch (error) {
+					node('condition-error').textContent = error.message;
+					node('condition-json').value = '';
+					return null;
+				}
+			}
+			function insert(rule) {
+				const item = conditionRow(rows, sources, rule);
+				rules.add(item);
+				item.remove.onclick = () => { rules.delete(item); item.row.remove(); add.focus(); preview(); };
+				return item;
+			}
+			for (const rule of saved?.conditions || [saved]) insert(rule);
+			add.onclick = () => { insert().source.focus(); preview(); };
+			popup.oninput = preview;
+			popup.onsubmit = event => {
+				event.preventDefault();
+				const result = preview();
+				if (result === null) return;
+				saved = result;
+				edit.textContent = rules.size ? `${label} (${rules.size})` : label;
+				popup.close();
+				update();
+			};
+			node('condition-cancel').onclick = () => popup.close();
+			preview();
+			popup.showModal();
+		};
+		return field => { if (saved) field.settings[key] = saved; };
+	}
 	function attribute(parent, key, rule, fallback) {
 		if (key === 'custom_attrs') return customAttributes(parent);
 		if (rule === 'array' && ['items', 'swatches', 'buttons'].includes(key)) return listAttribute(parent, key);
 		const choices = rule === 'boolean' ? [true, false] : Array.isArray(rule) ? rule : null;
 		const label = key.replaceAll('_', ' ').replace(/^./, c => c.toUpperCase());
+		if (Object.hasOwn(conditionHelp, key)) return conditions(parent, key, label);
 		const input = control(parent, label + (rule === 'array' ? ' (JSON)' : ''), choices && ['', ...choices]);
 		input.name = key;
 		if (choices) input.options[0].text = fallback === undefined ? 'Default' : `Default (${fallback})`;

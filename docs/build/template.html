@@ -42,6 +42,17 @@
 <button type="button" id="attrs-add">Add attribute</button>
 <div class="attrs-actions"><button type="button" id="attrs-cancel">Cancel</button><button type="submit">Save attributes</button></div>
 </form></dialog>
+<dialog id="condition-editor" aria-labelledby="condition-heading">
+<form method="dialog">
+<h2 id="condition-heading">Conditions</h2>
+<p id="condition-help"></p>
+<label id="condition-match">Match<select id="condition-relation"><option value="AND">All conditions (AND)</option><option value="OR">Any condition (OR)</option></select></label>
+<div id="condition-rows"></div>
+<button type="button" id="condition-add">Add condition</button>
+<label for="condition-json">Generated JSON</label><textarea id="condition-json" rows="5" readonly spellcheck="false"></textarea>
+<p id="condition-error" role="alert"></p>
+<div class="attrs-actions"><button type="button" id="condition-cancel">Cancel</button><button type="submit">Save conditions</button></div>
+</form></dialog>
 <section id="topics"><h2>API reference</h2><nav aria-label="Reference topics">@TOPICS@</nav></section>
 @GUIDES@
 <section id="examples"><h2>Executable Client examples</h2>@EXAMPLES@</section>

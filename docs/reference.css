@@ -13,16 +13,27 @@ table { display: block; overflow: auto; border-collapse: collapse; } td, th { pa
 summary { cursor: pointer; font-weight: 650; padding: .75rem 0; } #topics ol { columns: 2; } #message { color: #872f22; }
 .columns:has(#component-fields:not([hidden])) { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
 #component-options { container-type: inline-size; }
-#component-options button, #custom-attrs button { cursor: pointer; font: inherit; font-weight: 600; background: #eef2ef; color: #17605a; border: 1px solid #657772; border-radius: .25rem; padding: .4rem .65rem; margin-block: .5rem; }
-#component-options button:hover, #custom-attrs button:hover { background: #dce9e4; }
-#custom-attrs { width: min(38rem, 94vw); padding: 1.4rem; border: 1px solid #657772; border-radius: .5rem; color: inherit; }
-#custom-attrs::backdrop { background: #142e2a80; }
-#attrs-heading { margin: 0; }
+#component-options button, dialog button { cursor: pointer; font: inherit; font-weight: 600; background: #eef2ef; color: #17605a; border: 1px solid #657772; border-radius: .25rem; padding: .4rem .65rem; margin-block: .5rem; }
+#component-options button:hover, dialog button:hover { background: #dce9e4; }
+dialog { width: min(38rem, 94vw); padding: 1.4rem; border: 1px solid #657772; border-radius: .5rem; color: inherit; }
+dialog::backdrop { background: #142e2a80; }
+dialog h2 { margin: 0; }
+#component-options button[name$=conditions] { display: block; }
+#condition-rows fieldset { min-width: 0; margin: .75rem 0; padding: .75rem; border: 1px solid #ccd4d0; border-radius: .3rem; }
+#condition-rows label:first-child { margin-top: 0; }
+#condition-json { font: .9rem/1.45 monospace; background: #eef2ef; }
+#condition-error { color: #872f22; }
+@media (min-width: 36rem) {
+	#condition-rows fieldset { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: .75rem; }
+	#condition-rows fieldset > :is(label:nth-child(-n+2),button) { grid-column: 1 / -1; }
+	#condition-rows button { justify-self: start; }
+	#condition-rows div label:first-child { margin-top: .75rem; }
+}
 #attrs-rows > div { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; border-top: 1px solid #ccd4d0; padding-block: .75rem; }
 #attrs-rows label { flex: 1 1 10rem; min-width: 0; margin: 0; }
 #attrs-rows button { margin: 0; }
 .attrs-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: .5rem; margin-top: 1rem; }
-#custom-attrs button[type=submit] { background: #17605a; color: white; }
+dialog button[type=submit] { background: #17605a; color: white; }
 #component-options [aria-invalid] { border-color: #872f22; }
 .component-row, .tab-row { border-inline-start: .2rem solid #c8d1ce; padding-inline-start: .75rem; margin-block: 1rem; }
 .component-row > summary { background: #eef2ef; color: #1b3834; padding: .6rem; overflow-wrap: anywhere; }
