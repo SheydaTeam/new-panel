@@ -551,6 +551,7 @@
 		}
 		if (fallback !== undefined) input.placeholder = String(fallback);
 		return field => {
+			if (input.disabled) return;
 			const expected = key === 'default' || key === 'value' ? valueType(field) : rule;
 			if (rule === 'any') {
 				const hints = {array: 'JSON list or object', object: 'JSON list or object', boolean: 'true or false', none: 'Text or JSON', any: 'Text or JSON'};
@@ -570,6 +571,36 @@
 			}
 			field.settings[key] = value;
 		};
+	}
+	function filterInputOptions(form) {
+		const select = form.querySelector('[name=input_type]');
+		const text = ['text', 'tel', 'email', 'url', 'search', 'password'];
+		const number = ['number', 'numeric', 'price'];
+		const temporal = ['date', 'time', 'datetime-local', 'month', 'week'];
+		function refresh() {
+			const type = select.value || catalog.input.defaults.input_type;
+			const numeric = number.includes(type);
+			const bounds = numeric || type === 'range';
+			const visible = {
+				unit_label: type === 'price',
+				show_icon: type === 'password',
+				hide_icon: type === 'password',
+				// The registered min/max schema only accepts numbers, not date strings.
+				min: bounds, max: bounds, step: bounds || temporal.includes(type),
+				arrows: numeric,
+				icon: type !== 'hidden', state: type !== 'hidden',
+				placeholder: text.includes(type) || numeric,
+				max_length: text.includes(type),
+				autocomplete: !['hidden', 'range', 'color'].includes(type)
+			};
+			for (const [key, show] of Object.entries(visible)) {
+				const input = form.querySelector(`[name="${key}"]`);
+				input.parentElement.hidden = !show;
+				input.disabled = !show;
+			}
+		}
+		select.addEventListener('input', refresh);
+		refresh();
 	}
 	function editor(host, select) {
 		const editors = new Map();
@@ -599,6 +630,7 @@
 				readers.push(first.get(key) ?? attribute(target, key, rule, defaults[key]));
 			}
 			form.append(more);
+			if (type === 'input') filterInputOptions(form);
 			editors.set(type, {form, read(id, label) {
 				const field = {kind: 'Component', type, id, label, settings: {}, choices: choices(), children: children()};
 				for (const read of readers) read(field);

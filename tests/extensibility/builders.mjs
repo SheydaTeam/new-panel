@@ -66,6 +66,30 @@ try {
 	})()`);
 	const click = selector => read(`document.querySelector(${JSON.stringify(selector)}).click()`);
 	const form = '#component-options > div';
+	await set('type', 'input');
+	await set('attributes', '{}');
+	const visible = key => read(`document.querySelector('[name=${key}]').checkVisibility()`);
+	assert.equal(await visible('min'), false);
+	assert.equal(await visible('max_length'), true);
+	for (const type of await read("Array.from(document.querySelector('[name=input_type]').options, o => o.value).filter(Boolean)")) {
+		await edit('[name=input_type]', type);
+		assert.equal(await visible('unit_label'), type === 'price', type);
+		assert.equal(await visible('show_icon'), type === 'password', type);
+		assert.equal(await visible('arrows'), ['number', 'numeric', 'price'].includes(type), type);
+		assert.equal(await visible('min'), ['number', 'numeric', 'price', 'range'].includes(type), type);
+		assert.equal(await visible('icon'), type !== 'hidden', type);
+	}
+	await edit('[name=input_type]', 'price');
+	await edit('[name=min]', '0');
+	await edit('[name=unit_label]', 'USD');
+	await edit('[name=input_type]', 'password');
+	await edit('[name=hide_icon]', 'eye');
+	assert.match(await snippet(), /'hide_icon' => 'eye'/);
+	assert.doesNotMatch(await snippet(), /'min'|'unit_label'/);
+	await edit('[name=input_type]', 'price');
+	assert.match(await snippet(), /'unit_label' => 'USD'/);
+	assert.match(await snippet(), /'min' => 0/);
+	assert.doesNotMatch(await snippet(), /'hide_icon'/);
 	for (const type of ['select', 'checkbox', 'radio', 'button_set', 'image_select', 'icon_picker']) {
 		await set('type', type);
 		await edit('.option-row input', 'first');
@@ -84,6 +108,9 @@ try {
 	await set('identity', 'groups');
 	await edit('[name=min]', '0');
 	await click(form + ' > button:not([name])');
+	await edit('.component-row [name=input_type]', 'password');
+	assert.equal(await visible('show_icon'), true);
+	assert.equal(await visible('unit_label'), false);
 	for (const [row, type, id] of [['.component-row', 'repeater', 'items'], ['.component-row .component-row', 'select', 'size']]) {
 		await edit(row + ' select', type);
 		await edit(row + ' > label:first-of-type input', id);
