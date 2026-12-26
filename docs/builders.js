@@ -164,7 +164,64 @@
 			if (values.length) field.settings[key] = values;
 		};
 	}
+	const dialog = node('custom-attrs');
+	const attrRows = node('attrs-rows');
+	function addAttribute(name = '', value = '') {
+		const row = element(attrRows, 'div');
+		const key = control(row, 'Attribute name');
+		key.value = name;
+		key.spellcheck = false;
+		key.setAttribute('aria-describedby', 'attrs-help');
+		control(row, 'Value (optional)').value = value === true ? '' : value;
+		const remove = element(row, 'button', 'Remove');
+		remove.type = 'button';
+		remove.onclick = () => {
+			row.remove();
+			node('attrs-add').focus();
+		};
+		return key;
+	}
+	node('attrs-add').onclick = () => addAttribute().focus();
+	node('attrs-cancel').onclick = () => dialog.close();
+	dialog.onclose = () => { if (!dialog.open) dialog.onsubmit = null; };
+	function customAttributes(parent) {
+		const edit = element(parent, 'button', 'Custom attributes');
+		edit.type = 'button';
+		edit.setAttribute('aria-haspopup', 'dialog');
+		let saved = new Map();
+		edit.onclick = () => {
+			attrRows.replaceChildren();
+			for (const [name, value] of saved) addAttribute(name, value);
+			if (!saved.size) addAttribute();
+			dialog.onsubmit = event => {
+				event.preventDefault();
+				const draft = new Map();
+				for (const row of attrRows.children) {
+					const [key, value] = row.querySelectorAll('input');
+					const name = key.value.trim();
+					if (!name && !value.value) continue;
+					// Match Components/Html.php::custom(). True renders a bare attribute.
+					if (!/^(?:aria-[a-z-]+|data-(?!sheyda)[a-z0-9_-]+|title|dir|lang|spellcheck|inputmode)$/.test(name) || draft.has(name)) {
+						key.setCustomValidity(draft.has(name) ? 'This attribute is already listed.' : 'Enter a supported attribute name.');
+						key.reportValidity();
+						key.setCustomValidity('');
+						return;
+					}
+					draft.set(name, value.value || true);
+				}
+				saved = draft;
+				edit.textContent = saved.size ? `Custom attributes (${saved.size})` : 'Custom attributes';
+				dialog.close();
+				update();
+			};
+			dialog.showModal();
+		};
+		return field => {
+			if (saved.size) field.settings.custom_attrs = Object.fromEntries(saved);
+		};
+	}
 	function attribute(parent, key, rule, fallback) {
+		if (key === 'custom_attrs') return customAttributes(parent);
 		if (rule === 'array' && ['items', 'swatches', 'buttons'].includes(key)) return listAttribute(parent, key);
 		const choices = rule === 'boolean' ? [true, false] : Array.isArray(rule) ? rule : null;
 		const label = key.replaceAll('_', ' ').replace(/^./, c => c.toUpperCase());
