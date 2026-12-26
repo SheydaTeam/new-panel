@@ -55,7 +55,7 @@
 	}
 	const {fieldConfig, valueType} = window.SheydaGenerator;
 	const shared = Object.keys(catalog.divider.schema);
-	const primary = ['input_type', 'name', 'value', 'subtitle', 'classes', 'wrap_classes', 'conditions', 'disabled_conditions', 'readonly_conditions', 'custom_attrs'];
+	const primary = ['name', 'value', 'classes', 'wrap_classes', 'conditions', 'disabled_conditions', 'readonly_conditions', 'custom_attrs'];
 	function element(parent, tag, text = '') {
 		const el = document.createElement(tag);
 		el.textContent = text;
@@ -616,9 +616,12 @@
 	}
 	function editor(host, select) {
 		const editors = new Map();
+		const captions = document.createElement('div');
+		select.labels[0].before(captions);
 		function render() {
 			const type = select.value;
 			if (editors.has(type)) {
+				captions.replaceChildren(editors.get(type).heading);
 				host.replaceChildren(editors.get(type).form);
 				return;
 			}
@@ -627,7 +630,12 @@
 			const {schema, defaults} = catalog[type];
 			// Display these first, but read them in schema order for type-dependent values.
 			const first = new Map();
-			for (const key of primary) {
+			captions.replaceChildren();
+			const heading = element(captions, 'div');
+			for (const key of ['subtitle', 'description']) {
+				first.set(key, attribute(heading, key, schema[key], defaults[key]));
+			}
+			for (const key of type === 'input' ? ['input_type', 'default', ...primary] : primary) {
 				if (Object.hasOwn(schema, key)) first.set(key, attribute(form, key, schema[key], defaults[key]));
 			}
 			const choiceKey = schema.options ? 'options' : type === 'image_select' ? 'items' : type === 'icon_picker' ? 'library' : null;
@@ -638,12 +646,12 @@
 			const readers = [];
 			for (const [key, rule] of Object.entries(schema)) {
 				if (['id', 'label', 'fields', 'tabs', choiceKey].includes(key)) continue;
-				const target = shared.includes(key) && !['description', 'default'].includes(key) ? more : form;
+				const target = shared.includes(key) && key !== 'default' ? more : form;
 				readers.push(first.get(key) ?? attribute(target, key, rule, defaults[key]));
 			}
 			form.append(more);
 			if (type === 'input') filterInputOptions(form);
-			editors.set(type, {form, read(id, label) {
+			editors.set(type, {form, heading, read(id, label) {
 				const field = {kind: 'Component', type, id, label, settings: {}, choices: choices(), children: children()};
 				for (const read of readers) read(field);
 				return field;
