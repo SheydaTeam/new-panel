@@ -45,12 +45,13 @@ window.SheydaGenerator = (function () {
 				return {...choice};
 			});
 			if (type === 'icon_picker') {
-				args.file_url = 'dashicons';
+				args.file_url ??= 'dashicons';
 				args.library = [{label: field.label, icons: Object.fromEntries(choices.map(c => [c.value, c.label]))}];
 			} else {
 				args[type === 'image_select' ? 'items' : 'options'] = choices;
 			}
 		}
+		if (field.buttons?.length) args.buttons = field.buttons.map(button => fieldConfig(button, ids).args);
 		const children = nodes => nodes.map(node => {
 			const child = fieldConfig(node, ids);
 			const {type: subtype, ...common} = child.args;
@@ -267,5 +268,5 @@ add_action( 'init', static function () use ( $box ) {
 		const end = record(22, 0x06054b50, [[8, 1], [10, 1]], [[12, centralSize], [16, localSize]]);
 		return new Blob([local, path, content, central, path, end], {type: 'application/zip'});
 	}
-	return {build, pluginZip, valueType};
+	return {build, pluginZip, valueType, fieldConfig};
 })();

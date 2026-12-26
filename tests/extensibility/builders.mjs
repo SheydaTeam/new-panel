@@ -56,6 +56,62 @@ try {
 		assert.ok(code.includes('$page->add_component('), type);
 		registration.push(code);
 	}
+	const edit = (selector, value) => read(`(() => {
+		const input = document.querySelector(${JSON.stringify(selector)});
+		input.value = ${JSON.stringify(value)};
+		input.dispatchEvent(new Event('input', {bubbles: true}));
+	})()`);
+	const click = selector => read(`document.querySelector(${JSON.stringify(selector)}).click()`);
+	const form = '#component-options > div';
+	for (const type of ['select', 'checkbox', 'radio', 'button_set', 'image_select', 'icon_picker']) {
+		await set('type', type);
+		await edit('.option-row input', 'first');
+		await edit('.option-row label:nth-child(2) input', "Editor's choice");
+		assert.ok((await snippet()).includes("Editor\\'s choice"), type);
+		await click(form + ' > button');
+		await edit('.option-row:last-child input', 'first');
+		await edit('.option-row:last-child label:nth-child(2) input', 'Second');
+		assert.equal(await snippet(), '');
+		await edit('.option-row:last-child input', 'second');
+		assert.match(await snippet(), /Second/);
+		await click('.option-row:last-child button');
+		assert.doesNotMatch(await snippet(), /Second/);
+	}
+	await set('type', 'repeater');
+	await set('identity', 'groups');
+	await edit('[name=min]', '0');
+	await click(form + ' > button');
+	for (const [row, type, id] of [['.component-row', 'repeater', 'items'], ['.component-row .component-row', 'select', 'size']]) {
+		await edit(row + ' select', type);
+		await edit(row + ' > label:nth-of-type(2) input', id);
+		await edit(row + ' > label:nth-of-type(3) input', id);
+		if (type === 'repeater') await click(row + ' > div > div > button');
+	}
+	await edit('.option-row input', 'small');
+	await edit('.option-row label:nth-child(2) input', 'Small');
+	await edit('[name=multiple]', 'false');
+	const nested = await snippet();
+	assert.match(nested, /'fields' => array\([\s\S]*'items'[\s\S]*'fields' => array\([\s\S]*'select'[\s\S]*'small'/);
+	assert.match(nested, /'multiple' => false/);
+	assert.match(nested, /'min' => 0/);
+	registration.push(nested);
+	const child = '.component-row .component-row > summary';
+	assert.equal(await read(`document.querySelector('${child}').textContent`), 'size (select)');
+	assert.equal(await read("document.querySelectorAll('.component-row[open]').length"), 2);
+	await click(child);
+	assert.equal(await read("document.querySelector('.option-row').checkVisibility()"), false);
+	await click('.component-row > summary');
+	assert.equal(await read("document.querySelectorAll('.component-row[open]').length"), 0);
+	await click('.component-row > summary');
+	assert.equal(await read("document.querySelectorAll('.component-row[open]').length"), 1);
+	await click(child);
+	assert.equal(await read("document.querySelector('.option-row').checkVisibility()"), true);
+	assert.equal(await read("document.querySelector('.option-row input').value"), 'small');
+	assert.equal(await snippet(), nested);
+	await set('identity', 'size');
+	assert.equal(await snippet(), '');
+	await click('.component-row .component-row > button');
+	assert.ok((await snippet()).includes("'items'"));
 	await writeFile(destination, '<?php\n' + registration.join('\n') + '\n');
 	console.log('Offline documentation: five builders, both Page types, 27 catalog entries, invalid inputs and 17 reference links passed');
 } finally {

@@ -53,6 +53,183 @@
 		}
 		return validatePanelArgs(args);
 	}
+	const {fieldConfig, valueType} = window.SheydaGenerator;
+	const shared = Object.keys(catalog.divider.schema);
+	function element(parent, tag, text = '') {
+		const el = document.createElement(tag);
+		el.textContent = text;
+		parent.append(el);
+		return el;
+	}
+	function control(parent, label, choices) {
+		const wrapper = element(parent, 'label', label);
+		const input = element(wrapper, choices ? 'select' : 'input');
+		if (choices) for (const choice of choices) input.add(new Option(choice, choice));
+		return input;
+	}
+	function invalid(input, message) {
+		input.setAttribute('aria-invalid', 'true');
+		input.setAttribute('aria-describedby', 'message');
+		throw Error(message);
+	}
+	// Each row owns its controls and a reader, including any nested lists.
+	function list(parent, name, makeRow, initial = false) {
+		const rows = element(parent, 'div');
+		const add = element(parent, 'button', 'Add ' + name);
+		const readers = new Map();
+		function insert() {
+			const row = element(rows, name === 'component' ? 'details' : 'div');
+			row.className = name + '-row';
+			readers.set(row, makeRow(row));
+			const remove = element(row, 'button', 'Remove ' + name);
+			remove.onclick = () => {
+				readers.delete(row);
+				row.remove();
+				add.focus();
+				update();
+			};
+			return row;
+		}
+		if (initial) insert();
+		add.onclick = () => {
+			insert().querySelector('input,select').focus();
+			update();
+		};
+		return () => Array.from(readers.values(), read => read()).filter(Boolean);
+	}
+	function options(parent, type) {
+		element(parent, 'h3', 'Options');
+		return list(parent, 'option', row => {
+			const key = control(row, 'Key');
+			const label = control(row, 'Label');
+			const url = type === 'image_select' ? control(row, 'Image URL') : null;
+			return () => {
+				if (!key.value && !label.value && !url?.value) return null;
+				if (!key.value.trim()) invalid(key, 'Enter an option key.');
+				if (!label.value.trim()) invalid(label, 'Enter an option label.');
+				const choice = {value: key.value, label: label.value};
+				if (url?.value) choice.url = url.value;
+				return choice;
+			};
+		}, true);
+	}
+	function components(parent) {
+		return list(parent, 'component', row => {
+			row.open = true;
+			const summary = element(row, 'summary');
+			const type = control(row, 'Registered type', Object.keys(catalog));
+			type.value = 'input';
+			const id = control(row, 'Component ID');
+			id.required = true;
+			const label = control(row, 'Component label');
+			label.required = true;
+			function updateSummary() {
+				summary.textContent = `${label.value.trim() || id.value.trim() || 'New component'} (${type.value})`;
+			}
+			for (const input of [type, id, label]) input.addEventListener('input', updateSummary);
+			updateSummary();
+			const read = editor(element(row, 'div'), type);
+			return () => read(id.value, label.value);
+		});
+	}
+	function tabs(parent) {
+		return list(parent, 'tab', row => {
+			const key = control(row, 'Tab key');
+			const label = control(row, 'Tab label');
+			const children = components(row);
+			return () => ({kind: 'Tab', id: key.value, label: label.value, children: children()});
+		});
+	}
+	function listAttribute(parent, key) {
+		if (key === 'buttons') {
+			const buttons = list(parent, 'button', row => {
+				const id = control(row, 'Button key');
+				const label = control(row, 'Button label');
+				const url = control(row, 'Button URL');
+				return () => ({kind: 'Button', type: 'button', id: id.value, label: label.value,
+					settings: url.value ? {url: url.value} : {}, choices: [], children: []});
+			});
+			return field => { field.buttons = buttons(); };
+		}
+		// Multi Text takes input types, and Color takes a list of color strings.
+		const read = key === 'items' ? list(parent, 'item', row => {
+			const type = control(row, 'Item type', ['text', 'tel', 'email', 'url', 'number', 'password']);
+			return () => ({type: type.value});
+		}) : list(parent, 'swatch', row => {
+			const color = control(row, 'Swatch color');
+			return () => color.value.trim();
+		});
+		return field => {
+			const values = read();
+			if (values.length) field.settings[key] = values;
+		};
+	}
+	function attribute(parent, key, rule, fallback) {
+		if (rule === 'array' && ['items', 'swatches', 'buttons'].includes(key)) return listAttribute(parent, key);
+		const choices = rule === 'boolean' ? [true, false] : Array.isArray(rule) ? rule : null;
+		const label = key.replaceAll('_', ' ').replace(/^./, c => c.toUpperCase());
+		const input = control(parent, label + (rule === 'array' ? ' (JSON)' : ''), choices && ['', ...choices]);
+		input.name = key;
+		if (choices) input.options[0].text = fallback === undefined ? 'Default' : `Default (${fallback})`;
+		else if (rule === 'number' || rule === 'integer') {
+			input.type = 'number';
+			input.step = rule === 'integer' ? '1' : 'any';
+		}
+		if (fallback !== undefined) input.placeholder = String(fallback);
+		return field => {
+			const expected = key === 'default' || key === 'value' ? valueType(field) : rule;
+			if (rule === 'any') {
+				const hints = {array: 'JSON list or object', object: 'JSON list or object', boolean: 'true or false', none: 'Text or JSON', any: 'Text or JSON'};
+				input.placeholder = hints[expected] || expected;
+			}
+			const raw = input.value;
+			if (input.validity.badInput) invalid(input, `Enter a number for ${label}.`);
+			if (!raw) return;
+			let value = raw;
+			if (rule === 'boolean') value = raw === 'true';
+			if (expected === 'boolean' && !['true', 'false'].includes(raw)) invalid(input, `Enter true or false for ${label}.`);
+			if (rule === 'array' || (rule === 'any' && key !== 'default' && expected !== 'string')) {
+				try { value = JSON.parse(raw); } catch {
+					if (!['any', 'none'].includes(expected)) invalid(input, `Enter valid JSON for ${label}.`);
+				}
+				if (expected !== 'none' && !accepts(expected, value)) invalid(input, `Check the ${expected} value for ${label}.`);
+			}
+			field.settings[key] = value;
+		};
+	}
+	function editor(host, select) {
+		const editors = new Map();
+		function render() {
+			const type = select.value;
+			if (editors.has(type)) {
+				host.replaceChildren(editors.get(type).form);
+				return;
+			}
+			host.replaceChildren();
+			const form = element(host, 'div');
+			const {schema, defaults} = catalog[type];
+			const choiceKey = schema.options ? 'options' : type === 'image_select' ? 'items' : type === 'icon_picker' ? 'library' : null;
+			const choices = choiceKey ? options(form, type) : () => [];
+			const children = type === 'repeater' ? components(form) : type === 'tab' ? tabs(form) : () => [];
+			const more = document.createElement('details');
+			element(more, 'summary', 'Shared attributes');
+			const readers = [];
+			for (const [key, rule] of Object.entries(schema)) {
+				if (['id', 'label', 'fields', 'tabs', choiceKey].includes(key)) continue;
+				const target = shared.includes(key) && !['description', 'default'].includes(key) ? more : form;
+				readers.push(attribute(target, key, rule, defaults[key]));
+			}
+			form.append(more);
+			editors.set(type, {form, read(id, label) {
+				const field = {kind: 'Component', type, id, label, settings: {}, choices: choices(), children: children()};
+				for (const read of readers) read(field);
+				return field;
+			}});
+		}
+		select.addEventListener('input', render);
+		render();
+		return (id, label) => editors.get(select.value).read(id, label);
+	}
 	function registration(entity, id, title) {
 		if (!/^[A-Za-z0-9_-]+$/.test(id) || (['Page', 'Component'].includes(entity) && reserved.includes(id))) throw Error('Choose a unique path-safe registration ID.');
 		if (!title.trim()) throw Error('Enter a display title.');
@@ -77,22 +254,29 @@
 				Object.assign(args, {icon: node('icon').value, subtitle: node('subtitle').value, toggle: true, default_enabled: node('enabled').checked});
 				return '$part = $page->add_part( ' + literal(args) + ' );';
 			case 'Component': {
-				const type = node('type').value;
+				const {type, args} = fieldConfig(readComponent(id, title), new Set());
 				const extra = JSON.parse(node('attributes').value);
 				if (extra === null || Array.isArray(extra) || typeof extra !== 'object') throw Error('Attributes must be a JSON object.');
 				for (const [key, value] of Object.entries(extra)) {
 					if (key === 'id' || key === 'label') throw Error('Use the ID and label fields above.');
 					if (!Object.hasOwn(catalog[type].schema, key)) throw Error('Unknown attribute: ' + key);
+					if (Object.hasOwn(args, key) && !(['fields', 'tabs'].includes(key) && !Object.keys(args[key]).length)) throw Error('Set ' + key + ' in the form or JSON only once.');
 					const rule = catalog[type].schema[key];
 					if (!accepts(rule.type || rule, value)) throw Error('Check the type or choices for ' + key + '.');
 				}
-				return '$field = $page->add_component( ' + quote(type) + ', ' + literal({id, label: title, ...extra}) + ' );';
+				return '$field = $page->add_component( ' + quote(type) + ', ' + literal({...args, ...extra}) + ' );';
 			}
 		}
 	}
 	for (const type of Object.keys(catalog)) node('type').add(new Option(type, type));
 	node('type').value = 'input';
+	const readComponent = editor(node('component-options'), node('type'));
+	const advanced = new Map();
+	let currentType = node('type').value;
 	function showSchema() {
+		advanced.set(currentType, node('attributes').value);
+		currentType = node('type').value;
+		node('attributes').value = advanced.get(currentType) ?? '{}';
 		const record = catalog[node('type').value];
 		node('catalog-title').textContent = 'Attributes for ' + node('type').value;
 		node('value-type').textContent = 'Canonical type: ' + record.canonical + '. Value with default arguments: ' + record.value + '.';
@@ -109,6 +293,10 @@
 		node('properties').replaceChildren(rows);
 	}
 	function update() {
+		for (const field of node('component-options').querySelectorAll('[aria-invalid]')) {
+			field.removeAttribute('aria-invalid');
+			field.removeAttribute('aria-describedby');
+		}
 		const entity = node('entity').value;
 		for (const [group, kind] of Object.entries({'panel-fields': 'Panel', 'page-fields': 'Page', 'part-fields': 'Page Part', 'component-fields': 'Component', catalog: 'Component'})) {
 			node(group).hidden = entity !== kind;
