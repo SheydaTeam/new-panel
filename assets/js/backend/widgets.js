@@ -51,7 +51,9 @@
 	function initialize(el, meta) {
 		const a = meta.args,
 			input = own(el, '[data-sheyda-input]')[0];
-		switch (meta.type) {
+		// A custom Select can register its own type while inheriting the Panel control.
+		const widget = input?.matches('select.sheyda-select') ? 'select' : meta.type;
+		switch (widget) {
 			case 'select': {
 				if (!a.select2 || !$.fn.select2) return;
 				const options = { ...a.select2_options };

@@ -7,11 +7,16 @@
 
 namespace Sheyda\Panel\Examples;
 
-use Sheyda\Panel\Components\AbstractComponent;
-use Sheyda\Panel\Components\Html;
+use Sheyda\Panel\Components\Select\SelectComponent;
 
-/** Render a native select and store its selected density as a string. */
-final class ReadingDensity extends AbstractComponent {
+/** Use the Panel Select with a fixed set of single-value densities. */
+final class ReadingDensity extends SelectComponent {
+	protected const SCHEMA = array(
+		'select2'         => 'boolean',
+		'select2_options' => 'array',
+		'multiple'        => array( false ),
+	);
+
 	/**
 	 * Return the type used when registering the Component on a Panel.
 	 */
@@ -32,7 +37,7 @@ final class ReadingDensity extends AbstractComponent {
 	/**
 	 * Return translated captions keyed by their stable storage values.
 	 */
-	private function choices(): array {
+	private function densities(): array {
 		return array(
 			'compact'     => __( 'Compact', 'sheyda-panel' ),
 			'comfortable' => __( 'Comfortable', 'sheyda-panel' ),
@@ -41,19 +46,12 @@ final class ReadingDensity extends AbstractComponent {
 	}
 
 	/**
-	 * Render the control inside the framework's labeled field wrapper.
+	 * Normalize the fixed densities using the Panel's choice format.
 	 *
 	 * @param array $args Normalized Component arguments.
-	 * @param mixed $value Resolved field value.
-	 * @param array $context Current field identity, form name and Condition state.
-	 * @return string
 	 */
-	public function render( array $args, $value, array $context = array() ): string {
-		$html = '<select' . Html::control( $args, $context ) . '>';
-		foreach ( $this->choices() as $key => $caption ) {
-			$html .= '<option value="' . esc_attr( $key ) . '"' . selected( $value === $key, true, false ) . '>' . esc_html( $caption ) . '</option>';
-		}
-		return $html . '</select>';
+	public function choices( array $args ): array {
+		return parent::choices( array( 'options' => $this->densities() ) );
 	}
 
 	/**
@@ -80,7 +78,7 @@ final class ReadingDensity extends AbstractComponent {
 	 * @return bool|\WP_Error
 	 */
 	public function validate( $value, array $args, array $context = array() ) {
-		if ( ! is_string( $value ) || ! isset( $this->choices()[ $value ] ) ) {
+		if ( ! is_string( $value ) || ! isset( $this->densities()[ $value ] ) ) {
 			return new \WP_Error( 'invalid_density', __( 'Choose one of the listed reading densities.', 'sheyda-panel' ) );
 		}
 		return true;

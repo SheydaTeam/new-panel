@@ -180,7 +180,7 @@ $html     = $renderer-&gt;render( 'Core/admin-notice.php', array( 'message' =&gt
 <p>An action ignores callback returns. A filter passes each callback's result to the next. For example, <code>add_filter( 'sheyda/panel/acme_theme/component/after_render', 'acme_wrap_control', 10, 4 )</code> invokes the Client's four-argument function with the current HTML. Dispatch itself neither saves values nor registers assets.</p>
 <p>The <a href="#panel-engine">Panel Engine API</a> documents the menu, runtime hierarchy and authenticated Save and Reset that consume these Core contracts.</p></article>
 <article id="panel-engine"><p>For a source checkout, install PHP dependencies from <code>Libs/composer.lock</code>, then install and build the locked browser libraries before opening the admin screen. <a href="../assets/libs/COMPONENT-LIBRARIES.md">Library build instructions</a></p>
-<p>Themes and plugins register Panels on WordPress <code>init</code>, normally at priority 10. Evaluate translated titles and labels inside that callback. Register the same definitions on normal and AJAX requests so the server can resolve every Page from the same Panel. The runnable theme example registers two Sections, renders a Custom Page Part next to an arbitrary input, and saves the Client data in a separate Option. <a href="../Examples/MixedPanel.php">MixedPanel.php</a></p>
+<p>Themes and plugins register Panels on WordPress <code>init</code>, normally at priority 10. Evaluate translated titles and labels inside that callback. Register the same definitions on normal and AJAX requests so the server can resolve every Page from the same Panel. The runnable theme example registers two Sections, renders a Custom Page Part next to a framework Component, and saves the Client data in a separate Option. <a href="../Examples/MixedPanel.php">MixedPanel.php</a></p>
 <h2 id="registration-and-lookup">Registration and lookup</h2>
 <table>
 <thead>
@@ -221,6 +221,21 @@ $html     = $renderer-&gt;render( 'Core/admin-notice.php', array( 'message' =&gt
 </tbody>
 </table>
 <p>A failed Section, Page, Part or Component registration returns <code>WP_Error</code>. Correct the definition before chaining another call. A missing or ambiguous identity is reported in the document. Each Page has its own Component ID space. A Page with malformed Client output displays a diagnostic and its disabled presence marker prevents a browser save of a layout that could not render.</p>
+<p>An Automatic Page renders its Parts in registration order. Use <code>$part-&gt;add_component()</code> or pass a <code>components</code> list to <code>add_part()</code> or to each entry of <code>add_page()</code>'s <code>parts</code> list. Each entry uses <code>type</code> alongside the usual Component arguments. The same Page-wide ID checks apply across Parts. On a Custom Page, place each Part in the render callback.</p>
+<pre><code class="language-php">$appearance-&gt;add_part(
+    array(
+        'id'         =&gt; 'colors',
+        'icon'       =&gt; 'dashicons dashicons-art',
+        'title'      =&gt; __( 'Colors', 'sheyda-panel' ),
+        'subtitle'   =&gt; '',
+        'toggle'     =&gt; true,
+        'components' =&gt; array(
+            array( 'type' =&gt; 'color', 'id' =&gt; 'accent', 'label' =&gt; __( 'Accent', 'sheyda-panel' ) ),
+        ),
+    )
+);
+</code></pre>
+<p>Moving <code>accent</code> into <code>colors</code> keeps its value at <code>appearance.accent</code>. Only the Toggle state uses <code>appearance._page_parts.colors</code>. See <a href="../Examples/MixedPanel.php">MixedPanel.php</a> for multiple independent Parts on one Page.</p>
 <h2 id="render-a-mixed-panel">Render a mixed Panel</h2>
 <p><code>$panel-&gt;render(): void</code> checks the configured WordPress capability and emits the complete document. The menu defaults to <code>manage_options</code>. Configure <code>menu_parent</code> for a submenu and <code>admin_bar</code> for an optional admin-bar link. The shared header shows the optional <code>logo</code> image before <code>page_title</code>, the Search input and the informational <code>version</code>. All Page containers and controls live in the same form. Navigation Conditions switch the visible Page. A hidden active Page yields to the configured visible default, then to the first visible Page, then to the empty state.</p>
 <p>A Custom <code>render_callback( $panel, $page, $context ): string</code> loads Client-owned values. It returns its complete inner HTML, with escaped text and attributes. A PHP template can use output buffering. Submit controls, the named Panel nonce and the outer form belong to the Panel template. The shared renderer collects assets for Components actually rendered on this screen.</p>
@@ -450,14 +465,16 @@ echo Application::instance()-&gt;component_engine()-&gt;render(
 <p>Extend a concrete class such as <code>Components\Input\InputComponent</code> and call <code>$panel-&gt;components()-&gt;extend('input', MyInput::class)</code>. For independent implementations use <code>register</code> for a new type or <code>override</code> for an existing type. Remove a Panel type with <code>unregister</code>. The base catalog and other Panels retain their own definitions. A value-bearing extension implements its sanitizer and validator as well as its canonical value type and renderer. See the <a href="#component-registries">Core registry contract</a>.</p>
 <p>A Select provider registered with <code>Components\Select\Providers::register(string $id, callable $provider)</code> receives the configured <code>data_args</code> and returns option data. Providers implement their own access checks. Configured providers take precedence over static options. An AJAX Select sends its configured action, request data, search term and page to WordPress admin AJAX. The Client registers and authorizes that action. A multiple AJAX Select accepts an array of returned option values.</p>
 <h3 id="register-a-custom-component">Register a custom Component</h3>
-<p>The <a href="../Examples/ReadingDensity.php">ReadingDensity class</a> extends <code>AbstractComponent</code> directly. It renders a native select with <code>Html::control()</code>, which supplies the field name, DOM ID and accessibility attributes. Its sanitizer trims and lowercases a submitted string. Its validator accepts the stable keys <code>compact</code>, <code>comfortable</code> and <code>spacious</code> in every locale.</p>
+<p>The <a href="../Examples/ReadingDensity.php">ReadingDensity class</a> extends <code>SelectComponent</code>. It overrides <code>get_type()</code> to register <code>reading_density</code> and keeps the inherited <code>TYPE</code> constant so the Panel renders the standard <code>shp_select-container</code>, <code>select.sheyda-select</code> and <code>option.shp_select</code> markup and loads the Select assets. Select2 initializes lazily by default. Use <code>select2_options</code> to configure it or set <code>select2</code> to <code>false</code> to keep the same markup without Select2.</p>
+<p><code>choices()</code> passes the translated density labels to <code>parent::choices()</code> for normalization. The schema keeps the field single-select and excludes replacement options, providers and AJAX sources. The sanitizer trims and lowercases a submitted string. The validator accepts only <code>compact</code>, <code>comfortable</code> and <code>spacious</code> in every locale.</p>
 <p>Copy <code>ReadingDensity.php</code> alongside your Client registration file. Load the class and register its type before adding a field to your Automatic Page, as in the <a href="../Examples/MixedPanel.php">mixed theme example</a>.</p>
 <pre><code class="language-php">use Sheyda\Panel\Examples\ReadingDensity;
 
 require_once __DIR__ . '/ReadingDensity.php';
 
 $panel-&gt;components()-&gt;register( 'reading_density', ReadingDensity::class );
-$appearance-&gt;add_component(
+$identity = $appearance-&gt;add_part( array( 'id' =&gt; 'identity', 'title' =&gt; __( 'Brand identity', 'sheyda-panel' ) ) );
+$identity-&gt;add_component(
     'reading_density',
     array(
         'id'      =&gt; 'density',
@@ -466,7 +483,7 @@ $appearance-&gt;add_component(
     )
 );
 </code></pre>
-<p>With the example theme loaded, open <strong>Brand → Appearance</strong>, choose a density and save. The Automatic Page stores the selected key at <code>appearance.density</code> in the Panel settings.</p>
+<p>With the example theme loaded, open <strong>Brand → Appearance → Brand identity</strong>, choose a density and save. The Automatic Page stores the selected key at <code>appearance.density</code> in the Panel settings.</p>
 <h2 id="processing-and-conditions">Processing and Conditions</h2>
 <p>Automatic processing maps relative HTML names to the registered storage IDs. A custom sanitizer receives <code>($raw, $args, $context)</code> and returns a canonical value or <code>WP_Error</code>. The default structural and security checks and declared validation rules run before an optional <code>validation_callback($sanitized, $args, $context)</code>. That callback must return true or a <code>WP_Error</code>. Errors carry Page, logical Component, full row path and reason. Failed controller values never unlock a dependent. Hidden, disabled and read-only settings preserve their previous values or declared defaults.</p>
 <p>Repeaters submit a parallel <code>__sheyda_panel_order</code> tree under the Page payload. Each Repeater's <code>order</code> is a JSON array of its exact keys. Nested order maps descend through <code>rows[uuid]</code>. The engine uses this metadata to represent order and intentional deletion, including an empty list. Only field values enter the resulting settings tree. Page Part membership is passed as <code>part_id</code> on a definition, with trusted <code>parts</code> configuration in the context. The Part's condition and Toggle have independent effects. Navigation uses its own bindings.</p>
@@ -975,7 +992,16 @@ final class MixedPanel {
 				&#x27;title&#x27; =&gt; __( &#x27;Appearance&#x27;, &#x27;sheyda-panel&#x27; ),
 			)
 		);
-		$appearance-&gt;add_component(
+		$identity = $appearance-&gt;add_part(
+			array(
+				&#x27;id&#x27;       =&gt; &#x27;identity&#x27;,
+				&#x27;icon&#x27;     =&gt; &#x27;dashicons dashicons-admin-site&#x27;,
+				&#x27;title&#x27;    =&gt; __( &#x27;Brand identity&#x27;, &#x27;sheyda-panel&#x27; ),
+				&#x27;subtitle&#x27; =&gt; __( &#x27;Set the brand name and reading density.&#x27;, &#x27;sheyda-panel&#x27; ),
+				&#x27;toggle&#x27;   =&gt; true,
+			)
+		);
+		$identity-&gt;add_component(
 			&#x27;input&#x27;,
 			array(
 				&#x27;id&#x27;      =&gt; &#x27;brand_name&#x27;,
@@ -984,7 +1010,7 @@ final class MixedPanel {
 			)
 		);
 
-		$appearance-&gt;add_component(
+		$identity-&gt;add_component(
 			&#x27;reading_density&#x27;,
 			array(
 				&#x27;id&#x27;      =&gt; &#x27;density&#x27;,
@@ -992,13 +1018,57 @@ final class MixedPanel {
 				&#x27;default&#x27; =&gt; &#x27;comfortable&#x27;,
 			)
 		);
-		$appearance-&gt;add_component(
+		$colors = $appearance-&gt;add_part(
+			array(
+				&#x27;id&#x27;       =&gt; &#x27;colors&#x27;,
+				&#x27;icon&#x27;     =&gt; &#x27;dashicons dashicons-art&#x27;,
+				&#x27;title&#x27;    =&gt; __( &#x27;Colors&#x27;, &#x27;sheyda-panel&#x27; ),
+				&#x27;subtitle&#x27; =&gt; &#x27;&#x27;,
+				&#x27;toggle&#x27;   =&gt; true,
+			)
+		);
+		$colors-&gt;add_component(
 			&#x27;color&#x27;,
 			array(
 				&#x27;id&#x27;       =&gt; &#x27;accent&#x27;,
 				&#x27;label&#x27;    =&gt; __( &#x27;Brand color&#x27;, &#x27;sheyda-panel&#x27; ),
 				&#x27;selector&#x27; =&gt; &#x27;.brand&#x27;,
 				&#x27;css&#x27;      =&gt; array( &#x27;color&#x27; =&gt; array( &#x27;format&#x27; =&gt; &#x27;color&#x27; ) ),
+			)
+		);
+		$appearance-&gt;add_part(
+			array(
+				&#x27;id&#x27;         =&gt; &#x27;logo&#x27;,
+				&#x27;icon&#x27;       =&gt; &#x27;dashicons dashicons-format-image&#x27;,
+				&#x27;title&#x27;      =&gt; __( &#x27;Logo&#x27;, &#x27;sheyda-panel&#x27; ),
+				&#x27;subtitle&#x27;   =&gt; &#x27;&#x27;,
+				&#x27;toggle&#x27;     =&gt; true,
+				&#x27;components&#x27; =&gt; array(
+					array(
+						&#x27;type&#x27;    =&gt; &#x27;file_selector&#x27;,
+						&#x27;id&#x27;      =&gt; &#x27;brand_logo&#x27;,
+						&#x27;label&#x27;   =&gt; __( &#x27;Brand logo&#x27;, &#x27;sheyda-panel&#x27; ),
+						&#x27;library&#x27; =&gt; &#x27;image&#x27;,
+					),
+				),
+			)
+		);
+		$appearance-&gt;add_part(
+			array(
+				&#x27;id&#x27;         =&gt; &#x27;backgrounds&#x27;,
+				&#x27;icon&#x27;       =&gt; &#x27;dashicons dashicons-images-alt2&#x27;,
+				&#x27;title&#x27;      =&gt; __( &#x27;Background images&#x27;, &#x27;sheyda-panel&#x27; ),
+				&#x27;subtitle&#x27;   =&gt; &#x27;&#x27;,
+				&#x27;toggle&#x27;     =&gt; true,
+				&#x27;components&#x27; =&gt; array(
+					array(
+						&#x27;type&#x27;     =&gt; &#x27;file_selector&#x27;,
+						&#x27;id&#x27;       =&gt; &#x27;background_images&#x27;,
+						&#x27;label&#x27;    =&gt; __( &#x27;Select backgrounds&#x27;, &#x27;sheyda-panel&#x27; ),
+						&#x27;library&#x27;  =&gt; &#x27;image&#x27;,
+						&#x27;multiple&#x27; =&gt; true,
+					),
+				),
 			)
 		);
 		$panel-&gt;add_migration(
@@ -1020,7 +1090,16 @@ final class MixedPanel {
 				&#x27;title&#x27; =&gt; __( &#x27;Links&#x27;, &#x27;sheyda-panel&#x27; ),
 			)
 		);
-		$links-&gt;add_component(
+		$link_groups = $links-&gt;add_part(
+			array(
+				&#x27;id&#x27;       =&gt; &#x27;link_groups&#x27;,
+				&#x27;icon&#x27;     =&gt; &#x27;dashicons dashicons-admin-links&#x27;,
+				&#x27;title&#x27;    =&gt; __( &#x27;Link groups&#x27;, &#x27;sheyda-panel&#x27; ),
+				&#x27;subtitle&#x27; =&gt; &#x27;&#x27;,
+				&#x27;toggle&#x27;   =&gt; true,
+			)
+		);
+		$link_groups-&gt;add_component(
 			&#x27;repeater&#x27;,
 			array(
 				&#x27;id&#x27;     =&gt; &#x27;groups&#x27;,
@@ -1068,6 +1147,14 @@ final class MixedPanel {
 				&#x27;save_callback&#x27;   =&gt; array( self::class, &#x27;save&#x27; ),
 			)
 		);
+		$client-&gt;add_component(
+			&#x27;input&#x27;,
+			array(
+				&#x27;id&#x27;      =&gt; &#x27;theme_brand_note&#x27;,
+				&#x27;label&#x27;   =&gt; __( &#x27;Connection note&#x27;, &#x27;sheyda-panel&#x27; ),
+				&#x27;default&#x27; =&gt; &#x27;&#x27;,
+			)
+		);
 		$part   = $client-&gt;add_part(
 			array(
 				&#x27;id&#x27;       =&gt; &#x27;endpoint&#x27;,
@@ -1096,7 +1183,12 @@ final class MixedPanel {
 	 */
 	public static function render( $panel, $page, $context ): string {
 		$saved = get_option( &#x27;theme_brand_connection&#x27;, array() );
-		$html  = &#x27;&lt;label&gt;&#x27; . esc_html__( &#x27;Connection note&#x27;, &#x27;sheyda-panel&#x27; ) . &#x27;&lt;input name=&quot;theme_brand_note&quot; value=&quot;&#x27; . esc_attr( $saved[&#x27;note&#x27;] ?? &#x27;&#x27; ) . &#x27;&quot;&gt;&lt;/label&gt;&#x27;;
+		$saved = is_array( $saved ) ? $saved : array();
+		$html  = $panel-&gt;render_component(
+			$page-&gt;get_component_definition( &#x27;theme_brand_note&#x27; ),
+			array( &#x27;value&#x27; =&gt; $saved[&#x27;note&#x27;] ?? &#x27;&#x27; ),
+			$context
+		);
 		return $html . $panel-&gt;render_page_part(
 			&#x27;endpoint&#x27;,
 			static function () use ( $panel, $page, $saved ) {
@@ -1118,8 +1210,8 @@ final class MixedPanel {
 		// The shared AJAX handler has already authenticated the user and the Panel.
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Shared AJAX transport authenticated the request; the Panel engine validates Page fields.
 		$raw = wp_unslash( $_POST[&#x27;sheyda_panel_submission&#x27;][&#x27;pages&#x27;][ $page-&gt;get_id() ] ?? array() );
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Shared AJAX transport authenticated the request.
-		$note = ! isset( $_POST[&#x27;theme_brand_note&#x27;] ) ? &#x27;&#x27; : ( is_string( $_POST[&#x27;theme_brand_note&#x27;] ) ? sanitize_text_field( wp_unslash( $_POST[&#x27;theme_brand_note&#x27;] ) ) : null );
+		$raw = is_array( $raw ) ? $raw : array();
+		$note = ! array_key_exists( &#x27;theme_brand_note&#x27;, $raw ) ? &#x27;&#x27; : ( is_string( $raw[&#x27;theme_brand_note&#x27;] ) ? sanitize_text_field( $raw[&#x27;theme_brand_note&#x27;] ) : null );
 		if ( ! is_string( $note ) || ! in_array( $raw[&#x27;_page_parts&#x27;][&#x27;endpoint&#x27;] ?? null, array( &#x27;0&#x27;, &#x27;1&#x27; ), true ) ) {
 			return new \WP_Error( &#x27;invalid_connection&#x27;, __( &#x27;Check the connection settings.&#x27;, &#x27;sheyda-panel&#x27; ) );
 		}
@@ -1160,11 +1252,16 @@ add_action( &#x27;init&#x27;, array( MixedPanel::class, &#x27;register&#x27; ) )
 
 namespace Sheyda\Panel\Examples;
 
-use Sheyda\Panel\Components\AbstractComponent;
-use Sheyda\Panel\Components\Html;
+use Sheyda\Panel\Components\Select\SelectComponent;
 
-/** Render a native select and store its selected density as a string. */
-final class ReadingDensity extends AbstractComponent {
+/** Use the Panel Select with a fixed set of single-value densities. */
+final class ReadingDensity extends SelectComponent {
+	protected const SCHEMA = array(
+		&#x27;select2&#x27;         =&gt; &#x27;boolean&#x27;,
+		&#x27;select2_options&#x27; =&gt; &#x27;array&#x27;,
+		&#x27;multiple&#x27;        =&gt; array( false ),
+	);
+
 	/**
 	 * Return the type used when registering the Component on a Panel.
 	 */
@@ -1185,7 +1282,7 @@ final class ReadingDensity extends AbstractComponent {
 	/**
 	 * Return translated captions keyed by their stable storage values.
 	 */
-	private function choices(): array {
+	private function densities(): array {
 		return array(
 			&#x27;compact&#x27;     =&gt; __( &#x27;Compact&#x27;, &#x27;sheyda-panel&#x27; ),
 			&#x27;comfortable&#x27; =&gt; __( &#x27;Comfortable&#x27;, &#x27;sheyda-panel&#x27; ),
@@ -1194,19 +1291,12 @@ final class ReadingDensity extends AbstractComponent {
 	}
 
 	/**
-	 * Render the control inside the framework&#x27;s labeled field wrapper.
+	 * Normalize the fixed densities using the Panel&#x27;s choice format.
 	 *
 	 * @param array $args Normalized Component arguments.
-	 * @param mixed $value Resolved field value.
-	 * @param array $context Current field identity, form name and Condition state.
-	 * @return string
 	 */
-	public function render( array $args, $value, array $context = array() ): string {
-		$html = &#x27;&lt;select&#x27; . Html::control( $args, $context ) . &#x27;&gt;&#x27;;
-		foreach ( $this-&gt;choices() as $key =&gt; $caption ) {
-			$html .= &#x27;&lt;option value=&quot;&#x27; . esc_attr( $key ) . &#x27;&quot;&#x27; . selected( $value === $key, true, false ) . &#x27;&gt;&#x27; . esc_html( $caption ) . &#x27;&lt;/option&gt;&#x27;;
-		}
-		return $html . &#x27;&lt;/select&gt;&#x27;;
+	public function choices( array $args ): array {
+		return parent::choices( array( &#x27;options&#x27; =&gt; $this-&gt;densities() ) );
 	}
 
 	/**
@@ -1233,7 +1323,7 @@ final class ReadingDensity extends AbstractComponent {
 	 * @return bool|\WP_Error
 	 */
 	public function validate( $value, array $args, array $context = array() ) {
-		if ( ! is_string( $value ) || ! isset( $this-&gt;choices()[ $value ] ) ) {
+		if ( ! is_string( $value ) || ! isset( $this-&gt;densities()[ $value ] ) ) {
 			return new \WP_Error( &#x27;invalid_density&#x27;, __( &#x27;Choose one of the listed reading densities.&#x27;, &#x27;sheyda-panel&#x27; ) );
 		}
 		return true;

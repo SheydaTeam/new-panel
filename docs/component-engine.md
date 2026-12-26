@@ -71,7 +71,9 @@ A Select provider registered with `Components\Select\Providers::register(string 
 
 ### Register a custom Component
 
-The [ReadingDensity class](../Examples/ReadingDensity.php) extends `AbstractComponent` directly. It renders a native select with `Html::control()`, which supplies the field name, DOM ID and accessibility attributes. Its sanitizer trims and lowercases a submitted string. Its validator accepts the stable keys `compact`, `comfortable` and `spacious` in every locale.
+The [ReadingDensity class](../Examples/ReadingDensity.php) extends `SelectComponent`. It overrides `get_type()` to register `reading_density` and keeps the inherited `TYPE` constant so the Panel renders the standard `shp_select-container`, `select.sheyda-select` and `option.shp_select` markup and loads the Select assets. Select2 initializes lazily by default. Use `select2_options` to configure it or set `select2` to `false` to keep the same markup without Select2.
+
+`choices()` passes the translated density labels to `parent::choices()` for normalization. The schema keeps the field single-select and excludes replacement options, providers and AJAX sources. The sanitizer trims and lowercases a submitted string. The validator accepts only `compact`, `comfortable` and `spacious` in every locale.
 
 Copy `ReadingDensity.php` alongside your Client registration file. Load the class and register its type before adding a field to your Automatic Page, as in the [mixed theme example](../Examples/MixedPanel.php).
 
@@ -81,7 +83,8 @@ use Sheyda\Panel\Examples\ReadingDensity;
 require_once __DIR__ . '/ReadingDensity.php';
 
 $panel->components()->register( 'reading_density', ReadingDensity::class );
-$appearance->add_component(
+$identity = $appearance->add_part( array( 'id' => 'identity', 'title' => __( 'Brand identity', 'sheyda-panel' ) ) );
+$identity->add_component(
     'reading_density',
     array(
         'id'      => 'density',
@@ -91,7 +94,7 @@ $appearance->add_component(
 );
 ```
 
-With the example theme loaded, open **Brand → Appearance**, choose a density and save. The Automatic Page stores the selected key at `appearance.density` in the Panel settings.
+With the example theme loaded, open **Brand → Appearance → Brand identity**, choose a density and save. The Automatic Page stores the selected key at `appearance.density` in the Panel settings.
 
 ## Processing and Conditions
 

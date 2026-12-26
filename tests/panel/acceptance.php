@@ -278,7 +278,8 @@ foreach ( array( 'identity' => 'Reading density', 'colors' => 'Brand color', 'lo
 }
 $check( 2 === count( $example->get_sections() ) && false !== strpos( $example_html, 'name="sheyda_panel_submission[pages][connection][theme_brand_note]"' ) && false !== strpos( $example_html, 'data-part="endpoint"' ), 'real mixed theme example renders during its normal lifecycle' );
 $check( ReadingDensity::class === $example->components()->resolve( 'reading_density' ) && ! $p->components()->has( 'reading_density' ), 'Custom reading density type is registered only in the theme Panel' );
-$check( preg_match( '~<select\b[^>]*name="sheyda_panel_submission\[pages\]\[appearance\]\[density\]"[^>]*>(.*?)</select>~s', $example_html, $density_select ) && preg_match( '~<option value="comfortable" selected\b~', $density_select[1] ), 'Reading density renders a named control with the declared default selected' );
+$check( preg_match( '~<div class="shp_select-container"[^>]*><select\b([^>]*name="sheyda_panel_submission\[pages\]\[appearance\]\[density\]"[^>]*)>(.*?)</select></div>~s', $example_html, $density_select ) && false !== strpos( $density_select[1], 'class="sheyda-select"' ), 'Reading density uses the Panel Select container and named control' );
+$check( 3 === substr_count( $density_select[2], '<option ' ) && preg_match( '~<option value="comfortable"[^>]*class="shp_select\s*"[^>]* selected\b~', $density_select[2] ), 'Reading density renders three Panel options with the declared default selected' );
 $connection = $marker + array(
 	'_page_parts'      => array( 'endpoint' => '0' ),
 	'theme_brand_note' => 'Theme text',

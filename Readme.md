@@ -83,6 +83,6 @@ On an Automatic Page, the framework sanitizes, validates and saves the field. In
 
 ## Where to go next
 
-- **Add a custom Component.** The reading-density example extends `AbstractComponent` directly, renders a native select, and validates its three allowed values. The guide shows how to register the type in your Panel and use it on a Page. [ReadingDensity.php](Examples/ReadingDensity.php) · [Registration walkthrough](docs/component-engine.md#register-a-custom-component)
+- **Add a custom Component.** The reading-density example extends `SelectComponent` to reuse the Panel Select markup and Select2 integration while defining its own three choices, sanitizer and validator. [ReadingDensity.php](Examples/ReadingDensity.php) · [Registration walkthrough](docs/component-engine.md#register-a-custom-component)
 - **Register a Panel from a theme.** The mixed theme example uses `init` to register Automatic and Custom Pages in the same Panel. Both use the shared Save button. On a Custom Page, your callbacks render the content and own loading, validation and persistence. [MixedPanel.php](Examples/MixedPanel.php)
 - **Explore the API.** Open the offline developer reference in a browser for Component schemas, registration builders and runnable examples. [Developer reference](docs/index.html)
