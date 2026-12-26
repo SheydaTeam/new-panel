@@ -535,7 +535,19 @@
 		};
 		return field => { if (Object.keys(saved).length) field.settings.css = saved; };
 	}
+	const autocompleteTokens = [
+		'on', 'off', 'username', 'current-password', 'new-password', 'one-time-code',
+		'name', 'honorific-prefix', 'given-name', 'additional-name', 'family-name', 'honorific-suffix', 'nickname',
+		'email', 'url', 'tel', 'tel-country-code', 'tel-national', 'tel-area-code', 'tel-local',
+		'tel-local-prefix', 'tel-local-suffix', 'tel-extension', 'impp', 'organization', 'organization-title',
+		'street-address', 'address-line1', 'address-line2', 'address-line3', 'address-level4', 'address-level3',
+		'address-level2', 'address-level1', 'country', 'country-name', 'postal-code',
+		'cc-name', 'cc-given-name', 'cc-additional-name', 'cc-family-name', 'cc-number', 'cc-exp',
+		'cc-exp-month', 'cc-exp-year', 'cc-csc', 'cc-type', 'transaction-currency', 'transaction-amount',
+		'language', 'bday', 'bday-day', 'bday-month', 'bday-year', 'sex', 'photo'
+	];
 	function attribute(parent, key, rule, fallback) {
+		if (key === 'autocomplete') rule = autocompleteTokens;
 		if (key === 'css') return cssEditor(parent);
 		if (key === 'custom_attrs') return customAttributes(parent);
 		if (rule === 'array' && ['items', 'swatches', 'buttons'].includes(key)) return listAttribute(parent, key);

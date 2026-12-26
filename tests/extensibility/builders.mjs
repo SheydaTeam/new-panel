@@ -71,6 +71,12 @@ try {
 	const visible = key => read(`document.querySelector('[name=${key}]').checkVisibility()`);
 	assert.equal(await visible('min'), false);
 	assert.equal(await visible('max_length'), true);
+	await edit('select[name=autocomplete]', 'off');
+	assert.match(await snippet(), /'autocomplete' => 'off'/);
+	await edit('select[name=autocomplete]', 'username');
+	assert.match(await snippet(), /'autocomplete' => 'username'/);
+	await edit('select[name=autocomplete]', '');
+	assert.doesNotMatch(await snippet(), /'autocomplete' =>/);
 	for (const type of await read("Array.from(document.querySelector('[name=input_type]').options, o => o.value).filter(Boolean)")) {
 		await edit('[name=input_type]', type);
 		assert.equal(await visible('unit_label'), type === 'price', type);
