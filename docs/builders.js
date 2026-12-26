@@ -55,6 +55,7 @@
 	}
 	const {fieldConfig, valueType} = window.SheydaGenerator;
 	const shared = Object.keys(catalog.divider.schema);
+	const primary = ['input_type', 'name', 'value', 'subtitle', 'classes', 'wrap_classes', 'conditions', 'disabled_conditions', 'readonly_conditions', 'custom_attrs'];
 	function element(parent, tag, text = '') {
 		const el = document.createElement(tag);
 		el.textContent = text;
@@ -118,12 +119,12 @@
 		return list(parent, 'component', row => {
 			row.open = true;
 			const summary = element(row, 'summary');
-			const type = control(row, 'Registered type', Object.keys(catalog));
-			type.value = 'input';
 			const id = control(row, 'Component ID');
 			id.required = true;
 			const label = control(row, 'Component label');
 			label.required = true;
+			const type = control(row, 'Registered type', Object.keys(catalog));
+			type.value = 'input';
 			function updateSummary() {
 				summary.textContent = `${label.value.trim() || id.value.trim() || 'New component'} (${type.value})`;
 			}
@@ -188,6 +189,7 @@
 	dialog.onclose = () => { if (!dialog.open) dialog.onsubmit = null; };
 	function customAttributes(parent) {
 		const edit = element(parent, 'button', 'Custom attributes');
+		edit.name = 'custom_attrs';
 		edit.type = 'button';
 		edit.setAttribute('aria-haspopup', 'dialog');
 		let saved = new Map();
@@ -580,6 +582,11 @@
 			host.replaceChildren();
 			const form = element(host, 'div');
 			const {schema, defaults} = catalog[type];
+			// Display these first, but read them in schema order for type-dependent values.
+			const first = new Map();
+			for (const key of primary) {
+				if (Object.hasOwn(schema, key)) first.set(key, attribute(form, key, schema[key], defaults[key]));
+			}
 			const choiceKey = schema.options ? 'options' : type === 'image_select' ? 'items' : type === 'icon_picker' ? 'library' : null;
 			const choices = choiceKey ? options(form, type) : () => [];
 			const children = type === 'repeater' ? components(form) : type === 'tab' ? tabs(form) : () => [];
@@ -589,7 +596,7 @@
 			for (const [key, rule] of Object.entries(schema)) {
 				if (['id', 'label', 'fields', 'tabs', choiceKey].includes(key)) continue;
 				const target = shared.includes(key) && !['description', 'default'].includes(key) ? more : form;
-				readers.push(attribute(target, key, rule, defaults[key]));
+				readers.push(first.get(key) ?? attribute(target, key, rule, defaults[key]));
 			}
 			form.append(more);
 			editors.set(type, {form, read(id, label) {

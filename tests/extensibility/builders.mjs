@@ -49,6 +49,9 @@ try {
 	assert.equal(types.length, 27);
 	for (const type of types) {
 		await set('type', type);
+		const primary = ['name', 'value', 'subtitle', 'classes', 'wrap_classes', 'conditions', 'disabled_conditions', 'readonly_conditions', 'custom_attrs'];
+		if (type === 'input') primary.unshift('input_type');
+		assert.deepEqual(await read(`Array.from(document.querySelectorAll('#component-options > div > label > [name], #component-options > div > button[name]'), el => el.name).slice(0, ${primary.length})`), primary, type);
 		await set('identity', 'example_' + type);
 		await set('attributes', type === 'input' ? JSON.stringify({placeholder: "Editor's \\file <input>", default: '0'}) : '{}');
 		assert.match(await read("document.getElementById('catalog-title').textContent"), new RegExp(type));
@@ -68,7 +71,7 @@ try {
 		await edit('.option-row input', 'first');
 		await edit('.option-row label:nth-child(2) input', "Editor's choice");
 		assert.ok((await snippet()).includes("Editor\\'s choice"), type);
-		await click(form + ' > button');
+		await click(form + ' > button:not([name])');
 		await edit('.option-row:last-child input', 'first');
 		await edit('.option-row:last-child label:nth-child(2) input', 'Second');
 		assert.equal(await snippet(), '');
@@ -80,19 +83,17 @@ try {
 	await set('type', 'repeater');
 	await set('identity', 'groups');
 	await edit('[name=min]', '0');
-	await click(form + ' > button');
+	await click(form + ' > button:not([name])');
 	for (const [row, type, id] of [['.component-row', 'repeater', 'items'], ['.component-row .component-row', 'select', 'size']]) {
 		await edit(row + ' select', type);
+		await edit(row + ' > label:first-of-type input', id);
 		await edit(row + ' > label:nth-of-type(2) input', id);
-		await edit(row + ' > label:nth-of-type(3) input', id);
-		if (type === 'repeater') await click(row + ' > div > div > button');
+		if (type === 'repeater') await click(row + ' > div > div > button:not([name])');
 	}
 	await edit('.option-row input', 'small');
 	await edit('.option-row label:nth-child(2) input', 'Small');
 	await edit('[name=multiple]', 'false');
-	const shared = '.component-row .component-row > div > div > details';
-	const custom = shared + ' > button[aria-haspopup="dialog"]';
-	await click(shared + ' > summary');
+	const custom = '.component-row .component-row > div > div > button[name=custom_attrs]';
 	await click(custom);
 	await edit('#attrs-rows input', 'data-active');
 	await click('#attrs-add');
@@ -136,12 +137,11 @@ try {
 	assert.ok((await snippet()).includes("'items'"));
 	await set('identity', 'conditional_group');
 	await edit('.component-row select', 'switch');
-	await edit('.component-row > label:nth-of-type(2) input', 'enabled');
-	await click(form + ' > button');
+	await edit('.component-row > label:first-of-type input', 'enabled');
+	await click(form + ' > button:not([name])');
 	const target = '.component-row:last-child';
-	await edit(target + ' > label:nth-of-type(2) input', 'target');
-	await edit(target + ' > label:nth-of-type(3) input', 'Target');
-	await click(target + ' > div > div > details > summary');
+	await edit(target + ' > label:first-of-type input', 'target');
+	await edit(target + ' > label:nth-of-type(2) input', 'Target');
 	const preview = () => read("JSON.parse(document.querySelector('#condition-json').value)");
 	const save = '#condition-editor button[type=submit]';
 	const lastRule = '#condition-rows fieldset:last-child';
@@ -166,15 +166,13 @@ try {
 	await edit('.component-row select', 'select');
 	await edit('.option-row input', 'blue');
 	await edit('.option-row label:nth-child(2) input', 'Ocean blue');
-	await click(form + ' > button');
-	await edit(target + ' > label:nth-of-type(2) input', 'accent');
-	await edit(target + ' > label:nth-of-type(3) input', 'Accent');
-	await click(target + ' > div > div > details > summary');
+	await click(form + ' > button:not([name])');
+	await edit(target + ' > label:first-of-type input', 'accent');
+	await edit(target + ' > label:nth-of-type(2) input', 'Accent');
 	await click(`${target} [name=conditions]`);
 	assert.deepEqual(await preview(), {name: '@sibling.enabled', operator: '===', value: 'blue'});
 	await click('#condition-cancel');
 	await set('type', 'radio');
-	await click(form + ' > details > summary');
 	await click('[name=conditions]');
 	await edit(lastRule + ' input', 'external_field');
 	await edit(lastRule + ' > label:nth-child(3) select', 'not_empty');
