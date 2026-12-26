@@ -5,6 +5,8 @@
  * @package SheydaPanel
  */
 
+use Sheyda\Panel\Components\Catalog;
+
 defined( 'ABSPATH' ) || exit;
 $a            = $data['args'];
 $labels       = array(
@@ -97,34 +99,68 @@ if ( is_array( $translations ) ) {
 					</section>
 				<?php endforeach; ?>
 				<?php if ( $data['transfer_page'] ) : ?>
-					<?php $transfer = $data['transfer_page']; ?>
+					<?php
+					$transfer = $data['transfer_page'];
+					// Transfer has its own requests. Render controls without settings names or presence markers.
+					$control = static function ( $type, $id, $label, $args = array(), $state = array(), $value = null ) use ( $transfer ) {
+						$class     = Catalog::TYPES[ $type ];
+						$component = new $class();
+						$context   = array(
+							'dom_id'    => $transfer['dom_id'] . '-' . $id,
+							'html_name' => null,
+							'state'     => $state + array( 'disabled' => false ),
+						);
+						if ( 'checkbox' === $type ) {
+							$args['options'] = array( 1 => $label );
+						}
+						if ( in_array( $type, array( 'select', 'input' ), true ) ) {
+							echo '<label for="' . esc_attr( $context['dom_id'] ) . '">' . esc_html( $label ) . '</label>';
+						}
+						$args['custom_attrs'] = 'button' === $type ? array( 'data-transfer-op' => $id ) : array( 'data-' . $id => true );
+						// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built-in components escape their markup.
+						echo $component->render( compact( 'id', 'label' ) + $args + $component->get_defaults(), $value, $context );
+					};
+					$panel_scope = wp_json_encode( array( 'scope' => 'panel' ) );
+					$scopes      = array( $panel_scope => $labels['panel'] );
+					foreach ( $data['transfer_scopes'] as $item ) {
+						$scopes[ wp_json_encode( $item[1] ) ] = $item[0];
+					}
+					?>
 					<section class="shp_content-wrap" id="<?php echo esc_attr( $transfer['dom_id'] ); ?>" data-panel-page="<?php echo esc_attr( $transfer['id'] ); ?>" data-owner="<?php echo esc_attr( $transfer['section'] ); ?>" data-type="transfer" hidden data-transfer data-finished="<?php esc_attr_e( 'Import complete.', 'sheyda-panel' ); ?>" data-locale="<?php echo esc_attr( $data['locale'] ); ?>">
 						<h2 tabindex="-1"><?php echo esc_html( $transfer['label'] ); ?></h2>
-						<label><?php esc_html_e( 'Select one or more settings scopes', 'sheyda-panel' ); ?> <select data-transfer-scope multiple required size="4">
-							<option value='{"scope":"panel"}' selected><?php echo esc_html( $labels['panel'] ); ?></option>
-							<?php foreach ( $data['transfer_scopes'] as $item ) : ?>
-							<option value="<?php echo esc_attr( wp_json_encode( $item[1] ) ); ?>"><?php echo esc_html( $item[0] ); ?></option>
-							<?php endforeach; ?>
-						</select></label>
-						<label><input type="checkbox" data-defaults> <?php esc_html_e( 'Include declared defaults on export or apply file defaults as saved values on import', 'sheyda-panel' ); ?></label>
+						<?php
+						$control(
+							'select',
+							'transfer-scope',
+							__( 'Select one or more settings scopes', 'sheyda-panel' ),
+							array(
+								'options'  => $scopes,
+								'multiple' => true,
+								'select2'  => false,
+							),
+							array( 'required' => true ),
+							array( $panel_scope )
+						);
+						$control( 'checkbox', 'defaults', __( 'Include declared defaults on export or apply file defaults as saved values on import', 'sheyda-panel' ) );
+						?>
 						<h3><?php esc_html_e( 'Export and backup', 'sheyda-panel' ); ?></h3>
-						<p><?php esc_html_e( 'Exports and backups can contain credentials explicitly marked exportable. Store downloads securely.', 'sheyda-panel' ); ?></p>
-						<button type="button" class="button" data-transfer-op="export"><?php esc_html_e( 'Download export', 'sheyda-panel' ); ?></button>
-						<button type="button" class="button" data-transfer-op="backup"><?php esc_html_e( 'Back up all Automatic settings', 'sheyda-panel' ); ?></button>
+						<?php
+						$control( 'notice', 'warning', __( 'Exports and backups can contain credentials explicitly marked exportable. Store downloads securely.', 'sheyda-panel' ), array( 'type' => 'warning' ) );
+						$control( 'button', 'export', __( 'Download export', 'sheyda-panel' ) );
+						$control( 'button', 'backup', __( 'Back up all Automatic settings', 'sheyda-panel' ), array( 'type' => 'secondary' ) );
+						?>
 						<h3><?php esc_html_e( 'Import', 'sheyda-panel' ); ?></h3>
 						<p><label><?php esc_html_e( 'JSON file (2 MiB maximum)', 'sheyda-panel' ); ?> <input type="file" data-file accept=".json,application/json"></label></p>
-						<label><input type="checkbox" data-language>
 						<?php
-							/* translators: %s: selected destination locale. */
-							echo esc_html( sprintf( __( 'Allow a different file language to be imported into %s', 'sheyda-panel' ), $data['locale'] ) );
+						/* translators: %s: selected destination locale. */
+						$control( 'checkbox', 'language', sprintf( __( 'Allow a different file language to be imported into %s', 'sheyda-panel' ), $data['locale'] ) );
+						$control( 'checkbox', 'convert', __( 'Convert URLs', 'sheyda-panel' ) );
+						$control( 'input', 'from', __( 'From URL or domain', 'sheyda-panel' ), array(), array( 'disabled' => true ) );
+						$control( 'input', 'to', __( 'To URL or domain', 'sheyda-panel' ), array(), array( 'disabled' => true ) );
+						$control( 'button', 'import_preview', __( 'Preview import', 'sheyda-panel' ) );
 						?>
-							</label>
-						<label><input type="checkbox" data-convert> <?php esc_html_e( 'Convert URLs', 'sheyda-panel' ); ?></label>
-						<label><?php esc_html_e( 'From URL or domain', 'sheyda-panel' ); ?> <input data-from disabled></label>
-						<label><?php esc_html_e( 'To URL or domain', 'sheyda-panel' ); ?> <input data-to disabled></label>
-						<button type="button" class="button" data-transfer-op="import_preview"><?php esc_html_e( 'Preview import', 'sheyda-panel' ); ?></button>
 						<div data-transfer-report role="status" aria-live="polite"></div>
-						<button type="button" class="button" data-transfer-op="import_apply" hidden><?php esc_html_e( 'Confirm preview and apply changes', 'sheyda-panel' ); ?></button>
+						<?php $control( 'button', 'import_apply', __( 'Confirm preview and apply changes', 'sheyda-panel' ), array(), array( 'hidden' => true ) ); ?>
 					</section>
 				<?php endif; ?>
 			</div>

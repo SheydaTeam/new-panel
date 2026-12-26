@@ -155,7 +155,21 @@ final class Page {
 			/* translators: %s: stable registration ID. */
 			return $this->panel->registration_error( sprintf( __( 'Page Part %s requires an icon, title, subtitle and Toggle.', 'sheyda-panel' ), $id ), $this->get_id() );
 		}
+		$args += array( 'components' => array() );
+		$components = $args['components'];
+		unset( $args['components'] );
+		if ( ! is_array( $components ) ) {
+			return $this->panel->registration_error( __( 'Page Part components must be an array.', 'sheyda-panel' ), $this->get_id() );
+		}
+		foreach ( $components as $component ) {
+			if ( ! is_array( $component ) || ! is_string( $component['type'] ?? null ) || '' === trim( $component['type'] ) || ! is_array( $component['args'] ?? array() ) ) {
+				return $this->panel->registration_error( __( 'Each Page Part component requires a type and valid arguments.', 'sheyda-panel' ), $this->get_id() );
+			}
+		}
 		$this->parts[ $id ] = new PagePart( $this, $args + array( 'default_enabled' => true ) );
+		foreach ( $components as $component ) {
+			$this->parts[ $id ]->add_component( $component['type'], Definition::arguments( $component ) );
+		}
 		return $this->parts[ $id ];
 	}
 	/**

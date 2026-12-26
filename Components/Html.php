@@ -56,7 +56,7 @@ final class Html {
 				'id'                => $ctx['dom_id'],
 				'name'              => $ctx['html_name'],
 				'data-sheyda-input' => true,
-				'aria-describedby'  => $ctx['dom_id'] . '-error',
+				'aria-describedby'  => isset( $ctx['html_name'] ) ? $ctx['dom_id'] . '-error' : null,
 				'aria-label'        => '' !== $a['label'] ? $a['label'] : $a['id'],
 				'disabled'          => ! empty( $ctx['state']['disabled'] ),
 				'readonly'          => ! empty( $ctx['state']['readonly'] ),

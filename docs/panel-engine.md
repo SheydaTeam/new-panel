@@ -18,6 +18,25 @@ Themes and plugins register Panels on WordPress `init`, normally at priority 10.
 
 A failed Section, Page, Part or Component registration returns `WP_Error`. Correct the definition before chaining another call. A missing or ambiguous identity is reported in the document. Each Page has its own Component ID space. A Page with malformed Client output displays a diagnostic and its disabled presence marker prevents a browser save of a layout that could not render.
 
+An Automatic Page renders its Parts in registration order. Use `$part->add_component()` or pass a `components` list to `add_part()` or to each entry of `add_page()`'s `parts` list. Each entry uses `type` alongside the usual Component arguments. The same Page-wide ID checks apply across Parts. On a Custom Page, place each Part in the render callback.
+
+```php
+$appearance->add_part(
+	array(
+		'id'         => 'colors',
+		'icon'       => 'dashicons dashicons-art',
+		'title'      => __( 'Colors', 'sheyda-panel' ),
+		'subtitle'   => '',
+		'toggle'     => true,
+		'components' => array(
+			array( 'type' => 'color', 'id' => 'accent', 'label' => __( 'Accent', 'sheyda-panel' ) ),
+		),
+	)
+);
+```
+
+Moving `accent` into `colors` keeps its value at `appearance.accent`. Only the Toggle state uses `appearance._page_parts.colors`. See [MixedPanel.php](../Examples/MixedPanel.php) for multiple independent Parts on one Page.
+
 ## Render a mixed Panel
 
 `$panel->render(): void` checks the configured WordPress capability and emits the complete document. The menu defaults to `manage_options`. Configure `menu_parent` for a submenu and `admin_bar` for an optional admin-bar link. The shared header shows the optional `logo` image before `page_title`, the Search input and the informational `version`. All Page containers and controls live in the same form. Navigation Conditions switch the visible Page. A hidden active Page yields to the configured visible default, then to the first visible Page, then to the empty state.

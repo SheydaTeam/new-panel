@@ -50,6 +50,7 @@ class ButtonComponent extends BuiltinComponent {
 		$attrs    = array(
 			'id'                   => $context['dom_id'],
 			'type'                 => $link ? null : 'button',
+			'hidden'               => ! empty( $context['state']['hidden'] ),
 			'href'                 => $link && ! $locked && '' !== $url ? $url : null,
 			'data-sheyda-link'     => $url,
 			'role'                 => $link ? 'link' : null,

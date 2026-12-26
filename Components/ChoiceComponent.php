@@ -145,12 +145,13 @@ abstract class ChoiceComponent extends BuiltinComponent {
 		$select   = 'select' === static::TYPE;
 		$skin     = 'radio' === static::TYPE ? 'radiobtn' : static::TYPE;
 		$multiple = 'array' === $this->get_value_type( $args );
-		$name     = $context['html_name'] . ( $multiple ? '[]' : '' );
+		$name     = isset( $context['html_name'] ) ? $context['html_name'] . ( $multiple ? '[]' : '' ) : null;
 		$html     = $select ? '<select' . Html::control(
 			$args,
 			$context,
 			array(
 				'multiple' => $multiple,
+				'required' => ! empty( $context['state']['required'] ),
 				'name'     => $name,
 				'class'    => 'sheyda-select',
 			)

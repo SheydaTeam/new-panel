@@ -49,7 +49,16 @@ final class MixedPanel {
 				'title' => __( 'Appearance', 'sheyda-panel' ),
 			)
 		);
-		$appearance->add_component(
+		$identity = $appearance->add_part(
+			array(
+				'id'       => 'identity',
+				'icon'     => 'dashicons dashicons-admin-site',
+				'title'    => __( 'Brand identity', 'sheyda-panel' ),
+				'subtitle' => __( 'Set the brand name and reading density.', 'sheyda-panel' ),
+				'toggle'   => true,
+			)
+		);
+		$identity->add_component(
 			'input',
 			array(
 				'id'      => 'brand_name',
@@ -58,7 +67,7 @@ final class MixedPanel {
 			)
 		);
 
-		$appearance->add_component(
+		$identity->add_component(
 			'reading_density',
 			array(
 				'id'      => 'density',
@@ -66,13 +75,57 @@ final class MixedPanel {
 				'default' => 'comfortable',
 			)
 		);
-		$appearance->add_component(
+		$colors = $appearance->add_part(
+			array(
+				'id'       => 'colors',
+				'icon'     => 'dashicons dashicons-art',
+				'title'    => __( 'Colors', 'sheyda-panel' ),
+				'subtitle' => '',
+				'toggle'   => true,
+			)
+		);
+		$colors->add_component(
 			'color',
 			array(
 				'id'       => 'accent',
 				'label'    => __( 'Brand color', 'sheyda-panel' ),
 				'selector' => '.brand',
 				'css'      => array( 'color' => array( 'format' => 'color' ) ),
+			)
+		);
+		$appearance->add_part(
+			array(
+				'id'         => 'logo',
+				'icon'       => 'dashicons dashicons-format-image',
+				'title'      => __( 'Logo', 'sheyda-panel' ),
+				'subtitle'   => '',
+				'toggle'     => true,
+				'components' => array(
+					array(
+						'type'    => 'file_selector',
+						'id'      => 'brand_logo',
+						'label'   => __( 'Brand logo', 'sheyda-panel' ),
+						'library' => 'image',
+					),
+				),
+			)
+		);
+		$appearance->add_part(
+			array(
+				'id'         => 'backgrounds',
+				'icon'       => 'dashicons dashicons-images-alt2',
+				'title'      => __( 'Background images', 'sheyda-panel' ),
+				'subtitle'   => '',
+				'toggle'     => true,
+				'components' => array(
+					array(
+						'type'     => 'file_selector',
+						'id'       => 'background_images',
+						'label'    => __( 'Select backgrounds', 'sheyda-panel' ),
+						'library'  => 'image',
+						'multiple' => true,
+					),
+				),
 			)
 		);
 		$panel->add_migration(
@@ -94,7 +147,16 @@ final class MixedPanel {
 				'title' => __( 'Links', 'sheyda-panel' ),
 			)
 		);
-		$links->add_component(
+		$link_groups = $links->add_part(
+			array(
+				'id'       => 'link_groups',
+				'icon'     => 'dashicons dashicons-admin-links',
+				'title'    => __( 'Link groups', 'sheyda-panel' ),
+				'subtitle' => '',
+				'toggle'   => true,
+			)
+		);
+		$link_groups->add_component(
 			'repeater',
 			array(
 				'id'     => 'groups',

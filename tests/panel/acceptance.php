@@ -261,6 +261,21 @@ $example = Application::instance()->panel_manager()->get( 'theme_brand' );
 ob_start();
 $example->render();
 $example_html = ob_get_clean();
+$appearance = $example->get_page( 'appearance' );
+$check( array( 'identity', 'colors', 'logo', 'backgrounds' ) === array_keys( $appearance->get_parts() ), 'Appearance keeps the registration order of all Page Parts' );
+$check(
+	array(
+		'brand_name'        => 'identity',
+		'density'           => 'identity',
+		'accent'            => 'colors',
+		'brand_logo'        => 'logo',
+		'background_images' => 'backgrounds',
+	) === array_column( $appearance->get_component_definitions(), 'part_id', 'id' ),
+	'Inline and fluent Components belong to their respective Parts'
+);
+foreach ( array( 'identity' => 'Reading density', 'colors' => 'Brand color', 'logo' => 'Brand logo', 'backgrounds' => 'Select backgrounds' ) as $part_id => $label ) {
+	$check( preg_match( '~<section\b[^>]*data-part="' . $part_id . '"[^>]*>(.*?)</section>~s', $example_html, $part_html ) && false !== strpos( $part_html[1], $label ), 'Render the expected control inside ' . $part_id );
+}
 $check( 2 === count( $example->get_sections() ) && false !== strpos( $example_html, 'name="theme_brand_note"' ) && false !== strpos( $example_html, 'data-part="endpoint"' ), 'real mixed theme example renders during its normal lifecycle' );
 $check( ReadingDensity::class === $example->components()->resolve( 'reading_density' ) && ! $p->components()->has( 'reading_density' ), 'Custom reading density type is registered only in the theme Panel' );
 $check( preg_match( '~<select\b[^>]*name="sheyda_panel_submission\[pages\]\[appearance\]\[density\]"[^>]*>(.*?)</select>~s', $example_html, $density_select ) && preg_match( '~<option value="comfortable" selected\b~', $density_select[1] ), 'Reading density renders a named control with the declared default selected' );
@@ -270,14 +285,18 @@ $_POST['sheyda_panel_submission']['pages']['connection'] = $connection;
 $example_report = $example->submission_processor()->submit(
 	array(
 		'appearance' => $marker + array(
-			'brand_name' => 'Display',
-			'density'    => ' SPACIOUS ',
+			'brand_name'  => 'Display',
+			'density'     => ' SPACIOUS ',
+			'_page_parts' => array( 'identity' => '1', 'colors' => '0' ),
+			'accent'      => '#123456',
 		),
 		'connection' => $connection,
 	)
 );
 $check( $example_report['success'] && 'Display' === get_option( 'theme_brand_settings' )['appearance']['brand_name'] && 'Theme text' === get_option( 'theme_brand_connection' )['note'], 'example round-trip with two storage owners' );
 $check( 'spacious' === get_option( 'theme_brand_settings' )['appearance']['density'], 'Automatic Page saves the canonical density key' );
+$saved_appearance = get_option( 'theme_brand_settings' )['appearance'];
+$check( $saved_appearance['_page_parts']['identity'] && ! $saved_appearance['_page_parts']['colors'] && '#123456' !== ( $saved_appearance['accent'] ?? null ), 'Disabled colors ignore submitted changes while identity saves independently' );
 foreach ( array(
 	'invalid_density'      => 'unknown',
 	'invalid_density_type' => array( 'compact' ),
