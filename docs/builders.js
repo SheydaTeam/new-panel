@@ -333,7 +333,12 @@
 			return rule;
 		}};
 	}
-	function conditions(parent, key, label) {
+	function conditions(parent, key, heading) {
+		const label = {
+			conditions: 'General conditions',
+			disabled_conditions: 'Conditions to disabled',
+			readonly_conditions: 'Conditions to readonly'
+		}[key];
 		const edit = element(parent, 'button', label);
 		edit.type = 'button';
 		edit.name = key;
@@ -346,7 +351,7 @@
 			const relation = node('condition-relation');
 			const add = node('condition-add');
 			const rules = new Set();
-			node('condition-heading').textContent = label;
+			node('condition-heading').textContent = heading;
 			node('condition-help').textContent = conditionHelp[key] + (sources.size ? '' : ' Enter the path of another field on this page.');
 			rows.replaceChildren();
 			relation.value = saved?.relation || 'AND';
