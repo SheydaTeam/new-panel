@@ -635,7 +635,7 @@
 			for (const key of ['subtitle', 'description']) {
 				first.set(key, attribute(heading, key, schema[key], defaults[key]));
 			}
-			for (const key of type === 'input' ? ['input_type', 'default', ...primary] : primary) {
+			for (const key of type === 'input' ? ['input_type', 'default', 'placeholder', ...primary] : primary) {
 				if (Object.hasOwn(schema, key)) first.set(key, attribute(form, key, schema[key], defaults[key]));
 			}
 			const choiceKey = schema.options ? 'options' : type === 'image_select' ? 'items' : type === 'icon_picker' ? 'library' : null;

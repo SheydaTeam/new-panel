@@ -51,7 +51,7 @@ try {
 		await set('type', type);
 		assert.deepEqual(await read("Array.from(document.querySelectorAll('#component-fields input, #component-fields select'), el => el.name || el.id).slice(0, 3)"), ['subtitle', 'description', 'type']);
 		const primary = ['name', 'value', 'classes', 'wrap_classes', 'conditions', 'disabled_conditions', 'readonly_conditions', 'custom_attrs'];
-		if (type === 'input') primary.unshift('input_type', 'default');
+		if (type === 'input') primary.unshift('input_type', 'default', 'placeholder');
 		if (type === 'input') assert.equal(await read("document.querySelectorAll('#component-options [name=state]').length"), 0);
 		if (['button', 'switch', 'toggle'].includes(type)) {
 			const states = type === 'button' ? ['enable', 'disable'] : ['on', 'off', 'always_on'];
