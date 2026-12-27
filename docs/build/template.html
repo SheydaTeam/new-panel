@@ -16,7 +16,8 @@
 <label for="panel-menu-icon">Menu icon</label><input id="panel-menu-icon" value="" placeholder="WordPress dashicon class or URL" spellcheck="false">
 <label for="panel-menu-position">Menu position</label><input id="panel-menu-position" type="number" step="1" value="" placeholder="WordPress menu position">
 <label for="panel-menu-capability">Menu capability</label><input id="panel-menu-capability" value="" placeholder="manage_options" spellcheck="false">
-<label for="panel-logo">Logo URL</label><input id="panel-logo" value="" placeholder="Optional header image URL" spellcheck="false">
+<label for="panel-logo">Logo URL</label><input id="panel-logo" value="" placeholder='THE_PLUGIN_URL . "/assets/logo.jpg"' spellcheck="false" aria-describedby="logo-hint">
+<small id="logo-hint">Inserted as PHP exactly as entered. Put quotes around plain URLs, e.g. <code>'https://example.com/logo.jpg'</code>.</small>
 <label for="panel-version">Version</label><input id="panel-version" value="" placeholder="Optional Client release version" spellcheck="false">
 <label for="panel-schema-version">Schema version</label><input id="panel-schema-version" type="number" min="0" step="1" value="1">
 <label for="panel-default-page">Default Page ID</label><input id="panel-default-page" value="" placeholder="Optional default Page ID" spellcheck="false">
@@ -65,6 +66,11 @@
 <p id="css-error" role="alert"></p>
 <div class="attrs-actions"><button type="button" id="css-cancel">Cancel</button><button type="submit">Save CSS</button></div>
 </form></dialog>
+<dialog id="field-docs" aria-labelledby="docs-heading">
+<form method="dialog"><button autofocus>Close</button></form>
+<h2 id="docs-heading"></h2><p id="docs-description"></p>
+<div id="docs-content" tabindex="0" role="region" aria-label="Field documentation"></div>
+</dialog>
 <section id="topics"><h2>API reference</h2><nav aria-label="Reference topics">@TOPICS@</nav></section>
 @GUIDES@
 <section id="examples"><h2>Executable Client examples</h2>@EXAMPLES@</section>

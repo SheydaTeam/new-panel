@@ -16,8 +16,12 @@ try {
 	assert.ok(ready, 'The offline reference initialized');
 	const set = (id, value) => read('(() => {const e = document.getElementById(' + JSON.stringify(id) + '); e.value = ' + JSON.stringify(value) + '; e.dispatchEvent(new Event("input",{bubbles:true}));})()');
 	const snippet = () => read("document.getElementById('snippet').textContent");
-	const checkHelp = async () => assert.deepEqual(await read(`Array.from(document.querySelectorAll(':is(#builder, dialog) :is(input, select, textarea, button, summary)'))
+	const checkHelp = async () => assert.deepEqual(await read(`Array.from(document.querySelectorAll(':is(#builder, dialog:not(#field-docs)) :is(input, select, textarea, button, summary)'))
 		.filter(el => {
+			if (el.labels?.length) {
+				const links = el.labels[0].querySelectorAll('.field-link');
+				if (links.length !== 1 || !document.getElementById(links[0].hash.slice(1))) return true;
+			}
 			const excluded = el.matches('.option-row > button, .option-row > label:nth-child(-n+2) > input, #component-fields > details > summary, [name=autocomplete], [name=placeholder]');
 			const icon = (el.labels?.[0] || el).querySelector(':scope > .help-icon');
 			return !el.ariaDescription?.trim() || Boolean(icon) === excluded;
@@ -26,7 +30,7 @@ try {
 		const field = document.querySelector(${JSON.stringify(selector)});
 		const icon = (field.labels?.[0] || field).querySelector('.help-icon');
 		icon.dispatchEvent(new MouseEvent('mouseover', {bubbles: true}));
-		return document.querySelector('.builder-help')?.textContent;
+		return (field.closest('dialog') || document).querySelector('.builder-help')?.textContent;
 	})()`);
 	const registration = [];
 	async function build(entity, id, title) {
@@ -39,6 +43,13 @@ try {
 	await build('Panel', 'docs_client', 'Editor\'s reference');
 	await checkHelp();
 	assert.match(await hoverHelp('label[for=option]'), /WordPress option/);
+	for (const expression of ['THE_PLUGIN_URL . "/assets/logo.jpg"', "$base_url . '/logo.jpg'", "'https://example.com/logo.jpg'"]) {
+		await set('panel-logo', expression);
+		assert.ok((await snippet()).includes(`'logo' => ${expression},\n`));
+		assert.ok((await snippet()).includes("'page_title' => 'Editor\\'s reference'"));
+	}
+	await set('panel-logo', '');
+	assert.doesNotMatch(await snippet(), /'logo' =>/);
 	registration.push(await snippet());
 	await build('Section', 'main', 'Main');
 	registration.push(await snippet());
@@ -87,6 +98,19 @@ try {
 		input.dispatchEvent(new Event('input', {bubbles: true}));
 	})()`);
 	const click = selector => read(`document.querySelector(${JSON.stringify(selector)}).click()`);
+	async function openDocs(selector, heading) {
+		const before = await snippet();
+		await read(`document.querySelector('${selector}').focus()`);
+		await click(selector);
+		assert.equal(await read("document.querySelector('#field-docs').open"), true);
+		assert.match(await read("document.querySelector('#docs-heading').textContent"), heading);
+		assert.ok(await read("document.querySelector('#docs-description').textContent.length > 0"));
+		assert.ok(await read("document.querySelector('#docs-content').textContent.length > 0"));
+		assert.equal(await read("document.querySelectorAll('#docs-content [id]').length"), 0);
+		await click('#field-docs button');
+		assert.equal(await read(`document.activeElement === document.querySelector('${selector}')`), true);
+		assert.equal(await snippet(), before);
+	}
 	const form = '#component-options > div';
 	await set('type', 'input');
 	assert.match(await hoverHelp('[name=name]'), /component ID/);
@@ -108,6 +132,9 @@ try {
 	await command('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Escape'});
 	assert.equal(await read("document.querySelector('.builder-help') === null"), true);
 	await command('Emulation.clearDeviceMetricsOverride');
+	await openDocs('label:has([name=name]) .field-link', /Component IDs and field names/);
+	await openDocs('label:has([name=placeholder]) .field-link', /Placeholder — Input/);
+	assert.equal(await read("document.querySelector('#docs-content .doc-match code').textContent"), 'placeholder');
 	await set('attributes', '{}');
 	const visible = key => read(`document.querySelector('[name=${key}]').checkVisibility()`);
 	assert.equal(await visible('min'), false);
@@ -273,8 +300,9 @@ try {
 	await click(css + 'fieldset > button');
 	await checkHelp();
 	assert.match(await hoverHelp(css + '[name=query]'), /media/);
-	assert.equal(await read("!!document.querySelector('#css-editor .builder-help')"), true);
 	await edit(css + '[name=query]', '(max-width:600px)');
+	await openDocs(css + 'label:has([name=query]) .field-link', /CSS property mappings/);
+	assert.equal(await read("document.querySelector('#css-editor').open"), true);
 	await edit(css + 'fieldset fieldset [name=unit]', 'rem');
 	const mapping = {padding: {format: 'number', unit: 'px', responsive: {'(max-width:600px)': {unit: 'rem'}}}};
 	const cssPreview = () => read("JSON.parse(document.querySelector('#css-json').value)");

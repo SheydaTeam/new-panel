@@ -1,4 +1,4 @@
-/* Offline registration builders. User input is always treated as data. */
+/* Offline registration builders. Panel logo is a verbatim PHP expression. */
 (function () {
 	'use strict';
 	const node = (id) => document.getElementById(id);
@@ -53,6 +53,14 @@
 		}
 		return validatePanelArgs(args);
 	}
+	function panelLiteral(panel) {
+		if (!Object.hasOwn(panel, 'logo')) return literal(panel);
+		const lines = Object.entries(panel).map(([key, value]) => {
+			const expression = key === 'logo' ? value : literal(value, '    ');
+			return `    ${quote(key)} => ${expression},`;
+		});
+		return `array(\n${lines.join('\n')}\n)`;
+	}
 	const {fieldConfig, valueType} = window.SheydaGenerator;
 	const shared = Object.keys(catalog.divider.schema);
 	const primary = ['name', 'value', 'classes', 'wrap_classes', 'conditions', 'disabled_conditions', 'readonly_conditions', 'custom_attrs'];
@@ -67,7 +75,7 @@
 		'panel-menu-icon': 'Use a Dashicons class or an image URL for the menu icon.',
 		'panel-menu-position': 'A lower number places the menu closer to the top.',
 		'panel-menu-capability': 'The WordPress permission required to access this panel.',
-		'panel-logo': 'The image URL for the panel header.',
+		'panel-logo': 'The panel header image. Enter a trusted PHP expression, such as THE_PLUGIN_URL . "/assets/logo.jpg". The snippet uses it exactly as entered.',
 		'panel-version': 'The release version of the plugin or theme using this panel.',
 		'panel-schema-version': 'The version of the stored settings structure, used for migrations.',
 		'panel-default-page': 'The ID of the page to open when the panel loads.',
@@ -88,7 +96,7 @@
 	};
 	const attributeHelp = {
 		name: 'Optional. Leave blank to use the component ID as the field name when submitting the form.',
-		title: 'An optional title for this component.',
+		title: 'Shown as the component heading above the subtitle only when no label is supplied. The required label in this builder takes precedence, so you can leave Title blank.',
 		subtitle: 'A short line of supporting text below the label.',
 		description: 'Explain what to enter or how this setting affects the site.',
 		tooltip: 'Help text shown on demand beside the component.',
@@ -189,6 +197,60 @@
 		Cancel: 'Close without applying changes.', 'Save attributes': 'Apply these HTML attributes to the PHP snippet.',
 		'Save conditions': 'Apply this group of rules to the component.', 'Save CSS': 'Apply these property mappings to the PHP snippet.'
 	};
+	const fieldDocs = node('field-docs');
+	function documentation(field, section, key) {
+		const target = (key && node(`${section}-${key}`)) || node(section);
+		if (!target) return;
+		const label = field.closest('label') || field.labels?.[0];
+		const host = label || field;
+		const name = Array.from(host.childNodes).find(child => child.nodeType === Node.TEXT_NODE).textContent.trim();
+		let link = host.querySelector('.field-link');
+		if (!link) {
+			link = document.createElement('a');
+			link.className = 'field-link';
+			link.textContent = 'Docs';
+			link.setAttribute('aria-label', `Documentation for ${name}`);
+			link.setAttribute('aria-haspopup', 'dialog');
+			if (label) {
+				field.setAttribute('aria-label', name);
+				if (label.contains(field) && field.type !== 'checkbox') field.before(link);
+				else label.append(link);
+			} else field.after(link);
+		}
+		link.href = '#' + target.id;
+		link.onclick = event => {
+			if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+			event.preventDefault();
+			const copy = target.closest('section').cloneNode(true);
+			const heading = copy.querySelector('h2');
+			node('docs-heading').textContent = `${name} — ${heading.textContent}`;
+			heading.remove();
+			const entry = copy.querySelector(`[id="${target.id}"]`);
+			entry?.classList.add('doc-match');
+			for (const item of copy.querySelectorAll('[id]')) item.removeAttribute('id');
+			node('docs-description').textContent = field.ariaDescription;
+			const content = node('docs-content');
+			content.replaceChildren(...copy.childNodes);
+			fieldDocs.showModal();
+			content.scrollTop = entry ? entry.offsetTop - 16 : 0;
+		};
+	}
+	function componentGuide(type) {
+		return 'guide-' + (type === 'radio' ? 'checkbox' : catalog[type].canonical);
+	}
+	const attributeGuides = {
+		name: 'identity', default: 'values', value: 'values', i18n: 'translations', lazy: 'lazy',
+		validation: 'validation', validation_callback: 'validation', sanitize_callback: 'validation',
+		readonly: 'availability', disabled: 'availability', css_callback: 'mapping'
+	};
+	const rowGuides = {
+		'Component ID': 'guide-identity', 'Component label': 'guide-common-label',
+		'Tab key': 'guide-tab', 'Tab label': 'guide-tab', 'Button key': 'guide-notice',
+		'Button label': 'guide-button', 'Button URL': 'guide-button', 'Item type': 'guide-multi_text',
+		'Swatch color': 'guide-color', 'Attribute name': 'guide-common-custom_attrs', 'Value (optional)': 'guide-common-custom_attrs',
+		Component: 'condition-paths', 'Component path': 'condition-paths', Operator: 'guide-operators',
+		Values: 'guide-operators', 'Values (comma-separated)': 'guide-operators', 'Value type': 'guide-operators'
+	};
 	const withoutTooltip = new Set(['Remove option', 'Key', 'Label', 'Advanced JSON', 'Autocomplete', 'Placeholder']);
 	function describe(field, text = buttonHelp[field.textContent], label = field.textContent) {
 		field.ariaDescription = text;
@@ -200,7 +262,27 @@
 	}
 	function setupHelp() {
 		for (const [id, text] of Object.entries(registrationHelp)) describe(node(id), text);
-		for (const button of document.querySelectorAll('#builder summary, dialog button')) describe(button);
+		for (const button of document.querySelectorAll('#builder summary, dialog:not(#field-docs) button')) describe(button);
+		documentation(node('entity'), 'guide-hierarchy');
+		for (const field of node('panel-fields').querySelectorAll('input,select,textarea')) {
+			documentation(field, 'panel-settings', field.id === 'option' ? 'options_name' : field.id.slice(6).replaceAll('-', '_'));
+		}
+		for (const key of ['icon', 'subtitle', 'enabled']) documentation(node(key), 'guide-part', key === 'enabled' ? 'default_enabled' : key);
+		documentation(node('mode'), 'guide-page', 'type');
+		documentation(node('condition-relation'), 'condition-groups');
+		documentation(node('condition-json'), 'condition-groups');
+		documentation(node('css-json'), 'guide-mapping');
+		function registrationDocs() {
+			const [section, id, title] = {
+				Panel: ['panel-settings', 'name', 'page_title'], Section: ['guide-section', 'id', 'label'],
+				Page: ['guide-page', 'id', 'title'], 'Page Part': ['guide-part', 'id', 'title'],
+				Component: ['guide-common', 'id', 'label']
+			}[node('entity').value];
+			documentation(node('identity'), section, id);
+			documentation(node('title'), section, title);
+		}
+		node('entity').addEventListener('input', registrationDocs);
+		registrationDocs();
 		const tip = document.createElement('div');
 		tip.className = 'builder-help';
 		// Controls already expose the description, including when the visual tip is closed.
@@ -251,6 +333,7 @@
 		const wrapper = element(parent, 'label', label);
 		const input = element(wrapper, choices ? 'select' : 'input');
 		describe(input, help, label);
+		if (rowGuides[label]) documentation(input, rowGuides[label]);
 		if (choices) for (const choice of choices) input.add(new Option(choice, choice));
 		return input;
 	}
@@ -291,6 +374,7 @@
 			const key = control(row, 'Key');
 			const label = control(row, 'Label');
 			const url = type === 'image_select' ? control(row, 'Image URL') : null;
+			for (const field of [key, label, url]) if (field) documentation(field, componentGuide(type), 'options');
 			return () => {
 				if (!key.value && !label.value && !url?.value) return null;
 				if (!key.value.trim()) invalid(key, 'Enter an option key.');
@@ -378,6 +462,7 @@
 	function customAttributes(parent) {
 		const edit = element(parent, 'button', 'Custom attributes');
 		edit.name = 'custom_attrs';
+		documentation(edit, 'guide-common', 'custom_attrs');
 		edit.type = 'button';
 		edit.setAttribute('aria-haspopup', 'dialog');
 		let saved = new Map();
@@ -478,6 +563,7 @@
 			const choices = bool ? [{value: 'true', label: 'True'}, {value: 'false', label: 'False'}] : field?.choices;
 			if (choices?.length && !numeric.includes(op)) {
 				const select = control(operand, many ? 'Values' : 'Value', []);
+				if (!many) documentation(select, 'guide-operators');
 				select.multiple = many;
 				for (const choice of choices) select.add(new Option(choice.label, choice.value));
 				const selected = [previous].flat().map(String);
@@ -489,6 +575,7 @@
 				};
 			} else {
 				const input = control(operand, many ? 'Values (comma-separated)' : 'Value');
+				if (!many) documentation(input, 'guide-operators');
 				input.value = Array.isArray(previous) ? previous.join(', ') : previous ?? '';
 				if (number && !many) { input.type = 'number'; input.step = 'any'; }
 				const kind = !field && !number ? control(operand, 'Value type', ['text', 'number', 'boolean']) : null;
@@ -532,6 +619,7 @@
 		const edit = element(parent, 'button', label);
 		edit.type = 'button';
 		edit.name = key;
+		documentation(edit, 'guide-availability');
 		edit.setAttribute('aria-haspopup', 'dialog');
 		let saved;
 		edit.onclick = () => {
@@ -589,6 +677,7 @@
 		const inputs = {};
 		function field(host, key, label, placeholder, choices) {
 			const input = control(host, label, choices);
+			documentation(input, 'guide-mapping');
 			input.name = key;
 			input.placeholder = placeholder;
 			input.value = mapping[key] ?? (choices ? choices[0] : '');
@@ -632,6 +721,7 @@
 		const edit = element(parent, 'button', 'CSS properties');
 		edit.type = 'button';
 		edit.name = 'css';
+		documentation(edit, 'guide-mapping');
 		edit.setAttribute('aria-haspopup', 'dialog');
 		let saved = {};
 		edit.onclick = () => {
@@ -669,6 +759,7 @@
 			function insert(name = '', mapping = {}) {
 				const row = element(rows, 'fieldset');
 				const property = control(row, 'CSS property');
+				documentation(property, 'guide-mapping');
 				property.name = 'property';
 				property.value = name;
 				property.placeholder = 'font-size';
@@ -680,6 +771,7 @@
 				function override(query = '', settings = {}) {
 					const variant = element(variants, 'fieldset');
 					const media = control(variant, 'Media query');
+					documentation(media, 'guide-mapping');
 					media.name = 'query';
 					media.placeholder = '(max-width: 600px)';
 					media.value = query;
@@ -753,6 +845,8 @@
 		const help = typeHelp[type]?.[key] || attributeHelp[key];
 		const input = control(parent, label + (rule === 'array' ? ' (JSON)' : ''), choices && ['', ...choices], help);
 		input.name = key;
+		const guide = shared.includes(key) ? 'guide-' + (attributeGuides[key] || 'common') : componentGuide(type);
+		documentation(input, guide, key === 'title' ? 'label' : key);
 		if (choices) input.options[0].text = fallback === undefined ? 'Default' : `Default (${fallback})`;
 		else if (rule === 'number' || rule === 'integer') {
 			input.type = 'number';
@@ -817,6 +911,8 @@
 		select.labels[0].before(captions);
 		function render() {
 			const type = select.value;
+			documentation(select, componentGuide(type));
+			if (select.id === 'type') documentation(node('attributes'), componentGuide(type));
 			if (editors.has(type)) {
 				captions.replaceChildren(editors.get(type).heading);
 				host.replaceChildren(editors.get(type).form);
@@ -830,11 +926,11 @@
 			captions.replaceChildren();
 			const heading = element(captions, 'div');
 			for (const key of ['subtitle', 'description']) {
-				first.set(key, attribute(heading, key, schema[key], defaults[key]));
+				first.set(key, attribute(heading, key, schema[key], defaults[key], type));
 			}
 			const leading = type === 'input' ? ['input_type', 'default', 'placeholder'] : ['default'];
 			for (const key of [...leading, ...primary]) {
-				if (Object.hasOwn(schema, key)) first.set(key, attribute(form, key, schema[key], defaults[key]));
+				if (Object.hasOwn(schema, key)) first.set(key, attribute(form, key, schema[key], defaults[key], type));
 			}
 			const choiceKey = schema.options ? 'options' : type === 'image_select' ? 'items' : type === 'icon_picker' ? 'library' : null;
 			const choices = choiceKey ? options(form, type) : () => [];
@@ -867,7 +963,7 @@
 		switch (entity) {
 			case 'Panel': {
 				const panel = panelArguments(id, title);
-				return '$panel = new \\Sheyda\\Panel\\Panel\\Panel( ' + literal(panel) +
+				return '$panel = new \\Sheyda\\Panel\\Panel\\Panel( ' + panelLiteral(panel) +
 					' );\n$owner = \\Sheyda\\Panel\\Core\\Application::instance()->panel_manager()->register( $panel );\nif ( is_wp_error( $owner ) ) {\n    return;\n}';
 			}
 			case 'Section': return '$section = $panel->add_section( ' + literal({id, label: title}) + ' );';

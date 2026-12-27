@@ -37,11 +37,43 @@ def render_markdown(source):
     return markdown.markdown(source, extensions=['fenced_code', 'tables', 'toc', 'sane_lists'])
 
 
+SPEC = (ROOT / 'TDD.md').read_text()
+
+
 def specification(section, heading, anchor):
-    source = (ROOT / 'TDD.md').read_text()
     pattern = rf'^### {re.escape(section)}\. [^\n]+\n(.*?)(?=^#{{2,3}} )'
-    body = re.search(pattern, source, re.M | re.S).group(1)
-    return f'<section id="{anchor}"><h2>{heading}</h2>' + render_markdown(body.strip()) + '</section>'
+    body = re.search(pattern, SPEC, re.M | re.S).group(1)
+    seen = set()
+
+    def field_anchor(match):
+        key = match[1]
+        if key in seen:
+            return match[0]
+        seen.add(key)
+        return f'<li id="{anchor}-{key}"><code>{key}</code>'
+
+    content = re.sub(r'<li><code>([a-z_][a-z0-9_]*)</code>', field_anchor, render_markdown(body.strip()))
+    return f'<section id="{anchor}"><h2>{heading}</h2>' + content + '</section>'
+
+
+def field_guides():
+    for number, key, heading in (
+        ('6.1', 'hierarchy', 'Registration order'), ('6.2', 'section', 'Sections'),
+        ('6.3', 'page', 'Pages'), ('6.4', 'part', 'Page Parts'),
+        ('10.4', 'values', 'Values and defaults'), ('10.5', 'identity', 'Component IDs and field names'),
+        ('10.6', 'common', 'Shared component attributes'), ('10.7', 'translations', 'Component translations'),
+        ('10.8', 'validation', 'Sanitization and validation'), ('10.11', 'lazy', 'Lazy initialization'),
+        ('11.1', 'availability', 'Visibility and availability'), ('11.2', 'operators', 'Condition operators'),
+        ('14.3', 'mapping', 'CSS property mappings'),
+    ):
+        yield specification(number, heading, 'guide-' + key)
+    components = ('button switch input select multi_text color checkbox textarea button_set datetime_picker '
+                  'date_range notice slider spinner image image_select file_selector repeater tab ace_editor '
+                  'icon_picker divider text_editor').split()
+    for index, key in enumerate(components, 1):
+        number = f'13.{index}'
+        heading = re.search(rf'^### {re.escape(number)}\. (.+)$', SPEC, re.M)[1]
+        yield specification(number, html.escape(heading), 'guide-' + key)
 
 
 def generate(php):
@@ -63,6 +95,7 @@ def generate(php):
         specification('11.3', 'Combining Conditions', 'condition-groups') +
         specification('11.4', 'Path resolution', 'condition-paths') + '</section>',
     ))
+    articles.extend(field_guides())
     api = []
     for name, methods in reference['api'].items():
         entries = []

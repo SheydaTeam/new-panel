@@ -16,7 +16,8 @@
 <label for="panel-menu-icon">Menu icon</label><input id="panel-menu-icon" value="" placeholder="WordPress dashicon class or URL" spellcheck="false">
 <label for="panel-menu-position">Menu position</label><input id="panel-menu-position" type="number" step="1" value="" placeholder="WordPress menu position">
 <label for="panel-menu-capability">Menu capability</label><input id="panel-menu-capability" value="" placeholder="manage_options" spellcheck="false">
-<label for="panel-logo">Logo URL</label><input id="panel-logo" value="" placeholder="Optional header image URL" spellcheck="false">
+<label for="panel-logo">Logo URL</label><input id="panel-logo" value="" placeholder='THE_PLUGIN_URL . "/assets/logo.jpg"' spellcheck="false" aria-describedby="logo-hint">
+<small id="logo-hint">Inserted as PHP exactly as entered. Put quotes around plain URLs, e.g. <code>'https://example.com/logo.jpg'</code>.</small>
 <label for="panel-version">Version</label><input id="panel-version" value="" placeholder="Optional Client release version" spellcheck="false">
 <label for="panel-schema-version">Schema version</label><input id="panel-schema-version" type="number" min="0" step="1" value="1">
 <label for="panel-default-page">Default Page ID</label><input id="panel-default-page" value="" placeholder="Optional default Page ID" spellcheck="false">
@@ -65,6 +66,11 @@
 <p id="css-error" role="alert"></p>
 <div class="attrs-actions"><button type="button" id="css-cancel">Cancel</button><button type="submit">Save CSS</button></div>
 </form></dialog>
+<dialog id="field-docs" aria-labelledby="docs-heading">
+<form method="dialog"><button autofocus>Close</button></form>
+<h2 id="docs-heading"></h2><p id="docs-description"></p>
+<div id="docs-content" tabindex="0" role="region" aria-label="Field documentation"></div>
+</dialog>
 <section id="topics"><h2>API reference</h2><nav aria-label="Reference topics"><ol><li><a href="#initialize-and-register">Framework initialization and registration</a></li><li><a href="#panel-settings">Panel settings</a></li><li><a href="#registration-and-lookup">Page settings and ownership</a></li><li><a href="#render-a-mixed-panel">Automatic and Custom Pages</a></li><li><a href="#registration-and-lookup">Sections, Pages and Page Parts</a></li><li><a href="#template-overrides">Sidebar and templates</a></li><li><a href="#builder">Component types and attributes</a></li><li><a href="#component-interface">Component Interface and extensions</a></li><li><a href="#processing-and-conditions">Values, defaults, sanitization and validation</a></li><li><a href="#conditions-and-paths">Conditions, groups and row paths</a></li><li><a href="#browser-and-asset-lifecycle">Assets and lazy initialization</a></li><li><a href="#css-output">CSS Compiler</a></li><li><a href="#wordpress-dispatch">Hooks, arguments and timing</a></li><li><a href="#export-backup-preview-and-apply">JSON transfer and URL conversion</a></li><li><a href="#settings-versions-and-update-providers">Schema versions and Migration</a></li><li><a href="#language-and-site-isolation">Languages, direction and Multisite</a></li><li><a href="#standalone-field">Standalone Components and Form consumers</a></li></ol></nav></section>
 <article id="core-api"><p>All class names below are relative to <code>Sheyda\Panel</code>. Call these APIs inside WordPress. Arrays are passed by value. Client registration and Component type declarations are trusted PHP configuration. Only the notice presenter checks an administrator capability. Phase 1 accesses no Panel settings.</p>
 <h2 id="initialize-and-register">Initialize and register</h2>
@@ -776,24 +782,24 @@ if ( ! is_wp_error( $report ) ) {
 <p>Open the <a href="index.html">offline reference and builders</a>. Rebuild it from this checkout with Python-Markdown 3.5.2, PHP with the installed project autoloader, and <code>python3 docs/build/generate.py</code>. Use <code>--check</code> to detect stale output. The build reads the Component classes, exact PHP declarations and PHPDoc, public guides and executable examples.</p></article>
 <section id="panel-settings"><h2>Panel settings</h2><p>When a Programmer creates a Panel, the following settings must be available:</p>
 <ul>
-<li><code>name</code>: Unique programmatic Panel name. It must be stable and must not be translated.</li>
-<li><code>page_title</code>: Browser/admin page title.</li>
-<li><code>menu_title</code>: WordPress admin menu title.</li>
-<li><code>menu_parent</code>: Parent menu slug. If empty, register a top-level menu.</li>
-<li><code>menu_slug</code>: Unique WordPress admin menu slug.</li>
-<li><code>menu_icon</code>: Used only when <code>menu_parent</code> is empty.</li>
-<li><code>menu_position</code>: WordPress menu position.</li>
-<li><code>logo</code>: Optional URL of the Panel header image. The template renders it beside <code>page_title</code> and omits the image when the value is empty. Default is the empty string.</li>
-<li><code>menu_capability</code>: Required capability; default is <code>manage_options</code>.</li>
-<li><code>options_name</code>: WordPress Option name used by Automatic Pages. It is required if the Panel contains at least one Automatic Page and may be omitted if all Pages are Custom. All Automatic Page settings for the current language are stored as one PHP array in this Option. Custom Pages must not read or write this Option automatically.</li>
-<li><code>version</code>: Client Panel/software version, used as informational release metadata.</li>
-<li><code>schema_version</code>: Integer settings-schema version used by Migration. This is separate from <code>version</code>.</li>
-<li><code>admin_bar</code>: Boolean; determines whether the Panel is added to the WordPress admin bar.</li>
-<li><code>css_path</code>: Optional CSS output path. By default, use the current site's WordPress uploads directory through <code>wp_upload_dir()</code> and the framework's dedicated Asset Storage subdirectory.</li>
-<li><code>css_filename</code>: Optional CSS filename base. By default, derive it from the unique Panel name/ID. The generated filename must remain unique to the Panel and may include a language suffix.</li>
-<li><code>default_page</code>: The default Page ID opened when no valid Page is selected or when the active Page becomes visually hidden by a Section/Page Condition. If the configured default is also hidden, the first visually visible Page in registration order is activated; if none is visible, show the documented empty state. This navigation fallback never changes submission or persistence eligibility.</li>
-<li><code>sidebar</code>: Boolean/array configuration controlling whether the shared Section/Page sidebar is displayed. The sidebar is normally enabled for a Panel.</li>
-<li><code>i18n</code>: Optional Panel-level translated UI strings if needed by the template. Component-level translations are defined separately in the Component <code>i18n</code> attribute.</li>
+<li id="panel-settings-name"><code>name</code>: Unique programmatic Panel name. It must be stable and must not be translated.</li>
+<li id="panel-settings-page_title"><code>page_title</code>: Browser/admin page title.</li>
+<li id="panel-settings-menu_title"><code>menu_title</code>: WordPress admin menu title.</li>
+<li id="panel-settings-menu_parent"><code>menu_parent</code>: Parent menu slug. If empty, register a top-level menu.</li>
+<li id="panel-settings-menu_slug"><code>menu_slug</code>: Unique WordPress admin menu slug.</li>
+<li id="panel-settings-menu_icon"><code>menu_icon</code>: Used only when <code>menu_parent</code> is empty.</li>
+<li id="panel-settings-menu_position"><code>menu_position</code>: WordPress menu position.</li>
+<li id="panel-settings-logo"><code>logo</code>: Optional URL of the Panel header image. The template renders it beside <code>page_title</code> and omits the image when the value is empty. Default is the empty string.</li>
+<li id="panel-settings-menu_capability"><code>menu_capability</code>: Required capability; default is <code>manage_options</code>.</li>
+<li id="panel-settings-options_name"><code>options_name</code>: WordPress Option name used by Automatic Pages. It is required if the Panel contains at least one Automatic Page and may be omitted if all Pages are Custom. All Automatic Page settings for the current language are stored as one PHP array in this Option. Custom Pages must not read or write this Option automatically.</li>
+<li id="panel-settings-version"><code>version</code>: Client Panel/software version, used as informational release metadata.</li>
+<li id="panel-settings-schema_version"><code>schema_version</code>: Integer settings-schema version used by Migration. This is separate from <code>version</code>.</li>
+<li id="panel-settings-admin_bar"><code>admin_bar</code>: Boolean; determines whether the Panel is added to the WordPress admin bar.</li>
+<li id="panel-settings-css_path"><code>css_path</code>: Optional CSS output path. By default, use the current site's WordPress uploads directory through <code>wp_upload_dir()</code> and the framework's dedicated Asset Storage subdirectory.</li>
+<li id="panel-settings-css_filename"><code>css_filename</code>: Optional CSS filename base. By default, derive it from the unique Panel name/ID. The generated filename must remain unique to the Panel and may include a language suffix.</li>
+<li id="panel-settings-default_page"><code>default_page</code>: The default Page ID opened when no valid Page is selected or when the active Page becomes visually hidden by a Section/Page Condition. If the configured default is also hidden, the first visually visible Page in registration order is activated; if none is visible, show the documented empty state. This navigation fallback never changes submission or persistence eligibility.</li>
+<li id="panel-settings-sidebar"><code>sidebar</code>: Boolean/array configuration controlling whether the shared Section/Page sidebar is displayed. The sidebar is normally enabled for a Panel.</li>
+<li id="panel-settings-i18n"><code>i18n</code>: Optional Panel-level translated UI strings if needed by the template. Component-level translations are defined separately in the Component <code>i18n</code> attribute.</li>
 </ul>
 <p>Do not define a Panel-wide <code>mode</code> or a Custom-only <code>page_query_arg</code>. Each Page declares its own type, and sidebar Page switching is always client-side without a full page reload.</p>
 <p>Panel names and menu slugs must be sanitized and validated. A duplicate <code>name</code> must be reported by the Panel Manager as described above.</p></section>
@@ -974,6 +980,713 @@ interface ComponentInterface {
 );
 </code></pre>
 <p>For a sibling reference, the resolver uses the current Repeater row's value array, not the whole Page tree. For an absolute Page-root path, it uses the Page value tree. The resolver must never interpret a submitted path as an arbitrary PHP property, class, file, or function name; paths are data keys only. Section/Page navigation Conditions use the same operator and value semantics but resolve <code>@page.{page_id}...</code> paths from the shared Panel's live Component registry/DOM values. The JavaScript evaluator must read values from inactive or visually hidden Page containers, Page Parts, and Components as well; visual hiding does not make a registered control's current value unavailable to navigation Conditions. For PHP evaluation of a Panel-scoped <code>@page</code> path, the caller must explicitly supply a Panel-shaped value map containing <code>pages[page_id]</code>; the pure Evaluator must never load these values itself. Arbitrary HTML controls participate only if their Programmer explicitly registers/binds them through the documented JavaScript integration API or includes them in the PHP value map supplied by the caller.</p></section></section>
+<section id="guide-hierarchy"><h2>Registration order</h2><p>The order of the Panel navigation and content hierarchy is exactly:</p>
+<ol>
+<li>Client (the plugin or theme that owns the Panel).</li>
+<li>Panel.</li>
+<li>Section.</li>
+<li>Page.</li>
+<li>Page Part (optional content grouping inside a Page).</li>
+<li>Components (inside a Page Part, directly on a Page, or rendered independently in Custom HTML).</li>
+</ol>
+<p>The required programmatic ownership is:</p>
+<ul>
+<li>A Panel registers Sections.</li>
+<li>A Section registers Pages.</li>
+<li>A Page declares its type (<code>automatic</code> or <code>custom</code>) and may register Page Parts and direct Page-level Components.</li>
+<li>A Page Part may register Components and nested Component definitions.</li>
+<li>A Component may contain nested Components according to its type, such as Repeater and Tab.</li>
+</ul>
+<p>Do not put Pages directly under a Panel and do not put Sections under Pages. Do not introduce a Subsection level: the required hierarchy is Client &gt; Panel &gt; Section &gt; Page &gt; Page Part &gt; Components.</p></section>
+<section id="guide-section"><h2>Sections</h2><p>A Section is a navigation group in the Panel sidebar. It contains one or more Pages and does not contain Components directly.</p>
+<p>Supported Section attributes:</p>
+<ul>
+<li id="guide-section-id"><code>id</code>: Required, stable, unique within the Panel, and not translated.</li>
+<li id="guide-section-label"><code>label</code>: Required visible Section title.</li>
+<li id="guide-section-icon"><code>icon</code>: Optional icon.</li>
+<li id="guide-section-condition"><code>condition</code>: Optional condition controlling Section navigation and visual visibility only. It uses the shared normalized Condition syntax and JavaScript evaluator. It may reference a Component on any Page using the Panel-scoped navigation path <code>@page.{page_id}.{component_path}</code> (for example, <code>@page.connection.api_enabled</code>). A Section condition affects the Section and its Page navigation/content visibility but never changes Page submission, Component availability/state, or persistence eligibility; it does not create a storage path level.</li>
+<li id="guide-section-classes"><code>classes</code>: Optional custom CSS classes for the Section navigation item/container.</li>
+</ul>
+<p>The shared sidebar must render Sections in their registration order and list each Section's Pages beneath it. A Section may be expanded/collapsed for navigation, but selecting a Section alone does not replace the active Page. The active destination is always a Page. Section and Page Conditions are evaluated by the shared JavaScript Condition evaluator for navigation/container visibility; they are not save guards and are never consulted by the Automatic Page Submission Processor.</p></section>
+<section id="guide-page"><h2>Pages</h2><p>A Page belongs to exactly one Section. It must have:</p>
+<ul>
+<li id="guide-page-id"><code>id</code>: Required, stable, unique within the Panel, and not translated.</li>
+<li id="guide-page-type"><code>type</code>: Required; either <code>automatic</code> or <code>custom</code>.</li>
+<li id="guide-page-title"><code>title</code>: Page heading/title.</li>
+<li id="guide-page-label"><code>label</code>: Optional sidebar label; defaults to <code>title</code>.</li>
+<li id="guide-page-icon"><code>icon</code>: Optional sidebar icon.</li>
+<li id="guide-page-condition"><code>condition</code>: Optional condition controlling Page navigation and visual visibility only. It uses the shared normalized Condition syntax and JavaScript evaluator. It may reference a Component on any Page using <code>@page.{page_id}.{component_path}</code> (for example, <code>@page.general.site_title</code>). It never acts as a save authorization rule or changes whether the Page participates in the shared submission.</li>
+<li id="guide-page-parts"><code>parts</code>: Optional registered Page Parts.</li>
+<li id="guide-page-render_callback"><code>render_callback</code>: Required for a Custom Page. The Programmer owns the full inner layout and all current-value loading. The callback must return the Page's inner HTML as a string and must not directly echo; PHP template output must be captured with <code>ob_start()</code>/<code>ob_get_clean()</code> and returned. It must not create a form, shared Save control, independent Nonce, or independent request handler. The Programmer passes explicit current values through Component <code>value</code> arguments when rendering framework Components.</li>
+<li id="guide-page-save_callback"><code>save_callback</code>: Optional callback invoked by the shared Panel submission dispatcher after the Panel request has passed the framework's Nonce/capability checks. Signature: <code>( $panel, $page, $save_context )</code>. The callback reads raw request data (normally from <code>$_POST</code>), performs all Custom Page-specific extraction, sanitization, validation, Conditions enforcement where needed, business logic, and persistence, then returns exactly <code>true</code> on success or <code>WP_Error</code> on failure. The framework does not pass processed Component values or previous values to this callback. If the Custom Page has data that should be saved by the shared Save control, a <code>save_callback</code> is required.</li>
+<li>Optional template/render arguments.</li>
+</ul>
+<p>A Panel may contain any combination of Automatic and Custom Pages. Do not infer Page type from a Panel-level setting. The type is declared independently for every Page. All Pages use the same outer Panel Form and the same Panel Submission Processor; the Page type determines only how values are sourced and persisted.</p>
+<p>Every registered Page is rendered into the Panel's current admin document. An Automatic Page is rendered by the framework's Automatic Page renderer. A Custom Page is rendered by calling its <code>render_callback</code>, which must return that Page's custom HTML as a string. Direct echo is not allowed; PHP templates must capture output with <code>ob_start()</code>/<code>ob_get_clean()</code> and return the captured string. The callback is invoked during the Panel render for every registered Custom Page, not only the currently active Page, because all Page content must be present in the same document for client-side navigation.</p>
+<p>The Page sidebar item activates its Page container. It does not navigate to a new admin URL and does not trigger a full browser reload. The framework may update a non-routing hash or history state for usability, but it must not require a Custom-only query argument for Page switching.</p>
+<p>Page IDs must be unique throughout the Panel, even when the Pages belong to different Sections. This makes navigation targets, Page storage keys, and Page-level Component paths unambiguous.</p></section>
+<section id="guide-part"><h2>Page Parts</h2><p>A Page Part is an optional visual/content group inside a Page. It is not a sidebar navigation node and it does not create a level in the user settings data path.</p>
+<p>Every Page Part has a standard header and supports these attributes:</p>
+<ul>
+<li id="guide-part-id"><code>id</code>: Required, stable, unique within its Page, and not translated.</li>
+<li id="guide-part-icon"><code>icon</code>: Required icon identifier for the Page Part header.</li>
+<li id="guide-part-title"><code>title</code>: Required visible header title.</li>
+<li id="guide-part-subtitle"><code>subtitle</code>: Required translatable subtitle value. It may be an empty string when no supporting text is needed, but the header must retain the subtitle slot.</li>
+<li id="guide-part-toggle"><code>toggle</code>: Required Toggle configuration. It must not be disabled or omitted. It may be <code>true</code> for the default Toggle or an array for label, icon, and other supported Toggle presentation settings.</li>
+<li id="guide-part-default_enabled"><code>default_enabled</code>: Initial state of the Page Part Toggle; defaults to <code>true</code>.</li>
+<li id="guide-part-classes"><code>classes</code>: Optional CSS classes.</li>
+<li id="guide-part-condition"><code>condition</code>: Optional condition controlling Page Part visibility.</li>
+</ul>
+<p>Every Page Part header must contain its icon, title, subtitle, and Toggle. The Toggle controls the availability of all Components registered in that Page Part, including their nested Components. It must not remove Components from the DOM. When the Part is disabled, its Components become disabled/non-editable in the UI. In Automatic Pages, the framework preserves their previous values and enforces the Part state during server-side save. In Custom Pages, the Programmer owns initial state, reads the posted Toggle, and decides how to preserve or update values; the framework only applies the client-side state behavior. A Toggle must submit an explicit true/false value; the Component renderer must account for HTML checkbox controls that otherwise omit unchecked values.</p>
+<p>In Automatic Pages, the framework renders registered Page Parts and their Components using the standard Page Part template. The Programmer may also register Components directly on the Page; those Components are rendered in the Page's ungrouped/root content region and are not forced into a Page Part.</p>
+<p>In Custom Pages, the Programmer owns the complete placement and initial state of Page Parts. The Programmer may use <code>render_page_part()</code> to insert the standard Page Part wrapper at any location, or may create equivalent custom HTML. When using <code>render_page_part()</code>, the Programmer must explicitly supply the current Toggle value through its <code>value</code> argument; the framework does not load that value. The helper generates the framework's Page-scoped field name and initializes the shared JavaScript state behavior. The Programmer remains responsible for reading the submitted Toggle value and persisting it. The content callback may render framework Components or arbitrary HTML. A Custom Page may also render Components directly outside a Page Part.</p>
+<p>A Page Part Toggle uses a framework-reserved internal field identity derived from the Page ID and Page Part ID. Its raw Page payload key is <code>_page_parts[&lt;page_part_id&gt;]</code> and its value must be submitted explicitly as <code>'1'</code> or <code>'0'</code>. The reserved namespace must not collide with Programmer-defined Component IDs. When rendered by the framework helper, its submitted value is included in the shared Panel Form under its owning Page ID. In Automatic Pages, its current state is resolved and stored by the framework. In Custom Pages, the Programmer supplies its initial value, reads the raw submitted Toggle value, and decides how to store it; the framework performs no Custom Page value processing. The Page Part ID is not an extra level in Automatic storage paths.</p></section>
+<section id="guide-values"><h2>Values and defaults</h2><p><code>value</code> is one common, framework-level concept for every Component.</p>
+<ul>
+<li>The Component Engine resolves the effective value and supplies it through the <code>value</code> argument.</li>
+<li>In Automatic Mode, the saved Option value takes precedence; if no saved value exists, use an explicitly provided initial <code>value</code>; otherwise use <code>default</code>.</li>
+<li>In Custom Mode, the Programmer supplies the <code>value</code> argument.</li>
+<li>Every Component is responsible for converting the common value into its own HTML structure. For example, a DateTime Picker may place the value in a hidden alternate input, while a Select renders selected options.</li>
+<li>Component-specific HTML implementation must not change the framework-level meaning of <code>value</code>.</li>
+<li>A Component must not read or write the Panel Option directly.</li>
+</ul></section>
+<section id="guide-identity"><h2>Component IDs and field names</h2><p>Keep the original naming behavior while allowing the shared Panel Form to group every control by Page ID:</p>
+<ul>
+<li>If a Component has no <code>name</code> argument but has an <code>id</code>, use the <code>id</code> as its relative field <code>name</code>.</li>
+<li>When a Component is rendered inside a Panel, its HTML <code>name</code> must be generated under the framework-owned root <code>sheyda_panel_submission[pages][{page_id}]</code>. The Programmer must never provide that full root/Page prefix.</li>
+<li>If a <code>name</code> argument is supplied in Panel context, it is a relative field name/path inside that Page payload, not a complete HTML name and not an Option name. The Component Engine maps that submitted relative name back to the registered Component ID and canonical storage path.</li>
+<li>Components that support multiple values use HTML array mode by adding <code>[]</code> to the end of the generated relative field <code>name</code>, before the framework adds the Panel/Page prefix.</li>
+<li>The Programmer's stable Component <code>id</code> and storage path must not be derived from a runtime Repeater row index.</li>
+<li id="guide-identity-id"><code>id</code>, relative <code>name</code>, generated HTML <code>name</code>, and storage identity are distinct concepts internally, even though <code>id</code> remains the fallback for a missing <code>name</code>.</li>
+<li>Do not translate Component IDs or Names.</li>
+<li>Every Component definition must have a non-empty stable <code>id</code>.</li>
+<li>Component IDs must be unique across the entire Page, including direct Page Components, all Page Parts, nested definitions, and framework-reserved Page Part Toggle IDs. Duplicate Programmer-defined IDs on different Pages are allowed.</li>
+<li>If a Component ID is missing or duplicated, show the Page-level admin notice defined in Section 6.5 and prevent the ambiguous definition from being saved/exported/imported until corrected.</li>
+</ul>
+<p>The Programmer-defined Component <code>id</code> is a logical identity and must not be emitted directly as the HTML <code>id</code> when Pages share one document. The Component Renderer must generate a separate, deterministic, document-unique <code>dom_id</code> from the Panel identity, Page ID, full nested Component path, and current Repeater UUIDv4 segments. For example:</p>
+<pre><code class="language-text">sheyda-{panel-key}-{page-id}-{component-path-key}
+</code></pre>
+<p>The generated <code>dom_id</code> must remain stable across renders for the same logical path and Repeater UUID, and must remain unique when the same Component ID is used on different Pages or in different Repeater rows. Use a safe normalized prefix plus a collision-resistant hash of the complete path when necessary. Label <code>for</code>, <code>aria-describedby</code>, error-container references, data selectors, and JavaScript initialization must use the generated <code>dom_id</code>, not the raw logical Component ID. The generated HTML <code>name</code> remains a separate concept and follows Section 10.5. CSS Compiler frontend selectors are also separate and must not be derived from <code>dom_id</code> automatically.</p>
+<p>For standalone Components outside a Panel, generate a unique DOM ID from the caller-supplied instance context plus the Component path; if the caller renders repeated instances with the same logical ID, it must provide a distinct <code>context['instance_id']</code> or allow the Renderer to append a request-local unique suffix. Arbitrary HTML controls authored directly by a Custom Page Programmer remain entirely Programmer-owned; the framework does not rewrite their HTML IDs.</p>
+<p>For nested Components, the framework generates the complete HTML name from the Page ID, parent Component path, and current runtime context. For Repeater children, the framework inserts the row's persistent UUIDv4 key automatically. The Programmer defines child fields once in the Repeater <code>fields</code> array and must not know or manually specify a runtime row index or UUID.</p>
+<p>Outside a Panel, standalone Component rendering follows the standalone form/name behavior documented by that Component API; the Panel-specific <code>sheyda_panel_submission[pages][{page_id}]</code> prefix is applied only when a Component is rendered as part of a Panel Page.</p></section>
+<section id="guide-common"><h2>Shared component attributes</h2><p>The following attributes are common to Components. Names in parentheses are aliases:</p>
+<ul>
+<li id="guide-common-label"><code>label</code> (<code>title</code>)</li>
+<li id="guide-common-default"><code>default</code> (default value)</li>
+<li id="guide-common-subtitle"><code>subtitle</code>: shown under the label.</li>
+<li id="guide-common-description"><code>description</code>: shown under the Component.</li>
+<li id="guide-common-tooltip"><code>tooltip</code>: tooltip text.</li>
+<li id="guide-common-tooltip_icon"><code>tooltip_icon</code>: tooltip icon class/name.</li>
+<li id="guide-common-tooltip_position"><code>tooltip_position</code>: <code>before_title</code>, <code>after_title</code>, or <code>description</code>.</li>
+<li id="guide-common-classes"><code>classes</code>: classes applied to the Component element.</li>
+<li id="guide-common-wrap_classes"><code>wrap_classes</code>: custom CSS classes applied to the Component wrapper.</li>
+<li id="guide-common-id"><code>id</code>: stable logical Component identifier; in Panel context it is not the emitted HTML <code>id</code>.</li>
+<li id="guide-common-name"><code>name</code></li>
+<li id="guide-common-value"><code>value</code></li>
+<li id="guide-common-readonly"><code>readonly</code> (boolean)</li>
+<li id="guide-common-disabled"><code>disabled</code> (boolean)</li>
+<li id="guide-common-custom_attrs"><code>custom_attrs</code>: safe custom HTML attributes.</li>
+<li id="guide-common-conditions"><code>conditions</code>: visibility conditions.</li>
+<li id="guide-common-readonly_conditions"><code>readonly_conditions</code>: conditions that make the Component read-only.</li>
+<li id="guide-common-disabled_conditions"><code>disabled_conditions</code>: conditions that disable the Component.</li>
+<li id="guide-common-selector"><code>selector</code>: CSS selector controlled by this Component on the frontend.</li>
+<li id="guide-common-css"><code>css</code>: per-instance CSS output mapping/configuration used by the CSS Compiler.</li>
+<li id="guide-common-css_callback"><code>css_callback</code>: optional callback to customize this Component instance's CSS rule generation.</li>
+<li id="guide-common-sanitize_callback"><code>sanitize_callback</code>: optional custom sanitization callback.</li>
+<li id="guide-common-validation"><code>validation</code>: built-in validation rules.</li>
+<li id="guide-common-validation_callback"><code>validation_callback</code>: optional custom validation callback.</li>
+<li id="guide-common-i18n"><code>i18n</code>: array of language-specific overrides for presentation attributes.</li>
+<li id="guide-common-lazy"><code>lazy</code>: whether the Component should use lazy JavaScript initialization when supported. Heavy Components should enable this by default.</li>
+<li id="guide-common-exportable"><code>exportable</code>: whether this Component's value is included in Export; default true.</li>
+<li id="guide-common-importable"><code>importable</code>: whether this Component's value can be changed by Import; default true.</li>
+<li id="guide-common-searchable"><code>searchable</code>: whether this Component participates in Panel Search; default true, except sensitive fields must never expose their raw values.</li>
+</ul>
+<p><code>dom_id</code> is a framework-generated internal HTML identity, not a Programmer-supplied common attribute. The Renderer generates it from Panel/Page/full Component path/Repeater UUID context according to Section 6.5.</p>
+<p><code>conditions</code> controls visibility. Disabled and read-only behavior must use their dedicated attributes/conditions. These states are not interchangeable.</p></section>
+<section id="guide-translations"><h2>Component translations</h2><p>Every Component must support a public <code>i18n</code> attribute whose value is an array. The Programmer can use it to override the Component's presentation text for a language.</p>
+<p>At minimum, support overrides for:</p>
+<ul>
+<li id="guide-translations-label"><code>label</code></li>
+<li id="guide-translations-subtitle"><code>subtitle</code></li>
+<li id="guide-translations-description"><code>description</code></li>
+<li id="guide-translations-tooltip"><code>tooltip</code></li>
+<li id="guide-translations-placeholder"><code>placeholder</code></li>
+<li>Add/Remove button texts</li>
+<li>Notice title/text</li>
+<li>Button labels</li>
+<li>Select/Checkbox/Radio/Button Set option labels</li>
+<li>Repeater title field display text where applicable</li>
+<li>Tab labels</li>
+</ul>
+<p>The implementation should support nested option/field labels without changing their stable option values or IDs. The <code>i18n</code> attribute overrides only display/presentation data; it must not change Component <code>id</code>, <code>name</code>, storage path, condition references, or option values.</p>
+<p>Example:</p>
+<pre><code class="language-php">array(
+    'id'    =&gt; 'page_title',
+    'type'  =&gt; 'input',
+    'input_type' =&gt; 'text',
+    'label' =&gt; 'Page title',
+    'i18n'  =&gt; array(
+        'fa_IR' =&gt; array(
+            'label'       =&gt; 'عنوان صفحه',
+            'description' =&gt; 'عنوان نمایشی صفحه را وارد کنید.',
+        ),
+        'de_DE' =&gt; array(
+            'label' =&gt; 'Seitentitel',
+        ),
+    ),
+);
+</code></pre>
+<p>Resolve each translatable presentation attribute using this exact precedence:</p>
+<ol>
+<li id="guide-translations-i18n"><code>i18n</code> override for the current locale.</li>
+<li>The Component's base attribute value.</li>
+<li>The framework's default value for that presentation attribute.</li>
+</ol>
+<p>The <code>i18n</code> override is the highest-priority value. The base attribute may already be translated by the Client through WordPress translation functions. Do not add a separate automatic translation step that overrides the explicit precedence above. Do not assume WPML/Polylang automatically translates arbitrary runtime arrays.</p></section>
+<section id="guide-validation"><h2>Sanitization and validation</h2><p>Sanitization and Validation are separate operations and must remain independent.</p>
+<p><strong>Sanitization</strong> converts a raw value to the safe/expected representation for a Component. Every Component must have a default sanitizer appropriate to its type.</p>
+<p><strong>Validation</strong> checks whether the sanitized value is acceptable according to the Component schema and validation rules. Every Component must support built-in validation and an optional custom validation callback.</p>
+<p>The page-level <code>ComponentEngine::process_submission()</code> pipeline is the server-side data-processing pipeline for <strong>Automatic Pages only</strong>. The Panel Submission Processor invokes it once for each submitted Automatic Page. It is not invoked for Custom Pages. Authentication and Panel-level request parsing happen once before this method is called. The Component Engine must not write an Option or invoke persistence callbacks.</p>
+<ol>
+<li>Resolve the registered Page's Component definitions and nested Component paths. Reject unknown/unregistered Component IDs and paths.</li>
+<li>Build the dependency graph from visibility, disabled, and read-only conditions. Resolve Repeater-relative references using the current runtime UUIDv4 context.</li>
+<li>Detect circular dependencies. If the graph contains a cycle, reject the affected condition configuration, report the involved paths, and do not guess a save state.</li>
+<li>Topologically order the Components so that condition-controlling fields are processed before the fields that depend on them.</li>
+<li>Start with the Page's previous values plus resolved defaults for values that do not yet exist. Process submitted Components in dependency order.</li>
+<li>For each Component, evaluate its server-side visibility, disabled, and read-only states using the already accepted/effective values of its dependencies.</li>
+<li>If the Component is hidden, disabled, or read-only, preserve its previous value exactly and ignore any submitted replacement. Do not sanitize or validate the attempted replacement for that protected field.</li>
+<li>If the Component is available for editing and a value was submitted, run the custom <code>sanitize_callback</code> when present; otherwise run the Component's default sanitizer.</li>
+<li>If sanitization returns <code>WP_Error</code>, reject that field and report its full Component path. Do not use the invalid submitted value as an input to dependent Conditions; retain the previous/default effective value for dependency evaluation.</li>
+<li>Run built-in validation rules, then run <code>validation_callback</code> when provided.</li>
+<li>If validation returns <code>WP_Error</code> or false, reject that field and report its full path. Do not use the invalid submitted value as an input to dependent Conditions; retain its previous/default effective value.</li>
+<li>Use the accepted sanitized/validated value as the effective value for all subsequent dependent Components.</li>
+<li>Return the complete processed Page value tree, preserve protected previous values, and retain persistent Repeater UUIDv4 keys/order. The Panel Submission Processor decides whether/how this result is persisted according to the Page type.</li>
+</ol>
+<p>For Automatic Pages, PHP Condition evaluation is authoritative for save decisions. JavaScript provides immediate UI feedback and must implement the same normalized Condition semantics. For Custom Pages, JavaScript Conditions still control the UI, but the framework does not make server-side save decisions; the Programmer owns those decisions and may optionally call the PHP Condition Evaluator.</p>
+<p>A custom <code>sanitize_callback</code> replaces the default sanitizer for that Component. It must follow this contract:</p>
+<pre><code class="language-php">/**
+ * @param mixed $value Raw submitted value.
+ * @param array $args Component arguments.
+ * @param array $context Panel/page/component context.
+ * @return mixed|WP_Error Sanitized value or an error.
+ */
+function my_sanitize_callback( $value, $args, $context ) {
+    // Sanitize and return the value, or return new WP_Error(...).
+    return $value;
+}
+</code></pre>
+<p>The callback must not echo output, terminate the request, or update the Panel Option directly.</p>
+<p>The custom validation callback follows this contract:</p>
+<pre><code class="language-php">/**
+ * @param mixed $value Sanitized value.
+ * @param array $args Component arguments.
+ * @param array $context Panel/page/component context.
+ * @return true|WP_Error True when valid, otherwise an error.
+ */
+function my_validation_callback( $value, $args, $context ) {
+    if ( ! is_string( $value ) ) {
+        return new WP_Error( 'invalid_value', 'The value must be a string.' );
+    }
+
+    return true;
+}
+</code></pre>
+<p>The custom validation callback supplements the Component's mandatory structural/type/security checks. A custom callback must not accidentally disable core validation. If a Component supports a deliberate validation mode that replaces optional business rules, that mode must not bypass required security and data-integrity checks.</p>
+<p>The validation system must support rules such as <code>required</code>, <code>numeric</code>, <code>integer</code>, <code>string</code>, <code>email</code>, <code>url</code>, <code>min</code>, <code>max</code>, <code>min_length</code>, <code>max_length</code>, allowed values, and Component-specific constraints where applicable.</p></section>
+<section id="guide-lazy"><h2>Lazy initialization</h2><p>Heavy Components such as Ace Editor, Coloris, Select2, Date/Time Picker, Dropzone, and <code>wp_editor</code> must support lazy initialization where technically possible.</p>
+<ul>
+<li>Render the Component's required HTML/data configuration immediately so the Component exists in the DOM.</li>
+<li>Do not instantiate a heavy JavaScript library until the Component is visible, its containing Page/Tab/Repeater row becomes active, or the user interacts with it.</li>
+<li>Store the created JavaScript instance in the Component element's data so it can be retrieved and destroyed safely.</li>
+<li>Prevent duplicate initialization when a Page is revisited or a Repeater row is moved.</li>
+<li>Initialize newly added Repeater rows after their HTML is inserted.</li>
+<li>Destroy/release instances when a Repeater row is removed, where the library supports destruction.</li>
+<li>If a heavy library's local script can be loaded on demand, load it from the bundled local framework asset; never use a remote URL.</li>
+</ul></section>
+<section id="guide-availability"><h2>Visibility and availability</h2><p>A Component always remains registered and present in the page DOM. Its state is controlled by three independent Condition channels:</p>
+<ul>
+<li><strong>Visibility Condition</strong>: determines whether the Component is shown or hidden. Use <code>conditions</code>.</li>
+<li><strong>Disabled Condition</strong>: determines whether the Component is disabled/non-interactive. Use <code>disabled_conditions</code>.</li>
+<li><strong>Read-only Condition</strong>: determines whether the Component is visible but not editable. Use <code>readonly_conditions</code>.</li>
+</ul>
+<p>For all three channels, a Condition that evaluates to <code>true</code> activates that channel's state: <code>conditions =&gt; true</code> makes the Component visible; <code>disabled_conditions =&gt; true</code> makes it disabled; and <code>readonly_conditions =&gt; true</code> makes it read-only. A false result does not cancel a static or inherited state from a parent/Page Part. Each channel is evaluated independently before the final combined state is calculated.</p>
+<p>Static attributes are also supported:</p>
+<ul>
+<li><code>disabled =&gt; true|false</code></li>
+<li><code>readonly =&gt; true|false</code></li>
+</ul>
+<p>The combined Component state must expose at least:</p>
+<pre><code class="language-php">array(
+    'visible'  =&gt; true,
+    'disabled' =&gt; false,
+    'readonly' =&gt; false,
+    'editable' =&gt; true,
+    'protected' =&gt; false,
+);
+</code></pre>
+<p>State combination rules:</p>
+<ol>
+<li id="guide-availability-visible"><code>visible</code> is the result of <code>conditions</code>; if no <code>conditions</code> are defined, it defaults to <code>true</code>.</li>
+<li id="guide-availability-disabled"><code>disabled</code> is <code>true</code> when the static <code>disabled</code> attribute is true, or <code>disabled_conditions</code> evaluates to true, or an inherited structural parent state is disabled.</li>
+<li id="guide-availability-readonly"><code>readonly</code> is <code>true</code> when the static <code>readonly</code> attribute is true, or <code>readonly_conditions</code> evaluates to true, or an inherited structural parent state is read-only.</li>
+<li>Inherited visibility is combined with the Component's own visibility using logical AND.</li>
+<li id="guide-availability-editable"><code>editable</code> is true only when <code>visible</code> is true and both <code>disabled</code> and <code>readonly</code> are false.</li>
+<li id="guide-availability-protected"><code>protected</code> is the inverse of <code>editable</code>; it is a convenient state indicator, not a substitute for the individual <code>visible</code>, <code>disabled</code>, and <code>readonly</code> results.</li>
+<li>A hidden Component is not automatically assigned <code>disabled</code> or <code>readonly</code>; these remain independent state dimensions. A consumer that wants to preserve data must treat hidden, disabled, and read-only as protected states.</li>
+<li>A Component must not be removed from the DOM or registry because any Condition is false. JavaScript changes its visibility/interaction state only.</li>
+</ol>
+<p>For Automatic Pages, the server uses these states to preserve the previous value of hidden, disabled, and read-only Components. A false Page Part Visibility Condition is supplied to descendant Components as inherited <code>visible = false</code>, so their previous values are preserved. A Section or Page navigation Condition is never supplied as inherited Component state and never causes Component value preservation or omission. For Custom Pages, the framework's JavaScript applies the UI state, but the Programmer decides how the posted value is handled. The Programmer may call the PHP Evaluator to reproduce Component/Page Part state decisions on the server.</p></section>
+<section id="guide-operators"><h2>Condition operators</h2><p>The Condition Engine must support the following operators:</p>
+<table>
+<thead>
+<tr>
+<th>Operator</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>==</code></td>
+<td>Framework-normalized non-strict equality</td>
+</tr>
+<tr>
+<td><code>!=</code></td>
+<td>Inverse of framework-normalized non-strict equality</td>
+</tr>
+<tr>
+<td><code>===</code></td>
+<td>Strict equality: same canonical data type and same value</td>
+</tr>
+<tr>
+<td><code>!==</code></td>
+<td>Inverse of strict equality</td>
+</tr>
+<tr>
+<td><code>&gt;</code></td>
+<td>Greater than; both values must be numeric</td>
+</tr>
+<tr>
+<td><code>&gt;=</code></td>
+<td>Greater than or equal; both values must be numeric</td>
+</tr>
+<tr>
+<td><code>&lt;</code></td>
+<td>Less than; both values must be numeric</td>
+</tr>
+<tr>
+<td><code>&lt;=</code></td>
+<td>Less than or equal; both values must be numeric</td>
+</tr>
+<tr>
+<td><code>contains</code></td>
+<td>For strings, case-sensitive substring search; for arrays, strict membership in the array values</td>
+</tr>
+<tr>
+<td><code>not_contains</code></td>
+<td>Inverse of <code>contains</code> for a defined string/array value</td>
+</tr>
+<tr>
+<td><code>in</code></td>
+<td>The current value strictly matches at least one member of the supplied array</td>
+</tr>
+<tr>
+<td><code>not_in</code></td>
+<td>The current value strictly matches none of the supplied array members</td>
+</tr>
+<tr>
+<td><code>empty</code></td>
+<td>An existing value is <code>null</code>, an empty string, a whitespace-only string, or an empty array</td>
+</tr>
+<tr>
+<td><code>not_empty</code></td>
+<td>An existing value is not empty under the rules above</td>
+</tr>
+<tr>
+<td><code>is_null</code></td>
+<td>The path exists and its value is exactly <code>null</code></td>
+</tr>
+<tr>
+<td><code>is_set</code></td>
+<td>The referenced path exists, even if its value is <code>null</code>, <code>false</code>, <code>0</code>, or an empty string</td>
+</tr>
+</tbody>
+</table>
+<p>Cross-language consistency is mandatory. Do not use PHP's native loose comparison or <code>empty()</code> directly as the complete implementation because PHP and JavaScript differ in coercion behavior and <code>0</code>/<code>false</code> may be valid values.</p>
+<p>Canonical comparison rules:</p>
+<ul>
+<li>The evaluator works with canonical PHP values: booleans, integers, floats, strings, arrays, and <code>null</code>. It does not sanitize or coerce raw form input.</li>
+<li><code>===</code> and <code>!==</code> compare both type and value recursively for arrays.</li>
+<li><code>==</code> and <code>!=</code> use the framework's normalized scalar equality: numeric values and numeric strings compare by numeric value; booleans compare only to booleans; strings compare exactly and case-sensitively; <code>null</code> compares only with <code>null</code>; arrays compare recursively using normalized equality.</li>
+<li>Relational operators (<code>&gt;</code>, <code>&gt;=</code>, <code>&lt;</code>, <code>&lt;=</code>) accept only numeric operands. A non-numeric operand is a configuration/evaluation error, not a guessed string comparison.</li>
+<li id="guide-operators-contains"><code>contains</code> on strings is case-sensitive. On arrays it searches values, not keys, using strict canonical equality.</li>
+<li id="guide-operators-in"><code>in</code> and <code>not_in</code> require the right-hand <code>value</code> to be an array. Membership uses strict canonical equality.</li>
+<li><code>0</code> and <code>false</code> are not empty. Missing paths are not the same as explicit <code>null</code>.</li>
+<li>If a path is missing, <code>is_set</code> returns false. All other operators return false for a missing path; a missing path does not satisfy <code>is_null</code> or <code>empty</code>.</li>
+</ul>
+<p>For raw HTML form values, the Programmer must normalize types before calling the PHP Evaluator. For example, convert a posted toggle value such as <code>'1'</code> into boolean <code>true</code>, and convert numeric text to an integer/float when the definition expects a numeric value. The PHP Evaluator intentionally does not call <code>wp_unslash()</code>, sanitize values, read <code>$_POST</code>, or infer Component types from HTML.</p></section>
+<section id="guide-mapping"><h2>CSS property mappings</h2><p>The CSS mapping system must support:</p>
+<ul>
+<li>One Component value mapped to one CSS property.</li>
+<li>One Component value mapped to multiple CSS properties.</li>
+<li>Structured values such as dimensions, typography, borders, backgrounds, and responsive values.</li>
+<li>Value formatting and unit handling (<code>px</code>, <code>%</code>, <code>em</code>, <code>rem</code>, <code>vh</code>, <code>vw</code>, or no unit as appropriate).</li>
+<li>Prefix/suffix and controlled value transformation.</li>
+<li>Multiple selectors when configured.</li>
+<li>Aggregation of all declarations targeting the same selector and the same media-query scope. The final stylesheet must not repeat the same selector in multiple adjacent rules merely because different Components supplied different properties.</li>
+<li>Responsive breakpoints and Media Queries.</li>
+<li>Logical CSS properties for RTL/LTR-compatible layout.</li>
+<li>A safe custom CSS callback for advanced transformations.</li>
+<li>Component-owned rendering for structured/array values. The CSS Compiler must not guess how an Array should map to CSS; the owning Component's <code>get_css_rules()</code> method must convert it into normalized declarations.</li>
+</ul>
+<p>The CSS generation order and callback contract are mandatory:</p>
+<ol>
+<li>The Compiler resolves the effective value using Section 14.4.</li>
+<li>It calls the owning Component's <code>get_css_rules( $value, $args, $context )</code>. This method always exists because it is part of <code>ComponentInterface</code>. <code>AbstractComponent</code> may return an empty rule list by default. A Component with a structured/array value must override the method and interpret that structure itself.</li>
+<li>If the instance defines <code>css_callback</code>, the Compiler calls it as a post-processor and passes the base rules from <code>get_css_rules()</code> as the fourth argument. The callback returns the <strong>complete final rule list</strong>. It may modify, remove, replace, or append to the received base rules. Returning an empty array intentionally suppresses this Component instance's CSS output.</li>
+<li>The Compiler validates the final normalized rules and aggregates them with rules from other Components.</li>
+</ol>
+<p>The callback contract is:</p>
+<pre><code class="language-php">/**
+ * @param mixed $value Resolved Component value.
+ * @param array $args Component arguments, including selector and css mapping.
+ * @param array $context Panel, language, site and Component path context.
+ * @param array $base_rules Normalized rules returned by Component::get_css_rules().
+ * @return array|WP_Error Complete final normalized CSS rule list or an error.
+ */
+function my_css_callback( $value, $args, $context, $base_rules ) {
+    $rules = $base_rules;
+
+    if ( empty( $rules ) ) {
+        $rules[] = array(
+            'selector'     =&gt; '.my-element',
+            'media_query'  =&gt; null,
+            'declarations' =&gt; array(),
+        );
+    }
+
+    $rules[0]['declarations']['color'] = '#2271b1';
+
+    return $rules;
+}
+</code></pre>
+<p>The normalized rule-list shape is an array of rule records. Each record must contain <code>selector</code> and <code>declarations</code>; <code>media_query</code> is optional/null and identifies the output scope. <code>declarations</code> is an associative array of validated CSS property names to validated values. A callback that wants to append a rule must append it to <code>$base_rules</code> and return the complete resulting list. A callback that wants to replace base output must return only its replacement list. <code>WP_Error</code> aborts the current compilation and the last valid generated CSS file must remain untouched. Callbacks must return normalized rule data or <code>WP_Error</code>; they must not echo CSS or write files directly.</p></section>
+<section id="guide-button"><h2>Button</h2><ul>
+<li id="guide-button-type"><code>type</code>:</li>
+<li id="guide-button-link"><code>link</code></li>
+<li id="guide-button-primary"><code>primary</code></li>
+<li id="guide-button-secondary"><code>secondary</code></li>
+<li id="guide-button-delete"><code>delete</code></li>
+<li id="guide-button-state"><code>state</code>:</li>
+<li id="guide-button-enable"><code>enable</code></li>
+<li id="guide-button-disable"><code>disable</code></li>
+<li id="guide-button-style"><code>style</code>:</li>
+<li id="guide-button-normal"><code>normal</code></li>
+<li id="guide-button-circle"><code>circle</code></li>
+<li id="guide-button-loading"><code>loading</code>: Boolean.</li>
+<li id="guide-button-icon"><code>icon</code>: Icon class/name.</li>
+<li id="guide-button-icon_position"><code>icon_position</code>: <code>start</code> or <code>end</code>.</li>
+</ul>
+<p>Button must support accessible text/labels and disabled/loading behavior. Link buttons must validate and safely escape their URL and attributes.</p></section>
+<section id="guide-switch"><h2>Switch (alias: Toggle)</h2><ul>
+<li id="guide-switch-start_text"><code>start_text</code>: Text shown before the control.</li>
+<li id="guide-switch-end_text"><code>end_text</code>: Text shown after the control.</li>
+<li id="guide-switch-state"><code>state</code>:</li>
+<li id="guide-switch-on"><code>on</code></li>
+<li id="guide-switch-off"><code>off</code></li>
+<li id="guide-switch-always_on"><code>always_on</code></li>
+</ul>
+<p>The Component value is a boolean or the documented state representation. <code>always_on</code> must be enforced on the server as well as shown in the UI.</p></section>
+<section id="guide-input"><h2>Input</h2><p>Checkbox, Radio, Select, and Textarea are separate Components and must not be implemented as Input subtypes.</p>
+<p>Use the Component argument <code>input_type</code> for the native HTML input type. This avoids confusion with the Component's own registered type (<code>input</code>), especially inside Repeater <code>fields</code> definitions where <code>type</code> identifies the child Component class. Supported HTML input types include standard WordPress/HTML input types, plus:</p>
+<ul>
+<li id="guide-input-price"><code>price</code>:</li>
+<li id="guide-input-unit_label"><code>unit_label</code></li>
+<li id="guide-input-password"><code>password</code>:</li>
+<li id="guide-input-show_icon"><code>show_icon</code>: icon class/name.</li>
+<li id="guide-input-hide_icon"><code>hide_icon</code>: icon class/name.</li>
+<li id="guide-input-number"><code>number</code> (alias: <code>numeric</code>):</li>
+<li id="guide-input-min"><code>min</code></li>
+<li id="guide-input-max"><code>max</code></li>
+<li id="guide-input-arrows"><code>arrows</code>: Boolean; whether to show native/custom arrows.</li>
+</ul>
+<p>Additional attributes:</p>
+<ul>
+<li id="guide-input-input_type"><code>input_type</code>: native HTML input type, such as <code>text</code>, <code>url</code>, <code>email</code>, <code>password</code>, <code>number</code>, or <code>price</code>.</li>
+<li id="guide-input-icon"><code>icon</code></li>
+<li id="guide-input-name"><code>name</code></li>
+<li id="guide-input-state"><code>state</code></li>
+<li id="guide-input-placeholder"><code>placeholder</code></li>
+<li id="guide-input-max_length"><code>max_length</code></li>
+<li id="guide-input-autocomplete"><code>autocomplete</code></li>
+</ul>
+<p>The original duplicate <code>placeholder</code> entry represents one attribute, not two separate attributes. Password values must not be exposed in Search results or diagnostic output.</p></section>
+<section id="guide-select"><h2>Select (Dropdown)</h2><ul>
+<li id="guide-select-options"><code>options</code> (array), supporting:</li>
+<li>Key-value pairs.</li>
+<li>Array mode.</li>
+<li>Single option attributes: <code>label</code>, <code>selected</code>, <code>disabled</code>, <code>custom_attrs</code>, <code>classes</code>, <code>id</code>.</li>
+<li>Group mode: group <code>label</code> and nested <code>options</code>; each nested option can use key-value or array mode.</li>
+<li id="guide-select-name"><code>name</code></li>
+<li id="guide-select-select2"><code>select2</code>: Boolean; default true.</li>
+<li id="guide-select-select2_options"><code>select2_options</code>: array of Select2 options.</li>
+<li id="guide-select-multiple"><code>multiple</code>: Boolean; default false.</li>
+<li id="guide-select-value"><code>value</code>: string/integer for single mode and array for multiple mode.</li>
+<li id="guide-select-ajax"><code>ajax</code>: array sent as <code>data</code> in the Select AJAX request; <code>action</code> is required when AJAX mode is used.</li>
+<li id="guide-select-data"><code>data</code>: data provider identifier. When set, the static <code>options</code> argument is ignored.</li>
+<li id="guide-select-data_args"><code>data_args</code>: arguments for the selected data provider.</li>
+</ul>
+<p>Supported built-in data providers:</p>
+<ul>
+<li>Categories</li>
+<li>Menus</li>
+<li>Sidebars</li>
+<li>Pages</li>
+<li>Terms</li>
+<li>Taxonomies</li>
+<li>Post Types</li>
+<li>Posts</li>
+<li>Tags</li>
+<li>Image Sizes</li>
+<li>Menu Locations</li>
+<li>Roles</li>
+<li>Users</li>
+<li>Capabilities</li>
+<li>Callback</li>
+<li>Iran Provinces</li>
+<li>Countries</li>
+</ul>
+<p>The data provider system should be extensible. A provider must return normalized option data and must not bypass capability checks or escaping.</p></section>
+<section id="guide-multi_text"><h2>Multi Text</h2><p>Reference: <a href="https://devs.redux.io/core-fields/multi-text.html">Redux Multi Text</a>.</p>
+<ul>
+<li id="guide-multi_text-min"><code>min</code>: minimum input count.</li>
+<li id="guide-multi_text-max"><code>max</code>: maximum input count.</li>
+<li id="guide-multi_text-add_button_text"><code>add_button_text</code></li>
+<li id="guide-multi_text-remove_button_text"><code>remove_button_text</code></li>
+<li id="guide-multi_text-items"><code>items</code>: array; each item has an input and a remove button.</li>
+<li id="guide-multi_text-type"><code>type</code>: input type.</li>
+</ul>
+<p>Use the shared array naming and validation rules.</p></section>
+<section id="guide-color"><h2>Color Picker</h2><p>Use the locally bundled <strong>Coloris</strong> library. The main framework script must store the Coloris instance in the Component element's data.</p>
+<ul>
+<li id="guide-color-name"><code>name</code></li>
+<li id="guide-color-theme"><code>theme</code>: <code>polaroid</code> or <code>pill</code>.</li>
+<li id="guide-color-theme_mode"><code>theme_mode</code>: <code>light</code> or <code>dark</code>.</li>
+<li id="guide-color-format"><code>format</code>: <code>rgb</code>, <code>hex</code>, <code>hsl</code>, or <code>mixed</code>.</li>
+<li id="guide-color-format_toggle"><code>format_toggle</code>: Boolean.</li>
+<li id="guide-color-alpha"><code>alpha</code>: Boolean.</li>
+<li id="guide-color-swatches"><code>swatches</code>: array of default colors.</li>
+</ul>
+<p>Support lazy initialization and destruction/reinitialization where necessary.</p></section>
+<section id="guide-checkbox"><h2>Checkbox and Radio</h2><ul>
+<li id="guide-checkbox-options"><code>options</code> (array), supporting:</li>
+<li>Key-value pairs.</li>
+<li>Array mode.</li>
+<li>Single option attributes: <code>label</code>, <code>checked</code>, <code>disabled</code>, <code>custom_attrs</code>, <code>classes</code>, <code>id</code>.</li>
+<li>Group mode: group <code>label</code> and nested <code>options</code>.</li>
+<li>If more than one option is present, it can be displayed as a group.</li>
+<li>Group options:</li>
+<li id="guide-checkbox-orientation"><code>orientation</code>: <code>vertical</code> or <code>horizontal</code>.</li>
+<li id="guide-checkbox-columns"><code>columns</code>: integer; display checkboxes in the specified number of columns.</li>
+<li id="guide-checkbox-name"><code>name</code></li>
+<li id="guide-checkbox-value"><code>value</code>: string/integer for single mode and array for multiple mode.</li>
+</ul></section>
+<section id="guide-textarea"><h2>Textarea</h2><ul>
+<li id="guide-textarea-name"><code>name</code></li>
+<li id="guide-textarea-rows"><code>rows</code></li>
+</ul></section>
+<section id="guide-button_set"><h2>Button Set</h2><p>Reference: <a href="https://devs.redux.io/core-fields/button-set.html">Redux Button Set</a>.</p>
+<ul>
+<li id="guide-button_set-name"><code>name</code></li>
+<li id="guide-button_set-multiple"><code>multiple</code>: Boolean.</li>
+<li id="guide-button_set-options"><code>options</code>:</li>
+<li id="guide-button_set-label"><code>label</code></li>
+<li id="guide-button_set-value"><code>value</code></li>
+<li id="guide-button_set-disabled"><code>disabled</code></li>
+<li id="guide-button_set-icon"><code>icon</code></li>
+<li id="guide-button_set-icon_align"><code>icon_align</code>: <code>start</code> or <code>end</code>.</li>
+<li id="guide-button_set-classes"><code>classes</code></li>
+<li id="guide-button_set-id"><code>id</code></li>
+<li id="guide-button_set-custom_attrs"><code>custom_attrs</code></li>
+<li><code>value</code>: string when <code>multiple</code> is false and array when true.</li>
+</ul></section>
+<section id="guide-datetime_picker"><h2>DateTime Picker</h2><p>Use the locally bundled <code>babakhani/persian_datepicker</code> library. Reference documentation: <a href="https://babakhani.github.io/PersianWebToolkit/doc/datepicker/options/">Persian Datepicker options</a>.</p>
+<p>The main framework script must store the datepicker instance in the Component element's data.</p>
+<p>Attributes:</p>
+<ul>
+<li id="guide-datetime_picker-name"><code>name</code></li>
+<li id="guide-datetime_picker-format"><code>format</code>: date/time format supported by the library.</li>
+<li id="guide-datetime_picker-min_date"><code>min_date</code></li>
+<li id="guide-datetime_picker-max_date"><code>max_date</code></li>
+<li id="guide-datetime_picker-time_picker"><code>time_picker</code></li>
+<li id="guide-datetime_picker-settings"><code>settings</code>: array used to modify the library options.</li>
+</ul>
+<p>Value handling:</p>
+<ul>
+<li>The framework-level <code>value</code> remains the common value.</li>
+<li>The Component converts it to the datepicker's required display/hidden-input representation.</li>
+<li>Preserve the original alternate-input behavior: create a hidden input immediately after the main input using <code>{name}_alt</code> where appropriate; store the machine-readable date/time value in the alternate input/data attribute and initialize the visible date through JavaScript.</li>
+<li>The visible input must not be treated as the canonical saved value if the configured alternate value is the canonical representation.</li>
+</ul></section>
+<section id="guide-date_range"><h2>Date Range</h2><p>Add a <code>date_range</code> Component. It must use the same locally bundled <code>babakhani/persian_datepicker</code> library as DateTime Picker and follow the same asset, initialization, and instance-storage rules.</p>
+<p>Attributes:</p>
+<ul>
+<li id="guide-date_range-name"><code>name</code></li>
+<li id="guide-date_range-format"><code>format</code></li>
+<li id="guide-date_range-min_date"><code>min_date</code></li>
+<li id="guide-date_range-max_date"><code>max_date</code></li>
+<li id="guide-date_range-time_picker"><code>time_picker</code></li>
+<li id="guide-date_range-settings"><code>settings</code>: array of datepicker options.</li>
+<li id="guide-date_range-start_placeholder"><code>start_placeholder</code></li>
+<li id="guide-date_range-end_placeholder"><code>end_placeholder</code></li>
+<li id="guide-date_range-range_separator"><code>range_separator</code> if required by the UI.</li>
+</ul>
+<p>The common <code>value</code> should be a structured array containing the start and end values, for example:</p>
+<pre><code class="language-php">array(
+    'start' =&gt; '2026-01-01 00:00:00',
+    'end'   =&gt; '2026-01-31 23:59:59',
+)
+</code></pre>
+<p>The Component renders the start/end controls and the hidden alternate values needed by the datepicker. Validate the range, including configured minimum/maximum dates and start not being later than end. If time selection is enabled, preserve time values in the canonical saved representation.</p></section>
+<section id="guide-notice"><h2>Notice (alias: Info Bar)</h2><ul>
+<li id="guide-notice-title"><code>title</code></li>
+<li id="guide-notice-text"><code>text</code></li>
+<li id="guide-notice-close"><code>close</code>: Boolean; default false.</li>
+<li id="guide-notice-close_icon"><code>close_icon</code>: icon class/name.</li>
+<li id="guide-notice-icon"><code>icon</code></li>
+<li id="guide-notice-type"><code>type</code>: <code>success</code>, <code>warning</code>, <code>info</code>, or <code>error</code>.</li>
+<li id="guide-notice-buttons"><code>buttons</code>: array; each item follows the Button Component definition.</li>
+</ul>
+<p>Buttons nested inside Notice must use the shared Component rendering/asset rules.</p></section>
+<section id="guide-slider"><h2>Slider</h2><p>References: <a href="https://jqueryui.com/slider/">jQuery UI Slider</a> and <a href="https://devs.redux.io/core-fields/slider.html">Redux Slider</a>.</p>
+<p>Use the bundled/local dependency required by the framework. Do not load from external URLs.</p>
+<ul>
+<li id="guide-slider-range"><code>range</code>: Boolean.</li>
+<li id="guide-slider-show_input"><code>show_input</code>: Boolean.</li>
+<li id="guide-slider-value"><code>value</code>: numeric when <code>range</code> is false and array when true.</li>
+<li id="guide-slider-name"><code>name</code></li>
+<li id="guide-slider-min"><code>min</code>: integer/float.</li>
+<li id="guide-slider-max"><code>max</code>: integer/float.</li>
+<li id="guide-slider-step"><code>step</code>: integer/float.</li>
+<li id="guide-slider-resolution"><code>resolution</code>: integer/float; default 1. Supported values: 1, 0.1, 0.01, 0.001, 0.0001, 0.00001. Invalid values fall back to 1.</li>
+</ul></section>
+<section id="guide-spinner"><h2>Spinner</h2><ul>
+<li id="guide-spinner-name"><code>name</code></li>
+<li id="guide-spinner-min"><code>min</code></li>
+<li id="guide-spinner-max"><code>max</code></li>
+<li id="guide-spinner-step"><code>step</code></li>
+<li id="guide-spinner-buttons"><code>buttons</code>: Boolean.</li>
+<li id="guide-spinner-input_options"><code>input_options</code>: arguments for the Input Component.</li>
+<li id="guide-spinner-unit_type"><code>unit_type</code>: default <code>px</code>. When <code>selector</code>/CSS output is configured, it may be used as the CSS unit.</li>
+</ul></section>
+<section id="guide-image"><h2>Image</h2><p>This Component displays an image and does not represent a stored setting value unless explicitly extended.</p>
+<ul>
+<li id="guide-image-url"><code>url</code></li>
+<li id="guide-image-alt"><code>alt</code></li>
+<li id="guide-image-size"><code>size</code> (optional): <code>width</code> and <code>height</code>.</li>
+<li id="guide-image-custom_attrs"><code>custom_attrs</code></li>
+</ul>
+<p>Escape the URL and attributes. Do not allow unsafe protocols.</p></section>
+<section id="guide-image_select"><h2>Image Select</h2><p>Reference: <a href="https://devs.redux.io/core-fields/image-select.html">Redux Image Select</a>.</p>
+<ul>
+<li id="guide-image_select-name"><code>name</code></li>
+<li id="guide-image_select-value"><code>value</code></li>
+<li id="guide-image_select-items"><code>items</code>:</li>
+<li id="guide-image_select-url"><code>url</code></li>
+<li><code>value</code></li>
+<li id="guide-image_select-alt"><code>alt</code></li>
+<li id="guide-image_select-label"><code>label</code></li>
+<li id="guide-image_select-subtitle"><code>subtitle</code></li>
+<li id="guide-image_select-title"><code>title</code></li>
+<li id="guide-image_select-custom_attrs"><code>custom_attrs</code></li>
+</ul></section>
+<section id="guide-file_selector"><h2>File Selector</h2><p>Clicking opens the WordPress Media Library popup.</p>
+<ul>
+<li id="guide-file_selector-dropzone"><code>dropzone</code>: Boolean; when true, use the locally bundled Dropzone library.</li>
+<li id="guide-file_selector-dropzone_options"><code>dropzone_options</code>: array used to modify Dropzone options.</li>
+<li id="guide-file_selector-name"><code>name</code></li>
+<li id="guide-file_selector-multiple"><code>multiple</code>: allow multiple files.</li>
+<li id="guide-file_selector-max_size"><code>max_size</code>: defaults to the WordPress maximum upload size.</li>
+<li id="guide-file_selector-max_file_upload"><code>max_file_upload</code>: integer.</li>
+<li id="guide-file_selector-library"><code>library</code>: string/array that limits the media library type.</li>
+<li id="guide-file_selector-preview"><code>preview</code>: Boolean. When true, images show an image preview; other file types show an appropriate icon, file name, and file size.</li>
+</ul>
+<p>Validate attachment IDs and file permissions server-side. Do not trust a submitted URL or attachment ID without checking that it is a valid permitted attachment.</p></section>
+<section id="guide-repeater"><h2>Repeater</h2><p>The Repeater follows the same general interaction model as Elementor's Repeater and must use the shared Nested Component Engine.</p>
+<ul>
+<li id="guide-repeater-min"><code>min</code>: optional integer.</li>
+<li id="guide-repeater-max"><code>max</code>: optional integer.</li>
+<li id="guide-repeater-fields"><code>fields</code>: child Component definitions. Child Components support their own conditions based on sibling fields and fields elsewhere in the Panel.</li>
+<li id="guide-repeater-default"><code>default</code>: array; each item represents one row containing child field default values.</li>
+<li id="guide-repeater-title_field"><code>title_field</code>: template used to display the row title, such as <code>{{{ title }}}</code>.</li>
+<li id="guide-repeater-add_button_text"><code>add_button_text</code></li>
+<li id="guide-repeater-remove_button_text"><code>remove_button_text</code></li>
+<li id="guide-repeater-init_empty"><code>init_empty</code></li>
+<li>Drag-and-drop row sorting using the locally bundled Swapy library.</li>
+<li>UUIDv4 row identities and automatic name/path generation as defined in Section 10.13.</li>
+<li>Path-based Conditions as defined in Section 10.14.</li>
+<li>Reset behavior as defined in Section 8.4.</li>
+</ul></section>
+<section id="guide-tab"><h2>Tab</h2><ul>
+<li id="guide-tab-tabs"><code>tabs</code>: array; key is the tab ID. Each Tab supports:</li>
+<li id="guide-tab-label"><code>label</code></li>
+<li id="guide-tab-icon"><code>icon</code></li>
+<li id="guide-tab-icon_align"><code>icon_align</code>: <code>start</code> or <code>end</code>.</li>
+<li id="guide-tab-fields"><code>fields</code>: nested Component definitions.</li>
+<li id="guide-tab-disabled"><code>disabled</code>: Boolean.</li>
+<li id="guide-tab-condition"><code>condition</code>: visibility condition.</li>
+<li id="guide-tab-disabled_condition"><code>disabled_condition</code>: condition that disables the Tab.</li>
+<li id="guide-tab-default_tab"><code>default_tab</code>: string/array containing the default Tab ID.</li>
+<li id="guide-tab-orientation"><code>orientation</code>: <code>vertical</code> or <code>horizontal</code>.</li>
+</ul>
+<p>Tab child Components must use the shared nested rendering, conditions, naming, validation, and asset systems.</p></section>
+<section id="guide-ace_editor"><h2>Ace Editor (alias: Code)</h2><p>Use the locally bundled Ace Editor library. Reference: <a href="https://ace.c9.io/">Ace Editor</a>.</p>
+<ul>
+<li id="guide-ace_editor-name"><code>name</code></li>
+<li id="guide-ace_editor-language"><code>language</code></li>
+<li id="guide-ace_editor-theme"><code>theme</code></li>
+<li id="guide-ace_editor-settings"><code>settings</code>: array of Ace Editor options.</li>
+</ul>
+<p>Use lazy initialization and store the Ace instance in the Component element's data. Validate and sanitize according to the configured language/use case; never assume that PHP, JavaScript, HTML, or CSS editor contents are safe merely because they came from an editor.</p></section>
+<section id="guide-icon_picker"><h2>Icon Picker</h2><ul>
+<li id="guide-icon_picker-name"><code>name</code></li>
+<li id="guide-icon_picker-file_url"><code>file_url</code>: must resolve to a local/bundled stylesheet or an explicitly registered local asset. Do not load an external stylesheet URL.</li>
+<li id="guide-icon_picker-enqueue_frontend"><code>enqueue_frontend</code>: Boolean. When true, collect the required icon library files and enqueue each file only once on the frontend.</li>
+<li id="guide-icon_picker-library"><code>library</code>: array of icon groups. The first level contains group information; the key is the group ID. Group arguments:</li>
+<li id="guide-icon_picker-label"><code>label</code> (string)</li>
+<li id="guide-icon_picker-icons"><code>icons</code> (array)<ul>
+<li>If an item has a string key, the key is used as its CSS selector and the value as its label.</li>
+<li>If an item is a string without a key, it is used as the CSS selector and its label is generated automatically.</li>
+</ul>
+</li>
+</ul></section>
+<section id="guide-divider"><h2>Divider</h2><p>A visual divider between Components. It has no stored value by default.</p>
+<ul>
+<li id="guide-divider-conditions"><code>conditions</code></li>
+</ul></section>
+<section id="guide-text_editor"><h2>Text Editor</h2><p>Add a <code>text_editor</code> Component based on WordPress <code>wp_editor()</code>.</p>
+<ul>
+<li id="guide-text_editor-name"><code>name</code></li>
+<li id="guide-text_editor-editor_settings"><code>editor_settings</code>: array passed to <code>wp_editor()</code> to let the Programmer customize the editor. Use WordPress-supported editor settings such as <code>media_buttons</code>, <code>textarea_rows</code>, <code>teeny</code>, <code>tinymce</code>, <code>quicktags</code>, and supported TinyMCE configuration.</li>
+<li>The framework must preserve the generated Component name and unique HTML ID. The Programmer must not be able to accidentally create duplicate editor IDs.</li>
+<li>The common <code>value</code> is the editor content. The Component is responsible for passing it to <code>wp_editor()</code>.</li>
+<li>Do not permit <code>editor_settings</code> to override framework-critical identity/name values in a way that breaks saving or creates duplicate IDs. Merge settings using a documented precedence rule; framework-required <code>textarea_name</code> and unique <code>textarea_id</code> must remain valid.</li>
+<li>Enqueue WordPress editor assets using WordPress core APIs/handles. Do not bundle a second copy of WordPress TinyMCE.</li>
+<li>Support lazy initialization where possible.</li>
+</ul>
+<p>Repeater behavior is different for the initial server-rendered rows and rows added dynamically:</p>
+<ol>
+<li>For rows present during the initial PHP render, the server may render the <code>wp_editor()</code> markup normally using the row's persistent UUIDv4-based field name and unique editor ID.</li>
+<li>When JavaScript creates a new Repeater row, it must initially insert an empty editor placeholder <code>&lt;div&gt;</code>. The placeholder must contain (or be associated with) the editor configuration, Component path, generated row UUIDv4, unique editor ID, and generated <code>textarea_name</code>. Do not clone an initialized editor DOM node.</li>
+<li>JavaScript must create a <code>&lt;textarea&gt;</code> inside the empty placeholder and apply the exact registered editor configuration for that Component instance. The configuration must be made available to JavaScript from the registered Component definition; it must not be accepted as arbitrary, untrusted settings from the browser.</li>
+<li>After the row has been inserted, JavaScript must evaluate the row's Conditions and determine whether the editor should be initialized immediately or remain lazy until its container becomes visible/active.</li>
+<li>When initialization is allowed, JavaScript must initialize the new textarea through the WordPress editor JavaScript API (for example, <code>wp.editor.initialize( editorId, settings )</code>) using the settings prepared by PHP for that Component instance. This is the responsibility of the Repeater/Component JavaScript lifecycle. It must not make an AJAX request merely to ask PHP to return a second copy of <code>wp_editor()</code> markup.</li>
+<li>The initial server render and dynamic JavaScript initialization must use equivalent editor settings and the same naming rules. The generated <code>textarea_name</code> must include the exact Repeater UUIDv4 path. The generated editor ID must be unique and stable for that row instance.</li>
+<li>Before form submission, synchronize the editor contents into the underlying textarea so the normal Component submission pipeline receives the latest value.</li>
+<li>When a row is removed, destroy/remove the editor instance and its WordPress editor state through the supported WordPress editor APIs where available. Moving/reordering a row must preserve its UUIDv4 and editor identity; it must not initialize a duplicate editor instance.</li>
+<li>If the placeholder is hidden by Conditions or is inside an inactive Tab/Page, defer initialization until it becomes visible/active. If the row is removed before initialization, do not initialize it.</li>
+</ol>
+<p>JavaScript cannot directly execute the PHP function <code>wp_editor()</code>. For dynamically added Repeater rows, PHP supplies the trusted editor configuration and JavaScript creates the textarea and initializes it with the WordPress editor JavaScript API. The server-side <code>wp_editor()</code> function is used for the initial PHP-rendered markup; it is not called through AJAX for every newly added row.</p></section>
 <section id="signatures"><h2>Public method signatures</h2><details><summary>Sheyda\Panel\Core\Application</summary><pre><code>public static function instance(): self</code></pre><p>Return the request-wide Application. Construction performs no settings I/O.<br>/</p><pre><code>public function init(): void</code></pre><p>Attach WordPress integrations once. Clients may call before or after WP init.<br>/</p><pre><code>public function load_translations(): void</code></pre><p>Register the project&#x27;s translation path and load Whitebox at WordPress init or later.<br>/</p><pre><code>public function panel_manager(): PanelManager</code></pre><p>Return the single Panel Manager for this request.<br>/</p><pre><code>public function components(): Registry</code></pre><p>Return the framework&#x27;s sealed base registry. Clients extend their own Panel scope.<br>/</p><pre><code>public function component_engine(): ComponentEngine</code></pre><p>Handle Component engine.<br>/</p><pre><code>public function assets(): AssetManager</code></pre><p>Handle Assets.<br>/</p><pre><code>public function form( string $instance_id ): FormEngine</code></pre><p>Open a fresh standalone definition/registry scope, sharing request-wide asset collection.<br><br>@param string $instance_id Instance id.<br>/</p></details><details><summary>Sheyda\Panel\Core\Registry</summary><pre><code>public static function base( array $types ): self</code></pre><p>Build and seal a framework base catalog. Invalid entries throw RegistrationException.<br><br>@param array $types Type names mapped to concrete Component class names.<br>@return self Read-only base Registry.<br>/</p><pre><code>public function for_panel(): self</code></pre><p>Return an independent mutable scope inheriting this catalog&#x27;s current entries.<br>/</p><pre><code>public function scope(): self</code></pre><p>Snapshot the effective registrations for an independent Component consumer.<br>/</p><pre><code>public function all(): array</code></pre><p>Return a copy of the effective type-to-class map without constructing Components.<br>/</p><pre><code>public function has( $type ): bool</code></pre><p>Check whether this scope has the given type. Invalid identifiers return false.<br><br>@param mixed $type Type.<br>/</p><pre><code>public function resolve( $type ): ?string</code></pre><p>Return the effective class name, or null for an absent or invalid type.<br><br>@param mixed $type Type.<br>/</p><pre><code>public function register( $type, $class ): void</code></pre><p>Add a new type. An inherited type counts as present.<br><br>@param string $type Stable type identifier.<br>@param string $class Concrete ComponentInterface class.<br>@throws RegistrationException For invalid inputs, a duplicate, or a sealed catalog.<br>/</p><pre><code>public function override( $type, $class ): void</code></pre><p>Replace a visible type with any concrete Component class in this scope.<br><br>@param mixed $type Type.<br>@param mixed $class Class.<br>/</p><pre><code>public function extend( $type, $class ): void</code></pre><p>Replace a visible type with a concrete subclass of its current effective class.<br><br>@param mixed $type Type.<br>@param mixed $class Class.<br>@throws RegistrationException When the operation fails.<br>/</p><pre><code>public function unregister( $type ): void</code></pre><p>Remove a type from this scope, including inherited types or overrides.<br><br>@param mixed $type Type.<br>/</p></details><details><summary>Sheyda\Panel\Core\Hooks</summary><pre><code>public static function registered( Panel $panel, PanelManager $manager ): void</code></pre><p>Action after a valid registration is available through manager-&gt;get().<br><br>@param Panel        $panel Panel.<br>@param PanelManager $manager Manager.<br>/</p><pre><code>public static function before_render( Panel $panel, array $render_context ): void</code></pre><p>Action before the Panel renderer emits the document.<br><br>@param Panel $panel Panel.<br>@param array $render_context Render context.<br>/</p><pre><code>public static function page_before_render( object $page, Panel $panel, array $render_context ): void</code></pre><p>Action before rendering the registered Page in the given Panel.<br><br>@param object $page Page.<br>@param Panel  $panel Panel.<br>@param array  $render_context Render context.<br>/</p><pre><code>public static function component_after_render( string $html, array $component_args, Panel $panel, array $render_context ): string</code></pre><p>Filter after rendering a Component, before composing its HTML into a Page.<br>Callbacks receive ($html, $component_args, $panel, $render_context).<br><br>@param string $html Html.<br>@param array  $component_args Component args.<br>@param Panel  $panel Panel.<br>@param array  $render_context Render context.<br>@return string Filtered, output-ready HTML.<br>@throws RenderingException If a callback breaks the HTML result contract.<br>/</p><pre><code>public static function save_after( Panel $panel, array $page_results, array $save_context ): void</code></pre><p>Action after all Page outcomes are known. Results are keyed by Page ID.<br><br>@param Panel $panel Panel.<br>@param array $page_results Page results.<br>@param array $save_context Save context.<br>/</p></details><details><summary>Sheyda\Panel\Panel\PanelManager</summary><pre><code>public function __construct( Renderer $renderer )</code></pre><p>Construct an empty manager using the provided notice renderer.<br><br>@param Renderer $renderer Renderer.<br>/</p><pre><code>public function register( $panel )</code></pre><p>Register once per unique name. A rejected registration cannot overwrite the owner.<br><br>@param mixed $panel Expected Panel instance.<br>@return Panel|\WP_Error Accepted instance or explicit registration error.<br>/</p><pre><code>public function get( $panel_name ): ?Panel</code></pre><p>Retrieve the original registration, or null for an unknown/invalid name.<br><br>@param mixed $panel_name Panel name.<br>/</p><pre><code>public function display_notices(): void</code></pre><p>Display newly observed conflicts once per administrator, per site.<br>A resolved conflict is forgotten so a later recurrence is visible.<br>/</p></details><details><summary>Sheyda\Panel\Panel\Panel</summary><pre><code>public function __construct( array $args )</code></pre><p>Construct a Panel without registering hooks or reading settings.<br><br>@param array $args Panel configuration (TDD §5.2). Registration requires a stable name.<br>@throws RegistrationException For incompatible configuration. The manager diagnoses invalid names at registration.<br>/</p><pre><code>public function get_name(): string</code></pre><p>Return the original case-sensitive Panel identity.<br><br>@throws RegistrationException If the configuration has no valid Panel name.<br>/</p><pre><code>public function get_args(): array</code></pre><p>Return a copy of the Panel configuration (TDD §5.2).<br>/</p><pre><code>public function components(): Registry</code></pre><p>Return this Panel&#x27;s mutable registry, including inherited base Components.<br>/</p><pre><code>public function component_engine(): ComponentEngine</code></pre><p>Handle Component engine.<br>/</p><pre><code>public function render_component( $type, array $args = array(), array $context = array() ): string</code></pre><p>Render the Component.<br><br>@param mixed $type Type.<br>@param array $args Args.<br>@param array $context Context.<br>/</p><pre><code>public function registration_error( string $message, string $page = &#x27;&#x27; ): \WP_Error</code></pre><p>Handle Registration error.<br><br>@param string $message Message.<br>@param string $page Page.<br>/</p><pre><code>public function notices(): array</code></pre><p>Handle Notices.<br>/</p><pre><code>public function add_section( array $args )</code></pre><p>Handle Add section.<br><br>@param array $args Args.<br>/</p><pre><code>public function get_sections(): array</code></pre><p>Return the Sections.<br>/</p><pre><code>public function get_section( $id )</code></pre><p>Return the Section.<br><br>@param mixed $id Id.<br>/</p><pre><code>public function register_page( Section $section, array $args )</code></pre><p>Handle Register page.<br><br>@param Section $section Section.<br>@param array   $args Args.<br>/</p><pre><code>public function get_pages(): array</code></pre><p>Return the Pages.<br>/</p><pre><code>public function get_page( $id )</code></pre><p>Return the Page.<br><br>@param mixed $id Id.<br>/</p><pre><code>public function submission_processor(): PanelSubmissionProcessor</code></pre><p>Handle Submission processor.<br>/</p><pre><code>public function add_migration( int $target, callable $callback ): void</code></pre><p>Handle Add migration.<br><br>@param int      $target Target.<br>@param callable $callback Callback.<br>/</p><pre><code>public function migrations(): MigrationManager</code></pre><p>Handle Migrations.<br>/</p><pre><code>public function css(): CSSCompiler</code></pre><p>Handle Css.<br>/</p><pre><code>public function transfer(): Transfer</code></pre><p>Handle Transfer.<br>/</p><pre><code>public function automatic_pages(): array</code></pre><p>Handle Automatic pages.<br>/</p><pre><code>public function storage(): OptionStorage</code></pre><p>Handle Storage.<br>/</p><pre><code>public function render_page_part( $part_or_id, callable $content_callback, array $args = array(), array $context = array() ): string</code></pre><p>Render the Page part.<br><br>@param mixed    $part_or_id Part or id.<br>@param callable $content_callback Content callback.<br>@param array    $args Args.<br>@param array    $context Context.<br>/</p><pre><code>public function render_sidebar( array $args = array() ): string</code></pre><p>Render the Sidebar.<br><br>@param array $args Args.<br>/</p><pre><code>public function render(): void</code></pre><p>Render the Markup.<br>/</p><pre><code>public function register_menu(): void</code></pre><p>Handle Register menu.<br>/</p><pre><code>public function admin_bar( $bar ): void</code></pre><p>Handle Admin bar.<br><br>@param mixed $bar Bar.<br>/</p></details><details><summary>Sheyda\Panel\Panel\Section\Section</summary><pre><code>public function __construct( Panel $panel, array $args )</code></pre><p>Construct the instance.<br><br>@param Panel $panel Panel.<br>@param array $args Args.<br>/</p><pre><code>public function get_id(): string</code></pre><p>Return the Id.<br>/</p><pre><code>public function get_args(): array</code></pre><p>Return the Args.<br>/</p><pre><code>public function add_page( array $args )</code></pre><p>Handle Add page.<br><br>@param array $args Args.<br>/</p><pre><code>public function get_pages(): array</code></pre><p>Return the Pages.<br>/</p><pre><code>public function get_page( $id )</code></pre><p>Return the Page.<br><br>@param mixed $id Id.<br>/</p></details><details><summary>Sheyda\Panel\Panel\Page\Page</summary><pre><code>public function __construct( Panel $panel, Section $section, array $args )</code></pre><p>Construct the instance.<br><br>@param Panel   $panel Panel.<br>@param Section $section Section.<br>@param array   $args Args.<br>/</p><pre><code>public function get_id(): string</code></pre><p>Return the Id.<br>/</p><pre><code>public function get_type(): string</code></pre><p>Return the Type.<br>/</p><pre><code>public function get_title(): string</code></pre><p>Return the Title.<br>/</p><pre><code>public function get_args(): array</code></pre><p>Return the Args.<br>/</p><pre><code>public function get_section(): Section</code></pre><p>Return the Section.<br>/</p><pre><code>public function get_parts(): array</code></pre><p>Return the Parts.<br>/</p><pre><code>public function get_part( $id )</code></pre><p>Return the Part.<br><br>@param mixed $id Id.<br>/</p><pre><code>public function part_settings(): array</code></pre><p>Handle Part settings.<br>/</p><pre><code>public function add_part( array $args )</code></pre><p>Handle Add part.<br><br>@param array $args Args.<br>/</p><pre><code>public function add_component( string $type, array $args )</code></pre><p>Handle Add component.<br><br>@param string $type Type.<br>@param array  $args Args.<br>/</p><pre><code>public function register_component( string $type, array $args, ?PagePart $part )</code></pre><p>Handle Register component.<br><br>@param string        $type Type.<br>@param array         $args Args.<br>@param PagePart|null $part Part.<br>/</p><pre><code>public function get_component_definitions(): array</code></pre><p>Trees retain nested fields and part ownership. Ambiguous definitions are excluded.<br>/</p><pre><code>public function get_component_definition( $id ): ?Definition</code></pre><p>Return the Component definition.<br><br>@param mixed $id Id.<br>/</p><pre><code>public function field_notices(): array</code></pre><p>Handle Field notices.<br>/</p></details><details><summary>Sheyda\Panel\Panel\PagePart\PagePart</summary><pre><code>public function __construct( Page $page, array $args )</code></pre><p>Construct the instance.<br><br>@param Page  $page Page.<br>@param array $args Args.<br>/</p><pre><code>public function get_id(): string</code></pre><p>Return the Id.<br>/</p><pre><code>public function get_args(): array</code></pre><p>Return the Args.<br>/</p><pre><code>public function add_component( string $type, array $args )</code></pre><p>Handle Add component.<br><br>@param string $type Type.<br>@param array  $args Args.<br>/</p></details><details><summary>Sheyda\Panel\Components\ComponentInterface</summary><pre><code>public function get_type(): string</code></pre><p>Return the unique registered type name, e.g. &quot;input&quot;, &quot;select&quot;, &quot;repeater&quot;.<br><br>@return string<br>/</p><pre><code>public function get_defaults(): array</code></pre><p>Return default values for the Component&#x27;s arguments, not the field&#x27;s saved value.<br><br>@return array<br>/</p><pre><code>public function get_schema(): array</code></pre><p>Return the Component schema: supported arguments, data types and constraints.<br><br>@return array<br>/</p><pre><code>public function get_value_type( array $args = array() ): string</code></pre><p>Return the canonical PHP value type produced/accepted by this Component.<br><br>@param array $args Normalized Component arguments; may affect the type (e.g. multiple).<br>@return string One of: string, integer, number, boolean, array, object, null, none.<br>/</p><pre><code>public function render( array $args, $value, array $context = array() ): string</code></pre><p>Render the Component using the resolved common value.<br><br>@param array $args Normalized Component arguments.<br>@param mixed $value Resolved Component value.<br>@param array $context Runtime Panel/Page/path/parent/row context.<br>@return string HTML markup.<br>/</p><pre><code>public function sanitize( $value, array $args, array $context = array() )</code></pre><p>Sanitize a raw submitted value. Return the sanitized value or WP_Error.<br><br>@param mixed $value Raw submitted value.<br>@param array $args Normalized Component arguments.<br>@param array $context Runtime Panel/Page/path/parent/row context.<br>@return mixed|\WP_Error<br>/</p><pre><code>public function validate( $value, array $args, array $context = array() )</code></pre><p>Validate a sanitized value. Return true when valid, otherwise WP_Error.<br><br>@param mixed $value Sanitized value.<br>@param array $args Normalized Component arguments.<br>@param array $context Runtime Panel/Page/path/parent/row context.<br>@return bool|\WP_Error<br>/</p><pre><code>public function get_assets( array $context = array() ): array</code></pre><p>Declare local assets needed when this Component is rendered in a Panel/admin page.<br><br>@param array $context Runtime context.<br>@return array Asset definitions.<br>/</p><pre><code>public function get_frontend_assets( array $context = array() ): array</code></pre><p>Declare local frontend assets. Only Icon Picker may enqueue frontend icon assets;<br>all other built-in Components must return an empty array.<br><br>@param array $context Runtime context.<br>@return array Asset definitions.<br>/</p><pre><code>public function get_data_attributes( array $args, $value, array $context = array() ): array</code></pre><p>Return data attributes needed by the Component&#x27;s JavaScript behavior.<br><br>@param array $args Normalized Component arguments.<br>@param mixed $value Resolved Component value.<br>@param array $context Runtime context.<br>@return array<br>/</p><pre><code>public function get_css_rules( $value, array $args, array $context = array() ): array</code></pre><p>Return normalized CSS rules generated from this Component&#x27;s value and arguments.<br>Array/structured values must be interpreted here by the owning Component class.<br><br>@param mixed $value Resolved Component value.<br>@param array $args Normalized Component arguments.<br>@param array $context Runtime Panel/Page/path/language/site context.<br>@return array<br>/</p></details><details><summary>Sheyda\Panel\Panel\Component\ComponentEngine</summary><pre><code>public function __construct( Registry $registry, AssetManager $assets, ?Panel $panel = null )</code></pre><p>Construct the instance.<br><br>@param Registry     $registry Registry.<br>@param AssetManager $assets Assets.<br>@param Panel|null   $panel Panel.<br>/</p><pre><code>public function component( string $type )</code></pre><p>Handle Component.<br><br>@param string $type Type.<br>@throws RegistrationException When the operation fails.<br>/</p><pre><code>public function normalize( string $type, array $args, string $locale ): array</code></pre><p>Handle Normalize.<br><br>@param string $type Type.<br>@param array  $args Args.<br>@param string $locale Locale.<br>@throws RegistrationException When the operation fails.<br>/</p><pre><code>public static function name_parts( array $args ): array</code></pre><p>Handle Name parts.<br><br>@param array $args Args.<br>/</p><pre><code>public static function fallback( array $a, string $type )</code></pre><p>Handle Fallback.<br><br>@param array  $a A.<br>@param string $type Type.<br>/</p><pre><code>public function definitions( string $locale = &#x27;&#x27; ): Definitions</code></pre><p>Freeze a normalized registration for repeated rendering with value overrides.<br><br>@param string $locale Locale.<br>/</p><pre><code>public function define( string $type, array $args, string $locale = &#x27;&#x27; ): Definition</code></pre><p>Handle Define.<br><br>@param string $type Type.<br>@param array  $args Args.<br>@param string $locale Locale.<br>/</p><pre><code>public function render( $type, array $args = array(), array $context = array() ): string</code></pre><p>Render the Markup.<br><br>@param mixed $type Type.<br>@param array $args Args.<br>@param array $context Context.<br>@throws RegistrationException When the operation fails.<br>/</p><pre><code>public function render_many( array $definitions, array $context = array() ): string</code></pre><p>Render a complete definition list with one dependency graph and resolved value tree.<br><br>@param array $definitions Definitions.<br>@param array $context Context.<br>/</p><pre><code>public function render_fields( array $definitions, array $context = array() ): array</code></pre><p>Render the complete Page graph once. The empty key holds configuration notices.<br><br>@param array $definitions Definitions.<br>@param array $context Context.<br>/</p><pre><code>public function effective_values( array $definitions, array $previous, array $ctx ): array</code></pre><p>Handle Effective values.<br><br>@param array $definitions Definitions.<br>@param array $previous Previous.<br>@param array $ctx Ctx.<br>/</p><pre><code>public function process_submission( array $definitions, array $submitted, array $previous, array $context = array() )</code></pre><p>Handle Process submission.<br><br>@param array $definitions Definitions.<br>@param array $submitted Submitted.<br>@param array $previous Previous.<br>@param array $context Context.<br>/</p></details><details><summary>Sheyda\Panel\Panel\Component\Definitions</summary><pre><code>public function __construct( ComponentEngine $engine, string $locale )</code></pre><p>Construct the instance.<br><br>@param ComponentEngine $engine Engine.<br>@param string          $locale Locale.<br>/</p><pre><code>public function register( string $type, array $args ): Definition</code></pre><p>Register a Component instance in this definition scope. Nested IDs share the scope.<br><br>@param string $type Type.<br>@param array  $args Args.<br>@throws RegistrationException When the operation fails.<br>/</p><pre><code>public function get( string $id ): ?Definition</code></pre><p>Handle Get.<br><br>@param string $id Id.<br>/</p><pre><code>public function all(): array</code></pre><p>Handle All.<br>/</p><pre><code>public function replace( string $id, string $type, array $args ): Definition</code></pre><p>Handle Replace.<br><br>@param string $id Id.<br>@param string $type Type.<br>@param array  $args Args.<br>@throws RegistrationException When the operation fails.<br>/</p><pre><code>public function modify( string $id, array $changes ): Definition</code></pre><p>Handle Modify.<br><br>@param string $id Id.<br>@param array  $changes Changes.<br>@throws RegistrationException When the operation fails.<br>/</p><pre><code>public function remove( string $id ): void</code></pre><p>Handle Remove.<br><br>@param string $id Id.<br>@throws RegistrationException When the operation fails.<br>/</p><pre><code>public function prepare( array $definitions ): array</code></pre><p>Handle Prepare.<br><br>@param array $definitions Definitions.<br>/</p></details><details><summary>Sheyda\Panel\Panel\Component\Definition</summary><pre><code>public function __construct( string $type, array $args, ?array $base = null )</code></pre><p>Construct the instance.<br><br>@param string     $type Type.<br>@param array      $args Args.<br>@param array|null $base Base.<br>/</p><pre><code>public function get_type(): string</code></pre><p>Return the Type.<br>/</p><pre><code>public function get_args(): array</code></pre><p>Return the Args.<br>/</p><pre><code>public function base_args(): array</code></pre><p>Preserve untranslated base attributes when another locale renders the same definition.<br>/</p><pre><code>public function record(): array</code></pre><p>Keep the registered type separate from a Button/Notice presentation subtype.<br>/</p><pre><code>public static function arguments( array $record ): array</code></pre><p>Handle Arguments.<br><br>@param array $record Record.<br>/</p></details><details><summary>Sheyda\Panel\Condition\PhpEvaluator</summary><pre><code>public static function error( string $reason, array $context, array $leaf = array() ): \WP_Error</code></pre><p>Handle Error.<br><br>@param string $reason Reason.<br>@param array  $context Context.<br>@param array  $leaf Leaf.<br>/</p><pre><code>public static function validate_definition( $definition )</code></pre><p>Check the operator, path and group structure without consulting any values.<br><br>@param mixed $definition Expected array. Condition leaf or a nested AND/OR group.<br>@return bool|\WP_Error True for a supported tree, otherwise a diagnostic.<br>/</p><pre><code>public static function get_dependencies( $definition, $context = array() )</code></pre><p>Resolve the value paths referenced by a Condition in the caller&#x27;s row or navigation scope.<br><br>@param mixed $definition Expected array. Single Condition or group.<br>@param mixed $context Expected array. Optional Page, Repeater and navigation context.<br>@return array|\WP_Error Referenced logical paths, or a malformed definition/path diagnostic.<br>/</p><pre><code>public static function evaluate( $definition, $values, $context = array() )</code></pre><p>Evaluate a Condition against the supplied value tree without reading storage or the request.<br><br>@param mixed $definition Expected array. Condition leaf or group.<br>@param mixed $values Expected array. Caller-supplied canonical field values.<br>@param mixed $context Expected array. Optional information for relative and cross-Page navigation paths.<br>@return bool|\WP_Error Condition result, or a path, type or definition error.<br>/</p><pre><code>public static function get_component_state( $component_args, $values, $context = array() )</code></pre><p>Resolve visibility, disabled and read-only state with inherited availability.<br><br>@param mixed $component_args Expected array. Registered attributes and optional Condition channels.<br>@param mixed $values Expected array. Caller-supplied canonical field values.<br>@param mixed $context Expected array. Optional inherited state and runtime Page/row context.<br>@return array|\WP_Error Effective visible, disabled, readonly, editable and protected flags or a structured error.<br>/</p><pre><code>public static function analyze_dependencies( $component_definitions, $context = array() )</code></pre><p>Compute the dependency ordering of a registered field tree before evaluating values.<br><br>@param mixed $component_definitions Expected array. Registered Component definitions, including nested children.<br>@param mixed $context Expected array. Optional Page and container definitions.<br>@return array|\WP_Error Dependency analysis or a diagnostic for an unresolved reference or cycle.<br>/</p><pre><code>public static function get_components_states( $component_definitions, $values, $context = array() )</code></pre><p>Evaluate a tree of Component states in dependency order using the caller&#x27;s values.<br><br>@param mixed $component_definitions Expected array. Registered definition tree.<br>@param mixed $values Expected array. Canonical values with persistent Repeater keys.<br>@param mixed $context Expected array. Optional scope for row-relative paths and Page Parts.<br>@return array|\WP_Error Availability indexed by logical instance path or a structured evaluation error.<br>/</p></details><details><summary>Sheyda\Panel\Panel\Assets\AssetManager</summary><pre><code>public function collect( array $records )</code></pre><p>Merge local asset declarations into the request catalog and schedule footer processing.<br><br>@param array $records Asset records with a handle, source, type, version and dependency handles.<br>@return bool|\WP_Error True on success, or a diagnostic for an invalid declaration or source/version conflict.<br>/</p><pre><code>public function records(): array</code></pre><p>Inspect the deduplicated request catalog before rendering debug or consumer output.<br><br>@return array Asset records keyed by the selected WordPress handle.<br>/</p><pre><code>public function diagnostics(): array</code></pre><p>Retrieve previously detected asset configuration errors in discovery order.<br><br>@return array List of WP_Error objects scoped to this request.<br>/</p><pre><code>public function enqueue()</code></pre><p>Validate dependency order and local origins, then enqueue through the matching WordPress queue.<br><br>@return bool|\WP_Error True on success, or a conflict, dependency or printed-version diagnostic.<br>/</p><pre><code>public function flush(): void</code></pre><p>Enqueue the collected resources and print late styles in the current footer.<br><br>@return void<br>/</p></details><details><summary>Sheyda\Panel\Panel\Assets\CSSCompiler</summary><pre><code>public function __construct( Panel $panel )</code></pre><p>Construct the instance.<br><br>@param Panel $panel Panel.<br>/</p><pre><code>public static function effective_value( $value, array $args )</code></pre><p>Handle Effective value.<br><br>@param mixed $value Value.<br>@param array $args Args.<br>/</p><pre><code>public function compile( array $settings, array $ctx )</code></pre><p>Handle Compile.<br><br>@param array $settings Settings.<br>@param array $ctx Ctx.<br>/</p><pre><code>public function inspect_page( string $page_id, array $values, array $ctx )</code></pre><p>Inspect generated declaration structure for one Automatic Page using caller-supplied values.<br><br>@param string $page_id Page id.<br>@param array  $values Values.<br>@param array  $ctx Ctx.<br>/</p><pre><code>public function diagnostic( string $language )</code></pre><p>Handle Diagnostic.<br><br>@param string $language Language.<br>/</p><pre><code>public function publish( array $settings, array $context )</code></pre><p>Called by OptionStorage after a commit, while the same site writer lock is held.<br><br>@param array $settings Settings.<br>@param array $context Context.<br>/</p><pre><code>public function regenerate()</code></pre><p>Handle Regenerate.<br>/</p><pre><code>public function current( ?string $language = null ): ?array</code></pre><p>Handle Current.<br><br>@param string|null $language Language.<br>/</p><pre><code>public function enqueue(): void</code></pre><p>Handle Enqueue.<br>/</p><pre><code>public function cleanup()</code></pre><p>Handle Cleanup.<br>/</p></details><details><summary>Sheyda\Panel\Panel\ImportExport\Transfer</summary><pre><code>public function __construct( Panel $panel )</code></pre><p>Construct the instance.<br><br>@param Panel $panel Panel.<br>/</p><pre><code>public function export( array $selection = array(), bool $defaults = false, bool $backup = false )</code></pre><p>Export and backup are read-only, including when the destination needs a schema upgrade.<br><br>@param array $selection Selection.<br>@param bool  $defaults Defaults.<br>@param bool  $backup Backup.<br>@throws \UnexpectedValueException When the operation fails.<br>/</p><pre><code>public function preview( string $json, string $filename, array $options = array() )</code></pre><p>Project an import onto the current Automatic definitions and issue a confirmation receipt.<br><br>@param string $json Export document supplied by the caller.<br>@param string $filename Original JSON filename including its locale.<br>@param array  $options Selected scopes, default handling and optional URL-conversion settings.<br>@return array|\WP_Error Applied/skipped paths, warnings, conversions and receipt, or a fatal validation error. The settings Option remains untouched.<br>/</p><pre><code>public function apply( string $json, string $filename, array $options, string $receipt )</code></pre><p>Recheck a confirmed import against the current site, language, settings and selection.<br><br>@param string $json Original export document used for preview.<br>@param string $filename Original filename used for preview.<br>@param array  $options Confirmed transfer options including any URL conversion consent.<br>@param string $receipt Receipt for this preview and user.<br>@return array|\WP_Error Application report or rejection. Successful Automatic changes commit through the Panel writer.<br>/</p></details><details><summary>Sheyda\Panel\Form\FormEngine</summary><pre><code>public function __construct( string $instance_id, Registry $base, AssetManager $assets )</code></pre><p>Construct the instance.<br><br>@param string       $instance_id Instance id.<br>@param Registry     $base Base.<br>@param AssetManager $assets Assets.<br>@throws RegistrationException When the operation fails.<br>/</p><pre><code>public function components(): Registry</code></pre><p>Handle Components.<br>/</p><pre><code>public function fields(): Definitions</code></pre><p>Handle Fields.<br>/</p><pre><code>public function render( array $values = array() ): string</code></pre><p>Render inner controls from caller-supplied logical values and registered defaults.<br><br>@param array $values Values.<br>/</p><pre><code>public function process( array $submitted, array $previous = array() )</code></pre><p>Process an unslashed array of this Form&#x27;s named fields with the shared Component contracts.<br><br>@param array $submitted Submitted.<br>@param array $previous Previous.<br>@return array|\WP_Error Logical values, or structured errors. No persistent side effects.<br>/</p></details><details><summary>Sheyda\Panel\Debug\Inspector</summary><pre><code>public static function page( Panel $panel, string $page_id, ?array $values = null )</code></pre><p>Inspect one registered Page. An explicit Automatic tree enables state and CSS inspection.<br><br>@param Panel      $panel Panel.<br>@param string     $page_id Page id.<br>@param array|null $values Values.<br>@return array|\WP_Error Report or an access/lookup error.<br>/</p></details></section>
 <section id="examples"><h2>Executable Client examples</h2><details><summary>MixedPanel.php</summary><pre><code>&lt;?php
 /**
