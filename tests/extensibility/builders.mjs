@@ -124,6 +124,18 @@ try {
 		assert.equal(await snippet(), before);
 	}
 	const form = '#component-options > div';
+	await set('type', 'file_selector');
+	assert.equal(await read("document.querySelector('[name=dropzone]').options[0].text"), 'Default (false)');
+	assert.equal(await read("document.querySelector('[name=library]').multiple"), true);
+	assert.doesNotMatch(await snippet(), /'(library|dropzone)' =>/);
+	await edit('[name=library]', 'image');
+	for (const value of ['application/vnd.ms-excel', ' APPLICATION/VND.MS-EXCEL ']) {
+		await edit('.library-actions input', value);
+		await click('.library-actions button');
+	}
+	assert.match(await snippet(), /'library' => array\(\s*'image',\s*'application\/vnd.ms-excel',\s*\)/);
+	await click('.library-actions button:last-child');
+	assert.doesNotMatch(await snippet(), /'library' =>/);
 	await set('type', 'image');
 	assert.doesNotMatch(await snippet(), /'size' =>/);
 	await edit('.image-size [name=width]', '640');

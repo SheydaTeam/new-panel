@@ -147,7 +147,7 @@
 		range_separator: 'Text between the start and end dates.',
 		dropzone: 'Enable drag-and-drop file uploads.', dropzone_options: 'Additional settings for the drag-and-drop uploader.',
 		max_size: 'The maximum size allowed for each file.', max_file_upload: 'The maximum number of files allowed.',
-		library: 'Restrict the types of files available in the media library.', preview: 'Display a preview of the selected file.',
+		library: 'Select one or more media types. Leave all unselected to allow any file type permitted by WordPress.', preview: 'Display a preview of the selected file.',
 		file_url: 'Enter a trusted PHP expression for the local icon stylesheet URL or registered style handle. Leave blank to use Dashicons with the listed options.', enqueue_frontend: 'Load the icon library on the public site.',
 		alt: 'Describe the image for people who cannot see it.', size: 'Choose the image size to display.',
 		add_button_text: 'Label for the button that adds a row.', remove_button_text: 'Label for the button that removes a row.',
@@ -181,6 +181,8 @@
 		'Media query': 'Apply this rule only when the query matches. Omit @media and braces.'
 	};
 	const buttonHelp = {
+		'Add type': 'Add and select this media type without clearing the current selection.',
+		'Clear selection': 'Remove all media type restrictions from the snippet.',
 		Calendar: 'Choose a Persian date for this limit.', 'Apply date': 'Use the selected date as a Gregorian value.',
 		'Advanced JSON': 'Set additional component attributes directly as JSON.',
 		'Shared attributes': 'Configure help text, permissions, styling and other common settings.',
@@ -878,7 +880,60 @@
 			if (Object.keys(size).length) field.settings.size = size;
 		};
 	}
+	function fileLibrary(parent) {
+		const select = control(parent, 'Library', ['image', 'audio', 'video', 'application/pdf', 'text/plain', 'application/zip'], attributeHelp.library);
+		select.name = 'library';
+		select.multiple = true;
+		select.selectedIndex = -1;
+		select.size = 6;
+		documentation(select, 'guide-file_selector', 'library');
+		element(parent, 'small', 'Hold Ctrl or ⌘ to select multiple types. Leave empty for all allowed types.');
+		const row = element(parent, 'div');
+		row.className = 'library-actions';
+		const custom = control(row, 'Custom type', null, 'Enter a media category or MIME type, then press Enter or Add type.');
+		custom.placeholder = 'image/webp';
+		custom.spellcheck = false;
+		documentation(custom, 'guide-file_selector', 'library');
+		const add = element(row, 'button', 'Add type');
+		const clear = element(row, 'button', 'Clear selection');
+		add.type = clear.type = 'button';
+		add.onclick = () => {
+			const value = custom.value.trim().toLowerCase();
+			if (!/^[a-z0-9][a-z0-9!#$&^_.+-]*(?:\/[a-z0-9][a-z0-9!#$&^_.+-]*)?$/.test(value)) {
+				custom.setCustomValidity('Enter a media type such as image or image/webp.');
+				custom.reportValidity();
+				return;
+			}
+			let option = Array.from(select.options).find(item => item.value === value);
+			if (!option) {
+				option = new Option(value, value);
+				select.add(option);
+			}
+			option.selected = true;
+			option.scrollIntoView({block: 'nearest'});
+			custom.value = '';
+			custom.focus();
+			update();
+		};
+		custom.oninput = () => custom.setCustomValidity('');
+		custom.onkeydown = event => {
+			if (event.key === 'Enter' && !event.isComposing) {
+				event.preventDefault();
+				add.click();
+			}
+		};
+		clear.onclick = () => {
+			select.selectedIndex = -1;
+			update();
+		};
+		return field => {
+			const types = Array.from(select.selectedOptions, option => option.value);
+			if (types.length) field.settings.library = types;
+		};
+	}
 	function attribute(parent, key, rule, fallback, type) {
+		if (type === 'file_selector' && key === 'library') return fileLibrary(parent);
+		if (type === 'file_selector' && key === 'dropzone') fallback ??= false;
 		if (type === 'image' && key === 'size') return imageSize(parent);
 		if (key === 'autocomplete') rule = autocompleteTokens;
 		if (key === 'css') return cssEditor(parent);
