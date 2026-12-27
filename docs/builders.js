@@ -1078,6 +1078,7 @@
 			let children = () => [];
 			for (const key of [...(afterType[canonical] || []), 'default', ...primary]) {
 				if (!Object.hasOwn(schema, key) || first.has(key) || (type === 'button' && key === 'default')) continue;
+				if (key === 'name') element(form, 'hr');
 				if (key === choiceKey) choices = options(form, type);
 				else if (key === 'fields') children = components(form);
 				else if (key === 'tabs') children = tabs(form);

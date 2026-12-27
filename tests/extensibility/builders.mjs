@@ -123,6 +123,7 @@ try {
 		} else if (!['button', 'input'].includes(type)) primary.unshift('default');
 		if (type === 'button') assert.equal(await read("document.querySelector('#component-options [name=default]') === null"), true);
 		if (type === 'input') assert.equal(await read("document.querySelectorAll('#component-options [name=state]').length"), 0);
+		assert.equal(await read("document.querySelectorAll('#component-options > div > hr + label > [name=name]').length"), primary.includes('name') ? 1 : 0, type);
 		if (['button', 'switch', 'toggle'].includes(type)) {
 			const states = type === 'button' ? ['enable', 'disable'] : ['on', 'off', 'always_on'];
 			assert.deepEqual(await read("Array.from(document.querySelector('#component-options select[name=state]').options, option => option.value)"), ['', ...states]);

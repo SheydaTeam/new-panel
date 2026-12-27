@@ -224,6 +224,7 @@
 				remaining.push(key);
 				continue;
 			}
+			if (key === 'name') host.append(element('hr'));
 			const value = node.settings[key];
 			const remove = button('Remove ' + friendly(key), () => {
 				const previousType = generator.valueType(node);
@@ -310,6 +311,7 @@
 				node.settings[key] = initial;
 				refreshAttribute(key, previousType);
 			}, {items: [['', 'Select an attribute…'], ...remaining.map(k => [k, label(k)])]}));
+			$('new-attribute').querySelector('option[value="name"]')?.before(element('hr'));
 		}
 	}
 	function edit() {

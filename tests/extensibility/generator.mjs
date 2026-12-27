@@ -72,9 +72,12 @@ try {
 
 	await click('[data-mode="standalone"]');
 	assert.equal(await read("document.getElementById('field-type').options.length"), 24);
+	assert.ok(await read("!!document.querySelector('#new-attribute hr + option[value=name]')"));
 	await set('new-attribute', 'name');
 	await set('attr-name', 'story[byline]');
+	assert.equal(await read("document.querySelector('#new-attribute hr')"), null);
 	await set('new-attribute', 'default');
+	assert.ok(await read("!!document.querySelector('#editor > hr + div > #attr-name')"));
 	await set('attr-default', "O'Reilly & Co.");
 	await download('byline.json');
 	const source = await read("document.getElementById('source').textContent");

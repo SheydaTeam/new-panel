@@ -13,6 +13,7 @@ table { display: block; overflow: auto; border-collapse: collapse; } td, th { pa
 summary { cursor: pointer; font-weight: 650; padding: .75rem 0; } #topics ol { columns: 2; } #message { color: #872f22; }
 .columns:has(#component-fields:not([hidden])) { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
 #component-options { container-type: inline-size; }
+#component-options hr { margin-block: 1rem; border: 0; border-top: 1px solid #ccd4d0; }
 #component-options button, dialog button { cursor: pointer; font: inherit; font-weight: 600; background: #eef2ef; color: #17605a; border: 1px solid #657772; border-radius: .25rem; padding: .4rem .65rem; margin-block: .5rem; }
 #component-options button:hover, dialog button:hover { background: #dce9e4; }
 .date-bound { display: flex; align-items: end; gap: .5rem; position: relative; flex-wrap: wrap; }
