@@ -15,6 +15,13 @@ summary { cursor: pointer; font-weight: 650; padding: .75rem 0; } #topics ol { c
 #component-options { container-type: inline-size; }
 #component-options button, dialog button { cursor: pointer; font: inherit; font-weight: 600; background: #eef2ef; color: #17605a; border: 1px solid #657772; border-radius: .25rem; padding: .4rem .65rem; margin-block: .5rem; }
 #component-options button:hover, dialog button:hover { background: #dce9e4; }
+.date-bound { display: flex; align-items: end; gap: .5rem; position: relative; flex-wrap: wrap; }
+.date-bound label { flex: 1 1 12rem; min-width: 0; margin-bottom: 0; }
+#component-options .date-bound button { margin: 0; }
+#date-editor { width: min(23rem, 96vw); padding: 1rem; }
+#date-calendar { margin-top: 1rem; display: flow-root; }
+#date-calendar table { display: table; }
+#date-calendar td { padding: 0; border: 0; vertical-align: middle; text-align: center; }
 .help-icon::before { content: '?'; }
 .help-icon {
 	display: inline-grid; place-items: center; width: 1.2em; height: 1.2em;

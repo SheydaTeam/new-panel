@@ -1,6 +1,12 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sheyda Panel · Developer reference</title><link rel="stylesheet" href="reference.css"><script defer src="../tools/component-catalog.js"></script><script defer src="../tools/registration.js"></script><script defer src="../tools/generator-source.js"></script><script defer src="builders.js"></script></head>
+<title>Sheyda Panel · Developer reference</title><link rel="stylesheet" href="reference.css">
+<link rel="stylesheet" href="../assets/libs/persian-datepicker/persian-datepicker.min.css">
+<script defer src="jquery.min.js"></script>
+<script defer src="../assets/libs/persian-date/persian-date.min.js"></script>
+<script defer src="../assets/libs/persian-datepicker/persian-datepicker.min.js"></script>
+<script defer src="../tools/date-calendar.js"></script>
+<script defer src="../tools/component-catalog.js"></script><script defer src="../tools/registration.js"></script><script defer src="../tools/generator-source.js"></script><script defer src="builders.js"></script></head>
 <body><header><a href="#builder">Sheyda Panel</a><nav aria-label="Reference navigation"><a href="../tools/generator.html">Generator</a><a href="#builder">Snippet builder</a><a href="#topics">API reference</a><a href="#signatures">Methods</a><a href="#examples">Examples</a></nav></header>
 <main><h1>Developer reference</h1><section id="builder"><h2>Registration builder</h2>
 <div class="columns"><div>
@@ -66,6 +72,11 @@
 <p id="css-error" role="alert"></p>
 <div class="attrs-actions"><button type="button" id="css-cancel">Cancel</button><button type="submit">Save CSS</button></div>
 </form></dialog>
+<dialog id="date-editor" aria-labelledby="date-heading">
+<h2 id="date-heading"></h2>
+<div id="date-calendar" dir="rtl" lang="fa"></div>
+<form method="dialog" class="attrs-actions"><button value="cancel" autofocus>Cancel</button><button type="submit" value="apply">Apply date</button></form>
+</dialog>
 <dialog id="field-docs" aria-labelledby="docs-heading">
 <form method="dialog"><button autofocus>Close</button></form>
 <h2 id="docs-heading"></h2><p id="docs-description"></p>

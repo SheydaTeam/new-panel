@@ -1,3 +1,9 @@
+.date-bound { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin: .2rem 0 .65rem; }
+.date-bound input { flex: 1 1 13rem; min-width: 0; margin: 0; }
+#date-editor { width: min(23rem, 96vw); padding: 1rem; border: 1px solid var(--line); border-radius: .7rem; color: inherit; }
+#date-editor::backdrop { background: #142e2a80; }
+#date-calendar { margin-block: 1rem; display: flow-root; }
+#date-editor .actions { justify-content: end; }
 :root { font: 16px/1.5 "Source Sans 3", system-ui, sans-serif; color: #203934; background: #f6f7f2; --line: #ccd5cb; --accent: #195847; }
 * { box-sizing: border-box; } [hidden] { display: none !important; }
 body { margin: 0; } header, main { max-width: 72rem; margin: auto; padding-inline: clamp(1rem, 4vw, 3rem); }

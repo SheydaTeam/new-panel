@@ -124,6 +124,11 @@ try {
 		assert.equal(await snippet(), before);
 	}
 	const form = '#component-options > div';
+	const closeCalendar = action => command('Runtime.evaluate', {awaitPromise: true, expression: `new Promise(resolve => {
+		const dialog = document.querySelector('#date-editor');
+		dialog.addEventListener('close', () => resolve(true), {once: true});
+		dialog.querySelector('[value=${action}]').click();
+	})`});
 	for (const type of ['date_range', 'datetime_picker']) {
 		await set('type', type);
 		await openDocs('label:has([name=format]) .field-link', /Format — Date/);
@@ -131,11 +136,29 @@ try {
 		assert.equal(templates.length, 9);
 		assert.equal(new Map(templates).get('YYYY/MM/DD HH:mm:ss'), '۱۴۰۴/۰۲/۰۵ ۱۶:۰۷:۰۹');
 		for (const [key, example, stamp] of [['min_date', '2026-01-01T09:00:00', '1767225600'], ['max_date', '2026-12-31T23:59:59', '1798761599']]) {
+			const calendar = `.date-bound:has([name=${key}]) > button`;
+			await edit('[name=time_picker]', 'false');
+			await edit(`[name=${key}]`, '2025-04-25');
+			await click(calendar);
+			assert.equal(await read("document.querySelector('#date-calendar td.selected').dataset.date"), '1404,2,5');
+			await click('#date-calendar td[data-date="1404,2,6"] span');
+			await closeCalendar('apply');
+			assert.ok((await snippet()).includes(`'${key}' => '2025-04-26'`));
+			await edit('[name=time_picker]', 'true');
+			await edit(`[name=${key}]`, '2026-05-01T12:34:56');
+			await click(calendar);
+			await click('#date-calendar .minute .up-btn');
+			await closeCalendar('apply');
+			assert.ok((await snippet()).includes(`'${key}' => '2026-05-01T12:35:56'`));
+			await edit(`[name=${key}]`, '');
+			assert.ok(!(await snippet()).includes(`'${key}' =>`));
 			await openDocs(`label:has([name=${key}]) .field-link`, /M(in|ax) date — Date/);
 			assert.deepEqual(await read("Array.from(document.querySelectorAll('#docs-content .doc-match code'), el => el.textContent)"), [key, example.slice(0, 10), example, stamp]);
 			await edit(`[name=${key}]`, example);
 			assert.ok((await snippet()).includes(`'${key}' => '${example}'`));
 			await edit(`[name=${key}]`, stamp);
+			await click(calendar);
+			await closeCalendar('cancel');
 			assert.ok((await snippet()).includes(`'${key}' => ${stamp}`));
 		}
 	}

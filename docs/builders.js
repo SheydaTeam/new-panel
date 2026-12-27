@@ -185,6 +185,7 @@
 		'Media query': 'Apply this rule only when the query matches. Omit @media and braces.'
 	};
 	const buttonHelp = {
+		Calendar: 'Choose a Persian date for this limit.', 'Apply date': 'Use the selected date as a Gregorian value.',
 		'Advanced JSON': 'Set additional component attributes directly as JSON.',
 		'Shared attributes': 'Configure help text, permissions, styling and other common settings.',
 		'More settings': 'Set a fallback or add text before or after the CSS value.',
@@ -895,6 +896,20 @@
 			field.settings[key] = value;
 		};
 	}
+	function dateCalendars(form) {
+		const time = form.querySelector('[name=time_picker]');
+		for (const input of form.querySelectorAll('[name=min_date], [name=max_date]')) {
+			const row = document.createElement('div');
+			row.className = 'date-bound';
+			input.parentElement.before(row);
+			row.append(input.parentElement);
+			const button = element(row, 'button', 'Calendar');
+			button.type = 'button';
+			button.ariaLabel = `Persian calendar for ${input.ariaLabel}`;
+			button.setAttribute('aria-haspopup', 'dialog');
+			button.onclick = () => window.SheydaDateCalendar(input, time.value === 'true', input.ariaLabel);
+		}
+	}
 	function filterInputOptions(form) {
 		const select = form.querySelector('[name=input_type]');
 		const text = ['text', 'tel', 'email', 'url', 'search', 'password'];
@@ -967,6 +982,7 @@
 			}
 			form.append(more);
 			if (type === 'input') filterInputOptions(form);
+			if (type === 'date_range' || type === 'datetime_picker') dateCalendars(form);
 			editors.set(type, {form, heading, read(id, label) {
 				const field = {kind: 'Component', type, id, label, settings: {}, choices: choices(), children: children()};
 				for (const read of readers) read(field);

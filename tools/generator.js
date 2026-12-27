@@ -172,6 +172,12 @@
 				const input = host.querySelector('#attr-' + key);
 				input.placeholder = '2026-01-01 or 1767225600';
 				input.setAttribute('aria-describedby', 'date-hint');
+				const row = element('div', '', 'date-bound');
+				const calendar = button('Calendar', () => window.SheydaDateCalendar(input, node.settings.time_picker === true, friendly(key)));
+				calendar.ariaLabel = `Persian calendar for ${friendly(key)}`;
+				calendar.setAttribute('aria-haspopup', 'dialog');
+				input.before(row);
+				row.append(input, calendar);
 			}
 			host.append(button('Remove ' + friendly(key), () => {delete node.settings[key];refresh();}, 'quiet'));
 		}

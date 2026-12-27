@@ -78,8 +78,23 @@ try {
 		await click('[data-id="details"]');
 		await add('Component');
 		await set('field-type', type);
+		await set('new-attribute', 'time_picker');
 		for (const [key, stamp] of [['min_date', '1767225600'], ['max_date', '1798761599000']]) {
 			await set('new-attribute', key);
+			const timed = key === 'max_date';
+			await set('attr-time_picker', String(timed));
+			await set('attr-' + key, timed ? '2025-04-25T12:34:56' : '2025-04-25');
+			assert.ok(await click(`#attr-${key} + button`));
+			assert.equal(await read("document.querySelector('#date-calendar td.selected').dataset.date"), '1404,2,5');
+			assert.ok(await click('#date-calendar td[data-date="1404,2,6"] span'));
+			if (timed) assert.ok(await click('#date-calendar .minute .up-btn'));
+			await command('Runtime.evaluate', {awaitPromise: true, expression: `new Promise(resolve => {
+				const dialog = document.querySelector('#date-editor');
+				dialog.addEventListener('close', () => resolve(true), {once: true});
+				dialog.querySelector('[value=apply]').click();
+			})`});
+			const expected = timed ? '2025-04-26T12:35:56' : '2025-04-26';
+			assert.ok((await read("document.getElementById('source').textContent")).includes(`'${key}' => '${expected}'`));
 			await set('attr-' + key, stamp);
 			assert.ok((await read("document.getElementById('source').textContent")).includes(`'${key}' => ${stamp}`));
 		}
