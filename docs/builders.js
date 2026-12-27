@@ -378,11 +378,19 @@
 	}
 	function options(parent, type) {
 		element(parent, 'h3', 'Options');
+		const icons = type === 'icon_picker';
+		const keyHelp = 'Key is the CSS class list saved when the icon is selected, for example dashicons dashicons-admin-home (without dots).';
+		const labelHelp = 'Label is the text shown beside the icon, for example Home.';
+		if (icons) element(parent, 'p', `Each row adds one icon to the Select icon dialog. ${keyHelp} ${labelHelp} Dashicons is the default library.`);
 		return list(parent, 'option', row => {
-			const key = control(row, 'Key');
-			const label = control(row, 'Label');
+			const key = control(row, 'Key', null, icons ? keyHelp : undefined);
+			const label = control(row, 'Label', null, icons ? labelHelp : undefined);
+			if (icons) {
+				key.placeholder = 'dashicons dashicons-admin-home';
+				label.placeholder = 'Home';
+			}
 			const url = type === 'image_select' ? control(row, 'Image URL') : null;
-			for (const field of [key, label, url]) if (field) documentation(field, componentGuide(type), 'options');
+			for (const field of [key, label, url]) if (field) documentation(field, componentGuide(type), icons ? 'library' : 'options');
 			return () => {
 				if (!key.value && !label.value && !url?.value) return null;
 				if (!key.value.trim()) invalid(key, 'Enter an option key.');

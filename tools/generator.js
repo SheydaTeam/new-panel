@@ -135,6 +135,9 @@
 		}).sort();
 		if (Object.hasOwn(schema, 'options') || ['image_select', 'icon_picker'].includes(node.type)) {
 			host.append(element('h3', 'Choices'));
+			if (node.type === 'icon_picker') {
+				host.append(element('p', 'Each choice adds one icon to the Select icon dialog. Enter its CSS classes as Value (e.g. dashicons dashicons-admin-home) and the text shown beside it as Label (e.g. Home). Selecting the icon saves the class list.'));
+			}
 			node.choices.forEach((choice, index) => {
 				const row = element('div', undefined, 'row');
 				for (const key of ['value', 'label', ...(node.type === 'image_select' ? ['url'] : [])]) {

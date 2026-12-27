@@ -216,6 +216,13 @@ try {
 	assert.doesNotMatch(await snippet(), /'hide_icon'/);
 	for (const type of ['select', 'checkbox', 'radio', 'button_set', 'image_select', 'icon_picker']) {
 		await set('type', type);
+		if (type === 'icon_picker') {
+			await openDocs('.option-row label .field-link', /Key — Icon Picker/);
+			assert.match(await read("document.querySelector('#docs-content').textContent"), /dashicons dashicons-admin-home/);
+			await edit('.option-row input', 'dashicons dashicons-admin-home');
+			await edit('.option-row label:nth-child(2) input', 'Home');
+			assert.match(await snippet(), /'dashicons dashicons-admin-home' => 'Home'/);
+		}
 		await edit('.option-row input', 'first');
 		await edit('.option-row label:nth-child(2) input', "Editor's choice");
 		assert.ok((await snippet()).includes("Editor\\'s choice"), type);

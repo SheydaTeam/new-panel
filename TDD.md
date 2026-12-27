@@ -2323,6 +2323,8 @@ Use lazy initialization and store the Ace instance in the Component element's da
 
 ### 13.21. Icon Picker
 
+**Options** lists the icons available in the **Select icon** dialog. Each row adds one icon to a group named after the component label. For example, enter `dashicons dashicons-admin-home` as **Key** (**Value** in the generator) and `Home` as **Label**. The picker shows the home icon beside “Home” and saves `dashicons dashicons-admin-home` when selected. Use space-separated CSS classes without leading dots. The builders use WordPress Dashicons by default. To preselect an icon, set **Default** to its exact key.
+
 - `name`
 - `file_url`: must resolve to a local/bundled stylesheet or an explicitly registered local asset. Do not load an external stylesheet URL.
 - `enqueue_frontend`: Boolean. When true, collect the required icon library files and enqueue each file only once on the frontend.
