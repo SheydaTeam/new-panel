@@ -953,7 +953,29 @@
 			if (types.length) field.settings.library = types;
 		};
 	}
+	function selectProvider(parent) {
+		const input = control(parent, 'Data', ['', ...catalog.select.providers], attributeHelp.data);
+		input.name = 'data';
+		input.options[0].text = 'Default (static options)';
+		input.add(new Option('Custom…', 'custom'));
+		const custom = control(parent, 'Custom provider ID', null, 'Enter the ID of a registered Select provider.');
+		documentation(input, 'guide-select', 'data');
+		documentation(custom, 'custom-provider-id');
+		function sync() {
+			custom.disabled = input.value !== 'custom';
+			custom.parentElement.hidden = custom.disabled;
+			markField(custom, !custom.disabled);
+		}
+		input.addEventListener('input', sync);
+		sync();
+		return field => {
+			if (!input.value) return;
+			if (!custom.disabled && !custom.value.trim()) invalid(custom, 'Enter a registered provider ID.');
+			field.settings.data = custom.disabled ? input.value : custom.value.trim();
+		};
+	}
 	function attribute(parent, key, rule, fallback, type) {
+		if (type === 'select' && key === 'data') return selectProvider(parent);
 		if (type === 'file_selector' && key === 'library') return fileLibrary(parent);
 		if (type === 'file_selector' && key === 'dropzone') fallback ??= false;
 		if (type === 'image' && key === 'size') return imageSize(parent);

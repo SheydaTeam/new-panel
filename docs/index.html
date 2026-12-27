@@ -1453,31 +1453,42 @@ function my_css_callback( $value, $args, $context, $base_rules ) {
 <li id="guide-select-select2_options"><code>select2_options</code>: array of Select2 options.</li>
 <li id="guide-select-multiple"><code>multiple</code>: Boolean; default false.</li>
 <li id="guide-select-value"><code>value</code>: string/integer for single mode and array for multiple mode.</li>
-<li id="guide-select-ajax"><code>ajax</code>: array sent as <code>data</code> in the Select AJAX request; <code>action</code> is required when AJAX mode is used.</li>
-<li id="guide-select-data"><code>data</code>: data provider identifier. When set, the static <code>options</code> argument is ignored.</li>
-<li id="guide-select-data_args"><code>data_args</code>: arguments for the selected data provider.</li>
+<li id="guide-select-ajax"><code>ajax</code>: array sent as <code>data</code> in the Select AJAX request; <code>action</code> is required when AJAX mode is used.<ul>
+<li><strong>Ajax (JSON):</strong> <code>{"action":"search_products","limit":20}</code> requires a registered WordPress AJAX action and Select2 enabled.</li>
+</ul>
+</li>
+<li id="guide-select-data"><code>data</code>: data provider identifier. When set, the static <code>options</code> argument is ignored.<ul>
+<li><strong>Data:</strong> Select <code>posts</code> to load posts. Other examples include <code>categories</code>, <code>users</code>, <code>pages</code>, and <code>countries</code>. Choose <strong>Custom…</strong> to enter a registered provider ID.</li>
+</ul>
+</li>
+<li id="guide-select-data_args"><code>data_args</code>: arguments for the selected data provider.<ul>
+<li><strong>Data args (JSON):</strong> For <code>posts</code>: <code>{"post_type":"product","post_status":"publish","numberposts":20}</code>. For <code>categories</code>: <code>{"hide_empty":false,"orderby":"name","order":"ASC"}</code>. These arguments customize the selected data provider’s query.</li>
+</ul>
+</li>
 </ul>
 <p>Supported built-in data providers:</p>
 <ul>
-<li>Categories</li>
-<li>Menus</li>
-<li>Sidebars</li>
-<li>Pages</li>
-<li>Terms</li>
-<li>Taxonomies</li>
-<li>Post Types</li>
-<li>Posts</li>
-<li>Tags</li>
-<li>Image Sizes</li>
-<li>Menu Locations</li>
-<li>Roles</li>
-<li>Users</li>
-<li>Capabilities</li>
-<li>Callback</li>
-<li>Iran Provinces</li>
-<li>Countries</li>
+<li>Content: <code>posts</code>, <code>pages</code>, <code>post_types</code>, <code>categories</code>, <code>tags</code>, <code>terms</code>, <code>taxonomies</code>.</li>
+<li>Site settings: <code>menus</code>, <code>menu_locations</code>, <code>sidebars</code>, <code>image_sizes</code>.</li>
+<li>Users and permissions: <code>users</code>, <code>roles</code>, <code>capabilities</code>.</li>
+<li>Locations: <code>iran_provinces</code>, <code>countries</code>.</li>
+<li>Callback: <code>callback</code> requires a callable in <code>data_args.callback</code>.</li>
 </ul>
-<p>The data provider system should be extensible. A provider must return normalized option data and must not bypass capability checks or escaping.</p></section>
+<p>The data provider system should be extensible. A provider must return normalized option data and must not bypass capability checks or escaping.</p>
+<h4 id="custom-provider-id">Custom provider ID</h4>
+<p>Choose <strong>Custom…</strong> under <strong>Data</strong> and enter <code>shop_brands</code> without quotes. The builder emits <code>'data' =&gt; 'shop_brands'</code>. Register the provider once in your PHP code before adding the Select component. Use a unique, case-sensitive ID containing only ASCII letters, digits, underscores or hyphens. Built-in IDs are reserved.</p>
+<pre><code class="language-php">\Sheyda\Panel\Components\Select\Providers::register(
+    'shop_brands',
+    static function ( array $args ): array {
+        $brands = array( 'acme' =&gt; 'Acme', 'atlas' =&gt; 'Atlas' );
+        if ( ! empty( $args['include_other'] ) ) {
+            $brands['other'] = 'Other';
+        }
+        return $brands;
+    }
+);
+</code></pre>
+<p>The callback receives <strong>Data args (JSON)</strong> as a PHP array and returns <code>value =&gt; label</code> pairs. Leave the field blank for Acme and Atlas, or enter <code>{"include_other":true}</code> to add Other. Selecting Other stores <code>other</code>.</p></section>
 <section id="guide-multi_text"><h2>Multi Text</h2><p>Reference: <a href="https://devs.redux.io/core-fields/multi-text.html">Redux Multi Text</a>.</p>
 <ul>
 <li id="guide-multi_text-min"><code>min</code>: minimum input count.</li>

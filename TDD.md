@@ -2063,30 +2063,40 @@ The original duplicate `placeholder` entry represents one attribute, not two sep
 - `multiple`: Boolean; default false.
 - `value`: string/integer for single mode and array for multiple mode.
 - `ajax`: array sent as `data` in the Select AJAX request; `action` is required when AJAX mode is used.
+    - **Ajax (JSON):** `{"action":"search_products","limit":20}` requires a registered WordPress AJAX action and Select2 enabled.
 - `data`: data provider identifier. When set, the static `options` argument is ignored.
+    - **Data:** Select `posts` to load posts. Other examples include `categories`, `users`, `pages`, and `countries`. Choose **Custom…** to enter a registered provider ID.
 - `data_args`: arguments for the selected data provider.
+    - **Data args (JSON):** For `posts`: `{"post_type":"product","post_status":"publish","numberposts":20}`. For `categories`: `{"hide_empty":false,"orderby":"name","order":"ASC"}`. These arguments customize the selected data provider’s query.
 
 Supported built-in data providers:
 
-- Categories
-- Menus
-- Sidebars
-- Pages
-- Terms
-- Taxonomies
-- Post Types
-- Posts
-- Tags
-- Image Sizes
-- Menu Locations
-- Roles
-- Users
-- Capabilities
-- Callback
-- Iran Provinces
-- Countries
+- Content: `posts`, `pages`, `post_types`, `categories`, `tags`, `terms`, `taxonomies`.
+- Site settings: `menus`, `menu_locations`, `sidebars`, `image_sizes`.
+- Users and permissions: `users`, `roles`, `capabilities`.
+- Locations: `iran_provinces`, `countries`.
+- Callback: `callback` requires a callable in `data_args.callback`.
 
 The data provider system should be extensible. A provider must return normalized option data and must not bypass capability checks or escaping.
+
+#### Custom provider ID
+
+Choose **Custom…** under **Data** and enter `shop_brands` without quotes. The builder emits `'data' => 'shop_brands'`. Register the provider once in your PHP code before adding the Select component. Use a unique, case-sensitive ID containing only ASCII letters, digits, underscores or hyphens. Built-in IDs are reserved.
+
+```php
+\Sheyda\Panel\Components\Select\Providers::register(
+    'shop_brands',
+    static function ( array $args ): array {
+        $brands = array( 'acme' => 'Acme', 'atlas' => 'Atlas' );
+        if ( ! empty( $args['include_other'] ) ) {
+            $brands['other'] = 'Other';
+        }
+        return $brands;
+    }
+);
+```
+
+The callback receives **Data args (JSON)** as a PHP array and returns `value => label` pairs. Leave the field blank for Acme and Atlas, or enter `{"include_other":true}` to add Other. Selecting Other stores `other`.
 
 ### 13.5. Multi Text
 

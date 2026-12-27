@@ -26,6 +26,7 @@ foreach ( Catalog::TYPES as $type_id => $class ) {
 		'value'     => $component->get_value_type( $defaults ),
 	);
 }
+$catalog['select']['providers'] = Framework\Components\Select\Providers::BUILTINS;
 // Link the actual PHP 7.4 declarations and their PHPDoc to the ownership and lifecycle guides.
 $api = array();
 foreach ( array(

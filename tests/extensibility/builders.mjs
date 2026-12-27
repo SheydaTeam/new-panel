@@ -131,6 +131,36 @@ try {
 		assert.equal(await snippet(), before);
 	}
 	const form = '#component-options > div';
+	await set('type', 'select');
+	const providers = await read("Array.from(document.querySelector('select[name=data]').options, o => o.value)");
+	assert.deepEqual(providers, ['', 'categories', 'menus', 'sidebars', 'pages', 'terms', 'taxonomies', 'post_types',
+		'posts', 'tags', 'image_sizes', 'menu_locations', 'roles', 'users', 'capabilities', 'callback', 'iran_provinces', 'countries', 'custom']);
+	await edit('[name=data]', 'posts');
+	assert.match(await snippet(), /'data' => 'posts'/);
+	await edit('[name=data]', 'custom');
+	assert.equal(await snippet(), '');
+	await edit('[aria-label="Custom provider ID"]', 'shop_brands');
+	assert.match(await snippet(), /'data' => 'shop_brands'/);
+	await openDocs('label:has([aria-label="Custom provider ID"]) .field-link', /Custom provider ID — Select/);
+	assert.equal(await read("document.querySelector('#docs-content .doc-match').textContent"), 'Custom provider ID');
+	assert.match(await read("document.querySelector('#docs-content pre code').textContent"), /Providers::register\(\s*'shop_brands'/);
+	assert.ok(await read(`document.querySelector('#docs-content').textContent.includes('{"include_other":true}')`));
+	await edit('[name=data]', '');
+	assert.doesNotMatch(await snippet(), /'data' =>/);
+	assert.ok(await snippet());
+	for (const [key, heading, examples] of [
+		['ajax', /Ajax \(JSON\) — Select/, ['{"action":"search_products","limit":20}']],
+		['data', /Data — Select/, ['posts', 'categories', 'users', 'pages', 'countries']],
+		['data_args', /Data args \(JSON\) — Select/, [
+			'{"post_type":"product","post_status":"publish","numberposts":20}',
+			'{"hide_empty":false,"orderby":"name","order":"ASC"}',
+		]],
+	]) {
+		await openDocs(`label:has([name=${key}]) .field-link`, heading);
+		assert.equal(await read("document.querySelectorAll('#docs-content .doc-match').length"), 1);
+		const content = await read("document.querySelector('#docs-content .doc-match').textContent");
+		for (const example of examples) assert.ok(content.includes(example), `${key}: ${example}`);
+	}
 	for (const type of ['notice', 'info_bar']) {
 		await set('type', type);
 		assert.ok(await read("document.querySelector('[name=close_icon]').disabled"));
