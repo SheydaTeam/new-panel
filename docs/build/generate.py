@@ -57,6 +57,7 @@ def specification(section, heading, anchor):
 
 
 def field_guides():
+    formats = render_markdown((HERE / 'date-formats.md').read_text())
     for number, key, heading in (
         ('6.1', 'hierarchy', 'Registration order'), ('6.2', 'section', 'Sections'),
         ('6.3', 'page', 'Pages'), ('6.4', 'part', 'Page Parts'),
@@ -73,7 +74,11 @@ def field_guides():
     for index, key in enumerate(components, 1):
         number = f'13.{index}'
         heading = re.search(rf'^### {re.escape(number)}\. (.+)$', SPEC, re.M)[1]
-        yield specification(number, html.escape(heading), 'guide-' + key)
+        guide = specification(number, html.escape(heading), 'guide-' + key)
+        if key in ('date_range', 'datetime_picker'):
+            templates = formats.replace('id="supported-format-templates"', f'id="guide-{key}-templates"')
+            guide = guide.removesuffix('</section>') + templates + '</section>'
+        yield guide
 
 
 def generate(php):

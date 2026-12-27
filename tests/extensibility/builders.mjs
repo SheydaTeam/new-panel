@@ -118,6 +118,13 @@ try {
 		assert.equal(await snippet(), before);
 	}
 	const form = '#component-options > div';
+	for (const type of ['date_range', 'datetime_picker']) {
+		await set('type', type);
+		await openDocs('label:has([name=format]) .field-link', /Format — Date/);
+		const templates = await read("Array.from(document.querySelectorAll('#docs-content tbody tr'), row => Array.from(row.cells, cell => cell.textContent))");
+		assert.equal(templates.length, 9);
+		assert.equal(new Map(templates).get('YYYY/MM/DD HH:mm:ss'), '۱۴۰۴/۰۲/۰۵ ۱۶:۰۷:۰۹');
+	}
 	await set('type', 'input');
 	assert.match(await hoverHelp('[name=name]'), /component ID/);
 	assert.match(await hoverHelp('[name=conditions]'), /visible/);

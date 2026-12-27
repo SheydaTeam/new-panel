@@ -1527,7 +1527,56 @@ function my_css_callback( $value, $args, $context, $base_rules ) {
 <li>The Component converts it to the datepicker's required display/hidden-input representation.</li>
 <li>Preserve the original alternate-input behavior: create a hidden input immediately after the main input using <code>{name}_alt</code> where appropriate; store the machine-readable date/time value in the alternate input/data attribute and initialize the visible date through JavaScript.</li>
 <li>The visible input must not be treated as the canonical saved value if the configured alternate value is the canonical representation.</li>
-</ul></section>
+</ul><h3 id="guide-datetime_picker-templates">Supported format templates</h3>
+<p>Copy a template into <strong>Format</strong>. It controls the visible date in <code>datetime_picker</code> and both endpoints in <code>date_range</code>. Examples use the Persian calendar and Persian digits.</p>
+<table>
+<thead>
+<tr>
+<th>Template</th>
+<th>Example display</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>YYYY-MM-DD</code></td>
+<td>۱۴۰۴-۰۲-۰۵</td>
+</tr>
+<tr>
+<td><code>YYYY/MM/DD</code></td>
+<td>۱۴۰۴/۰۲/۰۵</td>
+</tr>
+<tr>
+<td><code>DD/MM/YYYY</code></td>
+<td>۰۵/۰۲/۱۴۰۴</td>
+</tr>
+<tr>
+<td><code>YYYY/M/D</code></td>
+<td>۱۴۰۴/۲/۵</td>
+</tr>
+<tr>
+<td><code>D MMMM YYYY</code></td>
+<td><bdi dir="rtl">۵ اردیبهشت ۱۴۰۴</bdi></td>
+</tr>
+<tr>
+<td><code>dddd D MMMM YYYY</code></td>
+<td><bdi dir="rtl">جمعه ۵ اردیبهشت ۱۴۰۴</bdi></td>
+</tr>
+<tr>
+<td><code>YYYY-MM-DD HH:mm</code></td>
+<td>۱۴۰۴-۰۲-۰۵ ۱۶:۰۷</td>
+</tr>
+<tr>
+<td><code>YYYY/MM/DD HH:mm:ss</code></td>
+<td>۱۴۰۴/۰۲/۰۵ ۱۶:۰۷:۰۹</td>
+</tr>
+<tr>
+<td><code>YYYY/MM/DD hh:mm a</code></td>
+<td>۱۴۰۴/۰۲/۰۵ ۰۴:۰۷ ب ظ</td>
+</tr>
+</tbody>
+</table>
+<p>The default is <code>YYYY-MM-DD</code>. Tokens are case-sensitive: <code>MM</code> is the month, <code>mm</code> is minutes, <code>HH</code> uses a 24-hour clock and <code>hh</code> uses a 12-hour clock with <code>a</code> for the period.</p>
+<p>Set <strong>Time picker</strong> to <code>true</code> to select and save a time. The saved value uses Gregorian <code>YYYY-MM-DD</code> or <code>YYYY-MM-DD HH:mm:ss</code> with time enabled, regardless of the display template.</p></section>
 <section id="guide-date_range"><h2>Date Range</h2><p>Add a <code>date_range</code> Component. It must use the same locally bundled <code>babakhani/persian_datepicker</code> library as DateTime Picker and follow the same asset, initialization, and instance-storage rules.</p>
 <p>Attributes:</p>
 <ul>
@@ -1547,7 +1596,56 @@ function my_css_callback( $value, $args, $context, $base_rules ) {
     'end'   =&gt; '2026-01-31 23:59:59',
 )
 </code></pre>
-<p>The Component renders the start/end controls and the hidden alternate values needed by the datepicker. Validate the range, including configured minimum/maximum dates and start not being later than end. If time selection is enabled, preserve time values in the canonical saved representation.</p></section>
+<p>The Component renders the start/end controls and the hidden alternate values needed by the datepicker. Validate the range, including configured minimum/maximum dates and start not being later than end. If time selection is enabled, preserve time values in the canonical saved representation.</p><h3 id="guide-date_range-templates">Supported format templates</h3>
+<p>Copy a template into <strong>Format</strong>. It controls the visible date in <code>datetime_picker</code> and both endpoints in <code>date_range</code>. Examples use the Persian calendar and Persian digits.</p>
+<table>
+<thead>
+<tr>
+<th>Template</th>
+<th>Example display</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>YYYY-MM-DD</code></td>
+<td>۱۴۰۴-۰۲-۰۵</td>
+</tr>
+<tr>
+<td><code>YYYY/MM/DD</code></td>
+<td>۱۴۰۴/۰۲/۰۵</td>
+</tr>
+<tr>
+<td><code>DD/MM/YYYY</code></td>
+<td>۰۵/۰۲/۱۴۰۴</td>
+</tr>
+<tr>
+<td><code>YYYY/M/D</code></td>
+<td>۱۴۰۴/۲/۵</td>
+</tr>
+<tr>
+<td><code>D MMMM YYYY</code></td>
+<td><bdi dir="rtl">۵ اردیبهشت ۱۴۰۴</bdi></td>
+</tr>
+<tr>
+<td><code>dddd D MMMM YYYY</code></td>
+<td><bdi dir="rtl">جمعه ۵ اردیبهشت ۱۴۰۴</bdi></td>
+</tr>
+<tr>
+<td><code>YYYY-MM-DD HH:mm</code></td>
+<td>۱۴۰۴-۰۲-۰۵ ۱۶:۰۷</td>
+</tr>
+<tr>
+<td><code>YYYY/MM/DD HH:mm:ss</code></td>
+<td>۱۴۰۴/۰۲/۰۵ ۱۶:۰۷:۰۹</td>
+</tr>
+<tr>
+<td><code>YYYY/MM/DD hh:mm a</code></td>
+<td>۱۴۰۴/۰۲/۰۵ ۰۴:۰۷ ب ظ</td>
+</tr>
+</tbody>
+</table>
+<p>The default is <code>YYYY-MM-DD</code>. Tokens are case-sensitive: <code>MM</code> is the month, <code>mm</code> is minutes, <code>HH</code> uses a 24-hour clock and <code>hh</code> uses a 12-hour clock with <code>a</code> for the period.</p>
+<p>Set <strong>Time picker</strong> to <code>true</code> to select and save a time. The saved value uses Gregorian <code>YYYY-MM-DD</code> or <code>YYYY-MM-DD HH:mm:ss</code> with time enabled, regardless of the display template.</p></section>
 <section id="guide-notice"><h2>Notice (alias: Info Bar)</h2><ul>
 <li id="guide-notice-title"><code>title</code></li>
 <li id="guide-notice-text"><code>text</code></li>

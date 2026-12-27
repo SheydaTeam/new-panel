@@ -37,6 +37,7 @@ dialog h2 { margin: 0; }
 #field-docs form { float: right; margin-inline-start: 1rem; }
 #field-docs button { margin: 0; }
 #docs-heading { font-size: 1.25rem; }
+#docs-content td:first-child code { white-space: nowrap; user-select: all; }
 #docs-description { color: #17605a; }
 #docs-content { clear: both; position: relative; max-height: 55vh; overflow: auto; overscroll-behavior: contain; border-top: 1px solid #ccd4d0; }
 #docs-content .doc-match, li[id]:target { background: #e0efe8; outline: .2rem solid #e0efe8; }

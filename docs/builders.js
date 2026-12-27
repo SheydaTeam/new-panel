@@ -226,13 +226,14 @@
 			node('docs-heading').textContent = `${name} — ${heading.textContent}`;
 			heading.remove();
 			const entry = copy.querySelector(`[id="${target.id}"]`);
+			const templates = key === 'format' && copy.querySelector('[id$="-templates"]');
 			entry?.classList.add('doc-match');
 			for (const item of copy.querySelectorAll('[id]')) item.removeAttribute('id');
 			node('docs-description').textContent = field.ariaDescription;
 			const content = node('docs-content');
 			content.replaceChildren(...copy.childNodes);
 			fieldDocs.showModal();
-			content.scrollTop = entry ? entry.offsetTop - 16 : 0;
+			content.scrollTop = templates ? templates.offsetTop - 12 : entry ? entry.offsetTop - 16 : 0;
 		};
 	}
 	function componentGuide(type) {
