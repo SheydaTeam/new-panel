@@ -69,6 +69,19 @@ Extend a concrete class such as `Components\Input\InputComponent` and call `$pan
 
 A Select provider registered with `Components\Select\Providers::register(string $id, callable $provider)` receives the configured `data_args` and returns option data. Providers implement their own access checks. Configured providers take precedence over static options. An AJAX Select sends its configured action, request data, search term and page to WordPress admin AJAX. The Client registers and authorizes that action. A multiple AJAX Select accepts an array of returned option values.
 
+### Date limits
+
+`datetime_picker` and `date_range` accept inclusive `min_date` and `max_date` limits. Pass a Gregorian string (`2026-01-01` or `2026-01-01T09:00:00`) or a Unix timestamp as a number or numeric string. Timestamps use seconds by default. An absolute value of 100,000,000,000 or more means milliseconds. The picker uses the UTC calendar date and, when `time_picker` is enabled, the UTC time. A date string without a time means midnight. Both range endpoints must satisfy the limits. Saved values remain Gregorian strings.
+
+```php
+$page->add_component( 'date_range', array(
+    'id'          => 'booking_window',
+    'time_picker' => true,
+    'min_date'    => 1767225600, // 2026-01-01 00:00:00 UTC.
+    'max_date'    => 1798761599, // 2026-12-31 23:59:59 UTC.
+) );
+```
+
 ### Register a custom Component
 
 The [ReadingDensity class](../Examples/ReadingDensity.php) extends `SelectComponent`. It overrides `get_type()` to register `reading_density` and keeps the inherited `TYPE` constant so the Panel renders the standard `shp_select-container`, `select.sheyda-select` and `option.shp_select` markup and loads the Select assets. Select2 initializes lazily by default. Use `select2_options` to configure it or set `select2` to `false` to keep the same markup without Select2.

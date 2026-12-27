@@ -131,6 +131,26 @@ final class Contracts {
 			$component = $engine->component( $type );
 			$check( $expected === $component->sanitize( $raw, $a ) && true === $component->validate( $expected, $a ), $type . ' variant' );
 		}
+		foreach ( array( 'datetime_picker', 'date_range' ) as $type ) {
+			$component = $engine->component( $type );
+			$limits    = array(
+				'id'          => 'window',
+				'min_date'    => 1767225600,
+				'max_date'    => '1767225660000',
+				'time_picker' => true,
+			);
+			$range     = 'date_range' === $type;
+			$start     = '2026-01-01 00:00:00';
+			$end       = '2026-01-01 00:01:00';
+			foreach ( array( $start, $end, '2025-12-31 23:59:59', '2026-01-01 00:01:01' ) as $date ) {
+				$value = $range ? array( 'start' => min( $date, $end ), 'end' => max( $date, $start ) ) : $date;
+				$valid = true === $component->validate( $value, $limits );
+				$check( $valid === ( $date >= $start && $date <= $end ), $type . ' inclusive timestamp limits ' . $date );
+			}
+			$html = $engine->render( $type, $limits, $ctx );
+			$check( substr_count( $html, 'data-min-date="2026-01-01T00:00:00"' ) === ( $range ? 2 : 1 ), $type . ' rendered seconds' );
+			$check( substr_count( $html, 'data-max-date="2026-01-01T00:01:00"' ) === ( $range ? 2 : 1 ), $type . ' rendered milliseconds' );
+		}
 		$invalid = array(
 			array( 'datetime_picker', array(), '2026-02-30' ),
 			array(

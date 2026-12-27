@@ -144,7 +144,8 @@
 		settings: 'Additional configuration for the underlying widget, supplied as JSON.',
 		theme_mode: 'Choose the color picker’s display mode.', format: 'Choose how the selected color is represented.',
 		format_toggle: 'Allow switching between color formats.', alpha: 'Allow colors with transparency.',
-		min_date: 'The earliest selectable date.', max_date: 'The latest selectable date.',
+		min_date: 'Earliest date. Enter a Gregorian date or Unix timestamp in seconds or milliseconds (UTC).',
+		max_date: 'Latest date. Enter a Gregorian date or Unix timestamp in seconds or milliseconds (UTC).',
 		time_picker: 'Include a time selection alongside the date.',
 		start_placeholder: 'Hint shown before a start date is chosen.', end_placeholder: 'Hint shown before an end date is chosen.',
 		range_separator: 'Text between the start and end dates.',
@@ -870,6 +871,11 @@
 		return field => {
 			if (input.disabled) return;
 			const expected = key === 'default' || key === 'value' ? valueType(field) : rule;
+			if (key === 'min_date' || key === 'max_date') {
+				input.placeholder = '2026-01-01 or 1767225600';
+				if (input.value) field.settings[key] = input.value;
+				return;
+			}
 			if (rule === 'any') {
 				const hints = {array: 'JSON list or object', object: 'JSON list or object', boolean: 'true or false', none: 'Text or JSON', any: 'Text or JSON'};
 				input.placeholder = hints[expected] || expected;

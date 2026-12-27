@@ -22,6 +22,14 @@ window.SheydaGenerator = (function () {
 			const rule = schema[key];
 			const expected = key === 'default' ? valueType(field) : rule;
 			let value = raw;
+			if (key === 'min_date' || key === 'max_date') {
+				const text = String(raw).trim();
+				if (!text) continue;
+				value = /^-?\d+$/.test(text) ? Number(text) : text;
+				if (typeof value === 'number' ? !Number.isSafeInteger(value) : !/^\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2}(?::\d{2})?)?$/.test(text)) {
+					throw Error(`${field.label}: enter a Gregorian date or Unix timestamp for ${key}.`);
+				}
+			}
 			if (expected === 'number' || expected === 'integer') {
 				value = Number(raw);
 				if (String(raw).trim() === '' || !Number.isFinite(value) || (expected === 'integer' && !Number.isSafeInteger(value))) throw Error(`${field.label}: enter a valid ${expected} for ${key}.`);

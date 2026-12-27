@@ -504,6 +504,15 @@ echo Application::instance()-&gt;component_engine()-&gt;render(
 </table>
 <p>Extend a concrete class such as <code>Components\Input\InputComponent</code> and call <code>$panel-&gt;components()-&gt;extend('input', MyInput::class)</code>. For independent implementations use <code>register</code> for a new type or <code>override</code> for an existing type. Remove a Panel type with <code>unregister</code>. The base catalog and other Panels retain their own definitions. A value-bearing extension implements its sanitizer and validator as well as its canonical value type and renderer. See the <a href="#component-registries">Core registry contract</a>.</p>
 <p>A Select provider registered with <code>Components\Select\Providers::register(string $id, callable $provider)</code> receives the configured <code>data_args</code> and returns option data. Providers implement their own access checks. Configured providers take precedence over static options. An AJAX Select sends its configured action, request data, search term and page to WordPress admin AJAX. The Client registers and authorizes that action. A multiple AJAX Select accepts an array of returned option values.</p>
+<h3 id="date-limits">Date limits</h3>
+<p><code>datetime_picker</code> and <code>date_range</code> accept inclusive <code>min_date</code> and <code>max_date</code> limits. Pass a Gregorian string (<code>2026-01-01</code> or <code>2026-01-01T09:00:00</code>) or a Unix timestamp as a number or numeric string. Timestamps use seconds by default. An absolute value of 100,000,000,000 or more means milliseconds. The picker uses the UTC calendar date and, when <code>time_picker</code> is enabled, the UTC time. A date string without a time means midnight. Both range endpoints must satisfy the limits. Saved values remain Gregorian strings.</p>
+<pre><code class="language-php">$page-&gt;add_component( 'date_range', array(
+    'id'          =&gt; 'booking_window',
+    'time_picker' =&gt; true,
+    'min_date'    =&gt; 1767225600, // 2026-01-01 00:00:00 UTC.
+    'max_date'    =&gt; 1798761599, // 2026-12-31 23:59:59 UTC.
+) );
+</code></pre>
 <h3 id="register-a-custom-component">Register a custom Component</h3>
 <p>The <a href="../Examples/ReadingDensity.php">ReadingDensity class</a> extends <code>SelectComponent</code>. It overrides <code>get_type()</code> to register <code>reading_density</code> and keeps the inherited <code>TYPE</code> constant so the Panel renders the standard <code>shp_select-container</code>, <code>select.sheyda-select</code> and <code>option.shp_select</code> markup and loads the Select assets. Select2 initializes lazily by default. Use <code>select2_options</code> to configure it or set <code>select2</code> to <code>false</code> to keep the same markup without Select2.</p>
 <p><code>choices()</code> passes the translated density labels to <code>parent::choices()</code> for normalization. The schema keeps the field single-select and excludes replacement options, providers and AJAX sources. The sanitizer trims and lowercases a submitted string. The validator accepts only <code>compact</code>, <code>comfortable</code> and <code>spacious</code> in every locale.</p>
@@ -1516,8 +1525,8 @@ function my_css_callback( $value, $args, $context, $base_rules ) {
 <ul>
 <li id="guide-datetime_picker-name"><code>name</code></li>
 <li id="guide-datetime_picker-format"><code>format</code>: date/time format supported by the library.</li>
-<li id="guide-datetime_picker-min_date"><code>min_date</code>: Enter <code>2026-01-01</code> for the earliest selectable Gregorian date, or <code>2026-01-01T09:00:00</code> to start at 9 AM. Enter the value without quotes.</li>
-<li id="guide-datetime_picker-max_date"><code>max_date</code>: Enter <code>2026-12-31</code> for the latest selectable Gregorian date. With <strong>Time picker</strong> enabled, use <code>2026-12-31T23:59:59</code> to include the entire last day. Enter the value without quotes.</li>
+<li id="guide-datetime_picker-min_date"><code>min_date</code>: Earliest selectable date. Enter <code>2026-01-01</code>, <code>2026-01-01T09:00:00</code> or a Unix timestamp such as <code>1767225600</code> (midnight UTC on January 1).</li>
+<li id="guide-datetime_picker-max_date"><code>max_date</code>: Latest selectable date. Enter <code>2026-12-31</code>. With <strong>Time picker</strong> enabled, use <code>2026-12-31T23:59:59</code> or Unix timestamp <code>1798761599</code> to include the entire last day (UTC).</li>
 <li id="guide-datetime_picker-time_picker"><code>time_picker</code></li>
 <li id="guide-datetime_picker-settings"><code>settings</code>: array used to modify the library options.</li>
 </ul>
@@ -1582,8 +1591,8 @@ function my_css_callback( $value, $args, $context, $base_rules ) {
 <ul>
 <li id="guide-date_range-name"><code>name</code></li>
 <li id="guide-date_range-format"><code>format</code></li>
-<li id="guide-date_range-min_date"><code>min_date</code>: Enter <code>2026-01-01</code> for the earliest Gregorian date allowed at either end of the range, or <code>2026-01-01T09:00:00</code> to start at 9 AM. Enter the value without quotes.</li>
-<li id="guide-date_range-max_date"><code>max_date</code>: Enter <code>2026-12-31</code> for the latest Gregorian date allowed at either end of the range. With <strong>Time picker</strong> enabled, use <code>2026-12-31T23:59:59</code> to include the entire last day. Enter the value without quotes.</li>
+<li id="guide-date_range-min_date"><code>min_date</code>: Earliest date for either endpoint. Enter <code>2026-01-01</code>, <code>2026-01-01T09:00:00</code> or a Unix timestamp such as <code>1767225600</code> (midnight UTC on January 1).</li>
+<li id="guide-date_range-max_date"><code>max_date</code>: Latest date for either endpoint. Enter <code>2026-12-31</code>. With <strong>Time picker</strong> enabled, use <code>2026-12-31T23:59:59</code> or Unix timestamp <code>1798761599</code> to include the entire last day (UTC).</li>
 <li id="guide-date_range-time_picker"><code>time_picker</code></li>
 <li id="guide-date_range-settings"><code>settings</code>: array of datepicker options.</li>
 <li id="guide-date_range-start_placeholder"><code>start_placeholder</code></li>

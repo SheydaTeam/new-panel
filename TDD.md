@@ -2161,8 +2161,8 @@ Attributes:
 
 - `name`
 - `format`: date/time format supported by the library.
-- `min_date`: Enter `2026-01-01` for the earliest selectable Gregorian date, or `2026-01-01T09:00:00` to start at 9 AM. Enter the value without quotes.
-- `max_date`: Enter `2026-12-31` for the latest selectable Gregorian date. With **Time picker** enabled, use `2026-12-31T23:59:59` to include the entire last day. Enter the value without quotes.
+- `min_date`: Earliest selectable date. Enter `2026-01-01`, `2026-01-01T09:00:00` or a Unix timestamp such as `1767225600` (midnight UTC on January 1).
+- `max_date`: Latest selectable date. Enter `2026-12-31`. With **Time picker** enabled, use `2026-12-31T23:59:59` or Unix timestamp `1798761599` to include the entire last day (UTC).
 - `time_picker`
 - `settings`: array used to modify the library options.
 
@@ -2181,8 +2181,8 @@ Attributes:
 
 - `name`
 - `format`
-- `min_date`: Enter `2026-01-01` for the earliest Gregorian date allowed at either end of the range, or `2026-01-01T09:00:00` to start at 9 AM. Enter the value without quotes.
-- `max_date`: Enter `2026-12-31` for the latest Gregorian date allowed at either end of the range. With **Time picker** enabled, use `2026-12-31T23:59:59` to include the entire last day. Enter the value without quotes.
+- `min_date`: Earliest date for either endpoint. Enter `2026-01-01`, `2026-01-01T09:00:00` or a Unix timestamp such as `1767225600` (midnight UTC on January 1).
+- `max_date`: Latest date for either endpoint. Enter `2026-12-31`. With **Time picker** enabled, use `2026-12-31T23:59:59` or Unix timestamp `1798761599` to include the entire last day (UTC).
 - `time_picker`
 - `settings`: array of datepicker options.
 - `start_placeholder`

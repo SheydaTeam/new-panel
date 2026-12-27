@@ -21,6 +21,37 @@ abstract class DateComponent extends BuiltinComponent {
 		}
 		return strtotime( $value . ' UTC' );
 	}
+
+	/**
+	 * Resolve inclusive limits once per render or validation, using UTC calendar fields.
+	 *
+	 * @param array $args Component arguments.
+	 * @return array Configured limits in seconds, or false for an invalid limit.
+	 */
+	private function bounds( array $args ): array {
+		$bounds = array();
+		foreach ( array( 'min_date', 'max_date' ) as $key ) {
+			if ( ! isset( $args[ $key ] ) ) {
+				continue;
+			}
+			$value = $args[ $key ];
+			if ( ! is_numeric( $value ) ) {
+				$bounds[ $key ] = is_string( $value ) ? $this->timestamp( $value ) : false;
+				continue;
+			}
+			// Preserve existing millisecond limits while accepting PHP Unix seconds.
+			$seconds = abs( (float) $value ) >= 100000000000 ? $value / 1000 : (float) $value;
+			if ( ! is_finite( $seconds ) || $seconds < -62135596800 || $seconds >= 253402300800 ) {
+				$bounds[ $key ] = false; // Outside Gregorian years 0001–9999.
+				continue;
+			}
+			if ( empty( $args['time_picker'] ) ) {
+				$seconds = floor( $seconds / DAY_IN_SECONDS ) * DAY_IN_SECONDS;
+			}
+			$bounds[ $key ] = (int) ( 'min_date' === $key ? ceil( $seconds ) : floor( $seconds ) );
+		}
+		return $bounds;
+	}
 	/**
 	 * Sanitize a raw submitted value. Return the sanitized value or WP_Error.
 	 *
@@ -53,6 +84,7 @@ abstract class DateComponent extends BuiltinComponent {
 		if ( $this->sanitize( $value, $args ) !== $value ) {
 			return $this->invalid();
 		}
+		$bounds   = $this->bounds( $args );
 		$previous = null;
 		foreach ( (array) $value as $date ) {
 			if ( '' === $date ) {
@@ -62,12 +94,9 @@ abstract class DateComponent extends BuiltinComponent {
 			if ( false === $stamp || ( null !== $previous && $previous > $stamp ) ) {
 				return $this->invalid();
 			}
-			foreach ( array( 'min_date', 'max_date' ) as $key ) {
-				if ( isset( $args[ $key ] ) ) {
-					$bound = is_numeric( $args[ $key ] ) ? $args[ $key ] / 1000 : $this->timestamp( $args[ $key ] );
-					if ( false === $bound || ( 'min_date' === $key ? $stamp < $bound : $stamp > $bound ) ) {
-						return $this->invalid();
-					}
+			foreach ( $bounds as $key => $bound ) {
+				if ( false === $bound || ( 'min_date' === $key ? $stamp < $bound : $stamp > $bound ) ) {
+					return $this->invalid();
 				}
 			}
 			$previous = $stamp;
@@ -83,14 +112,20 @@ abstract class DateComponent extends BuiltinComponent {
 	 * @return string HTML markup.
 	 */
 	public function render( array $args, $value, array $context = array() ): string {
-		$html  = array();
-		$range = 'date_range' === static::TYPE;
+		$html   = array();
+		$range  = 'date_range' === static::TYPE;
+		$limits = array();
+		foreach ( $this->bounds( $args ) as $key => $bound ) {
+			if ( false !== $bound ) {
+				$limits[ 'data-' . str_replace( '_', '-', $key ) ] = gmdate( 'Y-m-d\TH:i:s', $bound );
+			}
+		}
 		foreach ( $range ? array( 'start', 'end' ) : array( '' ) as $end ) {
 			$id        = $context['dom_id'] . ( 'end' === $end ? '-end' : '' );
 			$name      = $context['html_name'] . ( $range ? '[' . $end . ']' : '' );
 			$canonical = $range ? ( $value[ $end ] ?? '' ) : $value;
 			$html[]    = '<span class="shp_datepicker-wrap"><input' . Html::attrs(
-				array(
+				$limits + array(
 					'class'            => 'shp_datepicker-input',
 					'aria-label'       => $args['label'] . ' ' . $end,
 					'id'               => $id,

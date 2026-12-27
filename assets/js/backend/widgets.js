@@ -105,12 +105,10 @@
 						altFieldFormatter: (stamp) => machine(stamp, a.time_picker),
 						onSelect: () => setTimeout(() => $(alt).trigger('change'), 0),
 					};
-					for (const [from, to] of [
-						['min_date', 'minDate'],
-						['max_date', 'maxDate'],
-					])
-						if (a[from] != null)
-							settings[to] = typeof a[from] === 'number' ? a[from] : Date.parse(a[from]);
+					// Parse the same calendar fields locally that machine() writes back.
+					for (const key of ['minDate', 'maxDate']) {
+						if (visible.dataset[key]) settings[key] = Date.parse(visible.dataset[key]);
+					}
 					const picker = $(visible).pDatepicker(settings);
 					if (alt.value) {
 						const initial = alt.value;

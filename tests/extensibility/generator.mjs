@@ -74,6 +74,16 @@ try {
 	await set('node-id', 'nested');
 	assert.equal(await read("document.getElementById('download').disabled"), false);
 	assert.match(await read("document.getElementById('source').textContent"), /'tabs' => array/);
+	for (const type of ['datetime_picker', 'date_range']) {
+		await click('[data-id="details"]');
+		await add('Component');
+		await set('field-type', type);
+		for (const [key, stamp] of [['min_date', '1767225600'], ['max_date', '1798761599000']]) {
+			await set('new-attribute', key);
+			await set('attr-' + key, stamp);
+			assert.ok((await read("document.getElementById('source').textContent")).includes(`'${key}' => ${stamp}`));
+		}
+	}
 	console.log('Generator UI: hierarchy, nested fields, scoped IDs, independent drafts, standalone PHP/JSON and two ZIP downloads passed');
 } finally {
 	socket.close();

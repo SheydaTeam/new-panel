@@ -130,11 +130,13 @@ try {
 		const templates = await read("Array.from(document.querySelectorAll('#docs-content tbody tr'), row => Array.from(row.cells, cell => cell.textContent))");
 		assert.equal(templates.length, 9);
 		assert.equal(new Map(templates).get('YYYY/MM/DD HH:mm:ss'), '۱۴۰۴/۰۲/۰۵ ۱۶:۰۷:۰۹');
-		for (const [key, example] of [['min_date', '2026-01-01T09:00:00'], ['max_date', '2026-12-31T23:59:59']]) {
+		for (const [key, example, stamp] of [['min_date', '2026-01-01T09:00:00', '1767225600'], ['max_date', '2026-12-31T23:59:59', '1798761599']]) {
 			await openDocs(`label:has([name=${key}]) .field-link`, /M(in|ax) date — Date/);
-			assert.deepEqual(await read("Array.from(document.querySelectorAll('#docs-content .doc-match code'), el => el.textContent)"), [key, example.slice(0, 10), example]);
+			assert.deepEqual(await read("Array.from(document.querySelectorAll('#docs-content .doc-match code'), el => el.textContent)"), [key, example.slice(0, 10), example, stamp]);
 			await edit(`[name=${key}]`, example);
 			assert.ok((await snippet()).includes(`'${key}' => '${example}'`));
+			await edit(`[name=${key}]`, stamp);
+			assert.ok((await snippet()).includes(`'${key}' => ${stamp}`));
 		}
 	}
 	await set('type', 'input');

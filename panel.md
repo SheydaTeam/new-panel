@@ -2229,8 +2229,8 @@ Attributes:
 
 - `name`
 - `format`: date/time format supported by the library.
-- `min_date`
-- `max_date`
+- `min_date`: Inclusive Gregorian date/time or Unix timestamp (seconds or milliseconds, UTC).
+- `max_date`: Inclusive Gregorian date/time or Unix timestamp (seconds or milliseconds, UTC).
 - `time_picker`
 - `settings`: array used to modify the library options.
 
@@ -2249,8 +2249,8 @@ Attributes:
 
 - `name`
 - `format`
-- `min_date`
-- `max_date`
+- `min_date`: Inclusive Gregorian date/time or Unix timestamp (seconds or milliseconds, UTC) for both endpoints.
+- `max_date`: Inclusive Gregorian date/time or Unix timestamp (seconds or milliseconds, UTC) for both endpoints.
 - `time_picker`
 - `settings`: array of datepicker options.
 - `start_placeholder`

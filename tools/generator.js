@@ -129,6 +129,7 @@
 			if (mode === 'metabox' && ['select2', 'lazy', 'enqueue_frontend'].includes(key)) return false;
 			if (key === 'default') return generator.valueType(node) !== 'none';
 			if (key === 'name') return node === roots.standalone;
+			if (key === 'min_date' || key === 'max_date') return true;
 			const rule = schema[key];
 			return !excluded.includes(key) && (Array.isArray(rule) || ['string', 'boolean', 'integer', 'number'].includes(rule));
 		}).sort();
@@ -150,6 +151,7 @@
 			}));
 		}
 		host.append(element('h3', 'Attributes'));
+		if (schema.min_date) host.append($('date-limits-help').content.cloneNode(true));
 		for (const [key, value] of Object.entries(node.settings)) {
 			const rule = schema[key];
 			const type = key === 'default' ? generator.valueType(node) : rule;
@@ -166,6 +168,11 @@
 					refresh();
 				} else preview();
 			}, opts));
+			if (key === 'min_date' || key === 'max_date') {
+				const input = host.querySelector('#attr-' + key);
+				input.placeholder = '2026-01-01 or 1767225600';
+				input.setAttribute('aria-describedby', 'date-hint');
+			}
 			host.append(button('Remove ' + friendly(key), () => {delete node.settings[key];refresh();}, 'quiet'));
 		}
 		const remaining = properties.filter(key => !Object.hasOwn(node.settings, key));
