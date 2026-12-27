@@ -1098,15 +1098,16 @@
 			}
 			form.append(more);
 			if (type === 'input') filterInputOptions(form);
-			if (catalog[type].canonical === 'notice') {
-				const close = form.querySelector('[name=close]');
-				const icon = form.querySelector('[name=close_icon]');
-				function syncCloseIcon() {
-					icon.disabled = close.value !== 'true';
-					icon.parentElement.hidden = icon.disabled;
+			const dependency = window.SheydaGenerator.dependentField(type);
+			if (dependency) {
+				const source = form.querySelector(`[name=${dependency.source}]`);
+				const input = form.querySelector(`[name=${dependency.key}]`);
+				function syncVisibility() {
+					input.disabled = source.value !== String(dependency.value);
+					input.parentElement.hidden = input.disabled;
 				}
-				close.addEventListener('input', syncCloseIcon);
-				syncCloseIcon();
+				source.addEventListener('input', syncVisibility);
+				syncVisibility();
 			}
 			if (type === 'date_range' || type === 'datetime_picker') dateCalendars(form);
 			editors.set(type, {form, heading, read(id, label) {

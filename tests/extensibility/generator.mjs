@@ -114,6 +114,22 @@ try {
 	assert.match(await read("document.getElementById('source').textContent"), /'close_icon' => 'dismiss'/);
 	await set('attr-close', 'false');
 	assert.doesNotMatch(await read("document.getElementById('source').textContent"), /'close_icon' =>/);
+	for (const type of ['checkbox', 'radio']) {
+		await click('[data-id="details"]');
+		await add('Component');
+		await set('field-type', type);
+		assert.equal(await read("!!document.querySelector('#new-attribute option[value=columns]')"), false);
+		await set('new-attribute', 'orientation');
+		await set('attr-orientation', 'horizontal');
+		await set('new-attribute', 'columns');
+		await set('attr-columns', '3');
+		await set('attr-orientation', 'vertical');
+		assert.equal(await read("!!document.querySelector('#attr-columns')"), false);
+		assert.doesNotMatch(await read("document.getElementById('source').textContent"), /'columns' =>/);
+		await set('attr-orientation', 'horizontal');
+		assert.equal(await read("document.querySelector('#attr-columns').value"), '3');
+		await set('attr-orientation', 'vertical');
+	}
 	console.log('Generator UI: hierarchy, nested fields, scoped IDs, independent drafts, standalone PHP/JSON and two ZIP downloads passed');
 } finally {
 	socket.close();

@@ -257,6 +257,20 @@ try {
 	assert.match(await snippet(), /'unit_label' => 'USD'/);
 	assert.match(await snippet(), /'min' => 0/);
 	assert.doesNotMatch(await snippet(), /'hide_icon'/);
+	for (const type of ['checkbox', 'radio']) {
+		await set('type', type);
+		assert.equal(await visible('columns'), false);
+		await edit('[name=orientation]', 'horizontal');
+		assert.equal(await visible('columns'), true);
+		await edit('[name=columns]', '3');
+		for (const orientation of ['vertical', '']) {
+			await edit('[name=orientation]', orientation);
+			assert.equal(await visible('columns'), false);
+			assert.doesNotMatch(await snippet(), /'columns' =>/);
+			await edit('[name=orientation]', 'horizontal');
+			assert.match(await snippet(), /'columns' => 3/);
+		}
+	}
 	for (const type of ['select', 'checkbox', 'radio', 'button_set', 'image_select', 'icon_picker']) {
 		await set('type', type);
 		if (type === 'icon_picker') {

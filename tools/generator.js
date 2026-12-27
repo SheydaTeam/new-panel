@@ -127,10 +127,10 @@
 	}
 	function settingsUI(node, host) {
 		const schema = generator.builderSchema(node.type);
-		const notice = catalog[node.type].canonical === 'notice';
+		const dependency = generator.dependentField(node.type);
 		const excluded = ['id', 'label', 'name', 'value', 'title', 'data', 'file_url', 'ajax_action', 'input_id', 'button_id', 'nonce'];
 		const properties = Object.keys(schema).filter(key => {
-			if (notice && key === 'close_icon' && !node.settings.close) return false;
+			if (key === dependency?.key && node.settings[dependency.source] !== dependency.value) return false;
 			if (mode === 'metabox' && ['select2', 'lazy', 'enqueue_frontend'].includes(key)) return false;
 			if (key === 'default') return generator.valueType(node) !== 'none';
 			if (key === 'name') return node === roots.standalone;
@@ -173,9 +173,9 @@
 			};
 			host.append(control(friendly(key) + (opts.multiline && key === 'default' ? ' (JSON)' : ''), 'attr-' + key, value, v => {
 				node.settings[key] = rule === 'boolean' ? v === 'true' : v;
-				if (notice && key === 'close') {
+				if (key === dependency?.source) {
 					refresh();
-					$('attr-close').focus();
+					$('attr-' + key).focus();
 					return;
 				}
 				if (['input_type', 'multiple', 'range'].includes(key)) {

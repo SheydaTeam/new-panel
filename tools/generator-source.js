@@ -6,6 +6,10 @@ window.SheydaGenerator = (function () {
 	// Display-only components use the shared wrapper but have no input or stored value.
 	const wrapperKeys = ['id', 'label', 'subtitle', 'description', 'tooltip', 'tooltip_icon', 'tooltip_position',
 		'wrap_classes', 'conditions', 'i18n', 'searchable'];
+	function dependentField(type) {
+		if (type === 'checkbox' || type === 'radio') return {key: 'columns', source: 'orientation', value: 'horizontal'};
+		if (catalog[type].canonical === 'notice') return {key: 'close_icon', source: 'close', value: true};
+	}
 	function builderSchema(type) {
 		const {canonical, schema} = catalog[type];
 		if (!['divider', 'notice'].includes(canonical)) return schema;
@@ -27,8 +31,9 @@ window.SheydaGenerator = (function () {
 		const args = {id: field.id, label: field.label};
 		const type = field.type;
 		const schema = catalog[type].schema;
+		const dependency = dependentField(type);
 		for (const [key, raw] of Object.entries(field.settings)) {
-			if (key === 'close_icon' && catalog[type].canonical === 'notice' && !field.settings.close) continue;
+			if (key === dependency?.key && field.settings[dependency.source] !== dependency.value) continue;
 			const rule = schema[key];
 			const expected = key === 'default' ? valueType(field) : rule;
 			let value = raw;
@@ -286,5 +291,5 @@ add_action( 'init', static function () use ( $box ) {
 		const end = record(22, 0x06054b50, [[8, 1], [10, 1]], [[12, centralSize], [16, localSize]]);
 		return new Blob([local, path, content, central, path, end], {type: 'application/zip'});
 	}
-	return {build, pluginZip, valueType, fieldConfig, builderSchema};
+	return {build, pluginZip, valueType, fieldConfig, builderSchema, dependentField};
 })();
