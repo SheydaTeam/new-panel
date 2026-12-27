@@ -4,7 +4,12 @@ window.SheydaRegistration = (function () {
 	const panelArguments = ['name', 'page_title', 'menu_title', 'menu_parent', 'menu_slug', 'menu_icon', 'menu_position', 'logo', 'menu_capability', 'options_name', 'version', 'schema_version', 'admin_bar', 'css_path', 'css_filename', 'default_page', 'sidebar', 'i18n'];
 	const forbiddenPanelArguments = ['mode', 'page_query_arg', 'direction'];
 	const quote = (value) => "'" + value.replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'";
+	// Only explicitly marked PHP fields bypass quoting, including in nested arrays.
+	class PhpExpression {
+		constructor(source) { this.source = source; }
+	}
 	function literal(value, indent = '') {
+		if (value instanceof PhpExpression) return value.source;
 		if (value === null) return 'null';
 		if (typeof value === 'string') return quote(value);
 		if (typeof value === 'number' && !Number.isFinite(value)) throw Error('Enter a finite number.');
@@ -71,5 +76,5 @@ window.SheydaRegistration = (function () {
 		if (!Object.hasOwn(args, 'name')) throw Error('Choose a path-safe Panel name.');
 		return args;
 	}
-	return { quote, literal, accepts, validatePanelArgs };
+	return { quote, literal, PhpExpression, accepts, validatePanelArgs };
 }());

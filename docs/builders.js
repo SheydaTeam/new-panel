@@ -1,4 +1,4 @@
-/* Offline registration builders. Panel logo is a verbatim PHP expression. */
+/* Offline registration builders. Panel logo and icon stylesheet accept verbatim PHP. */
 (function () {
 	'use strict';
 	const node = (id) => document.getElementById(id);
@@ -11,7 +11,7 @@
 		'Page Part': 'Insert after registering $page. On a Custom Page, place the Part in its render callback.',
 		Component: 'Insert after registering $page. For a Page Part, use $part as the receiver.'
 	};
-	const { quote, literal, accepts, validatePanelArgs } = window.SheydaRegistration;
+	const { quote, literal, PhpExpression, accepts, validatePanelArgs } = window.SheydaRegistration;
 	function optional(value, key, args) {
 		if (value.trim() !== '') args[key] = value;
 	}
@@ -54,12 +54,8 @@
 		return validatePanelArgs(args);
 	}
 	function panelLiteral(panel) {
-		if (!Object.hasOwn(panel, 'logo')) return literal(panel);
-		const lines = Object.entries(panel).map(([key, value]) => {
-			const expression = key === 'logo' ? value : literal(value, '    ');
-			return `    ${quote(key)} => ${expression},`;
-		});
-		return `array(\n${lines.join('\n')}\n)`;
+		if (Object.hasOwn(panel, 'logo')) panel.logo = new PhpExpression(panel.logo);
+		return literal(panel);
 	}
 	const {fieldConfig, valueType} = window.SheydaGenerator;
 	const shared = Object.keys(catalog.divider.schema);
@@ -152,7 +148,7 @@
 		dropzone: 'Enable drag-and-drop file uploads.', dropzone_options: 'Additional settings for the drag-and-drop uploader.',
 		max_size: 'The maximum size allowed for each file.', max_file_upload: 'The maximum number of files allowed.',
 		library: 'Restrict the types of files available in the media library.', preview: 'Display a preview of the selected file.',
-		file_url: 'URL of the icon library file.', enqueue_frontend: 'Load the icon library on the public site.',
+		file_url: 'Enter a trusted PHP expression for the local icon stylesheet URL or registered style handle. Leave blank to use Dashicons with the listed options.', enqueue_frontend: 'Load the icon library on the public site.',
 		alt: 'Describe the image for people who cannot see it.', size: 'Choose the image size to display.',
 		add_button_text: 'Label for the button that adds a row.', remove_button_text: 'Label for the button that removes a row.',
 		text: 'The message displayed in the notice.', close: 'Let people dismiss the notice.', close_icon: 'The icon used to dismiss the notice.',
@@ -864,7 +860,8 @@
 		if (key === 'custom_attrs') return customAttributes(parent);
 		if (rule === 'array' && ['items', 'swatches', 'buttons'].includes(key)) return listAttribute(parent, key);
 		const choices = rule === 'boolean' ? [true, false] : Array.isArray(rule) ? rule : null;
-		const label = key.replaceAll('_', ' ').replace(/^./, c => c.toUpperCase());
+		const stylesheet = type === 'icon_picker' && key === 'file_url';
+		const label = stylesheet ? 'Stylesheet File url' : key.replaceAll('_', ' ').replace(/^./, c => c.toUpperCase());
 		if (Object.hasOwn(conditionHelp, key)) return conditions(parent, key, label);
 		const help = typeHelp[type]?.[key] || attributeHelp[key];
 		const input = control(parent, label + (rule === 'array' ? ' (JSON)' : ''), choices && ['', ...choices], help);
@@ -877,6 +874,11 @@
 			input.step = rule === 'integer' ? '1' : 'any';
 		}
 		if (fallback !== undefined) input.placeholder = String(fallback);
+		if (stylesheet) {
+			input.placeholder = 'THE_PLUGIN_URL . "/assets/icons.css"';
+			input.spellcheck = false;
+			element(input.parentElement, 'small', "Inserted as PHP exactly as entered. Quote plain URLs and handles, e.g. 'dashicons'.");
+		}
 		return field => {
 			if (input.disabled) return;
 			const expected = key === 'default' || key === 'value' ? valueType(field) : rule;
@@ -890,6 +892,10 @@
 				input.placeholder = hints[expected] || expected;
 			}
 			const raw = input.value;
+			if (stylesheet) {
+				if (raw.trim()) field.settings[key] = new PhpExpression(raw);
+				return;
+			}
 			if (input.validity.badInput) invalid(input, `Enter a number for ${label}.`);
 			if (!raw) return;
 			let value = raw;

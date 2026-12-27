@@ -222,6 +222,13 @@ try {
 			await edit('.option-row input', 'dashicons dashicons-admin-home');
 			await edit('.option-row label:nth-child(2) input', 'Home');
 			assert.match(await snippet(), /'dashicons dashicons-admin-home' => 'Home'/);
+			await openDocs('label:has([name=file_url]) .field-link', /Stylesheet File url — Icon Picker/);
+			for (const expression of ['THE_PLUGIN_URL . "/assets/icons.css"', "$base_url . '/icons.css'", "'/assets/icons.css'"]) {
+				await edit('[name=file_url]', expression);
+				assert.ok((await snippet()).includes(`'file_url' => ${expression},\n`));
+			}
+			await edit('[name=file_url]', '');
+			assert.match(await snippet(), /'file_url' => 'dashicons'/);
 		}
 		await edit('.option-row input', 'first');
 		await edit('.option-row label:nth-child(2) input', "Editor's choice");
@@ -240,6 +247,11 @@ try {
 	await edit('[name=min]', '0');
 	await click(form + ' > button:not([name])');
 	await checkTypes('.component-row > label > select');
+	await edit('.component-row > label > select', 'icon_picker');
+	await edit('.component-row > label:first-of-type input', 'badge');
+	await edit('.component-row > label:nth-of-type(2) input', 'Badge');
+	await edit('.component-row [name=file_url]', '$icons_url');
+	assert.ok((await snippet()).includes("'file_url' => $icons_url,"));
 	await edit('.component-row > label > select', 'divider');
 	assert.equal(await read("document.querySelectorAll('.component-row :is([name=default], [name=value], [name=name], [name=validation])').length"), 0);
 	await edit('.component-row > label > select', 'input');
