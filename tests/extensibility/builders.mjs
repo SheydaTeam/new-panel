@@ -84,7 +84,13 @@ try {
 		assert.deepEqual(await read("Array.from(document.querySelectorAll('#component-fields input, #component-fields select'), el => el.name || el.id).slice(0, 3)"), ['subtitle', 'description', 'type']);
 		const primary = ['name', 'value', 'classes', 'wrap_classes', 'conditions', 'disabled_conditions', 'readonly_conditions', 'custom_attrs'];
 		if (type === 'input') primary.unshift('input_type', 'default', 'placeholder');
-		else primary.unshift('default');
+		else if (type === 'divider') {
+			primary.splice(0, primary.length, 'wrap_classes', 'conditions');
+			assert.deepEqual(await read("Array.from(document.querySelectorAll('#component-options [name]'), el => el.name)"),
+				[...primary, 'tooltip', 'tooltip_icon', 'tooltip_position', 'i18n', 'searchable']);
+			await set('attributes', '{"default":"unused"}');
+			assert.equal(await snippet(), '');
+		} else primary.unshift('default');
 		if (type === 'input') assert.equal(await read("document.querySelectorAll('#component-options [name=state]').length"), 0);
 		if (['button', 'switch', 'toggle'].includes(type)) {
 			const states = type === 'button' ? ['enable', 'disable'] : ['on', 'off', 'always_on'];
@@ -124,6 +130,12 @@ try {
 		const templates = await read("Array.from(document.querySelectorAll('#docs-content tbody tr'), row => Array.from(row.cells, cell => cell.textContent))");
 		assert.equal(templates.length, 9);
 		assert.equal(new Map(templates).get('YYYY/MM/DD HH:mm:ss'), '۱۴۰۴/۰۲/۰۵ ۱۶:۰۷:۰۹');
+		for (const [key, example] of [['min_date', '2026-01-01T09:00:00'], ['max_date', '2026-12-31T23:59:59']]) {
+			await openDocs(`label:has([name=${key}]) .field-link`, /M(in|ax) date — Date/);
+			assert.deepEqual(await read("Array.from(document.querySelectorAll('#docs-content .doc-match code'), el => el.textContent)"), [key, example.slice(0, 10), example]);
+			await edit(`[name=${key}]`, example);
+			assert.ok((await snippet()).includes(`'${key}' => '${example}'`));
+		}
 	}
 	await set('type', 'input');
 	assert.match(await hoverHelp('[name=name]'), /component ID/);
@@ -196,6 +208,9 @@ try {
 	await edit('[name=min]', '0');
 	await click(form + ' > button:not([name])');
 	await checkTypes('.component-row > label > select');
+	await edit('.component-row > label > select', 'divider');
+	assert.equal(await read("document.querySelectorAll('.component-row :is([name=default], [name=value], [name=name], [name=validation])').length"), 0);
+	await edit('.component-row > label > select', 'input');
 	await edit('.component-row [name=input_type]', 'password');
 	assert.equal(await visible('show_icon'), true);
 	assert.equal(await visible('unit_label'), false);

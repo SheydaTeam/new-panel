@@ -1516,8 +1516,8 @@ function my_css_callback( $value, $args, $context, $base_rules ) {
 <ul>
 <li id="guide-datetime_picker-name"><code>name</code></li>
 <li id="guide-datetime_picker-format"><code>format</code>: date/time format supported by the library.</li>
-<li id="guide-datetime_picker-min_date"><code>min_date</code></li>
-<li id="guide-datetime_picker-max_date"><code>max_date</code></li>
+<li id="guide-datetime_picker-min_date"><code>min_date</code>: Enter <code>2026-01-01</code> for the earliest selectable Gregorian date, or <code>2026-01-01T09:00:00</code> to start at 9 AM. Enter the value without quotes.</li>
+<li id="guide-datetime_picker-max_date"><code>max_date</code>: Enter <code>2026-12-31</code> for the latest selectable Gregorian date. With <strong>Time picker</strong> enabled, use <code>2026-12-31T23:59:59</code> to include the entire last day. Enter the value without quotes.</li>
 <li id="guide-datetime_picker-time_picker"><code>time_picker</code></li>
 <li id="guide-datetime_picker-settings"><code>settings</code>: array used to modify the library options.</li>
 </ul>
@@ -1582,8 +1582,8 @@ function my_css_callback( $value, $args, $context, $base_rules ) {
 <ul>
 <li id="guide-date_range-name"><code>name</code></li>
 <li id="guide-date_range-format"><code>format</code></li>
-<li id="guide-date_range-min_date"><code>min_date</code></li>
-<li id="guide-date_range-max_date"><code>max_date</code></li>
+<li id="guide-date_range-min_date"><code>min_date</code>: Enter <code>2026-01-01</code> for the earliest Gregorian date allowed at either end of the range, or <code>2026-01-01T09:00:00</code> to start at 9 AM. Enter the value without quotes.</li>
+<li id="guide-date_range-max_date"><code>max_date</code>: Enter <code>2026-12-31</code> for the latest Gregorian date allowed at either end of the range. With <strong>Time picker</strong> enabled, use <code>2026-12-31T23:59:59</code> to include the entire last day. Enter the value without quotes.</li>
 <li id="guide-date_range-time_picker"><code>time_picker</code></li>
 <li id="guide-date_range-settings"><code>settings</code>: array of datepicker options.</li>
 <li id="guide-date_range-start_placeholder"><code>start_placeholder</code></li>

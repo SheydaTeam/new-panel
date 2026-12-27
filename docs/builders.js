@@ -63,6 +63,11 @@
 	}
 	const {fieldConfig, valueType} = window.SheydaGenerator;
 	const shared = Object.keys(catalog.divider.schema);
+	// Divider renders a fixed <hr>; only its shared wrapper has configurable output.
+	const dividerKeys = ['id', 'label', 'subtitle', 'description', 'tooltip', 'tooltip_icon', 'tooltip_position',
+		'wrap_classes', 'conditions', 'i18n', 'searchable'];
+	const dividerSchema = Object.fromEntries(Object.entries(catalog.divider.schema).filter(([key]) => dividerKeys.includes(key)));
+	const builderSchema = type => type === 'divider' ? dividerSchema : catalog[type].schema;
 	const primary = ['name', 'value', 'classes', 'wrap_classes', 'conditions', 'disabled_conditions', 'readonly_conditions', 'custom_attrs'];
 	const registrationHelp = {
 		entity: 'Choose the kind of PHP registration to generate.',
@@ -929,7 +934,8 @@
 			}
 			host.replaceChildren();
 			const form = element(host, 'div');
-			const {schema, defaults} = catalog[type];
+			const schema = builderSchema(type);
+			const {defaults} = catalog[type];
 			// Display these first, but read them in schema order for type-dependent values.
 			const first = new Map();
 			captions.replaceChildren();
@@ -994,7 +1000,7 @@
 				if (extra === null || Array.isArray(extra) || typeof extra !== 'object') throw Error('Attributes must be a JSON object.');
 				for (const [key, value] of Object.entries(extra)) {
 					if (key === 'id' || key === 'label') throw Error('Use the ID and label fields above.');
-					if (!Object.hasOwn(catalog[type].schema, key)) throw Error('Unknown attribute: ' + key);
+					if (!Object.hasOwn(builderSchema(type), key)) throw Error('Unknown attribute: ' + key);
 					if (Object.hasOwn(args, key) && !(['fields', 'tabs'].includes(key) && !Object.keys(args[key]).length)) throw Error('Set ' + key + ' in the form or JSON only once.');
 					const rule = catalog[type].schema[key];
 					if (!accepts(rule.type || rule, value)) throw Error('Check the type or choices for ' + key + '.');
@@ -1015,7 +1021,7 @@
 		node('catalog-title').textContent = 'Attributes for ' + node('type').value;
 		node('value-type').textContent = 'Canonical type: ' + record.canonical + '. Value with default arguments: ' + record.value + '.';
 		const rows = document.createDocumentFragment();
-		for (const [key, rule] of Object.entries(record.schema)) {
+		for (const [key, rule] of Object.entries(builderSchema(currentType))) {
 			const row = document.createElement('tr');
 			for (const cell of [key, typeof rule === 'string' ? rule : JSON.stringify(rule), Object.hasOwn(record.defaults, key) ? JSON.stringify(record.defaults[key]) : '—']) {
 				const td = document.createElement('td');
