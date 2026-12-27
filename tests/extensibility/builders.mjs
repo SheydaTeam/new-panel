@@ -16,6 +16,14 @@ try {
 	assert.ok(ready, 'The offline reference initialized');
 	const set = (id, value) => read('(() => {const e = document.getElementById(' + JSON.stringify(id) + '); e.value = ' + JSON.stringify(value) + '; e.dispatchEvent(new Event("input",{bubbles:true}));})()');
 	const snippet = () => read("document.getElementById('snippet').textContent");
+	const checkHelp = async () => assert.deepEqual(await read(`Array.from(document.querySelectorAll(':is(#builder, dialog) :is(input, select, textarea, button, summary)'))
+		.filter(el => !el.ariaDescription?.trim() || !(el.labels?.[0] || el).querySelector(':scope > .help-icon')).map(el => el.name || el.id || el.outerHTML)`), []);
+	const hoverHelp = selector => read(`(() => {
+		const field = document.querySelector(${JSON.stringify(selector)});
+		const icon = (field.labels?.[0] || field).querySelector('.help-icon');
+		icon.dispatchEvent(new MouseEvent('mouseover', {bubbles: true}));
+		return document.querySelector('.builder-help')?.textContent;
+	})()`);
 	const registration = [];
 	async function build(entity, id, title) {
 		await set('entity', entity);
@@ -25,6 +33,8 @@ try {
 	assert.equal(await read("document.querySelectorAll('#topics li a').length"), 17);
 	assert.equal(await read("Array.from(document.querySelectorAll('a[href^=\"#\"]')).every(a => document.getElementById(a.hash.slice(1)))"), true);
 	await build('Panel', 'docs_client', 'Editor\'s reference');
+	await checkHelp();
+	assert.match(await hoverHelp('label[for=option]'), /WordPress option/);
 	registration.push(await snippet());
 	await build('Section', 'main', 'Main');
 	registration.push(await snippet());
@@ -49,6 +59,7 @@ try {
 	assert.equal(types.length, 27);
 	for (const type of types) {
 		await set('type', type);
+		await checkHelp();
 		assert.deepEqual(await read("Array.from(document.querySelectorAll('#component-fields input, #component-fields select'), el => el.name || el.id).slice(0, 3)"), ['subtitle', 'description', 'type']);
 		const primary = ['name', 'value', 'classes', 'wrap_classes', 'conditions', 'disabled_conditions', 'readonly_conditions', 'custom_attrs'];
 		if (type === 'input') primary.unshift('input_type', 'default', 'placeholder');
@@ -73,6 +84,25 @@ try {
 	const click = selector => read(`document.querySelector(${JSON.stringify(selector)}).click()`);
 	const form = '#component-options > div';
 	await set('type', 'input');
+	assert.match(await hoverHelp('[name=placeholder]'), /empty/);
+	assert.match(await hoverHelp('[name=conditions]'), /visible/);
+	await read(`document.querySelector('[name=conditions] .help-icon').dispatchEvent(new MouseEvent('mouseout', {bubbles:true}))`);
+	assert.equal(await read("document.querySelector('.builder-help') === null"), true);
+	await command('Emulation.setFocusEmulationEnabled', {enabled: true});
+	await command('Emulation.setDeviceMetricsOverride', {width: 360, height: 640, deviceScaleFactor: 1, mobile: false});
+	await read("document.querySelector('[name=default]').focus()");
+	await command('Runtime.evaluate', {expression: 'new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))', awaitPromise: true});
+	for (const selector of ['[name=default]', 'label[for=title]', '[name=conditions]']) {
+		await read(`document.querySelector('${selector}').dispatchEvent(new MouseEvent('mouseover', {bubbles:true}))`);
+		assert.equal(await read("document.querySelector('.builder-help') === null"), true);
+	}
+	assert.match(await hoverHelp('[name=default]'), /fallback/);
+	assert.equal(await read(`(() => {const rect = document.querySelector('.builder-help').getBoundingClientRect();
+		return rect.left >= 0 && rect.right <= innerWidth && rect.top >= 0 && rect.bottom <= innerHeight;})()`), true);
+	assert.match(await read("document.querySelector('.builder-help').textContent"), /fallback/);
+	await command('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Escape'});
+	assert.equal(await read("document.querySelector('.builder-help') === null"), true);
+	await command('Emulation.clearDeviceMetricsOverride');
 	await set('attributes', '{}');
 	const visible = key => read(`document.querySelector('[name=${key}]').checkVisibility()`);
 	assert.equal(await visible('min'), false);
@@ -134,6 +164,7 @@ try {
 	await edit('[name=multiple]', 'false');
 	const custom = '.component-row .component-row > div > div > button[name=custom_attrs]';
 	await click(custom);
+	await checkHelp();
 	await edit('#attrs-rows input', 'data-active');
 	await click('#attrs-add');
 	await edit('#attrs-rows > div:last-child input', 'data-active');
@@ -189,6 +220,7 @@ try {
 		assert.deepEqual(await preview(), {name: '@sibling.enabled', operator: '===', value: true});
 		await edit(lastRule + ' div select', 'false');
 		await click('#condition-add');
+		await checkHelp();
 		await edit(lastRule + ' > label:nth-child(3) select', 'is_null');
 		await edit('#condition-relation', 'OR');
 		const expected = {relation: 'OR', conditions: [{name: '@sibling.enabled', operator: '===', value: false}, {name: '@sibling.enabled', operator: 'is_null'}]};
@@ -226,6 +258,7 @@ try {
 	await set('identity', 'css_spacing');
 	await click(form + ' > details > summary');
 	await edit('[name=selector]', '.brand');
+	assert.match(await hoverHelp('[name=css]'), /CSS rules/);
 	await click('[name=css]');
 	const css = '#css-rows ';
 	const saveCss = '#css-editor button[type=submit]';
@@ -233,6 +266,9 @@ try {
 	await edit(css + '[name=format]', 'number');
 	await edit(css + '[name=unit]', 'px');
 	await click(css + 'fieldset > button');
+	await checkHelp();
+	assert.match(await hoverHelp(css + '[name=query]'), /media/);
+	assert.equal(await read("!!document.querySelector('#css-editor .builder-help')"), true);
 	await edit(css + '[name=query]', '(max-width:600px)');
 	await edit(css + 'fieldset fieldset [name=unit]', 'rem');
 	const mapping = {padding: {format: 'number', unit: 'px', responsive: {'(max-width:600px)': {unit: 'rem'}}}};
