@@ -17,7 +17,11 @@ try {
 	const set = (id, value) => read('(() => {const e = document.getElementById(' + JSON.stringify(id) + '); e.value = ' + JSON.stringify(value) + '; e.dispatchEvent(new Event("input",{bubbles:true}));})()');
 	const snippet = () => read("document.getElementById('snippet').textContent");
 	const checkHelp = async () => assert.deepEqual(await read(`Array.from(document.querySelectorAll(':is(#builder, dialog) :is(input, select, textarea, button, summary)'))
-		.filter(el => !el.ariaDescription?.trim() || !(el.labels?.[0] || el).querySelector(':scope > .help-icon')).map(el => el.name || el.id || el.outerHTML)`), []);
+		.filter(el => {
+			const excluded = el.matches('.option-row > button, .option-row > label:nth-child(-n+2) > input, #component-fields > details > summary, [name=autocomplete], [name=placeholder]');
+			const icon = (el.labels?.[0] || el).querySelector(':scope > .help-icon');
+			return !el.ariaDescription?.trim() || Boolean(icon) === excluded;
+		}).map(el => el.name || el.id || el.outerHTML)`), []);
 	const hoverHelp = selector => read(`(() => {
 		const field = document.querySelector(${JSON.stringify(selector)});
 		const icon = (field.labels?.[0] || field).querySelector('.help-icon');
@@ -63,6 +67,7 @@ try {
 		assert.deepEqual(await read("Array.from(document.querySelectorAll('#component-fields input, #component-fields select'), el => el.name || el.id).slice(0, 3)"), ['subtitle', 'description', 'type']);
 		const primary = ['name', 'value', 'classes', 'wrap_classes', 'conditions', 'disabled_conditions', 'readonly_conditions', 'custom_attrs'];
 		if (type === 'input') primary.unshift('input_type', 'default', 'placeholder');
+		else primary.unshift('default');
 		if (type === 'input') assert.equal(await read("document.querySelectorAll('#component-options [name=state]').length"), 0);
 		if (['button', 'switch', 'toggle'].includes(type)) {
 			const states = type === 'button' ? ['enable', 'disable'] : ['on', 'off', 'always_on'];
@@ -84,7 +89,7 @@ try {
 	const click = selector => read(`document.querySelector(${JSON.stringify(selector)}).click()`);
 	const form = '#component-options > div';
 	await set('type', 'input');
-	assert.match(await hoverHelp('[name=placeholder]'), /empty/);
+	assert.match(await hoverHelp('[name=name]'), /component ID/);
 	assert.match(await hoverHelp('[name=conditions]'), /visible/);
 	await read(`document.querySelector('[name=conditions] .help-icon').dispatchEvent(new MouseEvent('mouseout', {bubbles:true}))`);
 	assert.equal(await read("document.querySelector('.builder-help') === null"), true);

@@ -189,8 +189,10 @@
 		Cancel: 'Close without applying changes.', 'Save attributes': 'Apply these HTML attributes to the PHP snippet.',
 		'Save conditions': 'Apply this group of rules to the component.', 'Save CSS': 'Apply these property mappings to the PHP snippet.'
 	};
-	function describe(field, text = buttonHelp[field.textContent]) {
+	const withoutTooltip = new Set(['Remove option', 'Key', 'Label', 'Advanced JSON', 'Autocomplete', 'Placeholder']);
+	function describe(field, text = buttonHelp[field.textContent], label = field.textContent) {
 		field.ariaDescription = text;
+		if (withoutTooltip.has(label)) return;
 		const icon = document.createElement('span');
 		icon.className = 'help-icon';
 		icon.setAttribute('aria-hidden', 'true');
@@ -248,7 +250,7 @@
 	function control(parent, label, choices, help = rowHelp[label]) {
 		const wrapper = element(parent, 'label', label);
 		const input = element(wrapper, choices ? 'select' : 'input');
-		describe(input, help);
+		describe(input, help, label);
 		if (choices) for (const choice of choices) input.add(new Option(choice, choice));
 		return input;
 	}
@@ -830,7 +832,8 @@
 			for (const key of ['subtitle', 'description']) {
 				first.set(key, attribute(heading, key, schema[key], defaults[key]));
 			}
-			for (const key of type === 'input' ? ['input_type', 'default', 'placeholder', ...primary] : primary) {
+			const leading = type === 'input' ? ['input_type', 'default', 'placeholder'] : ['default'];
+			for (const key of [...leading, ...primary]) {
 				if (Object.hasOwn(schema, key)) first.set(key, attribute(form, key, schema[key], defaults[key]));
 			}
 			const choiceKey = schema.options ? 'options' : type === 'image_select' ? 'items' : type === 'icon_picker' ? 'library' : null;
@@ -842,7 +845,7 @@
 			for (const [key, rule] of Object.entries(schema)) {
 				if (['id', 'label', 'fields', 'tabs', choiceKey].includes(key)) continue;
 				if (type === 'input' && key === 'state') continue;
-				const target = shared.includes(key) && key !== 'default' ? more : form;
+				const target = shared.includes(key) ? more : form;
 				readers.push(first.get(key) ?? attribute(target, key, rule, defaults[key], type));
 			}
 			form.append(more);
