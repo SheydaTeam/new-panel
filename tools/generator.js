@@ -6,10 +6,17 @@
 	const generator = window.SheydaGenerator;
 	const nativeTypes = ['input', 'textarea', 'switch', 'select', 'checkbox', 'radio', 'button_set', 'image_select', 'color', 'text_editor', 'image', 'divider', 'notice'];
 	const field = (id, label) => ({kind: 'Component', id, label, type: 'input', settings: {}, choices: [], children: []});
-	const branch = (kind, id, label, children=[]) => ({kind, id, label, children});
+	const branch = (kind, id, label, children=[]) => ({kind, id, label, children, settings: {}});
+	function pagePart(id, label, children=[]) {
+		const part = branch('Page Part', id, label, children);
+		part.settings.icon = 'dashicons dashicons-admin-settings';
+		return part;
+	}
 	const roots = {
 		panel: branch('Panel', 'site_settings', 'Site settings', [
-			branch('Section', 'general', 'General', [branch('Page', 'appearance', 'Appearance', [field('site_title', 'Site title')])])
+			branch('Section', 'general', 'General', [branch('Page', 'appearance', 'Appearance', [
+				pagePart('identity', 'Site identity', [field('site_title', 'Site title')])
+			])])
 		]),
 		standalone: field('byline', 'Contributor'),
 		metabox: {...branch('Meta Box', 'post_details', 'Post details', [field('credit', 'Credit line')]), postType: 'post'}
@@ -17,9 +24,10 @@
 	const selection = {...roots};
 	let mode = 'panel';
 	let output;
-	const kinds = {Panel: 'Section', Section: 'Page', Page: 'Component', 'Meta Box': 'Component', Tab: 'Component'};
+	const kinds = {Panel: 'Section', Section: 'Page', 'Page Part': 'Component', 'Meta Box': 'Component', Tab: 'Component'};
 	const canonical = Object.keys(catalog).filter(type => catalog[type].canonical === type);
 	function childKind(node) {
+		if (node.kind === 'Page') return node.type === 'custom' ? 'Component' : 'Page Part';
 		if (node.type === 'repeater') return 'Component';
 		if (node.type === 'tab') return 'Tab';
 		return kinds[node.kind];
@@ -42,14 +50,36 @@
 		selection[mode] = node;
 		refresh();
 	}
+	function changePageType(page, type) {
+		if ((page.type ?? 'automatic') === type) return;
+		if (type === 'custom') {
+			page.savedParts = page.children;
+			page.children = page.savedParts.flatMap(part => part.children);
+		} else {
+			const parts = page.savedParts || [];
+			if (!parts.length && page.children.length) parts.push(pagePart('page_part_1', 'Page Part 1'));
+			// Restore membership by object identity so renamed and deleted fields stay edited.
+			const owners = new Map();
+			for (const part of parts) {
+				for (const field of part.children) owners.set(field, part);
+				part.children = [];
+			}
+			for (const field of page.children) (owners.get(field) || parts.at(-1)).children.push(field);
+			page.children = parts;
+			delete page.savedParts;
+		}
+		page.type = type;
+		refresh();
+		$('page-type').focus();
+	}
 	function add(owner) {
 		const kind = childKind(owner);
 		let count = 1;
 		const ids = new Set(descendants(roots[mode]).map(n => n.id));
-		const base = kind === 'Component' ? 'field' : kind.toLowerCase();
+		const base = kind === 'Component' ? 'field' : kind.toLowerCase().replaceAll(' ', '_');
 		while (ids.has(`${base}_${count}`)) count++;
 		const id = `${base}_${count}`, label = `${kind} ${count}`;
-		const node = kind === 'Component' ? field(id, label) : branch(kind, id, label);
+		const node = kind === 'Component' ? field(id, label) : kind === 'Page Part' ? pagePart(id, label) : branch(kind, id, label);
 		owner.children.push(node);
 		choose(node);
 		$('node-label').focus();
@@ -97,7 +127,6 @@
 	}
 	const friendly = key => key.charAt(0).toUpperCase() + key.slice(1).replaceAll('_', ' ');
 	function panelUI(node, host) {
-		if (!node.settings) node.settings = {};
 		const settings = node.settings;
 		host.append(element('h3', 'Panel arguments'));
 		const text = (key, label, placeholder = '') => host.append(control(label, 'panel-' + key.replaceAll('_', '-'),
@@ -122,15 +151,46 @@
 		text('css_path', 'CSS output directory', 'Relative path under the Panel uploads directory');
 		text('css_filename', 'CSS filename base', 'Defaults to panel-{name}');
 		toggle('admin_bar', 'Admin bar link', false);
-		toggle('sidebar', 'Sidebar', true);
+		host.append(control('Sidebar', 'panel-sidebar', String(settings.sidebar ?? true), v => {
+			settings.sidebar = v === 'custom' ? v : v === 'true';
+			refresh(); $('panel-sidebar').focus();
+		}, {items: ['true', 'false', ['custom', 'Custom configuration']]}));
+		if (settings.sidebar === 'custom') host.append(control('Sidebar settings (JSON object)', 'panel-sidebar-settings',
+			settings.sidebarSettings ?? '{"enabled":true}', v => {settings.sidebarSettings = v; preview();}, {multiline: true}));
 		const i18n = typeof settings.i18n === 'string' ? settings.i18n : settings.i18n ? JSON.stringify(settings.i18n) : '';
 		host.append(control('Panel i18n overrides (JSON object)', 'panel-i18n', i18n, v => {settings.i18n = v; preview();}, {multiline: true}));
 	}
-	function phpHint(host, id) {
-		const hint = $('php-hint').content.firstElementChild.cloneNode(true);
+	function phpHint(host, id, template = 'php-hint') {
+		const hint = $(template).content.firstElementChild.cloneNode(true);
 		hint.id = id + '-hint';
 		host.append(hint);
 		$(id).setAttribute('aria-describedby', hint.id);
+	}
+	function branchUI(node, host) {
+		const {kind, settings} = node, part = kind === 'Page Part';
+		const prefix = part ? 'part' : kind.toLowerCase();
+		function option(key, label, options = {}) {
+			const id = prefix + '-' + key.replaceAll('_', '-');
+			host.append(control(label, id, settings[key] ?? '', v => {settings[key] = v; preview();}, options));
+			if (key.endsWith('_callback')) phpHint(host, id, 'callback-hint');
+		}
+		if (kind === 'Page') option('label', 'Sidebar label', {placeholder: 'Defaults to the page title'});
+		option('icon', 'Icon', {required: part, placeholder: 'dashicons dashicons-admin-settings'});
+		if (kind !== 'Page') option('classes', 'CSS classes');
+		if (part) {
+			option('subtitle', 'Subtitle');
+			option('toggle', 'Toggle settings (JSON object)', {multiline: true, placeholder: 'Leave blank for the default toggle'});
+			host.append(control('Enabled by default', 'part-default-enabled', String(settings.default_enabled ?? true), v => {
+				settings.default_enabled = v === 'true'; preview();
+			}, {items: ['true', 'false']}));
+		}
+		if (node.type === 'custom') {
+			option('render_callback', 'Render callback', {placeholder: 'Leave blank to generate a renderer'});
+			option('save_callback', 'Save callback');
+		}
+		conditions(host, 'condition', kind + ' visibility', settings.condition, saved => {
+			settings.condition = saved; preview();
+		}, !part);
 	}
 	function choicesUI(node, host) {
 		host.append(element('h3', 'Options'));
@@ -141,6 +201,12 @@
 			const row = element('div', undefined, 'row');
 			for (const key of ['value', 'label', ...(node.type === 'image_select' ? ['url'] : [])]) {
 				row.append(control(friendly(key), `choice-${index}-${key}`, choice[key] || '', v => {choice[key] = v; preview();}));
+			}
+			if (node.type !== 'icon_picker') {
+				const more = element('details');
+				more.append(element('summary', 'Choice settings'), control('Extra options (JSON object)', `choice-${index}-extra`, choice.extra || '',
+					v => {choice.extra = v; preview();}, {multiline: true, placeholder: '{"disabled":true,"group":"More"}'}));
+				row.append(more);
 			}
 			row.append(button('Remove choice', () => {node.choices.splice(index, 1); refresh();}, 'quiet'));
 			host.append(row);
@@ -181,6 +247,59 @@
 			select.dispatchEvent(new Event('change'));
 		}));
 	}
+	function conditionSources() {
+		const target = selection[mode], sources = new Map();
+		const ancestors = [];
+		let root = target;
+		while (['Component', 'Tab', 'Page Part'].includes(root.kind)) {
+			const owner = parent(root);
+			if (!owner) break;
+			ancestors.unshift(owner);
+			root = owner;
+		}
+		const scopes = ancestors.filter(item => item.type === 'repeater');
+		function visit(item, path) {
+			if (item === target) return;
+			if (item.kind === 'Component') {
+				path = [...path, item.id];
+				const name = path.join('.'), type = generator.valueType(item);
+				if (!ancestors.includes(item) && item.id && type !== 'none') {
+					sources.set(name, {label: `${item.label} (${name})`, type, choices: item.settings.data ? [] : item.choices});
+				}
+				if (item.type === 'repeater') {
+					const depth = scopes.indexOf(item), up = scopes.length - depth - 1;
+					if (depth < 0) path.push('*');
+					else path = [up ? '@parent' + '.parent'.repeat(up - 1) : '@sibling'];
+				}
+			}
+			for (const child of item.children) visit(child, path);
+		}
+		if (target.kind === 'Page' || target.kind === 'Section') {
+			for (const section of roots.panel.children) for (const page of section.children) {
+				for (const child of page.children) visit(child, ['@page', page.id]);
+			}
+		} else visit(root, []);
+		return sources;
+	}
+	const {conditions, conditionHelp} = window.SheydaConditionEditor({
+		conditionSources,
+		element(parent, tag, text) {
+			const child = element(tag, text);
+			if (tag === 'button' && parent.closest('#condition-rows')) window.SheydaFieldHelp.describe(child);
+			parent.append(child);
+			return child;
+		},
+		control(parent, label, choices) {
+			const wrap = element('label', label);
+			const input = element(choices ? 'select' : 'input');
+			for (const choice of choices || []) input.add(new Option(choice, choice));
+			wrap.append(input);
+			parent.append(wrap);
+			window.SheydaRegistration.markField(input, false);
+			window.SheydaGeneratorHelp.condition(input, label, ['Page', 'Section'].includes(selection[mode].kind));
+			return input;
+		}
+	});
 	function settingsUI(node, host) {
 		const schema = generator.builderSchema(node.type);
 		const {canonical, defaults} = catalog[node.type];
@@ -190,21 +309,24 @@
 		const specific = Object.keys(schema).filter(key => !Object.hasOwn(catalog.divider.schema, key));
 		const order = new Set([...(generator.afterType[canonical] || []), ...specific, 'default', ...generator.primary, ...Object.keys(schema)]);
 		const properties = [...order].filter(key => {
-			if (!Object.hasOwn(schema, key) || visible[key] === false || (node.type === 'input' && key === 'state')) return false;
+			if (!Object.hasOwn(schema, key) || visible[key] === false || (mode !== 'panel' && node.type === 'input' && key === 'state')) return false;
 			if (key === dependency?.key && node.settings[dependency.source] !== dependency.value) return false;
 			if (mode === 'metabox' && ['select2', 'select2_options', 'ajax', 'lazy', 'enqueue_frontend'].includes(key)) return false;
-			if (key === 'default') return generator.valueType(node) !== 'none';
-			if (key === 'name') return node === roots.standalone;
-			return !['id', 'label', 'value', 'title', 'ajax_action', 'input_id', 'button_id', 'nonce'].includes(key)
-				&& (specific.includes(key) || ['string', 'boolean', 'integer', 'number', 'classes'].includes(schema[key]) || Array.isArray(schema[key]));
+			if (key === 'default' || key === 'value') return generator.valueType(node) !== 'none';
+			if (key === 'name') return mode !== 'metabox';
+			return !['id', 'label', 'ajax_action', 'input_id', 'button_id', 'nonce'].includes(key) && !Object.hasOwn(conditionHelp, key);
 		});
+		const attributeType = key => ['default', 'value'].includes(key) ? generator.valueType(node) : schema[key];
 		function label(key) {
 			if (key === 'file_url') return 'Stylesheet File url';
-			const rule = key === 'default' ? generator.valueType(node) : schema[key];
+			const rule = attributeType(key);
 			return friendly(key) + (key !== 'size' && ['array', 'object'].includes(rule) ? ' (JSON)' : '');
 		}
 		function refreshAttribute(key, previousType) {
-			if (generator.valueType(node) !== previousType) delete node.settings.default;
+			if (generator.valueType(node) !== previousType) {
+				delete node.settings.default;
+				delete node.settings.value;
+			}
 			refresh();
 			($(key === 'size' ? 'attr-width' : 'attr-' + key) || $('new-attribute')).focus();
 		}
@@ -246,14 +368,17 @@
 				continue;
 			}
 			const rule = schema[key];
-			const type = key === 'default' ? generator.valueType(node) : rule;
+			const type = attributeType(key);
 			const bool = type === 'boolean';
 			const opts = {
-				required: ['integer', 'number'].includes(type) || (key === 'default' && ['array', 'object'].includes(type)),
+				required: ['integer', 'number'].includes(type) || (['default', 'value'].includes(key) && ['array', 'object'].includes(type)),
 				items: bool ? ['true', 'false'] : Array.isArray(rule) ? rule : undefined,
 				number: ['integer', 'number'].includes(type),
 				multiline: ['array', 'object'].includes(type) || key === 'description'
 			};
+			if (['selectors', 'classes'].includes(rule)) opts.placeholder = 'Text or a JSON list of strings';
+			if (key === 'default_tab') opts.placeholder = 'Tab ID or a JSON list of tab IDs';
+			if (key === 'title') opts.placeholder = 'Fallback heading; the display label takes precedence';
 			if (key === 'autocomplete') opts.items = [['', 'Default'], ...generator.autocompleteTokens];
 			if (key === 'data') opts.items = [['', 'Default (static options)'], ...catalog.select.providers, ['custom', 'Custom…']];
 			if (key === 'dropzone') opts.items = [['', `Default (${defaults.dropzone ?? false})`], 'true', 'false'];
@@ -261,7 +386,7 @@
 			const display = expression ? value.source ?? value : value;
 			host.append(control(label(key), 'attr-' + key, display, v => {
 				const previousType = generator.valueType(node);
-				node.settings[key] = rule === 'boolean' ? v === 'true' : v;
+				node.settings[key] = bool ? v === 'true' : v;
 				if (expression && v.trim()) node.settings[key] = new window.SheydaRegistration.PhpExpression(v);
 				if (key === 'dropzone' && !v) node.settings[key] = '';
 				if (key === 'data') node.customProvider = v === 'custom';
@@ -270,6 +395,7 @@
 				} else preview();
 			}, opts));
 			if (expression) phpHint(host, 'attr-file_url');
+			if (rule === 'callable') phpHint(host, 'attr-' + key, 'callback-hint');
 			if (key === 'file_url' && mode === 'standalone') {
 				$('attr-file_url').placeholder = 'Plain URL or stylesheet handle for JSON';
 			}
@@ -299,11 +425,11 @@
 			host.append(control('Add an attribute', 'new-attribute', '', key => {
 				if (!key) return;
 				const rule = schema[key];
-				const type = key === 'default' ? generator.valueType(node) : rule;
+				const type = attributeType(key);
 				let initial = catalog[node.type].defaults[key] ?? '';
 				if (Array.isArray(rule)) initial = initial || rule[0];
-				if (type === 'boolean') initial = key === 'default' ? 'false' : Boolean(initial);
-				if (['array', 'object'].includes(type)) initial = '[]';
+				if (type === 'boolean') initial = Boolean(initial);
+				if (['array', 'object'].includes(type)) initial = ['custom_attrs', 'validation', 'css', 'i18n'].includes(key) ? '{}' : '[]';
 				if (key === 'size') initial = {};
 				if (key === 'library') initial = [];
 				if (key === 'dropzone' || key === 'ajax') initial = '';
@@ -313,6 +439,16 @@
 			}, {items: [['', 'Select an attribute…'], ...remaining.map(k => [k, label(k)])]}));
 			$('new-attribute').querySelector('option[value="name"]')?.before(element('hr'));
 		}
+		const actions = element('div', undefined, 'actions');
+		for (const key of Object.keys(conditionHelp)) {
+			if (!Object.hasOwn(schema, key)) continue;
+			conditions(actions, key, null, node.settings[key], saved => {
+				if (saved) node.settings[key] = saved;
+				else delete node.settings[key];
+				preview();
+			});
+		}
+		if (actions.childElementCount) host.append(element('h3', 'Conditions'), actions);
 	}
 	function edit() {
 		const node = selection[mode], host = $('editor');
@@ -321,10 +457,33 @@
 		const owner = parent(node);
 		$('remove').hidden = !owner;
 		const row = element('div', undefined, 'row');
-		row.append(control('Display label', 'node-label', node.label, v => {node.label = v; outline(); preview();}),
+		row.append(control(['Page', 'Page Part'].includes(node.kind) ? 'Title' : 'Display label', 'node-label', node.label, v => {node.label = v; outline(); preview();}),
 			control(node.kind === 'Panel' ? 'Panel name' : 'ID', 'node-id', node.id, v => {node.id = v; outline();preview();}));
 		host.append(row);
 		if (node.kind === 'Panel') panelUI(node, host);
+		if (node.kind === 'Page') {
+			const type = control('Page type', 'page-type', node.type ?? 'automatic', v => changePageType(node, v),
+				{items: [['automatic', 'Automatic'], ['custom', 'Custom']], required: true});
+			const help = element('small', node.type === 'custom'
+				? 'Add components directly to this page. Supply values and a save callback in PHP.'
+				: 'Add a Page Part, then select it to add components. Automatic pages save settings for you.');
+			help.id = 'page-type-help';
+			type.querySelector('select').setAttribute('aria-describedby', help.id);
+			type.append(help);
+			host.append(type);
+		}
+		if (['Section', 'Page', 'Page Part'].includes(node.kind)) branchUI(node, host);
+		if (node.kind === 'Tab') {
+			const settings = node.settings;
+			host.append(control('Icon', 'tab-icon', settings.icon ?? '', v => {settings.icon = v; preview();}),
+				control('Icon alignment', 'tab-icon-align', settings.icon_align ?? 'start', v => {settings.icon_align = v; preview();}, {items: ['start', 'end']}),
+				control('Disabled', 'tab-disabled', String(settings.disabled ?? false), v => {settings.disabled = v === 'true'; preview();}, {items: ['true', 'false']}));
+			for (const key of ['condition', 'disabled_condition']) conditions(host, key, null, settings[key], saved => {
+				if (saved) settings[key] = saved;
+				else delete settings[key];
+				preview();
+			});
+		}
 		if (node.kind === 'Meta Box') host.append(control('Post type', 'post-type', node.postType, v => {node.postType = v;preview();}));
 		if (node.kind === 'Component') {
 			host.append(control('Registered type', 'field-type', node.type, v => {
@@ -354,6 +513,7 @@
 			}
 			host.append(order);
 		}
+		window.SheydaGeneratorHelp.editor(host, node, mode, conditionHelp);
 	}
 	function preview() {
 		$('status').textContent = '';
@@ -364,7 +524,7 @@
 		$('copy').textContent = json ? 'Copy JSON' : 'Copy PHP';
 		$('instructions').textContent = single ?
 			'Use the config and PHP example in your settings page’s render callback, after WordPress init. The host supplies the current value, form, save handler and any interactive scripts.' :
-			'Activate Sheyda Panel, then upload this ZIP under Plugins → Add New → Upload Plugin and activate it. ' + (mode === 'panel' ? 'Open the generated menu to edit and save the Automatic Pages.' : 'Open the chosen post type in the editor. The box uses native Form controls and saves to post metadata.');
+			'Activate Sheyda Panel, then upload this ZIP under Plugins → Add New → Upload Plugin and activate it. ' + (mode === 'panel' ? 'Open the generated menu to view your pages. Only Automatic pages save settings by default.' : 'Open the chosen post type in the editor. The box uses native Form controls and saves to post metadata.');
 		try {
 			output = generator.build(mode, roots[mode]);
 			$('source').textContent = json ? output.json : output.php;

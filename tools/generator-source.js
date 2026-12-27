@@ -82,6 +82,21 @@ window.SheydaGenerator = (function () {
 		if (scope.has(node.id)) throw Error(`Duplicate ${node.kind} ID “${node.id}”. Choose a unique ID in this scope.`);
 		scope.add(node.id);
 	}
+	function callbackName(raw, key) {
+		const name = raw.trim();
+		if (!/^\\?[a-zA-Z_]\w*(?:\\[a-zA-Z_]\w*)*(?:::[a-zA-Z_]\w*)?$/.test(name)) {
+			throw Error(`Enter a PHP function or Class::method for ${key}.`);
+		}
+		return name;
+	}
+	function jsonObject(raw, label) {
+		let value = raw;
+		if (typeof raw === 'string') {
+			try { value = JSON.parse(raw); } catch { throw Error(`Enter valid JSON for ${label}.`); }
+		}
+		if (!value || typeof value !== 'object' || Array.isArray(value)) throw Error(`${label} needs a JSON object.`);
+		return value;
+	}
 	function fieldConfig(field, ids) {
 		identify(field, ids);
 		const args = {id: field.id, label: field.label};
@@ -90,11 +105,25 @@ window.SheydaGenerator = (function () {
 		const dependency = dependentField(type);
 		const visible = type === 'input' ? inputOptions(field.settings.input_type) : {};
 		for (const [key, raw] of Object.entries(field.settings)) {
-			if (visible[key] === false || (type === 'input' && key === 'state') || (type === 'button' && key === 'default')) continue;
+			if (visible[key] === false || (type === 'button' && key === 'default')) continue;
 			if (key === dependency?.key && field.settings[dependency.source] !== dependency.value) continue;
 			const rule = schema[key];
-			const expected = key === 'default' ? valueType(field) : rule;
+			const typed = key === 'default' || key === 'value';
+			const expected = typed ? valueType(field) : rule;
+			if (typed && type === 'tab' && expected === 'none') continue;
 			let value = raw;
+			if (['classes', 'selectors'].includes(rule) && typeof raw === 'string' && /^\s*\[\s*"/.test(raw)) {
+				try { value = JSON.parse(raw); } catch { throw Error(`${field.label}: enter valid JSON for ${key}.`); }
+				if (!window.SheydaRegistration.accepts(rule, value)) throw Error(`${field.label}: ${key} needs a list of strings.`);
+			}
+			if (key === 'default_tab' && typeof raw === 'string' && raw.trim().startsWith('[')) {
+				try { value = JSON.parse(raw); } catch { throw Error(`${field.label}: enter a tab ID or JSON list of IDs.`); }
+				if (!Array.isArray(value) || value.some(id => typeof id !== 'string')) throw Error(`${field.label}: enter a list of tab IDs.`);
+			}
+			if (rule === 'callable' && typeof raw === 'string') {
+				if (!raw.trim()) continue;
+				value = callbackName(raw, key);
+			}
 			if (type === 'select' && key === 'data') {
 				if (field.customProvider) value = field.providerId?.trim();
 				else if (!value) continue;
@@ -130,10 +159,10 @@ window.SheydaGenerator = (function () {
 				value = Number(raw);
 				if (String(raw).trim() === '' || !Number.isFinite(value) || (expected === 'integer' && !Number.isSafeInteger(value))) throw Error(`${field.label}: enter a valid ${expected} for ${key}.`);
 			}
-			if (key === 'default' && expected === 'boolean') value = raw === 'true';
-			if (key === 'default' && ['array', 'object'].includes(expected)) {
-				try { value = JSON.parse(raw); } catch { throw Error(`${field.label}: enter valid JSON for the default.`); }
-				if (!value || typeof value !== 'object') throw Error(`${field.label}: the default needs a list or object.`);
+			if (typed && expected === 'boolean') value = raw === true || raw === 'true';
+			if (typed && ['array', 'object'].includes(expected)) {
+				try { value = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch { throw Error(`${field.label}: enter valid JSON for the ${key}.`); }
+				if (!value || typeof value !== 'object') throw Error(`${field.label}: the ${key} needs a list or object.`);
 			}
 			if (key === 'name' && (!/^[A-Za-z0-9_-]+(?:\[[A-Za-z0-9_-]+\])*$/.test(value) || reserved.has(value.split('[')[0]) || value.split('[')[0] === 'sheyda_panel_submission')) throw Error(`${field.label}: enter a relative HTML name.`);
 			args[key] = value;
@@ -146,7 +175,11 @@ window.SheydaGenerator = (function () {
 			const choices = field.choices.map(choice => {
 				if (!choice.value.trim() || !choice.label.trim() || values.has(choice.value)) throw Error(`${field.label}: give each choice a unique value and a caption.`);
 				values.add(choice.value);
-				return {...choice};
+				const {extra, ...base} = choice;
+				if (!extra?.trim()) return base;
+				const options = jsonObject(extra, 'Choice settings');
+				if (['value', 'label', 'url', 'options'].some(key => Object.hasOwn(options, key))) throw Error('Use the choice fields for values, labels and URLs.');
+				return {...base, ...options};
 			});
 			if (type === 'icon_picker') {
 				args.file_url ??= 'dashicons';
@@ -162,8 +195,10 @@ window.SheydaGenerator = (function () {
 			return subtype === undefined ? {type: child.type, ...common} : {type: child.type, ...common, args: {type: subtype}};
 		});
 		if (type === 'repeater') {
-			if (args.default && Object.values(args.default).some(row => !row || typeof row !== 'object')) {
-				throw Error(`${field.label}: each default Repeater row must contain field values.`);
+			for (const key of ['default', 'value']) {
+				if (args[key] && Object.values(args[key]).some(row => !row || typeof row !== 'object')) {
+					throw Error(`${field.label}: each ${key} Repeater row must contain field values.`);
+				}
 			}
 			args.fields = children(field.children);
 		}
@@ -171,12 +206,13 @@ window.SheydaGenerator = (function () {
 			const tabIds = new Set();
 			args.tabs = Object.fromEntries(field.children.map(tab => {
 				identify(tab, tabIds);
-				return [tab.id, {label: tab.label, fields: children(tab.children)}];
+				return [tab.id, {label: tab.label, ...tab.settings, fields: children(tab.children)}];
 			}));
 		}
 		return {type, args};
 	}
 	function valueType(field) {
+		if (field.type === 'tab' && field.children?.some(tab => tab.children.some(child => valueType(child) !== 'none'))) return 'array';
 		if (field.type === 'input' && ['price', 'numeric', 'number'].includes(field.settings.input_type)) return 'number';
 		if (['checkbox', 'select', 'button_set'].includes(field.type)) return (field.settings.multiple ?? catalog[field.type].defaults.multiple) ? 'array' : 'string';
 		if (field.type === 'file_selector') return field.settings.multiple ? 'array' : 'integer';
@@ -218,16 +254,35 @@ defined( 'ABSPATH' ) || exit;
 		if (settings.schema_version !== undefined && settings.schema_version !== '') args.schema_version = Number(settings.schema_version);
 		if (settings.admin_bar) args.admin_bar = true;
 		if (settings.sidebar === false || settings.sidebar === 'false') args.sidebar = false;
-		let i18n = settings.i18n;
-		if (typeof i18n === 'string') {
-			const raw = i18n.trim();
-			if (raw === '' || raw === '{}') i18n = null;
-			else {
-				try { i18n = JSON.parse(raw); } catch { throw Error('Enter valid JSON for Panel i18n overrides.'); }
-			}
+		if (settings.sidebar === 'custom') args.sidebar = jsonObject(settings.sidebarSettings ?? '{"enabled":true}', 'Panel sidebar');
+		if (settings.i18n !== undefined && String(settings.i18n).trim()) {
+			const i18n = jsonObject(settings.i18n, 'Panel i18n overrides');
+			if (Object.keys(i18n).length) args.i18n = i18n;
 		}
-		if (i18n && typeof i18n === 'object' && Object.keys(i18n).length) args.i18n = i18n;
 		return window.SheydaRegistration.validatePanelArgs(args);
+	}
+	function branchArgs(node, args) {
+		const settings = node.settings || {};
+		for (const key of ['icon', 'classes', 'condition', 'label']) {
+			if (settings[key]) args[key] = settings[key];
+		}
+		if (node.kind === 'Page Part') {
+			if (!args.icon?.trim()) throw Error(`${node.label}: enter a Page Part icon.`);
+			args.subtitle = settings.subtitle || '';
+			args.toggle = settings.toggle?.trim() ? jsonObject(settings.toggle, 'Page Part toggle') : true;
+			args.default_enabled = settings.default_enabled ?? true;
+		}
+		return args;
+	}
+	function customRenderer(page) {
+		const render = field => `$panel->render_component( $page->get_component_definition( ${quote(field.id)} ) )`;
+		const content = page.children.map(field => `            $html .= ${render(field)};`);
+		return new window.SheydaRegistration.PhpExpression(`static function ( $panel, $page, $context ): string {
+            // Supply current field values here.
+            $html = '';
+${content.join('\n')}
+            return $html;
+        }`);
 	}
 	function panelSource(root) {
 		identify(root, new Set());
@@ -245,14 +300,32 @@ defined( 'ABSPATH' ) || exit;
 		for (const section of root.children) {
 			identify(section, sections);
 			if (!section.children.length) throw Error(`Add a Page to ${section.label}.`);
-			body.push('', '    $section = $panel->add_section( ' + literal({id: section.id, label: section.label}, '    ') + ' );');
+			body.push('', '    $section = $panel->add_section( ' + literal(branchArgs(section, {id: section.id, label: section.label}), '    ') + ' );');
 			for (const page of section.children) {
 				identify(page, pages);
-				body.push('    $page = $section->add_page( ' + literal({id: page.id, title: page.label, type: 'automatic'}, '    ') + ' );');
-				const ids = new Set();
-				for (const field of page.children) {
+				const pageArgs = branchArgs(page, {id: page.id, title: page.label, type: page.type ?? 'automatic'});
+				const childKind = pageArgs.type === 'custom' ? 'Component' : 'Page Part';
+				if (page.children.some(item => item.kind !== childKind)) throw Error(`${page.label}: only ${childKind}s can be added directly to this page.`);
+				if (pageArgs.type === 'custom') {
+					for (const key of ['render_callback', 'save_callback']) {
+						if (page.settings?.[key]?.trim()) pageArgs[key] = callbackName(page.settings[key], key);
+					}
+					pageArgs.render_callback ??= customRenderer(page);
+				}
+				body.push('    $page = $section->add_page( ' + literal(pageArgs, '    ') + ' );');
+				const ids = new Set(), parts = new Set();
+				function register(field, owner) {
 					const {type, args} = fieldConfig(field, ids);
-					body.push('    $page->add_component( ' + quote(type) + ', ' + literal(args, '    ') + ' );');
+					body.push(`    ${owner}->add_component( ` + quote(type) + ', ' + literal(args, '    ') + ' );');
+				}
+				for (const item of page.children) {
+					if (item.kind !== 'Page Part') register(item, '$page');
+					else {
+						identify(item, parts);
+						const args = branchArgs(item, {id: item.id, title: item.label});
+						body.push('    $part = $page->add_part( ' + literal(args, '    ') + ' );');
+						for (const field of item.children) register(field, '$part');
+					}
 				}
 			}
 		}

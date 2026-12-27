@@ -4,19 +4,22 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Generator · Sheyda Panel</title>
 <link rel="stylesheet" href="generator.css">
+<link rel="stylesheet" href="../docs/field-help.css">
 <link rel="stylesheet" href="../assets/libs/persian-datepicker/persian-datepicker.min.css">
 <script defer src="../docs/jquery.min.js"></script>
 <script defer src="../assets/libs/persian-date/persian-date.min.js"></script>
 <script defer src="../assets/libs/persian-datepicker/persian-datepicker.min.js"></script>
 <script defer src="date-calendar.js"></script>
 <script defer src="component-catalog.js"></script><script defer src="registration.js"></script>
-<script defer src="generator-source.js"></script><script defer src="generator.js"></script>
+<script defer src="generator-source.js"></script><script defer src="condition-editor.js"></script>
+<script defer src="../docs/field-guides.js"></script><script defer src="../docs/field-help.js"></script>
+<script defer src="generator-help.js"></script><script defer src="generator.js"></script>
 </head>
 <body>
 <header><div class="brand"><span class="mark" aria-hidden="true">S</span> Sheyda Panel</div><a href="../docs/index.html">Developer reference ↗</a></header>
 <main>
 <h1>Generator</h1>
-<p><span class="field-status required">*</span> Required field</p>
+<p>Select an item in Structure to edit its settings. <span class="field-status required">*</span> Required field</p>
 <nav class="modes" aria-label="What to generate"><button data-mode="panel" aria-pressed="true">Panel</button><button data-mode="standalone" aria-pressed="false">Standalone Component</button><button data-mode="metabox" aria-pressed="false">Meta Box</button></nav>
 <div class="workspace">
 <aside aria-labelledby="outline-heading"><h2 id="outline-heading">Structure</h2><div id="outline"></div></aside>
@@ -26,11 +29,29 @@
 <p id="instructions"></p><p id="error" role="alert" hidden></p><p id="status" role="status"></p>
 <details id="preview"><summary>View generated output</summary><label for="format" id="format-label" hidden>Output format<span class="field-status"> (optional)</span></label><select id="format" hidden><option value="php">PHP render example</option><option value="json">Component config (JSON)</option></select><pre tabindex="0"><code id="source"></code></pre></details>
 </section></main>
+<dialog id="field-docs" aria-labelledby="docs-heading" aria-describedby="docs-description">
+<form method="dialog"><button autofocus>Close</button></form>
+<h2 id="docs-heading"></h2><p id="docs-description"></p>
+<div id="docs-content" tabindex="0" role="region" aria-label="Field documentation"></div>
+<a id="docs-reference" target="_blank" rel="noopener">Open in developer reference ↗</a>
+</dialog>
+<dialog id="condition-editor" aria-labelledby="condition-heading">
+<form method="dialog">
+<h2 id="condition-heading">Conditions</h2>
+<p id="condition-help"></p>
+<label id="condition-match">Match<select id="condition-relation"><option value="AND">All conditions (AND)</option><option value="OR">Any condition (OR)</option></select></label>
+<div id="condition-rows"></div>
+<button type="button" id="condition-add">Add condition</button>
+<label for="condition-json">Generated JSON</label><textarea id="condition-json" rows="5" readonly spellcheck="false"></textarea>
+<p id="condition-error" role="alert"></p>
+<div class="actions"><button type="button" id="condition-cancel">Cancel</button><button class="primary" type="submit">Save conditions</button></div>
+</form></dialog>
 <dialog id="date-editor" aria-labelledby="date-heading">
 <h2 id="date-heading"></h2>
 <div id="date-calendar" dir="rtl" lang="fa"></div>
 <form method="dialog" class="actions"><button value="cancel" autofocus>Cancel</button><button class="primary" type="submit" value="apply">Apply date</button></form>
 </dialog>
 <template id="date-limits-help"><p id="date-hint">Choose a Persian date with Calendar to fill in the Gregorian date. You can also enter a Gregorian date and time or a Unix timestamp in seconds or milliseconds (UTC). Leave out the quotes. <a href="../docs/index.html#date-limits">Date limit examples</a></p></template>
+<template id="callback-hint"><small>Enter a PHP function or static method such as <code>MyPlugin\Settings::save</code>, without quotes or parentheses. It must be callable when the panel registers.</small></template>
 <template id="php-hint"><small>Inserted into the plugin as PHP. Use only trusted expressions and quote literal URLs or handles, e.g. <code>'dashicons'</code>.</small></template>
 <noscript>Enable JavaScript to use the generator.</noscript></body></html>

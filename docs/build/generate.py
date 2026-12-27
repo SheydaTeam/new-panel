@@ -101,6 +101,11 @@ def generate(php):
         specification('11.4', 'Path resolution', 'condition-paths') + '</section>',
     ))
     articles.extend(field_guides())
+    # A local file cannot fetch index.html. Share the same rendered sections with the generator.
+    guides = [article for article in articles if article.startswith('<section') and 'id="component-interface"' not in article]
+    for anchor in ('standalone-field', 'a-form-of-related-controls', 'css-output'):
+        section = re.search(rf'<h2 id="{anchor}">(.*?)(?=<h2 |</article>)', '\n'.join(articles), re.S)[1]
+        guides.append(f'<section id="{anchor}"><h2>{section}</section>')
     api = []
     for name, methods in reference['api'].items():
         entries = []
@@ -119,7 +124,10 @@ def generate(php):
               'EXAMPLES': '\n'.join(examples)}
     page = re.sub('@(TOPICS|GUIDES|EXAMPLES)@', lambda match: values[match[1]], (HERE / 'template.html').read_text())
     data = json.dumps(catalog, separators=(',', ':'))
-    return {DOCS / 'index.html': page, ROOT / 'tools/component-catalog.js':
+    return {DOCS / 'index.html': page,
+            DOCS / 'field-guides.js': '/* Generated from the developer reference. */\nwindow.SheydaFieldGuides = ' +
+            json.dumps('\n'.join(guides), ensure_ascii=False) + ';\n',
+            ROOT / 'tools/component-catalog.js':
             '/* Generated from registered PHP Component schemas. */\nwindow.SheydaComponentCatalog = ' + data + ';\n'}
 
 

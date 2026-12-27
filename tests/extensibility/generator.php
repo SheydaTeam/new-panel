@@ -63,10 +63,12 @@ $result = $panel->submission_processor()->submit(
 	array(
 		'appearance' => array(
 			'__page_present' => '1',
+			'_page_parts'    => array( 'identity' => '1' ),
 			'site_title'     => 'News',
 		),
 		'details'    => array(
 			'__page_present' => '1',
+			'_page_parts'    => array( 'styles' => '1' ),
 			'theme'          => 'light',
 		),
 	)

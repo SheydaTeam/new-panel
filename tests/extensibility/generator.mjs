@@ -17,6 +17,24 @@ const click = selector => read(`!!document.querySelector(${JSON.stringify(select
 const add = kind => read(`Array.from(document.querySelectorAll('#editor button')).find(b => b.textContent === ${JSON.stringify('Add '+kind)}).click()`);
 const attributes = () => read("Array.from(document.querySelector('#new-attribute').options, o => o.value).slice(1)");
 const output = () => read("document.querySelector('#source').textContent");
+async function checkHelp(id, anchor) {
+	const before = await output();
+	const selector = `label[for="${id}"] .field-link`;
+	const text = await read(`document.getElementById('${id}').ariaDescription`);
+	assert.ok(text?.length, id);
+	await read(`document.querySelector('label[for="${id}"] .help-icon').dispatchEvent(new MouseEvent('mouseover', {bubbles:true}))`);
+	assert.equal(await read("document.querySelector('.builder-help')?.textContent"), text);
+	await read(`document.querySelector('${selector}').focus()`);
+	assert.equal(await click(selector), true);
+	assert.ok(await read("document.querySelector('#field-docs').open"));
+	assert.equal(await read("document.querySelector('#docs-description').textContent"), text);
+	assert.equal(await read("document.querySelector('#docs-reference').hash"), '#' + anchor);
+	assert.ok(await read("document.querySelector('#docs-content').textContent.trim().length"));
+	assert.equal(await read("document.querySelectorAll('#docs-content [id]').length"), 0);
+	await click('#field-docs button');
+	assert.ok(await read(`document.activeElement === document.querySelector('${selector}')`));
+	assert.equal(await output(), before);
+}
 async function download(filename) {
 	assert.equal(await read("document.getElementById('download').disabled"), false);
 	await click('#download');
@@ -30,6 +48,7 @@ try {
 	await command('Page.navigate', {url});
 	for (let i = 0; i < 100 && !(await read("!!document.querySelector('#source')?.textContent")); i++) await delay(50);
 	assert.equal(await click('[data-kind="Panel"]'), true);
+	await checkHelp('panel-options-name', 'panel-settings-options_name');
 	assert.deepEqual(await read("Array.from(document.querySelectorAll('#editor :required'), el => el.id)"), ['node-label', 'node-id']);
 	assert.equal(await read("document.querySelector('label[for=panel-logo] .field-status').textContent.trim()"), '(optional)');
 	await set('node-label', "Editor's options");
@@ -37,20 +56,43 @@ try {
 	assert.ok((await output()).includes(`'logo' => THE_PLUGIN_URL . "/assets/logo.jpg"`));
 	await set('panel-logo', '');
 	await add('Section');
+	await checkHelp('section-classes', 'guide-section-classes');
 	await add('Page');
+	await checkHelp('node-label', 'guide-page-title');
 	await set('node-id', 'appearance');
 	assert.match(await read("document.getElementById('error').textContent"), /Duplicate Page/);
 	assert.equal(await read("document.getElementById('download').disabled"), true);
 	await set('node-id', 'details');
+	assert.equal(await read("document.querySelector('#editor .add').textContent"), 'Add Page Part');
+	await add('Page Part');
+	await set('node-id', 'styles');
+	await checkHelp('part-default-enabled', 'guide-part-default_enabled');
 	await add('Component');
 	await set('field-type', 'select');
+	await checkHelp('choice-0-value', 'guide-select-options');
 	assert.deepEqual((await attributes()).slice(0, 7), ['multiple', 'select2', 'select2_options', 'data', 'data_args', 'ajax', 'default']);
 	assert.equal(await read("document.querySelector('label[for=choice-0-value] .field-status').textContent.trim()"), '*');
 	await set('node-id', 'theme');
 	await set('choice-0-value', 'light');
 	await set('choice-0-label', 'Light');
+	await click('[data-id="details"]');
+	assert.equal(await read("document.getElementById('page-type').value"), 'automatic');
+	await set('page-type', 'custom');
+	assert.deepEqual(await read("Array.from(document.querySelectorAll('#editor button.add'), b => b.textContent)"), ['Add Component']);
+	assert.equal(await read("!!document.querySelector('[data-id=styles]')"), false);
+	assert.match(await output(), /\$page->add_component\( 'select'/);
+	assert.match(await output(), /'type' => 'automatic'[\s\S]*'type' => 'custom'[\s\S]*'render_callback' => static function[\s\S]*\$panel->render_component/);
+	await click('[data-id="appearance"]');
+	assert.equal(await read("document.getElementById('page-type').value"), 'automatic');
+	await click('[data-id="details"]');
+	assert.equal(await read("document.getElementById('page-type').value"), 'custom');
+	await set('page-type', 'automatic');
+	assert.ok(await read("!!document.querySelector('[data-id=styles] + ul [data-id=theme]')"));
+	assert.doesNotMatch(await output(), /'render_callback'/);
+	await click('[data-id="theme"]');
 	await download('sheyda-panel-site_settings.zip');
 	await set('new-attribute', 'ajax');
+	await checkHelp('attr-ajax', 'guide-select-ajax');
 	await set('attr-ajax', '{}');
 	assert.equal(await output(), '');
 	await set('attr-ajax', '{"action":"search_products","limit":20}');
@@ -101,6 +143,7 @@ try {
 	assert.equal(JSON.parse(await output()).args.unit_label, 'USD');
 
 	await click('[data-mode="metabox"]');
+	await checkHelp('post-type', 'a-form-of-related-controls');
 	await set('post-type', 'page');
 	await add('Component');
 	await set('node-id', 'email');
@@ -108,12 +151,15 @@ try {
 	await set('attr-input_type', 'email');
 	await download('sheyda-metabox-post_details.zip');
 	await click('[data-mode="panel"]');
-	assert.equal(await click('[data-id="details"]'), true);
+	assert.equal(await click('[data-id="styles"]'), true);
 	await add('Component');
 	await set('field-type', 'repeater');
 	await add('Component');
 	await set('field-type', 'tab');
 	await add('Tab');
+	await set('tab-icon', 'dashicons dashicons-admin-settings');
+	await set('tab-icon-align', 'end');
+	assert.match(await output(), /'icon_align' => 'end'/);
 	await add('Component');
 	await set('node-id', 'theme');
 	assert.match(await read("document.getElementById('error').textContent"), /Duplicate Component/);
@@ -121,7 +167,7 @@ try {
 	assert.equal(await read("document.getElementById('download').disabled"), false);
 	assert.match(await read("document.getElementById('source').textContent"), /'tabs' => array/);
 	for (const type of ['datetime_picker', 'date_range']) {
-		await click('[data-id="details"]');
+		await click('[data-id="styles"]');
 		await add('Component');
 		await set('field-type', type);
 		await set('new-attribute', 'time_picker');
@@ -145,10 +191,11 @@ try {
 			assert.ok((await read("document.getElementById('source').textContent")).includes(`'${key}' => ${stamp}`));
 		}
 	}
-	await click('[data-id="details"]');
+	await click('[data-id="styles"]');
 	await add('Component');
 	await set('field-type', 'notice');
-	assert.deepEqual(await attributes(), ['type', 'text', 'icon', 'close', 'buttons', 'wrap_classes', 'subtitle', 'description', 'tooltip', 'tooltip_icon', 'tooltip_position', 'searchable']);
+	assert.deepEqual(await read("Array.from(document.querySelectorAll('#editor button[name$=conditions]'), b => b.name)"), ['conditions']);
+	assert.deepEqual(await attributes(), ['type', 'text', 'icon', 'close', 'buttons', 'wrap_classes', 'subtitle', 'description', 'tooltip', 'tooltip_icon', 'tooltip_position', 'i18n', 'searchable']);
 	await set('new-attribute', 'close');
 	await set('attr-close', 'true');
 	await set('new-attribute', 'close_icon');
@@ -157,7 +204,7 @@ try {
 	await set('attr-close', 'false');
 	assert.doesNotMatch(await read("document.getElementById('source').textContent"), /'close_icon' =>/);
 	for (const type of ['checkbox', 'radio']) {
-		await click('[data-id="details"]');
+		await click('[data-id="styles"]');
 		await add('Component');
 		await set('field-type', type);
 		assert.equal(await read("!!document.querySelector('#new-attribute option[value=columns]')"), false);
@@ -173,7 +220,7 @@ try {
 		await set('attr-orientation', 'vertical');
 	}
 	async function component(type) {
-		await click('[data-id="details"]');
+		await click('[data-id="styles"]');
 		await add('Component');
 		await set('field-type', type);
 	}
@@ -198,6 +245,97 @@ try {
 	await set('new-attribute', 'file_url');
 	await set('attr-file_url', 'THE_PLUGIN_URL . "/icons.css"');
 	assert.ok((await output()).includes(`'file_url' => THE_PLUGIN_URL . "/icons.css"`));
+	const save = '#condition-editor button[type=submit]';
+	for (const key of ['conditions', 'disabled_conditions', 'readonly_conditions']) {
+		assert.ok(await click(`#editor button[name=${key}]`));
+		assert.equal(await read("document.querySelector('#condition-rows select').value"), 'theme');
+		if (key === 'conditions') {
+			await click('#condition-add');
+			await set('condition-relation', 'OR');
+		}
+		await click(save);
+		assert.ok((await output()).includes(`'${key}' => array(`));
+	}
+	assert.match(await output(), /'relation' => 'OR'/);
+	assert.match(await output(), /'value' => 'light'/);
+	await click('[data-mode=standalone]');
+	await set('format', 'json');
+	await click('#editor button[name=conditions]');
+	await click(save);
+	assert.equal(await read("document.querySelector('#condition-editor').open"), true);
+	await read(`document.querySelector('#condition-rows input').value = 'enabled'`);
+	await click(save);
+	assert.equal(JSON.parse(await output()).args.conditions.name, 'enabled');
+	await click('[data-mode=panel]');
+	await click('#editor button[name=conditions]');
+	assert.equal(await read("document.querySelector('#condition-relation').value"), 'OR');
+	await click('#condition-rows button');
+	await click('#condition-cancel');
+	assert.match(await output(), /'relation' => 'OR'/);
+	await click('#editor button[name=conditions]');
+	await click('#condition-rows button');
+	await click('#condition-rows button');
+	await click(save);
+	assert.doesNotMatch(await output(), /'conditions' =>/);
+	assert.match(await output(), /'readonly_conditions' =>/);
+	await click('[data-mode="panel"]');
+	await click('[data-kind="Panel"]');
+	await set('panel-sidebar', 'custom');
+	await set('panel-sidebar-settings', '{"enabled":0}');
+	assert.equal(await output(), '');
+	await set('panel-sidebar-settings', '{"enabled":true}');
+	assert.match(await output(), /'sidebar' => array\(\s*'enabled' => true/);
+	await click('[data-id="general"]');
+	await set('section-icon', 'dashicons dashicons-admin-home');
+	await set('section-classes', 'main-section');
+	await click('#editor button[name=condition]');
+	await click('#condition-rows label .field-link');
+	assert.equal(await read("document.querySelector('#docs-reference').hash"), '#condition-paths');
+	assert.ok(await read("document.querySelector('#field-docs').open"));
+	await click('#field-docs button');
+	assert.ok(await read("document.querySelector('#condition-editor').open"));
+	assert.equal(await read("document.querySelector('#condition-rows select').value"), '@page.appearance.site_title');
+	await click(save);
+	assert.match(await output(), /'classes' => 'main-section',[\s\S]*'name' => '@page.appearance.site_title'/);
+	await click('[data-id="appearance"]');
+	await set('page-label', 'Design');
+	await set('page-icon', 'dashicons dashicons-art');
+	await set('page-type', 'custom');
+	await set('page-render-callback', 'Settings::render');
+	await checkHelp('page-render-callback', 'guide-page-render_callback');
+	await set('page-save-callback', 'save_settings');
+	assert.match(await output(), /'label' => 'Design',[\s\S]*'render_callback' => 'Settings::render',[\s\S]*'save_callback' => 'save_settings'/);
+	await set('page-render-callback', '');
+	await set('page-type', 'automatic');
+	await add('Page Part');
+	await set('part-default-enabled', 'false');
+	await set('part-toggle', '{"label":"Active"}');
+	await add('Component');
+	await set('node-id', 'site_title');
+	assert.equal(await output(), '');
+	await set('node-id', 'tagline');
+	assert.match(await output(), /\$page->add_part\([\s\S]*'default_enabled' => false,[\s\S]*\$part->add_component/);
+	await click('[data-id="appearance"]');
+	await set('page-type', 'custom');
+	assert.doesNotMatch(await output(), /render_page_part|'default_enabled' => false/);
+	assert.match(await output(), /get_component_definition\( 'site_title' \)[\s\S]*get_component_definition\( 'tagline' \)/);
+	await click('[data-id="tagline"]');
+	for (const [key, value] of Object.entries({value: 'Example', custom_attrs: '{"data-test":"tag"}', selector: '.tag', css: '{"color":{}}', validation: '{"required":true}', sanitize_callback: 'sanitize_text_field', i18n: '{"en_US":{"label":"Title"}}'})) {
+		await set('new-attribute', key);
+		await set('attr-' + key, value);
+		assert.ok((await output()).includes(`'${key}' =>`));
+	}
+	await writeFile(join(directory, 'options.php'), await output());
+	await click('[data-mode="standalone"]');
+	await set('new-attribute', 'value');
+	await set('attr-value', '12.5');
+	assert.equal(JSON.parse(await output()).args.value, 12.5);
+	await set('new-attribute', 'validation_callback');
+	await set('attr-validation_callback', 'validate()');
+	assert.equal(await output(), '');
+	await set('attr-validation_callback', 'Store\\Rules::validate');
+	await checkHelp('attr-validation_callback', 'guide-validation');
+	assert.equal(JSON.parse(await output()).args.validation_callback, 'Store\\Rules::validate');
 	console.log('Generator UI: attribute ordering, dependencies, hierarchy, nested fields, scoped IDs, independent drafts, standalone PHP/JSON and two ZIP downloads passed');
 } finally {
 	socket.close();

@@ -36,7 +36,7 @@ def distribution():
     tree("Components/Select/data", lambda path: path.suffix == ".json" or path.name in {"LICENSE", "COPYRIGHT"})
     tree("docs", lambda path: len(path.parts) == 1 and path.suffix in {".html", ".js", ".css", ".md"})
     for name in ("generator.html", "generator.css", "generator.js", "generator-source.js",
-                 "component-catalog.js", "registration.js"):
+                 "component-catalog.js", "registration.js", "condition-editor.js", "date-calendar.js", "generator-help.js"):
         add("tools/" + name)
     for name in ("css", "scss", "js/backend"):
         tree("assets/" + name, lambda path: path.suffix in {".scss", ".js", ".css", ".map"})
