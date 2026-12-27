@@ -15,6 +15,8 @@ const set = (id, value) => read(`(() => {
 })()`);
 const click = selector => read(`!!document.querySelector(${JSON.stringify(selector)}) && (document.querySelector(${JSON.stringify(selector)}).click(), true)`);
 const add = kind => read(`Array.from(document.querySelectorAll('#editor button')).find(b => b.textContent === ${JSON.stringify('Add '+kind)}).click()`);
+const attributes = () => read("Array.from(document.querySelector('#new-attribute').options, o => o.value).slice(1)");
+const output = () => read("document.querySelector('#source').textContent");
 async function download(filename) {
 	assert.equal(await read("document.getElementById('download').disabled"), false);
 	await click('#download');
@@ -31,6 +33,9 @@ try {
 	assert.deepEqual(await read("Array.from(document.querySelectorAll('#editor :required'), el => el.id)"), ['node-label', 'node-id']);
 	assert.equal(await read("document.querySelector('label[for=panel-logo] .field-status').textContent.trim()"), '(optional)');
 	await set('node-label', "Editor's options");
+	await set('panel-logo', 'THE_PLUGIN_URL . "/assets/logo.jpg"');
+	assert.ok((await output()).includes(`'logo' => THE_PLUGIN_URL . "/assets/logo.jpg"`));
+	await set('panel-logo', '');
 	await add('Section');
 	await add('Page');
 	await set('node-id', 'appearance');
@@ -39,11 +44,31 @@ try {
 	await set('node-id', 'details');
 	await add('Component');
 	await set('field-type', 'select');
+	assert.deepEqual((await attributes()).slice(0, 7), ['multiple', 'select2', 'select2_options', 'data', 'data_args', 'ajax', 'default']);
 	assert.equal(await read("document.querySelector('label[for=choice-0-value] .field-status').textContent.trim()"), '*');
 	await set('node-id', 'theme');
 	await set('choice-0-value', 'light');
 	await set('choice-0-label', 'Light');
 	await download('sheyda-panel-site_settings.zip');
+	await set('new-attribute', 'ajax');
+	await set('attr-ajax', '{}');
+	assert.equal(await output(), '');
+	await set('attr-ajax', '{"action":"search_products","limit":20}');
+	assert.match(await output(), /'action' => 'search_products'/);
+	await set('new-attribute', 'data_args');
+	await set('attr-data_args', '{"hide_empty":false}');
+	await set('new-attribute', 'data');
+	assert.equal(await read("document.querySelector('#attr-data').options.length"), 19);
+	await set('attr-data', 'categories');
+	assert.match(await output(), /'data' => 'categories'/);
+	assert.match(await output(), /'hide_empty' => false/);
+	assert.deepEqual(await read(`Array.from(document.querySelectorAll('#editor [id^=attr-]'), e => e.id)`), ['attr-data', 'attr-data_args', 'attr-ajax']);
+	await set('attr-data', 'custom');
+	assert.equal(await output(), '');
+	await set('custom-provider-id', 'shop_brands');
+	assert.match(await output(), /'data' => 'shop_brands'/);
+	await set('attr-data', '');
+	assert.equal(await read("document.querySelector('#choice-0-value').value"), 'light');
 
 	await click('[data-mode="standalone"]');
 	assert.equal(await read("document.getElementById('field-type').options.length"), 24);
@@ -56,6 +81,21 @@ try {
 	await writeFile(join(directory, 'standalone.php'), '<?php\n' + source);
 	await set('format', 'json');
 	assert.equal(JSON.parse(await read("document.getElementById('source').textContent")).args.name, 'story[byline]');
+	await set('new-attribute', 'input_type');
+	await set('attr-input_type', 'search');
+	assert.equal(JSON.parse(await output()).args.default, "O'Reilly & Co.");
+	await set('attr-input_type', 'price');
+	assert.equal(JSON.parse(await output()).args.default, undefined);
+	await set('new-attribute', 'unit_label');
+	await set('attr-unit_label', 'USD');
+	await set('attr-input_type', 'password');
+	assert.ok(!(await attributes()).includes('state'));
+	assert.ok((await attributes()).includes('show_icon'));
+	assert.equal(JSON.parse(await output()).args.unit_label, undefined);
+	await set('new-attribute', 'autocomplete');
+	assert.ok(await read("!!document.querySelector('select#attr-autocomplete option[value=username]')"));
+	await set('attr-input_type', 'price');
+	assert.equal(JSON.parse(await output()).args.unit_label, 'USD');
 
 	await click('[data-mode="metabox"]');
 	await set('post-type', 'page');
@@ -105,8 +145,7 @@ try {
 	await click('[data-id="details"]');
 	await add('Component');
 	await set('field-type', 'notice');
-	assert.deepEqual(await read("Array.from(document.querySelector('#new-attribute').options, o => o.value)"),
-		['', 'close', 'description', 'icon', 'searchable', 'subtitle', 'text', 'tooltip', 'tooltip_icon', 'tooltip_position', 'type']);
+	assert.deepEqual(await attributes(), ['type', 'text', 'icon', 'close', 'buttons', 'wrap_classes', 'subtitle', 'description', 'tooltip', 'tooltip_icon', 'tooltip_position', 'searchable']);
 	await set('new-attribute', 'close');
 	await set('attr-close', 'true');
 	await set('new-attribute', 'close_icon');
@@ -130,7 +169,33 @@ try {
 		assert.equal(await read("document.querySelector('#attr-columns').value"), '3');
 		await set('attr-orientation', 'vertical');
 	}
-	console.log('Generator UI: hierarchy, nested fields, scoped IDs, independent drafts, standalone PHP/JSON and two ZIP downloads passed');
+	async function component(type) {
+		await click('[data-id="details"]');
+		await add('Component');
+		await set('field-type', type);
+	}
+	await component('button');
+	assert.deepEqual((await attributes()).slice(0, 7), ['type', 'style', 'icon', 'icon_position', 'url', 'loading', 'state']);
+	assert.ok(!(await attributes()).includes('default'));
+	await component('image');
+	await set('new-attribute', 'size');
+	await set('attr-width', '640');
+	await set('attr-height', '480');
+	assert.match(await output(), /'size' => array\(\s*'width' => 640,\s*'height' => 480,/);
+	await component('file_selector');
+	await set('new-attribute', 'dropzone');
+	assert.equal(await read("document.querySelector('#attr-dropzone').selectedOptions[0].text"), 'Default (false)');
+	assert.doesNotMatch(await output(), /'dropzone' =>/);
+	await set('new-attribute', 'library');
+	await set('attr-library', 'image');
+	await set('custom-type', 'image/webp');
+	await add('type');
+	assert.match(await output(), /'library' => array\(\s*'image',\s*'image\/webp',/);
+	await component('icon_picker');
+	await set('new-attribute', 'file_url');
+	await set('attr-file_url', 'THE_PLUGIN_URL . "/icons.css"');
+	assert.ok((await output()).includes(`'file_url' => THE_PLUGIN_URL . "/icons.css"`));
+	console.log('Generator UI: attribute ordering, dependencies, hierarchy, nested fields, scoped IDs, independent drafts, standalone PHP/JSON and two ZIP downloads passed');
 } finally {
 	socket.close();
 }

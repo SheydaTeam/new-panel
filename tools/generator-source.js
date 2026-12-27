@@ -3,6 +3,62 @@ window.SheydaGenerator = (function () {
 	'use strict';
 	const { literal, quote } = window.SheydaRegistration;
 	const catalog = window.SheydaComponentCatalog;
+	const primary = ['name', 'value', 'classes', 'wrap_classes', 'conditions', 'disabled_conditions', 'readonly_conditions', 'custom_attrs'];
+	const afterType = {
+		ace_editor: ['language', 'theme'],
+		button: ['type', 'style', 'icon', 'icon_position', 'url', 'loading', 'state'],
+		button_set: ['options', 'multiple'],
+		checkbox: ['options', 'orientation', 'columns', 'multiple'],
+		color: ['alpha', 'theme', 'theme_mode', 'format', 'format_toggle'],
+		date_range: ['format', 'range_separator', 'time_picker', 'min_date', 'max_date', 'start_placeholder', 'end_placeholder', 'settings'],
+		datetime_picker: ['format', 'time_picker', 'min_date', 'max_date', 'placeholder', 'settings'],
+		file_selector: ['library', 'multiple', 'max_size', 'max_file_upload', 'preview', 'dropzone', 'dropzone_options'],
+		icon_picker: ['file_url', 'enqueue_frontend', 'library'],
+		image: ['url', 'alt', 'size'],
+		image_select: ['items'],
+		input: ['input_type', 'default', 'placeholder', 'unit_label', 'show_icon', 'hide_icon', 'min', 'max', 'step', 'arrows', 'icon', 'max_length', 'autocomplete'],
+		multi_text: ['items', 'min', 'max', 'add_button_text', 'remove_button_text'],
+		notice: ['type', 'text', 'icon', 'close', 'close_icon'],
+		radio: ['options', 'orientation', 'columns'],
+		repeater: ['fields', 'init_empty', 'min', 'max', 'title_field', 'add_button_text', 'remove_button_text'],
+		select: ['options', 'multiple', 'select2', 'select2_options', 'data', 'data_args', 'ajax'],
+		slider: ['min', 'max', 'step', 'resolution', 'range', 'show_input'],
+		spinner: ['min', 'max', 'step', 'buttons', 'unit_type', 'input_options'],
+		tab: ['tabs', 'default_tab', 'orientation'],
+		text_editor: ['editor_settings'],
+		textarea: ['placeholder', 'rows']
+	};
+	const autocompleteTokens = [
+		'on', 'off', 'username', 'current-password', 'new-password', 'one-time-code',
+		'name', 'honorific-prefix', 'given-name', 'additional-name', 'family-name', 'honorific-suffix', 'nickname',
+		'email', 'url', 'tel', 'tel-country-code', 'tel-national', 'tel-area-code', 'tel-local',
+		'tel-local-prefix', 'tel-local-suffix', 'tel-extension', 'impp', 'organization', 'organization-title',
+		'street-address', 'address-line1', 'address-line2', 'address-line3', 'address-level4', 'address-level3',
+		'address-level2', 'address-level1', 'country', 'country-name', 'postal-code',
+		'cc-name', 'cc-given-name', 'cc-additional-name', 'cc-family-name', 'cc-number', 'cc-exp',
+		'cc-exp-month', 'cc-exp-year', 'cc-csc', 'cc-type', 'transaction-currency', 'transaction-amount',
+		'language', 'bday', 'bday-day', 'bday-month', 'bday-year', 'sex', 'photo'
+	];
+	function inputOptions(type) {
+		type ||= catalog.input.defaults.input_type;
+		const text = ['text', 'tel', 'email', 'url', 'search', 'password'];
+		const number = ['number', 'numeric', 'price'];
+		const temporal = ['date', 'time', 'datetime-local', 'month', 'week'];
+		const numeric = number.includes(type);
+		const bounds = numeric || type === 'range';
+		return {
+			unit_label: type === 'price',
+			show_icon: type === 'password',
+			hide_icon: type === 'password',
+			// The registered min/max schema only accepts numbers, not date strings.
+			min: bounds, max: bounds, step: bounds || temporal.includes(type),
+			arrows: numeric,
+			icon: type !== 'hidden',
+			placeholder: text.includes(type) || numeric,
+			max_length: text.includes(type),
+			autocomplete: !['hidden', 'range', 'color'].includes(type)
+		};
+	}
 	// Display-only components use the shared wrapper but have no input or stored value.
 	const wrapperKeys = ['id', 'label', 'subtitle', 'description', 'tooltip', 'tooltip_icon', 'tooltip_position',
 		'wrap_classes', 'conditions', 'i18n', 'searchable'];
@@ -32,11 +88,36 @@ window.SheydaGenerator = (function () {
 		const type = field.type;
 		const schema = catalog[type].schema;
 		const dependency = dependentField(type);
+		const visible = type === 'input' ? inputOptions(field.settings.input_type) : {};
 		for (const [key, raw] of Object.entries(field.settings)) {
+			if (visible[key] === false || (type === 'input' && key === 'state') || (type === 'button' && key === 'default')) continue;
 			if (key === dependency?.key && field.settings[dependency.source] !== dependency.value) continue;
 			const rule = schema[key];
 			const expected = key === 'default' ? valueType(field) : rule;
 			let value = raw;
+			if (type === 'select' && key === 'data') {
+				if (field.customProvider) value = field.providerId?.trim();
+				else if (!value) continue;
+				if (!value || !/^[A-Za-z0-9_-]+$/.test(value)) throw Error(`${field.label}: enter a valid provider ID.`);
+			}
+			if (key === 'file_url' && typeof raw === 'string' && !raw.trim()) continue;
+			if ((key === 'dropzone' || key === 'autocomplete') && raw === '') continue;
+			if (rule === 'array' && typeof raw === 'string') {
+				if (!raw.trim()) continue;
+				try { value = JSON.parse(raw); } catch { throw Error(`${field.label}: enter valid JSON for ${key}.`); }
+				if (!value || typeof value !== 'object') throw Error(`${field.label}: ${key} needs a JSON list or object.`);
+				if (key === 'ajax' && (typeof value.action !== 'string' || !value.action.trim())) throw Error(`${field.label}: Ajax requires an action.`);
+			}
+			if (type === 'file_selector' && key === 'library' && !value.length) continue;
+			if (type === 'image' && key === 'size') {
+				value = {};
+				for (const [dimension, size] of Object.entries(raw)) {
+					if (size === '') continue;
+					if (!Number.isSafeInteger(Number(size)) || Number(size) <= 0) throw Error(`${field.label}: enter a positive whole ${dimension}.`);
+					value[dimension] = Number(size);
+				}
+				if (!Object.keys(value).length) continue;
+			}
 			if (key === 'min_date' || key === 'max_date') {
 				const text = String(raw).trim();
 				if (!text) continue;
@@ -60,7 +141,7 @@ window.SheydaGenerator = (function () {
 		for (const key of ['step', 'columns', 'rows']) if (args[key] <= 0) throw Error(`${field.label}: ${key} must be positive.`);
 		if (args.min > args.max) throw Error(`${field.label}: minimum exceeds maximum.`);
 		for (const key of ['min', 'max', 'max_size', 'max_file_upload']) if (args[key] < 0 && (key.startsWith('max_') || ['repeater', 'multi_text'].includes(type))) throw Error(`${field.label}: ${key} cannot be negative.`);
-		if (field.choices.length) {
+		if (field.choices.length && !(type === 'select' && args.data)) {
 			const values = new Set();
 			const choices = field.choices.map(choice => {
 				if (!choice.value.trim() || !choice.label.trim() || values.has(choice.value)) throw Error(`${field.label}: give each choice a unique value and a caption.`);
@@ -154,6 +235,8 @@ defined( 'ABSPATH' ) || exit;
 		const sections = new Set(), pages = new Set();
 		const body = [];
 		const panelArgs = panelArguments(root);
+		if (panelArgs.logo?.trim()) panelArgs.logo = new window.SheydaRegistration.PhpExpression(panelArgs.logo);
+		else delete panelArgs.logo;
 		body.push(`    $title = esc_html( ${quote(root.label)} );
     $panel = new \\Sheyda\\Panel\\Panel\\Panel( ${literal(panelArgs, '    ')} );
     if ( is_wp_error( Application::instance()->panel_manager()->register( $panel ) ) ) {
@@ -291,5 +374,5 @@ add_action( 'init', static function () use ( $box ) {
 		const end = record(22, 0x06054b50, [[8, 1], [10, 1]], [[12, centralSize], [16, localSize]]);
 		return new Blob([local, path, content, central, path, end], {type: 'application/zip'});
 	}
-	return {build, pluginZip, valueType, fieldConfig, builderSchema, dependentField};
+	return {build, pluginZip, valueType, fieldConfig, builderSchema, dependentField, afterType, primary, autocompleteTokens, inputOptions};
 })();

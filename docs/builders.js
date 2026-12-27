@@ -57,33 +57,8 @@
 		if (Object.hasOwn(panel, 'logo')) panel.logo = new PhpExpression(panel.logo);
 		return literal(panel);
 	}
-	const {fieldConfig, valueType, builderSchema} = window.SheydaGenerator;
+	const {fieldConfig, valueType, builderSchema, afterType, primary, autocompleteTokens} = window.SheydaGenerator;
 	const shared = Object.keys(catalog.divider.schema);
-	const primary = ['name', 'value', 'classes', 'wrap_classes', 'conditions', 'disabled_conditions', 'readonly_conditions', 'custom_attrs'];
-	const afterType = {
-		ace_editor: ['language', 'theme'],
-		button: ['type', 'style', 'icon', 'icon_position', 'url', 'loading', 'state'],
-		button_set: ['options', 'multiple'],
-		checkbox: ['options', 'orientation', 'columns', 'multiple'],
-		color: ['alpha', 'theme', 'theme_mode', 'format', 'format_toggle'],
-		date_range: ['format', 'range_separator', 'time_picker', 'min_date', 'max_date', 'start_placeholder', 'end_placeholder', 'settings'],
-		datetime_picker: ['format', 'time_picker', 'min_date', 'max_date', 'placeholder', 'settings'],
-		file_selector: ['library', 'multiple', 'max_size', 'max_file_upload', 'preview', 'dropzone', 'dropzone_options'],
-		icon_picker: ['file_url', 'enqueue_frontend', 'library'],
-		image: ['url', 'alt', 'size'],
-		image_select: ['items'],
-		input: ['input_type', 'default', 'placeholder', 'unit_label', 'show_icon', 'hide_icon', 'min', 'max', 'step', 'arrows', 'icon', 'max_length', 'autocomplete'],
-		multi_text: ['items', 'min', 'max', 'add_button_text', 'remove_button_text'],
-		notice: ['type', 'text', 'icon', 'close', 'close_icon'],
-		radio: ['options', 'orientation', 'columns'],
-		repeater: ['fields', 'init_empty', 'min', 'max', 'title_field', 'add_button_text', 'remove_button_text'],
-		select: ['options', 'multiple', 'select2', 'select2_options', 'data', 'data_args', 'ajax'],
-		slider: ['min', 'max', 'step', 'resolution', 'range', 'show_input'],
-		spinner: ['min', 'max', 'step', 'buttons', 'unit_type', 'input_options'],
-		tab: ['tabs', 'default_tab', 'orientation'],
-		text_editor: ['editor_settings'],
-		textarea: ['placeholder', 'rows']
-	};
 	const registrationHelp = {
 		entity: 'Choose the kind of PHP registration to generate.',
 		identity: 'Use a unique, stable key such as brand_color. References use this key.',
@@ -883,17 +858,6 @@
 		};
 		return field => { if (Object.keys(saved).length) field.settings.css = saved; };
 	}
-	const autocompleteTokens = [
-		'on', 'off', 'username', 'current-password', 'new-password', 'one-time-code',
-		'name', 'honorific-prefix', 'given-name', 'additional-name', 'family-name', 'honorific-suffix', 'nickname',
-		'email', 'url', 'tel', 'tel-country-code', 'tel-national', 'tel-area-code', 'tel-local',
-		'tel-local-prefix', 'tel-local-suffix', 'tel-extension', 'impp', 'organization', 'organization-title',
-		'street-address', 'address-line1', 'address-line2', 'address-line3', 'address-level4', 'address-level3',
-		'address-level2', 'address-level1', 'country', 'country-name', 'postal-code',
-		'cc-name', 'cc-given-name', 'cc-additional-name', 'cc-family-name', 'cc-number', 'cc-exp',
-		'cc-exp-month', 'cc-exp-year', 'cc-csc', 'cc-type', 'transaction-currency', 'transaction-amount',
-		'language', 'bday', 'bday-day', 'bday-month', 'bday-year', 'sex', 'photo'
-	];
 	const rowLimits = {min: 'The fewest rows allowed.', max: 'The most rows allowed.'};
 	const typeHelp = {
 		button: {state: 'Choose whether the button starts enabled or disabled.'},
@@ -1074,25 +1038,8 @@
 	}
 	function filterInputOptions(form) {
 		const select = form.querySelector('[name=input_type]');
-		const text = ['text', 'tel', 'email', 'url', 'search', 'password'];
-		const number = ['number', 'numeric', 'price'];
-		const temporal = ['date', 'time', 'datetime-local', 'month', 'week'];
 		function refresh() {
-			const type = select.value || catalog.input.defaults.input_type;
-			const numeric = number.includes(type);
-			const bounds = numeric || type === 'range';
-			const visible = {
-				unit_label: type === 'price',
-				show_icon: type === 'password',
-				hide_icon: type === 'password',
-				// The registered min/max schema only accepts numbers, not date strings.
-				min: bounds, max: bounds, step: bounds || temporal.includes(type),
-				arrows: numeric,
-				icon: type !== 'hidden',
-				placeholder: text.includes(type) || numeric,
-				max_length: text.includes(type),
-				autocomplete: !['hidden', 'range', 'color'].includes(type)
-			};
+			const visible = window.SheydaGenerator.inputOptions(select.value);
 			for (const [key, show] of Object.entries(visible)) {
 				const input = form.querySelector(`[name="${key}"]`);
 				input.parentElement.hidden = !show;
