@@ -124,6 +124,19 @@ try {
 		assert.equal(await snippet(), before);
 	}
 	const form = '#component-options > div';
+	await set('type', 'image');
+	assert.doesNotMatch(await snippet(), /'size' =>/);
+	await edit('.image-size [name=width]', '640');
+	assert.match(await snippet(), /'size' => array\(\s*'width' => 640,\s*\)/);
+	await edit('.image-size [name=height]', '2.5');
+	assert.equal(await snippet(), '');
+	await edit('.image-size [name=height]', '480');
+	assert.match(await snippet(), /'size' => array\(\s*'width' => 640,\s*'height' => 480,\s*\)/);
+	await openDocs('.image-size label .field-link', /Width .*Image/);
+	await edit('.image-size [name=width]', '');
+	assert.match(await snippet(), /'size' => array\(\s*'height' => 480,\s*\)/);
+	await edit('.image-size [name=height]', '');
+	assert.doesNotMatch(await snippet(), /'size' =>/);
 	const closeCalendar = action => command('Runtime.evaluate', {awaitPromise: true, expression: `new Promise(resolve => {
 		const dialog = document.querySelector('#date-editor');
 		dialog.addEventListener('close', () => resolve(true), {once: true});

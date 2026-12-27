@@ -854,7 +854,32 @@
 		datetime_picker: {format: 'The format for the selected date and time.'},
 		repeater: rowLimits, multi_text: rowLimits
 	};
+	function imageSize(parent) {
+		const group = element(parent, 'fieldset');
+		group.className = 'image-size';
+		element(group, 'legend', 'Size');
+		const dimensions = ['width', 'height'].map(name => {
+			const label = name === 'width' ? 'Width' : 'Height';
+			const input = control(group, `${label} (px)`, null, `Optional image ${name} in pixels. Leave blank to omit the ${name} attribute.`);
+			input.name = name;
+			input.type = 'number';
+			input.min = '1';
+			input.step = '1';
+			documentation(input, 'guide-image', 'size');
+			return input;
+		});
+		return field => {
+			const size = {};
+			for (const input of dimensions) {
+				if (!input.value && !input.validity.badInput) continue;
+				if (!input.validity.valid || !Number.isSafeInteger(input.valueAsNumber)) invalid(input, `Enter a positive whole number for image ${input.name}.`);
+				size[input.name] = input.valueAsNumber;
+			}
+			if (Object.keys(size).length) field.settings.size = size;
+		};
+	}
 	function attribute(parent, key, rule, fallback, type) {
+		if (type === 'image' && key === 'size') return imageSize(parent);
 		if (key === 'autocomplete') rule = autocompleteTokens;
 		if (key === 'css') return cssEditor(parent);
 		if (key === 'custom_attrs') return customAttributes(parent);
