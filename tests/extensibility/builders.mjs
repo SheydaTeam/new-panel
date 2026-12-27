@@ -84,26 +84,55 @@ try {
 		types.map(type => [type, aliases[type] ? `${type} (Alias: ${aliases[type]})` : type])
 	);
 	await checkTypes('#type');
+	const leading = {
+		ace_editor: 'language theme',
+		button: 'type style icon icon_position url loading state',
+		button_set: 'option multiple',
+		checkbox: 'option orientation columns multiple',
+		color: 'alpha theme theme_mode format format_toggle',
+		date_range: 'format range_separator time_picker min_date max_date start_placeholder end_placeholder settings',
+		datetime_picker: 'format time_picker min_date max_date placeholder settings',
+		file_selector: 'library Custom-type multiple max_size max_file_upload preview dropzone dropzone_options',
+		icon_picker: 'file_url enqueue_frontend option',
+		image: 'url alt width height',
+		image_select: 'option',
+		input: 'input_type default placeholder unit_label show_icon hide_icon min max step arrows icon max_length autocomplete',
+		multi_text: 'item min max add_button_text remove_button_text',
+		notice: 'type text icon close close_icon',
+		radio: 'option orientation columns',
+		repeater: 'component init_empty min max title_field add_button_text remove_button_text',
+		select: 'option multiple select2 select2_options data Custom-provider-ID data_args ajax',
+		slider: 'min max step resolution range show_input',
+		spinner: 'min max step buttons unit_type input_options',
+		tab: 'tab default_tab orientation',
+		text_editor: 'editor_settings',
+		textarea: 'placeholder rows'
+	};
 	for (const type of types) {
 		await set('type', type);
 		await checkHelp();
 		assert.deepEqual(await read("Array.from(document.querySelectorAll('#component-fields input, #component-fields select'), el => el.name || el.id).slice(0, 3)"), ['subtitle', 'description', 'type']);
 		const primary = ['name', 'value', 'classes', 'wrap_classes', 'conditions', 'disabled_conditions', 'readonly_conditions', 'custom_attrs'];
-		if (type === 'input') primary.unshift('input_type', 'default', 'placeholder');
-		else if (['divider', 'notice', 'info_bar'].includes(type)) {
+		if (['divider', 'notice', 'info_bar'].includes(type)) {
 			primary.splice(0, primary.length, 'wrap_classes', 'conditions');
-			const notice = type === 'divider' ? [] : ['text', 'close', 'close_icon', 'icon', 'type'];
+			const notice = type === 'divider' ? [] : leading.notice.split(' ');
 			assert.deepEqual(await read("Array.from(document.querySelectorAll('#component-options [name]'), el => el.name)"),
-				[...primary, ...notice, 'tooltip', 'tooltip_icon', 'tooltip_position', 'i18n', 'searchable']);
+				[...notice, ...primary, 'tooltip', 'tooltip_icon', 'tooltip_position', 'i18n', 'searchable']);
 			await set('attributes', '{"default":"unused"}');
 			assert.equal(await snippet(), '');
-		} else primary.unshift('default');
+		} else if (!['button', 'input'].includes(type)) primary.unshift('default');
+		if (type === 'button') assert.equal(await read("document.querySelector('#component-options [name=default]') === null"), true);
 		if (type === 'input') assert.equal(await read("document.querySelectorAll('#component-options [name=state]').length"), 0);
 		if (['button', 'switch', 'toggle'].includes(type)) {
 			const states = type === 'button' ? ['enable', 'disable'] : ['on', 'off', 'always_on'];
 			assert.deepEqual(await read("Array.from(document.querySelector('#component-options select[name=state]').options, option => option.value)"), ['', ...states]);
 		}
-		assert.deepEqual(await read(`Array.from(document.querySelectorAll('#component-options > div > label > [name], #component-options > div > button[name]'), el => el.name).slice(0, ${primary.length})`), primary, type);
+		const order = leading[type] || leading[aliases[type]];
+		const expected = [...(order ? order.split(' ') : []), ...primary];
+		const actual = await read(`Array.from(document.querySelector('#component-options > div').querySelectorAll(
+			':scope > label > :is(input,select), :scope > button, .date-bound input, .image-size input, .library-actions input'),
+			el => el.name || (el.tagName === 'BUTTON' ? el.textContent.slice(4) : el.ariaLabel.replaceAll(' ', '-')))`);
+		assert.deepEqual(actual.slice(0, expected.length), expected, type);
 		await set('identity', 'example_' + type);
 		await set('attributes', type === 'input' ? JSON.stringify({placeholder: "Editor's \\file <input>", default: '0'}) : '{}');
 		assert.match(await read("document.getElementById('catalog-title').textContent"), new RegExp(type));

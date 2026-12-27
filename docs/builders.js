@@ -60,6 +60,30 @@
 	const {fieldConfig, valueType, builderSchema} = window.SheydaGenerator;
 	const shared = Object.keys(catalog.divider.schema);
 	const primary = ['name', 'value', 'classes', 'wrap_classes', 'conditions', 'disabled_conditions', 'readonly_conditions', 'custom_attrs'];
+	const afterType = {
+		ace_editor: ['language', 'theme'],
+		button: ['type', 'style', 'icon', 'icon_position', 'url', 'loading', 'state'],
+		button_set: ['options', 'multiple'],
+		checkbox: ['options', 'orientation', 'columns', 'multiple'],
+		color: ['alpha', 'theme', 'theme_mode', 'format', 'format_toggle'],
+		date_range: ['format', 'range_separator', 'time_picker', 'min_date', 'max_date', 'start_placeholder', 'end_placeholder', 'settings'],
+		datetime_picker: ['format', 'time_picker', 'min_date', 'max_date', 'placeholder', 'settings'],
+		file_selector: ['library', 'multiple', 'max_size', 'max_file_upload', 'preview', 'dropzone', 'dropzone_options'],
+		icon_picker: ['file_url', 'enqueue_frontend', 'library'],
+		image: ['url', 'alt', 'size'],
+		image_select: ['items'],
+		input: ['input_type', 'default', 'placeholder', 'unit_label', 'show_icon', 'hide_icon', 'min', 'max', 'step', 'arrows', 'icon', 'max_length', 'autocomplete'],
+		multi_text: ['items', 'min', 'max', 'add_button_text', 'remove_button_text'],
+		notice: ['type', 'text', 'icon', 'close', 'close_icon'],
+		radio: ['options', 'orientation', 'columns'],
+		repeater: ['fields', 'init_empty', 'min', 'max', 'title_field', 'add_button_text', 'remove_button_text'],
+		select: ['options', 'multiple', 'select2', 'select2_options', 'data', 'data_args', 'ajax'],
+		slider: ['min', 'max', 'step', 'resolution', 'range', 'show_input'],
+		spinner: ['min', 'max', 'step', 'buttons', 'unit_type', 'input_options'],
+		tab: ['tabs', 'default_tab', 'orientation'],
+		text_editor: ['editor_settings'],
+		textarea: ['placeholder', 'rows']
+	};
 	const registrationHelp = {
 		entity: 'Choose the kind of PHP registration to generate.',
 		identity: 'Use a unique, stable key such as brand_color. References use this key.',
@@ -1094,7 +1118,7 @@
 			host.replaceChildren();
 			const form = element(host, 'div');
 			const schema = builderSchema(type);
-			const {defaults} = catalog[type];
+			const {defaults, canonical} = catalog[type];
 			// Display these first, but read them in schema order for type-dependent values.
 			const first = new Map();
 			captions.replaceChildren();
@@ -1102,19 +1126,22 @@
 			for (const key of ['subtitle', 'description']) {
 				first.set(key, attribute(heading, key, schema[key], defaults[key], type));
 			}
-			const leading = type === 'input' ? ['input_type', 'default', 'placeholder'] : ['default'];
-			for (const key of [...leading, ...primary]) {
-				if (Object.hasOwn(schema, key)) first.set(key, attribute(form, key, schema[key], defaults[key], type));
-			}
 			const choiceKey = schema.options ? 'options' : type === 'image_select' ? 'items' : type === 'icon_picker' ? 'library' : null;
-			const choices = choiceKey ? options(form, type) : () => [];
-			const children = type === 'repeater' ? components(form) : type === 'tab' ? tabs(form) : () => [];
+			let choices = () => [];
+			let children = () => [];
+			for (const key of [...(afterType[canonical] || []), 'default', ...primary]) {
+				if (!Object.hasOwn(schema, key) || first.has(key) || (type === 'button' && key === 'default')) continue;
+				if (key === choiceKey) choices = options(form, type);
+				else if (key === 'fields') children = components(form);
+				else if (key === 'tabs') children = tabs(form);
+				else first.set(key, attribute(form, key, schema[key], defaults[key], type));
+			}
 			const more = document.createElement('details');
 			element(more, 'summary', 'Shared attributes');
 			const readers = [];
 			for (const [key, rule] of Object.entries(schema)) {
 				if (['id', 'label', 'fields', 'tabs', choiceKey].includes(key)) continue;
-				if (type === 'input' && key === 'state') continue;
+				if ((type === 'input' && key === 'state') || (type === 'button' && key === 'default')) continue;
 				const target = shared.includes(key) ? more : form;
 				readers.push(first.get(key) ?? attribute(target, key, rule, defaults[key], type));
 			}
