@@ -57,13 +57,8 @@
 		if (Object.hasOwn(panel, 'logo')) panel.logo = new PhpExpression(panel.logo);
 		return literal(panel);
 	}
-	const {fieldConfig, valueType} = window.SheydaGenerator;
+	const {fieldConfig, valueType, builderSchema} = window.SheydaGenerator;
 	const shared = Object.keys(catalog.divider.schema);
-	// Divider renders a fixed <hr>; only its shared wrapper has configurable output.
-	const dividerKeys = ['id', 'label', 'subtitle', 'description', 'tooltip', 'tooltip_icon', 'tooltip_position',
-		'wrap_classes', 'conditions', 'i18n', 'searchable'];
-	const dividerSchema = Object.fromEntries(Object.entries(catalog.divider.schema).filter(([key]) => dividerKeys.includes(key)));
-	const builderSchema = type => type === 'divider' ? dividerSchema : catalog[type].schema;
 	const primary = ['name', 'value', 'classes', 'wrap_classes', 'conditions', 'disabled_conditions', 'readonly_conditions', 'custom_attrs'];
 	const registrationHelp = {
 		entity: 'Choose the kind of PHP registration to generate.',
@@ -1103,6 +1098,16 @@
 			}
 			form.append(more);
 			if (type === 'input') filterInputOptions(form);
+			if (catalog[type].canonical === 'notice') {
+				const close = form.querySelector('[name=close]');
+				const icon = form.querySelector('[name=close_icon]');
+				function syncCloseIcon() {
+					icon.disabled = close.value !== 'true';
+					icon.parentElement.hidden = icon.disabled;
+				}
+				close.addEventListener('input', syncCloseIcon);
+				syncCloseIcon();
+			}
 			if (type === 'date_range' || type === 'datetime_picker') dateCalendars(form);
 			editors.set(type, {form, heading, read(id, label) {
 				const field = {kind: 'Component', type, id, label, settings: {}, choices: choices(), children: children()};

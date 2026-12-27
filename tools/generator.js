@@ -126,9 +126,11 @@
 		host.append(control('Panel i18n overrides (JSON object)', 'panel-i18n', i18n, v => {settings.i18n = v; preview();}, {multiline: true}));
 	}
 	function settingsUI(node, host) {
-		const schema = catalog[node.type].schema;
+		const schema = generator.builderSchema(node.type);
+		const notice = catalog[node.type].canonical === 'notice';
 		const excluded = ['id', 'label', 'name', 'value', 'title', 'data', 'file_url', 'ajax_action', 'input_id', 'button_id', 'nonce'];
 		const properties = Object.keys(schema).filter(key => {
+			if (notice && key === 'close_icon' && !node.settings.close) return false;
 			if (mode === 'metabox' && ['select2', 'lazy', 'enqueue_frontend'].includes(key)) return false;
 			if (key === 'default') return generator.valueType(node) !== 'none';
 			if (key === 'name') return node === roots.standalone;
@@ -159,6 +161,7 @@
 		host.append(element('h3', 'Attributes'));
 		if (schema.min_date) host.append($('date-limits-help').content.cloneNode(true));
 		for (const [key, value] of Object.entries(node.settings)) {
+			if (!properties.includes(key)) continue;
 			const rule = schema[key];
 			const type = key === 'default' ? generator.valueType(node) : rule;
 			const bool = type === 'boolean';
@@ -170,6 +173,11 @@
 			};
 			host.append(control(friendly(key) + (opts.multiline && key === 'default' ? ' (JSON)' : ''), 'attr-' + key, value, v => {
 				node.settings[key] = rule === 'boolean' ? v === 'true' : v;
+				if (notice && key === 'close') {
+					refresh();
+					$('attr-close').focus();
+					return;
+				}
 				if (['input_type', 'multiple', 'range'].includes(key)) {
 					delete node.settings.default;
 					refresh();

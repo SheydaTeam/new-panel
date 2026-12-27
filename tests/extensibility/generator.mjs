@@ -102,6 +102,18 @@ try {
 			assert.ok((await read("document.getElementById('source').textContent")).includes(`'${key}' => ${stamp}`));
 		}
 	}
+	await click('[data-id="details"]');
+	await add('Component');
+	await set('field-type', 'notice');
+	assert.deepEqual(await read("Array.from(document.querySelector('#new-attribute').options, o => o.value)"),
+		['', 'close', 'description', 'icon', 'searchable', 'subtitle', 'text', 'tooltip', 'tooltip_icon', 'tooltip_position', 'type']);
+	await set('new-attribute', 'close');
+	await set('attr-close', 'true');
+	await set('new-attribute', 'close_icon');
+	await set('attr-close_icon', 'dismiss');
+	assert.match(await read("document.getElementById('source').textContent"), /'close_icon' => 'dismiss'/);
+	await set('attr-close', 'false');
+	assert.doesNotMatch(await read("document.getElementById('source').textContent"), /'close_icon' =>/);
 	console.log('Generator UI: hierarchy, nested fields, scoped IDs, independent drafts, standalone PHP/JSON and two ZIP downloads passed');
 } finally {
 	socket.close();

@@ -90,10 +90,11 @@ try {
 		assert.deepEqual(await read("Array.from(document.querySelectorAll('#component-fields input, #component-fields select'), el => el.name || el.id).slice(0, 3)"), ['subtitle', 'description', 'type']);
 		const primary = ['name', 'value', 'classes', 'wrap_classes', 'conditions', 'disabled_conditions', 'readonly_conditions', 'custom_attrs'];
 		if (type === 'input') primary.unshift('input_type', 'default', 'placeholder');
-		else if (type === 'divider') {
+		else if (['divider', 'notice', 'info_bar'].includes(type)) {
 			primary.splice(0, primary.length, 'wrap_classes', 'conditions');
+			const notice = type === 'divider' ? [] : ['text', 'close', 'close_icon', 'icon', 'type'];
 			assert.deepEqual(await read("Array.from(document.querySelectorAll('#component-options [name]'), el => el.name)"),
-				[...primary, 'tooltip', 'tooltip_icon', 'tooltip_position', 'i18n', 'searchable']);
+				[...primary, ...notice, 'tooltip', 'tooltip_icon', 'tooltip_position', 'i18n', 'searchable']);
 			await set('attributes', '{"default":"unused"}');
 			assert.equal(await snippet(), '');
 		} else primary.unshift('default');
@@ -130,6 +131,17 @@ try {
 		assert.equal(await snippet(), before);
 	}
 	const form = '#component-options > div';
+	for (const type of ['notice', 'info_bar']) {
+		await set('type', type);
+		assert.ok(await read("document.querySelector('[name=close_icon]').disabled"));
+		await edit('[name=text]', 'Saved');
+		await edit('[name=close]', 'true');
+		await edit('[name=close_icon]', 'dismiss');
+		assert.match(await snippet(), /'close_icon' => 'dismiss'/);
+		await edit('[name=close]', 'false');
+		assert.doesNotMatch(await snippet(), /'close_icon' =>/);
+		assert.match(await snippet(), /'text' => 'Saved'/);
+	}
 	await set('type', 'file_selector');
 	assert.equal(await read("document.querySelector('[name=dropzone]').options[0].text"), 'Default (false)');
 	assert.equal(await read("document.querySelector('[name=library]').multiple"), true);
