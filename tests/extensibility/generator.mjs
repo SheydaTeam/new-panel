@@ -26,7 +26,7 @@ async function drag(from, to) {
 	assert.ok(points, `Drag handles for ${from} and ${to}`);
 	const [a, b] = points;
 	await command('Input.dispatchMouseEvent', {type: 'mousePressed', ...a, button: 'left', buttons: 1, clickCount: 1});
-	assert.deepEqual(await read(`Array.from(document.querySelectorAll('[data-swapy-dragging] > button'), el => el.dataset.id)`), [from]);
+	assert.deepEqual(await read(`Array.from(document.querySelectorAll('[data-swapy-dragging] > [data-id]'), el => el.dataset.id)`), [from]);
 	await command('Input.dispatchMouseEvent', {type: 'mouseMoved', ...b, button: 'left', buttons: 1});
 	await command('Input.dispatchMouseEvent', {type: 'mouseReleased', ...b, button: 'left', clickCount: 1});
 }
@@ -36,8 +36,18 @@ async function addSibling(kind) {
 	await add(kind);
 	assert.equal(await read('document.activeElement.id'), 'node-label');
 	assert.ok(await read(`document.querySelector('#outline [aria-current=true]').closest('li').previousElementSibling
-		.querySelector('button').dataset.id === '${current}'`));
+		.querySelector('[data-id]').dataset.id === '${current}'`));
 	assert.equal(await read("document.querySelector('#outline [aria-current=true]').dataset.kind"), kind);
+}
+async function toggleBranch(id, expanded) {
+	const before = await output();
+	const selector = `#outline .outline-toggle:has(~ [data-id="${id}"])`;
+	assert.ok(await click(selector), `Toggle for ${id}`);
+	assert.deepEqual(await read(`(() => {
+		const toggle = document.querySelector('${selector}');
+		return [toggle.ariaExpanded, document.getElementById(toggle.getAttribute('aria-controls')).hidden];
+	})()`), [String(expanded), !expanded]);
+	assert.equal(await output(), before, 'Collapsing and expanding only affects the outline');
 }
 async function checkHelp(id, anchor) {
 	const before = await output();
@@ -72,6 +82,19 @@ try {
 	await command('Page.navigate', {url});
 	for (let i = 0; i < 100 && !(await read("!!document.querySelector('#source')?.textContent")); i++) await delay(50);
 	assert.equal(await click('[data-kind="Panel"]'), true);
+	await toggleBranch('identity', false);
+	await toggleBranch('appearance', false);
+	await toggleBranch('general', false);
+	assert.equal(await read("document.querySelector('#editor-heading').textContent"), 'Panel settings');
+	await click('[data-mode="standalone"]');
+	await click('[data-mode="panel"]');
+	assert.ok(await read("document.querySelector('[data-id=appearance]').offsetHeight === 0"));
+	await toggleBranch('general', true);
+	assert.ok(await read("document.querySelector('[data-id=identity]').offsetHeight === 0"));
+	await toggleBranch('appearance', true);
+	assert.ok(await read("document.querySelector('[data-id=site_title]').offsetHeight === 0"));
+	await toggleBranch('identity', true);
+	assert.ok(await read("document.querySelector('[data-id=site_title]').offsetHeight > 0"));
 	await checkHelp('panel-options-name', 'panel-settings-options_name');
 	assert.deepEqual(await read("Array.from(document.querySelectorAll('#editor :required'), el => el.id)"), ['node-label', 'node-id']);
 	assert.equal(await read("document.querySelector('label[for=panel-logo] .field-status').textContent.trim()"), '(optional)');
@@ -386,14 +409,20 @@ try {
 	assert.match(await output(), /'second_field'[\s\S]*'first_field'/);
 	await click('#move-down');
 	assert.match(await output(), /'first_field'[\s\S]*'second_field'/);
+	await toggleBranch('part_b', false);
 	await drag('part_b', 'part_a');
 	await drag('page_b', 'page_a');
 	await drag('ordering', 'general');
+	assert.ok(await read("document.querySelector('[data-id=second_field]').offsetHeight === 0"));
+	await toggleBranch('part_b', true);
 	assert.equal(await read("document.querySelector('#node-id').value"), 'second_field');
 	assert.match(await output(), /'ordering'[\s\S]*'page_b'[\s\S]*'part_b'[\s\S]*'first_field'[\s\S]*'second_field'[\s\S]*'part_a'[\s\S]*'page_a'[\s\S]*'general'/);
 	const before = await output();
 	await drag('first_field', 'site_title');
 	assert.equal(await output(), before, 'Dragging outside a group leaves the hierarchy intact');
+	await toggleBranch('ordering', false);
+	await addSibling('Component');
+	assert.ok(await read("document.querySelector('#outline [aria-current=true]').offsetHeight > 0"));
 	await command('Emulation.clearDeviceMetricsOverride');
 	console.log('Generator UI: Swapy ordering, dependencies, hierarchy, nested fields, scoped IDs, independent drafts, standalone PHP/JSON and two ZIP downloads passed');
 } finally {

@@ -34,7 +34,19 @@ aside { background: #eef2eb; border-radius: .7rem 0 0 .7rem; border-right: 1px s
 #outline button { display: block; width: 100%; text-align: start; background: transparent; border: 0; padding: .38rem .5rem; overflow-wrap: anywhere; } #outline button[aria-current=true] { background: #d7e8db; font-weight: 700; } #outline small { display:block; font-weight: 500; color:#4c6257; }
 #order-hint { display: block; margin-top: .5rem; }
 #outline [data-swapy-item] { position: relative; border-radius: .4rem; }
-#outline [data-swapy-item] > button { padding-inline-end: 2.25rem; }
+#outline [data-swapy-item] > button[data-kind] { padding-inline-end: 2.25rem; }
+#outline li { position: relative; }
+#outline .outline-toggle ~ [data-kind] { padding-inline-start: 2rem; }
+#outline .outline-toggle {
+	position: absolute; inset-inline-start: 0; top: .35rem; width: 2rem; height: 2.75rem;
+	display: grid; place-items: center; color: var(--accent);
+}
+#outline .outline-toggle:hover { background: #19584716; }
+#outline .outline-toggle::before {
+	content: ''; width: .45rem; height: .45rem; border: solid currentColor;
+	border-width: 0 2px 2px 0; transform: rotate(-45deg);
+}
+#outline .outline-toggle[aria-expanded=true]::before { transform: rotate(45deg); }
 #outline [data-swapy-handle] {
 	position: absolute; inset-inline-end: 0; top: .35rem; width: 2rem; height: 2.75rem;
 	display: grid; place-items: center; color: #52665e; border-radius: .4rem;

@@ -22,6 +22,7 @@
 		metabox: {...branch('Meta Box', 'post_details', 'Post details', [field('credit', 'Credit line')]), postType: 'post'}
 	};
 	const selection = {...roots};
+	const collapsed = new WeakSet();
 	let mode = 'panel';
 	let output;
 	const kinds = {Panel: 'Section', Section: 'Page', 'Page Part': 'Component', 'Meta Box': 'Component', Tab: 'Component'};
@@ -82,6 +83,7 @@
 		const node = kind === 'Component' ? field(id, label) : kind === 'Page Part' ? pagePart(id, label) : branch(kind, id, label);
 		const index = after ? owner.children.indexOf(after) + 1 : owner.children.length;
 		owner.children.splice(index, 0, node);
+		for (let branch = owner; branch; branch = parent(branch)) collapsed.delete(branch);
 		choose(node);
 		$('node-label').focus();
 		$('node-label').select();
@@ -100,10 +102,30 @@
 		$('move-up').disabled = index === 0;
 		$('move-down').disabled = index === nodes.length - 1;
 	}
+	function labelToggle(toggle, node) {
+		toggle.title = `${collapsed.has(node) ? 'Expand' : 'Collapse'} ${node.label || node.kind}`;
+		toggle.setAttribute('aria-label', toggle.title);
+	}
+	function branchToggle(node, children) {
+		const toggle = button('', () => {
+			if (children.hidden) collapsed.delete(node);
+			else collapsed.add(node);
+			sync();
+		}, 'outline-toggle');
+		function sync() {
+			children.hidden = collapsed.has(node);
+			toggle.setAttribute('aria-expanded', String(!children.hidden));
+			labelToggle(toggle, node);
+		}
+		toggle.setAttribute('aria-controls', children.id);
+		sync();
+		return toggle;
+	}
 	function outline() {
 		for (const sorter of sorters) sorter.destroy();
 		sorters.length = 0;
 		const groups = new Map();
+		let branchIndex = 0;
 		const list = nodes => {
 			const ul = element('ul');
 			const sortable = nodes.length > 1 && window.Swapy?.createSwapy;
@@ -132,7 +154,14 @@
 				link.append(element('small', node.kind === 'Component' ? node.type : node.kind));
 				link.setAttribute('aria-current', String(node === selection[mode]));
 				item.append(link);
-				if (node.children.length) item.append(list(node.children));
+				if (node.children.length) {
+					const children = list(node.children);
+					if (['Section', 'Page', 'Page Part'].includes(node.kind)) {
+						children.id = `outline-children-${++branchIndex}`;
+						item.prepend(branchToggle(node, children));
+					}
+					item.append(children);
+				}
 				ul.append(li);
 			}
 			return ul;
@@ -514,6 +543,8 @@
 			const link = $('outline').querySelector('[aria-current=true]');
 			link.firstChild.textContent = node.label || '(Untitled)';
 			link.dataset.id = node.id;
+			const toggle = link.parentElement.querySelector(':scope > .outline-toggle');
+			if (toggle) labelToggle(toggle, node);
 			preview();
 		}
 		row.append(control(['Page', 'Page Part'].includes(node.kind) ? 'Title' : 'Display label', 'node-label', node.label, v => {node.label = v; updateIdentity();}),
