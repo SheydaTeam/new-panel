@@ -385,6 +385,14 @@
 			};
 		}, true);
 	}
+	function populateTypes(select) {
+		const types = Object.keys(catalog);
+		for (const type of types) {
+			const aliases = types.filter(other => other !== type && catalog[other].canonical === catalog[type].canonical);
+			select.add(new Option(aliases.length ? `${type} (Alias: ${aliases.join(', ')})` : type, type));
+		}
+		select.value = 'input';
+	}
 	const componentRows = new WeakMap();
 	function components(parent) {
 		return list(parent, 'component', row => {
@@ -395,8 +403,8 @@
 			id.required = true;
 			const label = control(row, 'Component label');
 			label.required = true;
-			const type = control(row, 'Registered type', Object.keys(catalog));
-			type.value = 'input';
+			const type = control(row, 'Registered type', []);
+			populateTypes(type);
 			function updateSummary() {
 				summary.lastChild.data = `${label.value.trim() || id.value.trim() || 'New component'} (${type.value})`;
 			}
@@ -994,8 +1002,7 @@
 			}
 		}
 	}
-	for (const type of Object.keys(catalog)) node('type').add(new Option(type, type));
-	node('type').value = 'input';
+	populateTypes(node('type'));
 	const readComponent = editor(node('component-options'), node('type'));
 	const advanced = new Map();
 	let currentType = node('type').value;

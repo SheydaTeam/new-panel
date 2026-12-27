@@ -72,6 +72,12 @@ try {
 	assert.equal(await snippet(), '');
 	const types = await read("Array.from(document.querySelector('#type').options, option => option.value)");
 	assert.equal(types.length, 27);
+	const aliases = {ace_editor: 'code', code: 'ace_editor', notice: 'info_bar', info_bar: 'notice', switch: 'toggle', toggle: 'switch'};
+	const checkTypes = async selector => assert.deepEqual(
+		await read(`Array.from(document.querySelector('${selector}').options, option => [option.value, option.text])`),
+		types.map(type => [type, aliases[type] ? `${type} (Alias: ${aliases[type]})` : type])
+	);
+	await checkTypes('#type');
 	for (const type of types) {
 		await set('type', type);
 		await checkHelp();
@@ -182,6 +188,7 @@ try {
 	await set('identity', 'groups');
 	await edit('[name=min]', '0');
 	await click(form + ' > button:not([name])');
+	await checkTypes('.component-row > label > select');
 	await edit('.component-row [name=input_type]', 'password');
 	assert.equal(await visible('show_icon'), true);
 	assert.equal(await visible('unit_label'), false);
