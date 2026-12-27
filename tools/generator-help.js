@@ -107,7 +107,10 @@ window.SheydaGeneratorHelp = (function () {
 		}
 		for (const button of host.querySelectorAll('button:not([name]), summary')) {
 			const name = button.textContent;
-			if (name === 'Add choice') attach(button, 'Add a selectable value and its label.', componentGuide(type), choiceGuide);
+			if (button.classList.contains('add-sibling')) {
+				attach(button, `Insert another ${kind.toLowerCase()} immediately after this one, at the same level.`, section);
+			} else if (name === 'Add Repeater field') attach(button, 'Add a field inside each row of this repeater.', 'guide-repeater', 'fields');
+			else if (name === 'Add choice') attach(button, 'Add a selectable value and its label.', componentGuide(type), choiceGuide);
 			else if (name === 'Add Tab') attach(button, 'Create a tab with its own fields.', 'guide-tab', 'tabs');
 			else if (name === 'Add Component') {
 				const target = type === 'repeater' ? 'guide-repeater' : kind === 'Tab' ? 'guide-tab' : kind === 'Meta Box' ? formGuide : 'guide-hierarchy';

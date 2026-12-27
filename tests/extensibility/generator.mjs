@@ -17,13 +17,37 @@ const click = selector => read(`!!document.querySelector(${JSON.stringify(select
 const add = kind => read(`Array.from(document.querySelectorAll('#editor button')).find(b => b.textContent === ${JSON.stringify('Add '+kind)}).click()`);
 const attributes = () => read("Array.from(document.querySelector('#new-attribute').options, o => o.value).slice(1)");
 const output = () => read("document.querySelector('#source').textContent");
+async function drag(from, to) {
+	const points = await read(`['${from}', '${to}'].map(id => {
+		const handle = document.querySelector('#outline [data-id="' + id + '"]').previousElementSibling;
+		const box = handle.getBoundingClientRect();
+		return {x: box.left + box.width / 2, y: box.top + box.height / 2};
+	})`);
+	assert.ok(points, `Drag handles for ${from} and ${to}`);
+	const [a, b] = points;
+	await command('Input.dispatchMouseEvent', {type: 'mousePressed', ...a, button: 'left', buttons: 1, clickCount: 1});
+	assert.deepEqual(await read(`Array.from(document.querySelectorAll('[data-swapy-dragging] > button'), el => el.dataset.id)`), [from]);
+	await command('Input.dispatchMouseEvent', {type: 'mouseMoved', ...b, button: 'left', buttons: 1});
+	await command('Input.dispatchMouseEvent', {type: 'mouseReleased', ...b, button: 'left', clickCount: 1});
+}
+async function addSibling(kind) {
+	const current = await read("document.querySelector('#outline [aria-current=true]').dataset.id");
+	assert.equal(await read("document.querySelector('#editor .add-sibling')?.textContent"), 'Add ' + kind);
+	await add(kind);
+	assert.equal(await read('document.activeElement.id'), 'node-label');
+	assert.ok(await read(`document.querySelector('#outline [aria-current=true]').closest('li').previousElementSibling
+		.querySelector('button').dataset.id === '${current}'`));
+	assert.equal(await read("document.querySelector('#outline [aria-current=true]').dataset.kind"), kind);
+}
 async function checkHelp(id, anchor) {
 	const before = await output();
 	const selector = `label[for="${id}"] .field-link`;
 	const text = await read(`document.getElementById('${id}').ariaDescription`);
 	assert.ok(text?.length, id);
-	await read(`document.querySelector('label[for="${id}"] .help-icon').dispatchEvent(new MouseEvent('mouseover', {bubbles:true}))`);
-	assert.equal(await read("document.querySelector('.builder-help')?.textContent"), text);
+	assert.equal(await read(`(() => {
+		document.querySelector('label[for="${id}"] .help-icon').dispatchEvent(new MouseEvent('mouseover', {bubbles:true}));
+		return document.querySelector('.builder-help')?.textContent;
+	})()`), text);
 	await read(`document.querySelector('${selector}').focus()`);
 	assert.equal(await click(selector), true);
 	assert.ok(await read("document.querySelector('#field-docs').open"));
@@ -78,7 +102,7 @@ try {
 	await click('[data-id="details"]');
 	assert.equal(await read("document.getElementById('page-type').value"), 'automatic');
 	await set('page-type', 'custom');
-	assert.deepEqual(await read("Array.from(document.querySelectorAll('#editor button.add'), b => b.textContent)"), ['Add Component']);
+	assert.deepEqual(await read("Array.from(document.querySelectorAll('#editor button.add'), b => b.textContent)"), ['Add Component', 'Add Page']);
 	assert.equal(await read("!!document.querySelector('[data-id=styles]')"), false);
 	assert.match(await output(), /\$page->add_component\( 'select'/);
 	assert.match(await output(), /'type' => 'automatic'[\s\S]*'type' => 'custom'[\s\S]*'render_callback' => static function[\s\S]*\$panel->render_component/);
@@ -154,7 +178,7 @@ try {
 	assert.equal(await click('[data-id="styles"]'), true);
 	await add('Component');
 	await set('field-type', 'repeater');
-	await add('Component');
+	await add('Repeater field');
 	await set('field-type', 'tab');
 	await add('Tab');
 	await set('tab-icon', 'dashicons dashicons-admin-settings');
@@ -336,7 +360,42 @@ try {
 	await set('attr-validation_callback', 'Store\\Rules::validate');
 	await checkHelp('attr-validation_callback', 'guide-validation');
 	assert.equal(JSON.parse(await output()).args.validation_callback, 'Store\\Rules::validate');
-	console.log('Generator UI: attribute ordering, dependencies, hierarchy, nested fields, scoped IDs, independent drafts, standalone PHP/JSON and two ZIP downloads passed');
+	assert.equal(await read("document.querySelector('#editor .add-sibling')"), null);
+	await click('[data-mode="panel"]');
+	await click('[data-id="general"]');
+	await addSibling('Section');
+	await set('node-id', 'ordering');
+	await add('Page');
+	await set('node-id', 'page_a');
+	await addSibling('Page');
+	await set('node-id', 'page_b');
+	await add('Page Part');
+	await set('node-id', 'part_a');
+	await addSibling('Page Part');
+	await set('node-id', 'part_b');
+	await add('Component');
+	await set('node-id', 'first_field');
+	await set('field-type', 'repeater');
+	await addSibling('Component');
+	await set('node-id', 'second_field');
+	assert.match(await output(), /\$part->add_component\( 'repeater',[\s\S]*'first_field'[\s\S]*\$part->add_component\( 'input',[\s\S]*'second_field'/);
+	await command('Emulation.setDeviceMetricsOverride', {width: 1200, height: 3200, deviceScaleFactor: 1, mobile: false});
+	await read('scrollTo(0, 0)');
+	await drag('second_field', 'first_field');
+	assert.ok(await read("document.querySelector('#move-up').disabled"));
+	assert.match(await output(), /'second_field'[\s\S]*'first_field'/);
+	await click('#move-down');
+	assert.match(await output(), /'first_field'[\s\S]*'second_field'/);
+	await drag('part_b', 'part_a');
+	await drag('page_b', 'page_a');
+	await drag('ordering', 'general');
+	assert.equal(await read("document.querySelector('#node-id').value"), 'second_field');
+	assert.match(await output(), /'ordering'[\s\S]*'page_b'[\s\S]*'part_b'[\s\S]*'first_field'[\s\S]*'second_field'[\s\S]*'part_a'[\s\S]*'page_a'[\s\S]*'general'/);
+	const before = await output();
+	await drag('first_field', 'site_title');
+	assert.equal(await output(), before, 'Dragging outside a group leaves the hierarchy intact');
+	await command('Emulation.clearDeviceMetricsOverride');
+	console.log('Generator UI: Swapy ordering, dependencies, hierarchy, nested fields, scoped IDs, independent drafts, standalone PHP/JSON and two ZIP downloads passed');
 } finally {
 	socket.close();
 }

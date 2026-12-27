@@ -9,6 +9,7 @@
 <script defer src="../docs/jquery.min.js"></script>
 <script defer src="../assets/libs/persian-date/persian-date.min.js"></script>
 <script defer src="../assets/libs/persian-datepicker/persian-datepicker.min.js"></script>
+<script defer src="../assets/libs/swapy/swapy.min.js"></script>
 <script defer src="date-calendar.js"></script>
 <script defer src="component-catalog.js"></script><script defer src="registration.js"></script>
 <script defer src="generator-source.js"></script><script defer src="condition-editor.js"></script>
@@ -22,7 +23,9 @@
 <p>Select an item in Structure to edit its settings. <span class="field-status required">*</span> Required field</p>
 <nav class="modes" aria-label="What to generate"><button data-mode="panel" aria-pressed="true">Panel</button><button data-mode="standalone" aria-pressed="false">Standalone Component</button><button data-mode="metabox" aria-pressed="false">Meta Box</button></nav>
 <div class="workspace">
-<aside aria-labelledby="outline-heading"><h2 id="outline-heading">Structure</h2><div id="outline"></div></aside>
+<aside aria-labelledby="outline-heading"><h2 id="outline-heading">Structure</h2>
+<small id="order-hint" hidden>Drag a handle to reorder items in the same group, or select an item and use Move up or Move down.</small>
+<div id="outline"></div></aside>
 <section aria-labelledby="editor-heading"><div class="section-title"><h2 id="editor-heading">Settings</h2><button id="remove" class="quiet" hidden>Remove</button></div><div id="editor"></div></section>
 </div>
 <section class="output" aria-labelledby="output-heading"><div class="section-title"><h2 id="output-heading">Export</h2><div class="actions"><button id="copy">Copy PHP</button><button id="download" class="primary">Download plugin ZIP</button></div></div>

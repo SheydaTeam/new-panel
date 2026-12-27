@@ -72,7 +72,7 @@
 		refresh();
 		$('page-type').focus();
 	}
-	function add(owner) {
+	function add(owner, after) {
 		const kind = childKind(owner);
 		let count = 1;
 		const ids = new Set(descendants(roots[mode]).map(n => n.id));
@@ -80,28 +80,80 @@
 		while (ids.has(`${base}_${count}`)) count++;
 		const id = `${base}_${count}`, label = `${kind} ${count}`;
 		const node = kind === 'Component' ? field(id, label) : kind === 'Page Part' ? pagePart(id, label) : branch(kind, id, label);
-		owner.children.push(node);
+		const index = after ? owner.children.indexOf(after) + 1 : owner.children.length;
+		owner.children.splice(index, 0, node);
 		choose(node);
 		$('node-label').focus();
 		$('node-label').select();
 	}
+	const sorters = [];
+	function reposition(nodes, from, to) {
+		const [moved] = nodes.splice(from, 1);
+		nodes.splice(to, 0, moved);
+		outline();
+		if (nodes.includes(selection[mode])) updateMoveButtons(nodes);
+		preview();
+		$('status').textContent = `${moved.label || moved.kind} moved to position ${to + 1} of ${nodes.length}.`;
+	}
+	function updateMoveButtons(nodes) {
+		const index = nodes.indexOf(selection[mode]);
+		$('move-up').disabled = index === 0;
+		$('move-down').disabled = index === nodes.length - 1;
+	}
 	function outline() {
+		for (const sorter of sorters) sorter.destroy();
+		sorters.length = 0;
+		const groups = new Map();
 		const list = nodes => {
 			const ul = element('ul');
-			for (const node of nodes) {
+			const sortable = nodes.length > 1 && window.Swapy?.createSwapy;
+			if (sortable) groups.set(ul, nodes);
+			for (const [index, node] of nodes.entries()) {
 				const li = element('li');
+				const item = sortable ? element('div') : li;
+				if (sortable) {
+					// Slot indices belong to this sibling list, independent of editable registration IDs.
+					li.dataset.swapySlot = item.dataset.swapyItem = String(index);
+					const handle = element('span');
+					handle.dataset.swapyHandle = '';
+					handle.title = `Drag to reorder this ${node.kind.toLowerCase()}`;
+					handle.setAttribute('aria-hidden', 'true');
+					handle.onpointerdown = event => {
+						if (event.isPrimary && event.button === 0) handle.setPointerCapture(event.pointerId);
+						else event.stopPropagation();
+					};
+					handle.onpointercancel = outline;
+					item.append(handle);
+					li.append(item);
+				}
 				const link = button(node.label || '(Untitled)', () => choose(node));
 				link.dataset.kind = node.kind;
 				link.dataset.id = node.id;
 				link.append(element('small', node.kind === 'Component' ? node.type : node.kind));
 				link.setAttribute('aria-current', String(node === selection[mode]));
-				li.append(link);
-				if (node.children.length) li.append(list(node.children));
+				item.append(link);
+				if (node.children.length) item.append(list(node.children));
 				ul.append(li);
 			}
 			return ul;
 		};
 		$('outline').replaceChildren(list([roots[mode]]));
+		$('order-hint').hidden = !groups.size;
+		for (const [ul, nodes] of groups) {
+			const sorter = window.Swapy.createSwapy(ul, {
+				swapMode: 'drop', dragAxis: 'y', autoScrollOnDrag: true,
+				animation: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'none' : 'dynamic'
+			});
+			// Insert at the target position without exchanging the two branches. Let Swapy finish
+			// the pointer event before rebuilding the outline and its nested instances.
+			sorter.onBeforeSwap(({fromSlot, toSlot}) => {
+				queueMicrotask(() => {
+					if (ul.isConnected) reposition(nodes, Number(fromSlot), Number(toSlot));
+				});
+				return false;
+			});
+			sorters.push(sorter);
+		}
 	}
 	function control(label, id, value, onChange, options={}) {
 		const wrap = element('div');
@@ -339,7 +391,8 @@
 				continue;
 			}
 			if (key === 'fields' || key === 'tabs') {
-				host.append(button('Add ' + childKind(node), () => add(node), 'add'));
+				const label = key === 'fields' && node !== roots.standalone ? 'Add Repeater field' : 'Add ' + childKind(node);
+				host.append(button(label, () => add(node), 'add'));
 				continue;
 			}
 			if (!Object.hasOwn(node.settings, key)) {
@@ -457,8 +510,14 @@
 		const owner = parent(node);
 		$('remove').hidden = !owner;
 		const row = element('div', undefined, 'row');
-		row.append(control(['Page', 'Page Part'].includes(node.kind) ? 'Title' : 'Display label', 'node-label', node.label, v => {node.label = v; outline(); preview();}),
-			control(node.kind === 'Panel' ? 'Panel name' : 'ID', 'node-id', node.id, v => {node.id = v; outline();preview();}));
+		function updateIdentity() {
+			const link = $('outline').querySelector('[aria-current=true]');
+			link.firstChild.textContent = node.label || '(Untitled)';
+			link.dataset.id = node.id;
+			preview();
+		}
+		row.append(control(['Page', 'Page Part'].includes(node.kind) ? 'Title' : 'Display label', 'node-label', node.label, v => {node.label = v; updateIdentity();}),
+			control(node.kind === 'Panel' ? 'Panel name' : 'ID', 'node-id', node.id, v => {node.id = v; updateIdentity();}));
 		host.append(row);
 		if (node.kind === 'Panel') panelUI(node, host);
 		if (node.kind === 'Page') {
@@ -500,18 +559,33 @@
 			})}));
 			settingsUI(node, host);
 		}
-		if (node.kind !== 'Component' && childKind(node)) host.append(button('Add ' + childKind(node), () => add(node), 'add'));
+		const additions = element('div', undefined, 'actions');
+		function addAction(kind, action, classes) {
+			// Keep the button and its Docs link together when the actions wrap.
+			const group = element('span');
+			group.append(button('Add ' + kind, action, classes));
+			additions.append(group);
+		}
+		if (node.kind !== 'Component' && childKind(node)) {
+			addAction(childKind(node), () => add(node), 'add');
+		}
+		if (owner && ['Section', 'Page', 'Page Part', 'Component'].includes(node.kind)) {
+			addAction(node.kind, () => add(owner, node), 'add add-sibling');
+		}
+		if (additions.childElementCount) host.append(additions);
 		if (owner && owner.children.length > 1) {
 			const order = element('div', undefined, 'actions add');
 			for (const [label, step] of [['Move up', -1], ['Move down', 1]]) {
-				const index = owner.children.indexOf(node), target = index + step;
 				const move = button(label, () => {
-					owner.children.splice(index, 1); owner.children.splice(target, 0, node);refresh();
+					const index = owner.children.indexOf(node);
+					reposition(owner.children, index, index + step);
+					if (move.disabled) order.querySelector('button:enabled').focus();
 				});
-				move.disabled = target < 0 || target >= owner.children.length;
+				move.id = step < 0 ? 'move-up' : 'move-down';
 				order.append(move);
 			}
 			host.append(order);
+			updateMoveButtons(owner.children);
 		}
 		window.SheydaGeneratorHelp.editor(host, node, mode, conditionHelp);
 	}

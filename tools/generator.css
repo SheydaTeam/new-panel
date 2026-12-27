@@ -32,6 +32,22 @@ aside, .workspace section, .output { padding: clamp(1rem, 3vw, 1.8rem); }
 aside { background: #eef2eb; border-radius: .7rem 0 0 .7rem; border-right: 1px solid var(--line); }
 #outline { margin-top: 1rem; } #outline ul { list-style: none; margin: 0; padding: 0; } #outline ul ul { border-inline-start: 1px solid var(--line); margin-inline-start: .55rem; padding-inline-start: .55rem; }
 #outline button { display: block; width: 100%; text-align: start; background: transparent; border: 0; padding: .38rem .5rem; overflow-wrap: anywhere; } #outline button[aria-current=true] { background: #d7e8db; font-weight: 700; } #outline small { display:block; font-weight: 500; color:#4c6257; }
+#order-hint { display: block; margin-top: .5rem; }
+#outline [data-swapy-item] { position: relative; border-radius: .4rem; }
+#outline [data-swapy-item] > button { padding-inline-end: 2.25rem; }
+#outline [data-swapy-handle] {
+	position: absolute; inset-inline-end: 0; top: .35rem; width: 2rem; height: 2.75rem;
+	display: grid; place-items: center; color: #52665e; border-radius: .4rem;
+	cursor: grab; touch-action: none; user-select: none;
+}
+#outline [data-swapy-handle]::before {
+	content: ''; width: 12px; height: 18px;
+	background: radial-gradient(circle, currentColor 1.6px, transparent 1.8px) 0 0 / 6px 6px;
+}
+#outline [data-swapy-handle]:hover { color: var(--accent); background: #19584716; }
+#outline [data-swapy-dragging] { background: #fff; box-shadow: 0 .25rem 1rem #142e2a30; opacity: .88; }
+#outline [data-swapy-dragging] > [data-swapy-handle] { cursor: grabbing; }
+#outline [data-swapy-highlighted] { border-radius: .4rem; background: #d7e8db; box-shadow: inset 0 0 0 2px var(--accent); }
 .section-title, .actions { display:flex; align-items:center; gap:.65rem; flex-wrap:wrap; } .section-title { justify-content:space-between; }
 label { display:block; margin-top:.85rem; font-weight:600; } input,select,textarea { display:block; width:100%; margin:.2rem 0 .65rem; border:1px solid #9aaba0; border-radius:.35rem; padding:.45rem .65rem; background:white; } textarea { resize:vertical; }
 .row { display:grid; grid-template-columns:1fr 1fr; gap:1rem; } .quiet { color:#893e30; border-color:#d8c0bb; } .add { margin-top:.8rem; }
