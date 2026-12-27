@@ -19,6 +19,11 @@ try {
 	const checkHelp = async () => assert.deepEqual(await read(`Array.from(document.querySelectorAll(':is(#builder, dialog:not(#field-docs)) :is(input, select, textarea, button, summary)'))
 		.filter(el => {
 			if (el.labels?.length) {
+				if (!el.readOnly) {
+					const markers = el.labels[0].querySelectorAll('.field-status');
+					const required = el.required || el.getAttribute('aria-required') === 'true';
+					if (markers.length !== 1 || markers[0].textContent.trim() !== (required ? '*' : '(optional)')) return true;
+				}
 				const links = el.labels[0].querySelectorAll('.field-link');
 				if (links.length !== 1 || !document.getElementById(links[0].hash.slice(1))) return true;
 			}
@@ -41,6 +46,7 @@ try {
 	assert.equal(await read("document.querySelectorAll('#topics li a').length"), 17);
 	assert.equal(await read("Array.from(document.querySelectorAll('a[href^=\"#\"]')).every(a => document.getElementById(a.hash.slice(1)))"), true);
 	await build('Panel', 'docs_client', 'Editor\'s reference');
+	assert.deepEqual(await read("Array.from(document.querySelectorAll('#panel-fields :required'), el => el.id)"), ['option', 'panel-schema-version']);
 	await checkHelp();
 	assert.match(await hoverHelp('label[for=option]'), /WordPress option/);
 	for (const expression of ['THE_PLUGIN_URL . "/assets/logo.jpg"', "$base_url . '/logo.jpg'", "'https://example.com/logo.jpg'"]) {
@@ -256,6 +262,7 @@ try {
 			assert.match(await snippet(), /'file_url' => 'dashicons'/);
 		}
 		await edit('.option-row input', 'first');
+		assert.equal(await read("document.querySelectorAll('.option-row .field-status.required').length"), 2);
 		await edit('.option-row label:nth-child(2) input', "Editor's choice");
 		assert.ok((await snippet()).includes("Editor\\'s choice"), type);
 		await click(form + ' > button:not([name])');

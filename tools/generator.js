@@ -90,6 +90,9 @@
 		el.value = value;
 		el.addEventListener(options.items ? 'change' : 'input', () => onChange(el.value));
 		wrap.append(caption, el);
+		const required = ['node-label', 'node-id', 'post-type', 'field-type', 'attr-name'].includes(id)
+			|| /^choice-\d+-(value|label)$/.test(id) || Boolean(options.required);
+		window.SheydaRegistration.markField(el, required, caption);
 		return wrap;
 	}
 	const friendly = key => key.charAt(0).toUpperCase() + key.slice(1).replaceAll('_', ' ');
@@ -160,6 +163,7 @@
 			const type = key === 'default' ? generator.valueType(node) : rule;
 			const bool = type === 'boolean';
 			const opts = {
+				required: ['integer', 'number'].includes(type) || (key === 'default' && ['array', 'object'].includes(type)),
 				items: bool ? ['true', 'false'] : Array.isArray(rule) ? rule : undefined,
 				number: ['integer', 'number'].includes(type),
 				multiline: ['array', 'object'].includes(type) || key === 'description'

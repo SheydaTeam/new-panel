@@ -38,6 +38,8 @@ summary { cursor: pointer; font-weight: 650; padding: .75rem 0; } #topics ol { c
 dialog { width: min(38rem, 94vw); padding: 1.4rem; border: 1px solid #657772; border-radius: .5rem; color: inherit; }
 dialog::backdrop { background: #142e2a80; }
 dialog h2 { margin: 0; }
+.field-status { color: #52665e; font-size: .85rem; font-weight: 400; }
+.field-status.required { color: #9b322b; font-size: 1rem; font-weight: 700; }
 .field-link { font-size: .8rem; font-weight: 500; margin-inline-start: .55rem; }
 #component-options button + .field-link::after { content: ''; display: block; }
 #field-docs { width: min(45rem, 94vw); overflow-wrap: anywhere; }

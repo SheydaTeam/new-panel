@@ -76,5 +76,21 @@ window.SheydaRegistration = (function () {
 		if (!Object.hasOwn(args, 'name')) throw Error('Choose a path-safe Panel name.');
 		return args;
 	}
-	return { quote, literal, PhpExpression, accepts, validatePanelArgs };
+	function markField(input, required, label = input.closest('label') || input.labels[0]) {
+		if (input.readOnly) return;
+		let marker = label.querySelector('.field-status');
+		if (!marker) {
+			marker = document.createElement('span');
+			marker.className = 'field-status';
+			const text = Array.from(label.childNodes).find(child => child.nodeType === Node.TEXT_NODE && child.textContent.trim());
+			text.after(marker);
+		}
+		marker.textContent = required ? ' *' : ' (optional)';
+		marker.classList.toggle('required', required);
+		marker.setAttribute('aria-hidden', 'true');
+		// Dialog forms use their own validation and error messages.
+		if (input.closest('dialog')) input.setAttribute('aria-required', String(required));
+		else input.required = required;
+	}
+	return { quote, literal, PhpExpression, accepts, validatePanelArgs, markField };
 }());

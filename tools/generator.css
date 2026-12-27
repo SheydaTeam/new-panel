@@ -1,3 +1,5 @@
+.field-status { color: #52665e; font-size: .85rem; font-weight: 400; }
+.field-status.required { color: #9b322b; font-size: 1rem; font-weight: 700; }
 .date-bound { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin: .2rem 0 .65rem; }
 .date-bound input { flex: 1 1 13rem; min-width: 0; margin: 0; }
 #date-editor { width: min(23rem, 96vw); padding: 1rem; border: 1px solid var(--line); border-radius: .7rem; color: inherit; }

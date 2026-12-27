@@ -28,6 +28,8 @@ try {
 	await command('Page.navigate', {url});
 	for (let i = 0; i < 100 && !(await read("!!document.querySelector('#source')?.textContent")); i++) await delay(50);
 	assert.equal(await click('[data-kind="Panel"]'), true);
+	assert.deepEqual(await read("Array.from(document.querySelectorAll('#editor :required'), el => el.id)"), ['node-label', 'node-id']);
+	assert.equal(await read("document.querySelector('label[for=panel-logo] .field-status').textContent.trim()"), '(optional)');
 	await set('node-label', "Editor's options");
 	await add('Section');
 	await add('Page');
@@ -37,6 +39,7 @@ try {
 	await set('node-id', 'details');
 	await add('Component');
 	await set('field-type', 'select');
+	assert.equal(await read("document.querySelector('label[for=choice-0-value] .field-status').textContent.trim()"), '*');
 	await set('node-id', 'theme');
 	await set('choice-0-value', 'light');
 	await set('choice-0-label', 'Light');

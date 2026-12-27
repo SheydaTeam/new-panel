@@ -11,7 +11,7 @@
 		'Page Part': 'Insert after registering $page. On a Custom Page, place the Part in its render callback.',
 		Component: 'Insert after registering $page. For a Page Part, use $part as the receiver.'
 	};
-	const { quote, literal, PhpExpression, accepts, validatePanelArgs } = window.SheydaRegistration;
+	const { quote, literal, PhpExpression, accepts, validatePanelArgs, markField } = window.SheydaRegistration;
 	function optional(value, key, args) {
 		if (value.trim() !== '') args[key] = value;
 	}
@@ -267,6 +267,10 @@
 		(field.closest('label') || field.labels?.[0] || field).prepend(icon);
 	}
 	function setupHelp() {
+		const required = ['entity', 'option', 'panel-schema-version', 'mode', 'icon', 'type', 'condition-relation'];
+		for (const field of document.querySelectorAll('#builder :is(input,select,textarea), #condition-relation')) {
+			markField(field, field.required || required.includes(field.id));
+		}
 		for (const [id, text] of Object.entries(registrationHelp)) describe(node(id), text);
 		for (const button of document.querySelectorAll('#builder summary, dialog:not(#field-docs) button')) describe(button);
 		documentation(node('entity'), 'guide-hierarchy');
@@ -336,8 +340,9 @@
 		return el;
 	}
 	function control(parent, label, choices, help = rowHelp[label]) {
-		const wrapper = element(parent, 'label', label);
+		const wrapper = element(parent, 'label', label.replace(/ \(optional\)$/, ''));
 		const input = element(wrapper, choices ? 'select' : 'input');
+		markField(input, false);
 		describe(input, help, label);
 		if (rowGuides[label]) documentation(input, rowGuides[label]);
 		if (choices) for (const choice of choices) input.add(new Option(choice, choice));
@@ -388,6 +393,11 @@
 				label.placeholder = 'Home';
 			}
 			const url = type === 'image_select' ? control(row, 'Image URL') : null;
+			row.addEventListener('input', () => {
+				const started = Boolean(key.value || label.value || url?.value);
+				markField(key, started);
+				markField(label, started);
+			});
 			for (const field of [key, label, url]) if (field) documentation(field, componentGuide(type), icons ? 'library' : 'options');
 			return () => {
 				if (!key.value && !label.value && !url?.value) return null;
@@ -414,10 +424,9 @@
 			const summary = element(row, 'summary', 'New component');
 			summary.ariaDescription = 'Expand or collapse the settings for this nested component.';
 			const id = control(row, 'Component ID');
-			id.required = true;
 			const label = control(row, 'Component label');
-			label.required = true;
 			const type = control(row, 'Registered type', []);
+			for (const field of [id, label, type]) markField(field, true);
 			populateTypes(type);
 			function updateSummary() {
 				summary.lastChild.data = `${label.value.trim() || id.value.trim() || 'New component'} (${type.value})`;
@@ -433,6 +442,8 @@
 		return list(parent, 'tab', row => {
 			const key = control(row, 'Tab key');
 			const label = control(row, 'Tab label');
+			markField(key, true);
+			markField(label, true);
 			const children = components(row);
 			return () => ({kind: 'Tab', id: key.value, label: label.value, children: children()});
 		});
@@ -442,6 +453,8 @@
 			const buttons = list(parent, 'button', row => {
 				const id = control(row, 'Button key');
 				const label = control(row, 'Button label');
+				markField(id, true);
+				markField(label, true);
 				const url = control(row, 'Button URL');
 				return () => ({kind: 'Button', type: 'button', id: id.value, label: label.value,
 					settings: url.value ? {url: url.value} : {}, choices: [], children: []});
@@ -451,6 +464,7 @@
 		// Multi Text takes input types, and Color takes a list of color strings.
 		const read = key === 'items' ? list(parent, 'item', row => {
 			const type = control(row, 'Item type', ['text', 'tel', 'email', 'url', 'number', 'password']);
+			markField(type, true);
 			return () => ({type: type.value});
 		}) : list(parent, 'swatch', row => {
 			const color = control(row, 'Swatch color');
@@ -469,7 +483,11 @@
 		key.value = name;
 		key.spellcheck = false;
 		key.setAttribute('aria-describedby', 'attrs-help');
-		control(row, 'Value (optional)').value = value === true ? '' : value;
+		const content = control(row, 'Value (optional)');
+		content.value = value === true ? '' : value;
+		const refresh = () => markField(key, Boolean(key.value.trim() || content.value));
+		row.addEventListener('input', refresh);
+		refresh();
 		const remove = element(row, 'button', 'Remove');
 		remove.type = 'button';
 		remove.onclick = () => {
@@ -570,6 +588,8 @@
 		path.placeholder = 'enabled or @sibling.enabled';
 		if (!source.value && saved.name) path.value = saved.name;
 		const operator = control(row, 'Operator', ['===', '!==', '==', '!=', ...numeric, 'contains', 'not_contains', 'in', 'not_in', ...unary]);
+		markField(path, true);
+		markField(operator, true);
 		const operand = element(row, 'div');
 		const remove = element(row, 'button', 'Remove condition');
 		remove.type = 'button';
@@ -587,6 +607,7 @@
 				const select = control(operand, many ? 'Values' : 'Value', []);
 				if (!many) documentation(select, 'guide-operators');
 				select.multiple = many;
+				markField(select, true);
 				for (const choice of choices) select.add(new Option(choice.label, choice.value));
 				const selected = [previous].flat().map(String);
 				if (previous !== undefined) for (const item of select.options) item.selected = selected.includes(item.value);
@@ -602,6 +623,9 @@
 				if (number && !many) { input.type = 'number'; input.step = 'any'; }
 				const kind = !field && !number ? control(operand, 'Value type', ['text', 'number', 'boolean']) : null;
 				if (kind && previous !== undefined) kind.value = ({boolean: 'boolean', number: 'number'})[typeof [previous].flat()[0]] || 'text';
+				const refresh = () => markField(input, number || Boolean(kind && kind.value !== 'text'));
+				if (kind) kind.addEventListener('input', refresh);
+				refresh();
 				function parse(value) {
 					if (number || kind?.value === 'number') {
 						if (!value.trim() || !Number.isFinite(Number(value))) throw Error('Enter a number.');
@@ -618,6 +642,7 @@
 		}
 		function choose(rule = {}) {
 			path.parentElement.hidden = !!source.value;
+			markField(source, Boolean(source.value));
 			operator.value = rule.operator || (sources.get(source.value)?.type === 'array' ? 'contains' : '===');
 			values(rule.value);
 		}
@@ -781,6 +806,7 @@
 			function insert(name = '', mapping = {}) {
 				const row = element(rows, 'fieldset');
 				const property = control(row, 'CSS property');
+				markField(property, true);
 				documentation(property, 'guide-mapping');
 				property.name = 'property';
 				property.value = name;
@@ -793,6 +819,7 @@
 				function override(query = '', settings = {}) {
 					const variant = element(variants, 'fieldset');
 					const media = control(variant, 'Media query');
+					markField(media, true);
 					documentation(media, 'guide-mapping');
 					media.name = 'query';
 					media.placeholder = '(max-width: 600px)';
@@ -1112,7 +1139,7 @@
 				return '$part = $page->add_part( ' + literal(args) + ' );';
 			case 'Component': {
 				const {type, args} = fieldConfig(readComponent(id, title), new Set());
-				const extra = JSON.parse(node('attributes').value);
+				const extra = JSON.parse(node('attributes').value.trim() || '{}');
 				if (extra === null || Array.isArray(extra) || typeof extra !== 'object') throw Error('Attributes must be a JSON object.');
 				for (const [key, value] of Object.entries(extra)) {
 					if (key === 'id' || key === 'label') throw Error('Use the ID and label fields above.');
