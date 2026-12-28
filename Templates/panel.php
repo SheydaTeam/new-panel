@@ -83,14 +83,13 @@ if ( is_array( $translations ) ) {
 			<input type="hidden" name="nonce" value="<?php echo esc_attr( $data['nonce'] ); ?>">
 			<input type="hidden" name="sheyda_panel_submission[panel]" value="<?php echo esc_attr( $a['name'] ); ?>">
 			<div class="shp_menu" <?php echo false === ( $a['sidebar']['enabled'] ?? $a['sidebar'] ) ? 'hidden' : ''; ?>><?php /* phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Prepared navigation markup. */ echo $data['sidebar']; ?></div>
-			<div class="shp_content">
+			<div class="shp_content-wrap">
 				<div data-panel-status role="status" aria-live="polite"></div>
 				<p data-no-pages hidden><?php echo esc_html( $labels['noPages'] ); ?></p>
 				<?php foreach ( $data['pages'] as $panel_page ) : ?>
-					<section id="<?php echo esc_attr( $panel_page['dom_id'] ); ?>" data-panel-page="<?php echo esc_attr( $panel_page['id'] ); ?>" data-owner="<?php echo esc_attr( $panel_page['section'] ); ?>" data-type="<?php echo esc_attr( $panel_page['type'] ); ?>" hidden>
-						<h2 tabindex="-1"><?php echo esc_html( $panel_page['title'] ); ?></h2>
+					<section class="shp_content" id="<?php echo esc_attr( $panel_page['dom_id'] ); ?>" data-panel-page="<?php echo esc_attr( $panel_page['id'] ); ?>" data-owner="<?php echo esc_attr( $panel_page['section'] ); ?>" data-type="<?php echo esc_attr( $panel_page['type'] ); ?>" hidden>
 						<input type="hidden" name="sheyda_panel_submission[pages][<?php echo esc_attr( $panel_page['id'] ); ?>][__page_present]" value="1" <?php disabled( ! $panel_page['rendered'] ); ?>>
-						<div data-page-status role="status"></div>
+						<div class="shp_page-status" data-page-status role="status" hidden></div>
 						<?php foreach ( $data['notices'][ $panel_page['id'] ] ?? array() as $notice ) : ?>
 							<p class="notice notice-error"><?php echo esc_html( $notice ); ?></p>
 						<?php endforeach; ?>

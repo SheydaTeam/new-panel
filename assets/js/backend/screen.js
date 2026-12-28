@@ -408,6 +408,7 @@
 				const page = pages.get(id),
 					region = one('[data-page-status]', page);
 				const message = pageTitle(page) + ' (' + id + ') — ' + labels[result.status];
+				region.hidden = false;
 				region.textContent = message;
 				const line = document.createElement('div');
 				line.textContent = message;
@@ -434,6 +435,10 @@
 			if (busy) return;
 			busy = true;
 			form.setAttribute('aria-busy', 'true');
+			for (const region of all('[data-page-status]')) {
+				region.hidden = true;
+				region.textContent = '';
+			}
 			try {
 				let body;
 				if (reset) {

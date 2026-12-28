@@ -45,7 +45,7 @@
 .shp_disabled:has(:not(> *:disabled)),
 .shp_disabled *:not(:disabled),
 *:disabled,
-.shp_content-body-disabled {
+.shp_page_part-body-disabled {
 	opacity: 0.4 !important;
 	pointer-events: none;
 	touch-action: none;

@@ -25,8 +25,8 @@
 		});
 
 		// Toggle status by section head toggle
-		$('.shp_content-head-status input').on('change', function() {
-			let disabledClass = 'shp_content-body-disabled';
+		$('.shp_page_part-head-status input').on('change', function() {
+			let disabledClass = 'shp_page_part-body-disabled';
 			const body = $(this).closest('.shp_content-wrap').find('.shp_content-body');
 			if($(this).prop('checked')) {
 				body.removeClass(disabledClass)
