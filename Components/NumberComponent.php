@@ -7,6 +7,8 @@
 
 namespace Sheyda\Panel\Components;
 
+use Sheyda\Panel\Components\Button\ButtonComponent;
+
 /** Share numeric range, step and value handling between Spinner and Slider. */
 abstract class NumberComponent extends BuiltinComponent {
 	/**
@@ -90,7 +92,7 @@ abstract class NumberComponent extends BuiltinComponent {
 		if ( 'slider' === static::TYPE ) {
 			$html .= '<div class="shp_slider"></div>';
 		} elseif ( $args['buttons'] ) {
-			$html .= Html::button( 'plus', '+', 'shp_spinner-btn' ) . Html::button( 'minus', '−', 'shp_spinner-btn' );
+			$html .= ButtonComponent::action( 'plus', '+', 'shp_spinner-btn' ) . ButtonComponent::action( 'minus', '−', 'shp_spinner-btn' );
 		}
 		return $html . '</div>';
 	}

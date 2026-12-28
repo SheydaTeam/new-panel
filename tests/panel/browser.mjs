@@ -107,6 +107,9 @@ async function exercise() {
 			all('[name=nonce]', form).length === 1,
 		'one Form/Save/nonce',
 	);
+	for (const selector of ['[type=submit]', '[data-reset]', '[data-find]']) {
+		check(one(selector + '.shp_button > .shp_button-text', form), 'toolbox button label: ' + selector);
+	}
 	const ids = all('[id]').map((el) => el.id);
 	check(new Set(ids).size === ids.length, 'document-unique Panel IDs');
 	check(
@@ -123,7 +126,7 @@ async function exercise() {
 	const transfer = one('[data-transfer]');
 	check(transfer.hidden && !one('[name]', transfer) && !one('[data-reset-scope]').textContent.includes('backup'), 'transfer is separate from Save and Reset');
 	find('backup');
-	one('button', results).click();
+	one('button[type=button].shp_button > .shp_button-text', results).click();
 	check(!transfer.hidden && page('general').hidden, 'search opens the transfer page');
 	find('');
 	check(transfer.hidden && !page('general').hidden, 'clearing search restores settings');

@@ -31,6 +31,42 @@ class ButtonComponent extends BuiltinComponent {
 		'icon_position' => 'start',
 	);
 
+	/** Render an action handled by the component event dispatcher. */
+	public static function action( string $action, string $label, string $classes = 'shp_button secondary' ): string {
+		return self::control(
+			$label,
+			array(
+				'data-sheyda-action' => $action,
+				'class'              => $classes,
+			)
+		);
+	}
+
+	/**
+	 * Render a framework control without registering a setting. Attribute names
+	 * are framework-owned; callers must filter user attributes with Html::custom().
+	 * Structural controls can supply their own classes and omit the label wrapper.
+	 */
+	public static function control( string $label, array $attrs = array(), array $parts = array() ): string {
+		$tag = 'link' === ( $attrs['role'] ?? '' ) ? 'a' : 'button';
+		if ( 'button' === $tag ) {
+			$attrs += array( 'type' => 'button' );
+		}
+		$attrs += array( 'class' => 'shp_button secondary' );
+		$text   = esc_html( $label );
+		$class  = $parts['text_class'] ?? 'shp_button-text';
+		if ( '' !== $class ) {
+			$text = '<span class="' . esc_attr( $class ) . '">' . $text . '</span>';
+		}
+		foreach ( array( 'start', 'end' ) as $position ) {
+			if ( isset( $parts[ $position ] ) ) {
+				$icon = '<i aria-hidden="true" class="' . esc_attr( $parts[ $position ] ) . '"></i>';
+				$text = 'start' === $position ? $icon . $text : $text . $icon;
+			}
+		}
+		return '<' . $tag . Html::attrs( $attrs ) . '>' . $text . '</' . $tag . '>';
+	}
+
 	/**
 	 * Render the Component using the resolved common value.
 	 *
@@ -44,9 +80,6 @@ class ButtonComponent extends BuiltinComponent {
 		$link     = 'link' === $args['type'];
 		$url      = $link ? esc_url_raw( $args['url'] ?? '' ) : null;
 		$locked   = $disabled || ! empty( $context['state']['readonly'] );
-		$tag      = $link ? 'a' : 'button';
-		$icon     = '<i aria-hidden="true" class="sheyda-panel-icon-' . esc_attr( $args['icon_position'] ) . ' ' . esc_attr( $args['icon'] ?? '' ) . '"></i>';
-		$text     = '<span class="shp_button-text">' . esc_html( '' !== $args['label'] ? $args['label'] : $args['id'] ) . '</span>';
 		$attrs    = array(
 			'id'                   => $context['dom_id'],
 			'type'                 => $link ? null : 'button',
@@ -60,6 +93,10 @@ class ButtonComponent extends BuiltinComponent {
 			'class'                => 'shp_button ' . $args['type'] . ' ' . $args['style'],
 			'aria-busy'            => $args['loading'] ? 'true' : null,
 		);
-		return '<' . $tag . Html::attrs( $attrs + Html::custom( $args['custom_attrs'] ?? array() ) ) . '>' . ( 'start' === $args['icon_position'] ? $icon . $text : $text . $icon ) . '</' . $tag . '>';
+		return self::control(
+			'' !== $args['label'] ? $args['label'] : $args['id'],
+			$attrs + Html::custom( $args['custom_attrs'] ?? array() ),
+			array( $args['icon_position'] => 'sheyda-panel-icon-' . $args['icon_position'] . ' ' . ( $args['icon'] ?? '' ) )
+		);
 	}
 }

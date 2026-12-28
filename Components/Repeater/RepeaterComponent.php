@@ -7,8 +7,8 @@
 
 namespace Sheyda\Panel\Components\Repeater;
 
+use Sheyda\Panel\Components\Button\ButtonComponent;
 use Sheyda\Panel\Components\BuiltinComponent;
-use Sheyda\Panel\Components\Html;
 
 /** Render UUID-keyed rows and inert templates for nested Components. */
 class RepeaterComponent extends BuiltinComponent {
@@ -64,7 +64,17 @@ class RepeaterComponent extends BuiltinComponent {
 			},
 			$args['title_field'] ?? ''
 		);
-		$html                   = '<div data-swapy-slot="' . esc_attr( $ctx['dom_id'] . '-' . $key ) . '"><div class="shp_repeater-item open" data-swapy-item="' . esc_attr( $ctx['dom_id'] . '-' . $key ) . '" data-row="' . esc_attr( $key ) . '"><div class="shp_repeater-item-head"><span data-swapy-handle class="shp_repeater-item-head-move-icon">↕</span><button type="button" data-sheyda-action="row-toggle" data-fallback="' . esc_attr__( 'Row', 'sheyda-panel' ) . '" class="shp_repeater-item-head-title-text">' . esc_html( '' !== $label ? $label : __( 'Row', 'sheyda-panel' ) ) . '</button></div><div class="shp_repeater-item-body">';
+		$html                   = '<div data-swapy-slot="' . esc_attr( $ctx['dom_id'] . '-' . $key ) . '"><div class="shp_repeater-item open" data-swapy-item="' . esc_attr( $ctx['dom_id'] . '-' . $key ) . '" data-row="' . esc_attr( $key ) . '"><div class="shp_repeater-item-head"><span data-swapy-handle class="shp_repeater-item-head-move-icon">↕</span>';
+		$html                  .= ButtonComponent::control(
+			'' !== $label ? $label : __( 'Row', 'sheyda-panel' ),
+			array(
+				'data-sheyda-action' => 'row-toggle',
+				'data-fallback'      => __( 'Row', 'sheyda-panel' ),
+				'class'              => 'shp_button borderless shp_repeater-item-head-title-text',
+			),
+			array( 'text_class' => '' )
+		);
+		$html                  .= '</div><div class="shp_repeater-item-body">';
 		foreach ( $args['fields'] as $field ) {
 			$type  = $field['type'];
 			$field = \Sheyda\Panel\Panel\Component\Definition::arguments( $field );
@@ -73,7 +83,10 @@ class RepeaterComponent extends BuiltinComponent {
 			}
 			$html .= $ctx['render_child']( $type, $field, $row_ctx );
 		}
-		$html .= Html::button( 'row-up', __( 'Move up', 'sheyda-panel' ) ) . Html::button( 'row-down', __( 'Move down', 'sheyda-panel' ) ) . Html::button( 'row-copy', __( 'Duplicate', 'sheyda-panel' ) ) . Html::button( 'row-remove', $args['remove_button_text'] ?? __( 'Remove', 'sheyda-panel' ), 'shp_repeater-item-remove' );
+		$html .= ButtonComponent::action( 'row-up', __( 'Move up', 'sheyda-panel' ) );
+		$html .= ButtonComponent::action( 'row-down', __( 'Move down', 'sheyda-panel' ) );
+		$html .= ButtonComponent::action( 'row-copy', __( 'Duplicate', 'sheyda-panel' ) );
+		$html .= ButtonComponent::action( 'row-remove', $args['remove_button_text'] ?? __( 'Remove', 'sheyda-panel' ), 'shp_button secondary shp_repeater-item-remove' );
 		return $html . '</div></div></div>';
 	}
 
@@ -93,6 +106,7 @@ class RepeaterComponent extends BuiltinComponent {
 		}
 		$order = $context['order_name'];
 		$html .= '</div><template>' . $this->row_html( $args, $context, $token, array(), true ) . '</template><input type="hidden" data-sheyda-order name="' . esc_attr( $order ) . '" value="' . esc_attr( wp_json_encode( array_map( 'strval', array_keys( (array) $value ) ) ) ) . '">';
-		return $html . Html::button( 'row-add', $args['add_button_text'] ?? __( 'Add row', 'sheyda-panel' ), 'shp_repeater-add' ) . '</div>';
+		$html .= ButtonComponent::action( 'row-add', $args['add_button_text'] ?? __( 'Add row', 'sheyda-panel' ), 'shp_button primary shp_repeater-add' );
+		return $html . '</div>';
 	}
 }

@@ -8,6 +8,7 @@
 namespace Sheyda\Panel\Components\Input;
 
 use Sheyda\Panel\Components\BuiltinComponent;
+use Sheyda\Panel\Components\Button\ButtonComponent;
 use Sheyda\Panel\Components\Html;
 
 /** Render and validate text, password, numeric and other supported input types. */
@@ -105,7 +106,11 @@ class InputComponent extends BuiltinComponent {
 		}
 		$html .= '<input' . Html::control( $args, $context, $attrs ) . '></label>';
 		if ( 'password' === $type ) {
-			$html .= Html::button( 'password', __( 'Show or hide password', 'sheyda-panel' ), $args['show_icon'] ?? '' );
+			$html .= ButtonComponent::control(
+				__( 'Show or hide password', 'sheyda-panel' ),
+				array( 'data-sheyda-action' => 'password' ),
+				array( 'start' => $args['show_icon'] ?? '' )
+			);
 		}
 		return $html . esc_html( $args['unit_label'] ?? '' ) . '</div>';
 	}

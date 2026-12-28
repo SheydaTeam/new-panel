@@ -5,6 +5,7 @@
  * @package SheydaPanel
  */
 
+use Sheyda\Panel\Components\Button\ButtonComponent;
 use Sheyda\Panel\Components\Catalog;
 
 defined( 'ABSPATH' ) || exit;
@@ -64,15 +65,19 @@ if ( is_array( $translations ) ) {
 			</label>
 		</header>
 
+		<template data-search-result><?php echo ButtonComponent::control( '', array( 'class' => 'shp_button borderless' ) ); ?></template>
 		<div data-search-results aria-live="polite" hidden></div>
 
 		<?php foreach ( $data['notices'] as $page_id => $messages ) : ?>
 			<?php foreach ( $messages as $message ) : ?>
 				<p class="notice notice-error">
 				<?php
-				if ( '' !== $page_id ) :
-					?>
-					<button type="button" data-open-page="<?php echo esc_attr( $page_id ); ?>"><?php echo esc_html( $page_id ); ?></button> <?php endif; ?><?php echo esc_html( $message ); ?></p>
+				if ( '' !== $page_id ) {
+					echo ButtonComponent::control( $page_id, array( 'data-open-page' => $page_id ) ) . ' ';
+				}
+				echo esc_html( $message );
+				?>
+				</p>
 			<?php endforeach; ?>
 		<?php endforeach; ?>
 
@@ -166,12 +171,12 @@ if ( is_array( $translations ) ) {
 			
 			<div class="shp_toolbox">
 				<div class="shp_toolbox-container">
-					<button type="submit" class="shp_button primary"><span class="shp_button-text"><?php echo esc_html( $labels['saveSettings'] ); ?></span></button>
+					<?php echo ButtonComponent::control( $labels['saveSettings'], array( 'type' => 'submit', 'class' => 'shp_button primary' ) ); ?>
 					<?php if ( in_array( 'automatic', array_column( $data['pages'], 'type' ), true ) ) : ?>
 						<label><?php echo esc_html( $labels['resetScope'] ); ?> <select data-reset-scope></select></label>
-						<button type="button" data-reset class="shp_button secondary"><?php echo esc_html( $labels['reset'] ); ?></button>
+						<?php echo ButtonComponent::control( $labels['reset'], array( 'data-reset' => true ) ); ?>
 					<?php endif; ?>
-					<button type="button" data-find><?php echo esc_html( $labels['search'] ); ?></button>
+					<?php echo ButtonComponent::control( $labels['search'], array( 'data-find' => true ) ); ?>
 				</div>
 			</div>
 			

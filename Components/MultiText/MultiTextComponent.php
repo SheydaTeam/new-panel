@@ -8,6 +8,7 @@
 namespace Sheyda\Panel\Components\MultiText;
 
 use Sheyda\Panel\Components\BuiltinComponent;
+use Sheyda\Panel\Components\Button\ButtonComponent;
 use Sheyda\Panel\Components\Html;
 
 /** Edit an ordered list of strings with per-position input types. */
@@ -76,11 +77,11 @@ class MultiTextComponent extends BuiltinComponent {
 					'name'  => $context['html_name'] . '[]',
 					'value' => $v,
 				)
-			) . '></label></div></div>' . Html::button( 'multi-remove', $args['remove_button_text'] ?? __( 'Remove', 'sheyda-panel' ), 'shp_multitext-item-remove-text' ) . '</div>';
+			) . '></label></div></div>' . ButtonComponent::action( 'multi-remove', $args['remove_button_text'] ?? __( 'Remove', 'sheyda-panel' ), 'shp_multitext-item-remove-text' ) . '</div>';
 		};
 		foreach ( (array) $value as $i => $v ) {
 			$html .= $input( $v, $i );
 		}
-		return $html . '<template>' . $input( '', -1 ) . '</template>' . Html::button( 'multi-add', $args['add_button_text'] ?? __( 'Add', 'sheyda-panel' ) ) . '</div>';
+		return $html . '<template>' . $input( '', -1 ) . '</template>' . ButtonComponent::action( 'multi-add', $args['add_button_text'] ?? __( 'Add', 'sheyda-panel' ) ) . '</div>';
 	}
 }

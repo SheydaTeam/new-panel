@@ -7,6 +7,7 @@
 
 namespace Sheyda\Panel\Components\IconPicker;
 
+use Sheyda\Panel\Components\Button\ButtonComponent;
 use Sheyda\Panel\Components\BuiltinComponent;
 use Sheyda\Panel\Components\Html;
 
@@ -69,7 +70,7 @@ class IconPickerComponent extends BuiltinComponent {
 				'class' => 'shp_icon_picker-input',
 				'value' => $value,
 			)
-		) . '><i data-sheyda-icon-preview aria-hidden="true" class="' . esc_attr( (string) $value ) . '"></i>' . Html::button( 'icon-open', __( 'Select icon', 'sheyda-panel' ), 'shp_button primary select-icon' ) . Html::button( 'icon-clear', __( 'Remove icon', 'sheyda-panel' ), 'shp_button secondary remove-icon' ) . '<dialog aria-label="' . esc_attr( '' !== $args['label'] ? $args['label'] : $args['id'] ) . '">';
+		) . '><i data-sheyda-icon-preview aria-hidden="true" class="' . esc_attr( (string) $value ) . '"></i>' . ButtonComponent::action( 'icon-open', __( 'Select icon', 'sheyda-panel' ), 'shp_button primary select-icon' ) . ButtonComponent::action( 'icon-clear', __( 'Remove icon', 'sheyda-panel' ), 'shp_button secondary remove-icon' ) . '<dialog aria-label="' . esc_attr( '' !== $args['label'] ? $args['label'] : $args['id'] ) . '">';
 		foreach ( $args['library'] ?? array() as $group ) {
 			$html .= '<fieldset><legend>' . esc_html( $group['label'] ?? '' ) . '</legend>';
 			foreach ( $group['icons'] as $key => $label ) {
@@ -77,10 +78,10 @@ class IconPickerComponent extends BuiltinComponent {
 				if ( ! is_string( $key ) ) {
 					$label = ucwords( str_replace( array( '-', '_' ), ' ', $icon ) );
 				}
-				$html .= '<button type="button" data-sheyda-icon="' . esc_attr( $icon ) . '"><i class="' . esc_attr( $icon ) . '"></i>' . esc_html( $label ) . '</button>';
+				$html .= ButtonComponent::control( $label, array( 'data-sheyda-icon' => $icon ), array( 'start' => $icon ) );
 			}
 			$html .= '</fieldset>';
 		}
-		return $html . Html::button( 'icon-close', __( 'Close', 'sheyda-panel' ) ) . '</dialog>';
+		return $html . ButtonComponent::action( 'icon-close', __( 'Close', 'sheyda-panel' ) ) . '</dialog>';
 	}
 }

@@ -8,6 +8,7 @@
 namespace Sheyda\Panel\Components\FileSelector;
 
 use Sheyda\Panel\Components\BuiltinComponent;
+use Sheyda\Panel\Components\Button\ButtonComponent;
 use Sheyda\Panel\Components\Html;
 
 /** Select permitted WordPress attachments and retain their IDs. */
@@ -114,6 +115,6 @@ class FileSelectorComponent extends BuiltinComponent {
 				$html .= wp_get_attachment_image( $id, 'thumbnail', true ) . esc_html( basename( (string) $file ) . ( $file && is_file( $file ) ? ' ' . size_format( filesize( $file ) ) : '' ) );
 			}
 		}
-		return '<div data-sheyda-media>' . $html . '</div>' . Html::button( 'media', __( 'Select files', 'sheyda-panel' ) );
+		return '<div data-sheyda-media>' . $html . '</div>' . ButtonComponent::action( 'media', __( 'Select files', 'sheyda-panel' ) );
 	}
 }

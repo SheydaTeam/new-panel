@@ -8,7 +8,7 @@
 namespace Sheyda\Panel\Components\Notice;
 
 use Sheyda\Panel\Components\BuiltinComponent;
-use Sheyda\Panel\Components\Html;
+use Sheyda\Panel\Components\Button\ButtonComponent;
 
 /** Display a notice with optional actions and dismissal. */
 class NoticeComponent extends BuiltinComponent {
@@ -40,6 +40,13 @@ class NoticeComponent extends BuiltinComponent {
 		foreach ( $args['buttons'] ?? array() as $button ) {
 			$html .= $context['render_child']( 'button', $button );
 		}
-		return $html . ( $args['close'] ? Html::button( 'close', __( 'Close', 'sheyda-panel' ), $args['close_icon'] ?? '' ) : '' ) . '</div></div>';
+		if ( $args['close'] ) {
+			$html .= ButtonComponent::control(
+				__( 'Close', 'sheyda-panel' ),
+				array( 'data-sheyda-action' => 'close' ),
+				array( 'start' => $args['close_icon'] ?? '' )
+			);
+		}
+		return $html . '</div></div>';
 	}
 }

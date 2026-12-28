@@ -397,7 +397,7 @@
 					break;
 				case 'password':
 					input.type = input.type === 'password' ? 'text' : 'password';
-					button.className = input.type === 'text' ? m.args.hide_icon || '' : m.args.show_icon || '';
+					button.querySelector('i').className = input.type === 'text' ? m.args.hide_icon || '' : m.args.show_icon || '';
 					break;
 				case 'plus':
 				case 'minus':

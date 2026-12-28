@@ -7,6 +7,8 @@
 
 namespace Sheyda\Panel\Components;
 
+use Sheyda\Panel\Components\Button\ButtonComponent;
+
 /** Escaping boundary for framework-owned controls. Custom attributes are allowlisted. */
 final class Html {
 	/**
@@ -66,18 +68,13 @@ final class Html {
 	}
 
 	/**
-	 * Handle Button.
+	 * Compatibility wrapper for external components. Use ButtonComponent::action().
 	 *
 	 * @param string $action Action.
 	 * @param string $label Label.
 	 * @param string $classes Classes.
 	 */
 	public static function button( string $action, string $label, string $classes = '' ): string {
-		return '<button type="button"' . self::attrs(
-			array(
-				'data-sheyda-action' => $action,
-				'class'              => $classes,
-			)
-		) . '>' . esc_html( $label ) . '</button>';
+		return ButtonComponent::action( $action, $label, $classes );
 	}
 }

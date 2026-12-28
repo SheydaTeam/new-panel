@@ -13,6 +13,7 @@
 		const pages = new Map(all('[data-panel-page]').map((el) => [el.dataset.panelPage, el]));
 		const links = new Map(all('[data-destination]').map((el) => [el.dataset.destination, el]));
 		const search = one('[data-panel-search]'),
+			resultTemplate = one('[data-search-result]'),
 			results = one('[data-search-results]');
 		let active,
 			previous,
@@ -20,7 +21,7 @@
 			highlight,
 			lastResults;
 		const meta = (el) => JSON.parse(el.dataset.sheydaComponent);
-		const pageTitle = (page) => one('h2', page).textContent;
+		const pageTitle = (page) => links.get(page.dataset.panelPage).textContent.trim();
 		const sectionTitle = (section) => one('.shp_menu-item-title', section).textContent;
 		const partTitle = (part) => one('.shp_page_part-head-title', part).textContent;
 		const fieldLabel = (field) =>
@@ -30,21 +31,22 @@
 		function expand(section, open) {
 			const trigger = one('[aria-expanded]', section);
 			trigger.setAttribute('aria-expanded', String(open));
-			document.getElementById(trigger.getAttribute('aria-controls')).hidden = !open;
+			const submenu = document.getElementById(trigger.getAttribute('aria-controls'));
+			submenu.hidden = !open;
+			submenu.style.display = open ? 'flex' : 'none';
+			section.classList.toggle('open', open);
 		}
 		function activate(id, focus) {
 			if (!available(id)) return;
 			active = id;
 			const page = pages.get(id);
-			for (const [key, section] of sections)
-				section.classList.toggle('open', key === page.dataset.owner);
 			for (const [key, container] of pages) {
 				if (container.hidden !== (key !== id)) container.hidden = key !== id;
 				if (key === id) links.get(key).setAttribute('aria-current', 'page');
 				else links.get(key).removeAttribute('aria-current');
 			}
 			expand(sections.get(page.dataset.owner), true);
-			if (focus) one('h2', page).focus();
+			if (focus) (one('h2', page) || links.get(id)).focus();
 			$(document).trigger('sheyda:activate');
 		}
 		function navigation() {
@@ -64,6 +66,7 @@
 			}
 		}
 		for (const [id, section] of sections) {
+			expand(section, one('[aria-expanded]', section).getAttribute('aria-expanded') === 'true');
 			one('[aria-expanded]', section).addEventListener('click', (e) =>
 				expand(section, e.currentTarget.getAttribute('aria-expanded') !== 'true'),
 			);
@@ -290,14 +293,14 @@
 			lastResults = { query, items: matches };
 			results.replaceChildren();
 			for (const match of matches) {
-				const button = document.createElement('button');
-				button.type = 'button';
+				const button = resultTemplate.content.firstElementChild.cloneNode(true);
+				const label = one('.shp_button-text', button);
 				const at = match.path.toLocaleLowerCase().indexOf(query);
 				if (at >= 0) {
 					const mark = document.createElement('mark');
 					mark.textContent = match.path.slice(at, at + query.length);
-					button.append(match.path.slice(0, at), mark, match.path.slice(at + query.length));
-				} else button.textContent = match.path;
+					label.append(match.path.slice(0, at), mark, match.path.slice(at + query.length));
+				} else label.textContent = match.path;
 				if (!match.visible) {
 					button.disabled = true;
 					const page = pages.get(match.id);
@@ -315,7 +318,7 @@
 							{ navigation, page_id: match.id },
 						);
 					}
-					button.append(' (' + [labels.hidden, ...paths].join(' · ') + ')');
+					label.append(' (' + [labels.hidden, ...paths].join(' · ') + ')');
 				}
 				button.addEventListener('click', () => reveal(match));
 				results.append(button);

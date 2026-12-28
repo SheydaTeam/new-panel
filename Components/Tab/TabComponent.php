@@ -7,6 +7,7 @@
 
 namespace Sheyda\Panel\Components\Tab;
 
+use Sheyda\Panel\Components\Button\ButtonComponent;
 use Sheyda\Panel\Components\BuiltinComponent;
 use Sheyda\Panel\Components\Html;
 
@@ -67,10 +68,12 @@ class TabComponent extends BuiltinComponent {
 				}
 			}
 			$panel_id = $ctx['dom_id'] . '-tab-' . bin2hex( (string) $id );
-			$icon     = '<i aria-hidden="true" class="' . esc_attr( $tab['icon'] ?? '' ) . '"></i>';
-			$label    = esc_html( $tab['label'] ?? $id );
-			$head    .= '<button type="button" role="tab" class="shp_tab-head-item"' . Html::attrs(
+			$position = 'end' === ( $tab['icon_align'] ?? '' ) ? 'end' : 'start';
+			$head    .= ButtonComponent::control(
+				$tab['label'] ?? $id,
 				array(
+					'role'               => 'tab',
+					'class'              => 'shp_tab-head-item',
 					'data-sheyda-action' => 'tab',
 					'id'                 => $panel_id . '-label',
 					'tabindex'           => $selected ? '0' : '-1',
@@ -78,8 +81,9 @@ class TabComponent extends BuiltinComponent {
 					'aria-controls'      => $panel_id,
 					'data-tab-guard'     => wp_json_encode( $guard ),
 					'disabled'           => $guard['disabled'],
-				)
-			) . '>' . ( 'end' === ( $tab['icon_align'] ?? '' ) ? $label . $icon : $icon . $label ) . '</button>';
+				),
+				array( $position => $tab['icon'] ?? '', 'text_class' => '' )
+			);
 			$body    .= '<div role="tabpanel"' . Html::attrs(
 				array(
 					'id'              => $panel_id,
