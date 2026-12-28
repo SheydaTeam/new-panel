@@ -264,6 +264,24 @@ final class PanelRenderer {
 		} finally {
 			$this->context = $old;
 		}
+		$toggle = is_array( $a['toggle'] ) ? $a['toggle'] : array();
+		$name   = 'sheyda_panel_submission[pages][' . $page->get_id() . '][_page_parts][' . $id . ']';
+		$dom_id = 'sheyda-part-' . bin2hex( $this->panel->get_name() ) . '-' . bin2hex( $page->get_id() ) . '-' . bin2hex( $id );
+		$switch = $this->panel->component_engine()->component( 'switch' )->render(
+			array(
+				'id'           => $id,
+				/* translators: %s: Page Part title. */
+				'label'        => $toggle['label'] ?? sprintf( __( 'Enable %s', 'sheyda-panel' ), $a['title'] ),
+				'state'        => 'off',
+				'custom_attrs' => array( 'data-part-toggle' => true ),
+			),
+			$enabled,
+			array(
+				'dom_id'    => $dom_id,
+				'html_name' => $name,
+				'state'     => array( 'disabled' => false ),
+			)
+		);
 		return $this->template(
 			'page-part',
 			array(
@@ -271,7 +289,9 @@ final class PanelRenderer {
 				'enabled' => $enabled,
 				'visible' => $visible,
 				'content' => $content,
-				'name'    => 'sheyda_panel_submission[pages][' . $page->get_id() . '][_page_parts][' . $id . ']',
+				'name'    => $name,
+				'switch'  => $switch,
+				'dom_id'  => $dom_id,
 			)
 		);
 	}

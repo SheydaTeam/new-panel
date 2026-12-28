@@ -507,7 +507,7 @@ final class ComponentEngine {
 				$data['choiceTypes'][ (string) $choice['value'] ] = 'string' === $value_type ? (string) $choice['value'] : $choice['value'];
 			}
 		}
-		$wrap     = 'shp_component-wrap sheyda-panel-component ' . implode( ' ', (array) ( $a['wrap_classes'] ?? array() ) );
+		$wrap     = 'shp_component sheyda-panel-component ' . implode( ' ', (array) ( $a['wrap_classes'] ?? array() ) );
 		$position = $a['tooltip_position'] ?? 'after_title';
 		$tooltip  = empty( $a['tooltip'] ) ? '' : '<span tabindex="0" class="sheyda-panel-tooltip-' . ( 'before_title' === $position ? 'start' : 'end' ) . ' ' . esc_attr( $a['tooltip_icon'] ?? '' ) . '" title="' . esc_attr( $a['tooltip'] ) . '" aria-label="' . esc_attr( $a['tooltip'] ) . '">ⓘ</span>';
 		$html     = '<div' . Html::attrs(
