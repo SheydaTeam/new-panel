@@ -309,7 +309,7 @@
 			case 'slider': {
 				if (!$.fn.slider) return;
 				const inputs = own(el, '[data-sheyda-input]'),
-					slider = $(own(el, '.shp_slider')[0]);
+					slider = $(own(el, 'div.shp_slider')[0]);
 				const resolution = [1, 0.1, 0.01, 0.001, 0.0001, 0.00001].includes(a.resolution)
 					? a.resolution
 					: 1;

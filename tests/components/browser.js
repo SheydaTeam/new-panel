@@ -82,6 +82,17 @@ addEventListener('load', () =>
 			api.refresh();
 			for (const name of ['picker', 'choices', 'color', 'range', 'code', 'slider', 'files'])
 				check(api.instance(field(name)), name + ' library initialization: ' + field(name).innerText);
+			const slider = field('slider');
+			check(slider.querySelector('div.shp_slider > .ui-slider-handle'), 'slider handle mounts on the track');
+			const sliderInput = slider.querySelector('[data-sheyda-input]');
+			sliderInput.value = '5';
+			sliderInput.dispatchEvent(new Event('change', { bubbles: true }));
+			check(api.instance(slider).value() === 5, 'numeric input updates the slider');
+			const spinner = field('spinner');
+			const spinnerChanges = [];
+			spinner.addEventListener('change', (event) => spinnerChanges.push(event.target.value));
+			for (const action of ['plus', 'plus', 'minus', 'minus']) click(spinner, action);
+			check(spinnerChanges.join(',') === '2,0', 'spinner reports each changed value once within its bounds');
 			const initialized = new Map(['picker', 'choices', 'color', 'range', 'code', 'slider', 'files'].map((id) => [id, api.instance(field(id))]));
 			tabs[0].click();
 			api.refresh();

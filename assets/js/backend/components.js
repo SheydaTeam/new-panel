@@ -408,10 +408,13 @@
 					button.querySelector('i').className = input.type === 'text' ? m.args.hide_icon || '' : m.args.show_icon || '';
 					break;
 				case 'plus':
-				case 'minus':
+				case 'minus': {
+					const previous = input.value;
 					if (a === 'plus') input.stepUp();
 					else input.stepDown();
+					if (input.value !== previous) input.dispatchEvent(new Event('change', { bubbles: true }));
 					break;
+				}
 				case 'multi-add': {
 					const count = controls(el, '[data-sheyda-input]').length;
 					if (count >= (m.args.max ?? Infinity)) break;

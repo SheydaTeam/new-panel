@@ -1,5 +1,11 @@
 # Verification matrix
 
+## Legacy backend script removal · 2027-01-02
+
+- `python3 tests/core/run.py --php php8.5 --browser google-chrome` reproduced two failures in the new Component checks: the slider handle was missing from its track, and spinner clicks did not emit `change` events.
+- `npm --prefix tests/release run lint`, `node tests/components/parity.js` and `php8.5 -d error_reporting=-1 -d display_errors=stderr -d log_errors=0 -l tests/components/browser.php` passed.
+- `python3 tools/package.py` rebuilt the ZIP. Python `zipfile` inspection confirmed all six backend scripts matched the checkout and `panel.js` was absent. `python3 tests/core/run.py --php php8.5 --package dist/sheyda-panel.zip --browser google-chrome` passed on WordPress 7.2 and PHP 8.5.14, including 77 Component browser assertions, 46 Panel browser assertions, authenticated AJAX and Multisite. Chrome verified slider input synchronization and one spinner change event per value change, including repeated clicks at both limits.
+
 ## Legacy asset helper removal · 2026-11-30
 
 - `python3 docs/build/generate.py --php php8.5 --check` and `python3 tools/package.py` passed. Inspected all 498 ZIP entries. The archive contains the migration guide, `Utils.php` and the shared Asset Manager. Its PHP files contain no reference to the removed helper.

@@ -122,6 +122,14 @@ $fields = array(
 						'value' => 2,
 					),
 					array(
+						'id'    => 'spinner',
+						'type'  => 'spinner',
+						'value' => 0,
+						'min'   => 0,
+						'max'   => 2,
+						'step'  => 2,
+					),
+					array(
 						'id'       => 'files',
 						'type'     => 'file_selector',
 						'dropzone' => true,

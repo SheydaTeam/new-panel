@@ -40,6 +40,7 @@ final class MixedPanel {
 			array(
 				'id'    => 'brand',
 				'label' => __( 'Brand', 'sheyda-panel' ),
+				'icon'	=> 'sheyda-icon-call-chat'
 			)
 		);
 		$appearance = $brand->add_page(
