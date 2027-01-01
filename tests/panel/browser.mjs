@@ -92,6 +92,17 @@ async function exercise() {
 		if (!ok) throw Error(m);
 		n++;
 	}
+	function checkMenu(openSection) {
+		for (const section of all('.shp_menu-item')) {
+			const open = section === openSection;
+			check(
+				section.classList.contains('open') === open &&
+					one('[aria-expanded]', section).getAttribute('aria-expanded') === String(open) &&
+					one('.shp_menu-item-sub-wrap', section).hidden === !open,
+				'menu expansion for ' + section.dataset.section,
+			);
+		}
+	}
 	const engine = window.SheydaPanelComponents,
 		search = one('[data-panel-search]'),
 		results = one('[data-search-results]');
@@ -118,6 +129,8 @@ async function exercise() {
 			link('custom').closest('[data-section]').hidden,
 		'initial default and hidden Section',
 	);
+	const main = link('general').closest('[data-section]');
+	checkMenu(main);
 	const formData = new FormData(form);
 	check(
 		formData.has(control('custom', 'title').name) && !control('custom', 'title').disabled,
@@ -128,8 +141,10 @@ async function exercise() {
 	find('backup');
 	one('button[type=button].shp_button > .shp_button-text', results).click();
 	check(!transfer.hidden && page('general').hidden, 'search opens the transfer page');
+	checkMenu(one('[data-destination][aria-current]').closest('[data-section]'));
 	find('');
 	check(transfer.hidden && !page('general').hidden, 'clearing search restores settings');
+	checkMenu(main);
 	find('Provided note label');
 	check(one('button', results)?.disabled, 'hidden Client provider result');
 	find('never-index-this');
@@ -170,7 +185,15 @@ async function exercise() {
 	find('Needle live value');
 	check(one('button', results)?.textContent.includes('Brand label'), 'safe live value indexed');
 	find('');
+	const other = link('details').closest('[data-section]');
+	const toggle = one('[aria-expanded]', other);
+	toggle.click();
+	checkMenu(other);
+	toggle.click();
+	checkMenu(null);
+	toggle.click();
 	link('details').click();
+	checkMenu(other);
 	check(!page('details').hidden, 'sidebar selects inactive Page');
 	control('general', 'on').click();
 	engine.refresh();
@@ -178,6 +201,7 @@ async function exercise() {
 		!page('general').hidden && page('details').hidden && !control('details', 'email').disabled,
 		'hidden active Page falls back without changing control eligibility',
 	);
+	checkMenu(main);
 	control('details', 'email').value = 'invalid';
 	one('#client-note').value = 'from real shared request';
 	let calls = 0,
@@ -231,6 +255,7 @@ async function exercise() {
 async function exerciseTransfer() {
 	const tools = document.querySelector('[data-transfer]');
 	const link = document.querySelector('[data-destination][aria-controls="' + tools.id + '"]');
+	link.closest('[data-section]').querySelector('[aria-expanded="false"]')?.click();
 	if (!link.getClientRects().length) throw Error('Transfer link is hidden');
 	link.click();
 	if (tools.hidden || document.activeElement !== tools.querySelector('h2') || link.getAttribute('aria-current') !== 'page') throw Error('Transfer navigation failed');

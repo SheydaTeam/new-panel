@@ -17,7 +17,7 @@ defined( 'ABSPATH' ) || exit;
 				$section['label'],
 				array(
 					'class'         => 'shp_menu-item-title-wrap',
-					'aria-expanded' => 'true',
+					'aria-expanded' => 'false',
 					'aria-controls' => $section['dom_id'],
 				),
 				array(
@@ -28,7 +28,7 @@ defined( 'ABSPATH' ) || exit;
 			);
 			?>
 
-			<div class="shp_menu-item-sub-wrap" id="<?php echo esc_attr( $section['dom_id'] ); ?>">
+			<div class="shp_menu-item-sub-wrap" id="<?php echo esc_attr( $section['dom_id'] ); ?>" hidden>
 				<?php
 				foreach ( $section['pages'] as $panel_page ) {
 					echo ButtonComponent::control(

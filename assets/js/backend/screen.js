@@ -16,6 +16,7 @@
 			resultTemplate = one('[data-search-result]'),
 			results = one('[data-search-results]');
 		let active,
+			openSection = null,
 			previous,
 			busy = false,
 			highlight,
@@ -28,13 +29,19 @@
 			one('.shp_component-title label', field)?.textContent || meta(field).path.at(-1);
 		const available = (id) =>
 			pages.has(id) && !links.get(id).hidden && !sections.get(pages.get(id).dataset.owner).hidden;
-		function expand(section, open) {
+		function setExpanded(section, open) {
 			const trigger = one('[aria-expanded]', section);
 			trigger.setAttribute('aria-expanded', String(open));
 			const submenu = document.getElementById(trigger.getAttribute('aria-controls'));
 			submenu.hidden = !open;
 			submenu.style.display = open ? 'flex' : 'none';
 			section.classList.toggle('open', open);
+		}
+		function setOpenSection(section) {
+			if (openSection === section) return;
+			if (openSection) setExpanded(openSection, false);
+			if (section) setExpanded(section, true);
+			openSection = section;
 		}
 		function activate(id, focus) {
 			if (!available(id)) return;
@@ -45,7 +52,7 @@
 				if (key === id) links.get(key).setAttribute('aria-current', 'page');
 				else links.get(key).removeAttribute('aria-current');
 			}
-			expand(sections.get(page.dataset.owner), true);
+			setOpenSection(sections.get(page.dataset.owner));
 			if (focus) (one('h2', page) || links.get(id)).focus();
 			$(document).trigger('sheyda:activate');
 		}
@@ -66,9 +73,9 @@
 			}
 		}
 		for (const [id, section] of sections) {
-			expand(section, one('[aria-expanded]', section).getAttribute('aria-expanded') === 'true');
-			one('[aria-expanded]', section).addEventListener('click', (e) =>
-				expand(section, e.currentTarget.getAttribute('aria-expanded') !== 'true'),
+			setExpanded(section, false);
+			one('[aria-expanded]', section).addEventListener('click', () =>
+				setOpenSection(openSection === section ? null : section),
 			);
 			const condition = JSON.parse(section.dataset.condition);
 			if (condition)
@@ -261,7 +268,7 @@
 			if (!query) {
 				if (previous) {
 					activate(previous.id, false);
-					for (const [id, open] of previous.open) expand(sections.get(id), open);
+					setOpenSection(previous.openSection);
 					previous = null;
 				}
 				highlight?.classList.remove('sheyda-panel-highlight');
@@ -269,14 +276,7 @@
 				results.replaceChildren();
 				return;
 			}
-			if (!previous)
-				previous = {
-					id: active,
-					open: [...sections].map(([id, s]) => [
-						id,
-						one('[aria-expanded]', s).getAttribute('aria-expanded') === 'true',
-					]),
-				};
+			if (!previous) previous = { id: active, openSection };
 			const matches = entries().filter((item) => item.text.includes(query));
 			if (
 				lastResults &&
