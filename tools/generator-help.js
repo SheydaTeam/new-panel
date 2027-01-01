@@ -28,11 +28,9 @@ window.SheydaGeneratorHelp = (function () {
 		'panel-options-name': registrationHelp.option,
 		'panel-page-title': 'The title shown in the panel header and browser tab.',
 		'panel-sidebar-settings': 'Use a JSON object such as {"enabled":false} to hide the sidebar.',
-		'section-icon': 'CSS classes for the icon beside this section in the sidebar.',
 		'section-classes': 'Space-separated CSS classes for this section’s navigation container.',
 		'page-type': registrationHelp.mode,
 		'page-label': 'Use a shorter name for this page in the sidebar.',
-		'page-icon': 'CSS classes for the icon beside this page in the sidebar.',
 		'page-render-callback': 'A PHP callable that returns the page’s inner HTML. Leave blank to generate an example.',
 		'page-save-callback': 'A PHP callable that validates and saves this page’s data. Without one, edits are not saved.',
 		'part-icon': registrationHelp.icon, 'part-subtitle': registrationHelp.subtitle,
@@ -84,8 +82,9 @@ window.SheydaGeneratorHelp = (function () {
 				attach(field, attributeDescription(type, key, mode), target, entry);
 			} else if (id.startsWith('choice-')) {
 				const text = {value: type === 'icon_picker' ? 'The CSS classes saved for this icon, such as dashicons dashicons-admin-home.' : rowHelp.Key,
-					label: rowHelp.Label, url: rowHelp['Image URL'], extra: 'Optional settings for this choice, such as {"disabled":true}.'};
-				attach(field, text[id.split('-').at(-1)], componentGuide(type), choiceGuide);
+					label: rowHelp.Label, icon: attributeHelp.icon, url: rowHelp['Image URL'], extra: 'Optional settings for this choice, such as {"disabled":true}.'};
+				const key = id.split('-').at(-1);
+				attach(field, text[key], componentGuide(type), key === 'icon' ? key : choiceGuide);
 			} else if (id === 'custom-provider-id') {
 				attach(field, 'Enter the exact ID registered by your PHP data provider.', 'custom-provider-id');
 			} else if (id === 'custom-type') {
@@ -105,7 +104,7 @@ window.SheydaGeneratorHelp = (function () {
 				attach(button, text, section, key);
 			}
 		}
-		for (const button of host.querySelectorAll('button:not([name]), summary')) {
+		for (const button of host.querySelectorAll('button:not([name], .icon-open), summary')) {
 			const name = button.textContent;
 			if (button.classList.contains('add-sibling')) {
 				attach(button, `Insert another ${kind.toLowerCase()} immediately after this one, at the same level.`, section);

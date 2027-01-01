@@ -36,8 +36,10 @@ def distribution():
     tree("Components/Select/data", lambda path: path.suffix == ".json" or path.name in {"LICENSE", "COPYRIGHT"})
     tree("docs", lambda path: len(path.parts) == 1 and path.suffix in {".html", ".js", ".css", ".md"})
     for name in ("generator.html", "generator.css", "generator.js", "generator-source.js",
-                 "component-catalog.js", "registration.js", "condition-editor.js", "date-calendar.js", "generator-help.js"):
+                 "component-catalog.js", "registration.js", "condition-editor.js", "date-calendar.js", "generator-help.js",
+                 "icon-picker.js", "icon-picker.css"):
         add("tools/" + name)
+    tree("assets/icons", lambda path: len(path.parts) == 1 and path.suffix == ".svg")
     for name in ("css", "scss", "js/backend"):
         tree("assets/" + name, lambda path: path.suffix in {".scss", ".js", ".css", ".map"})
     for extension in ("eot", "woff2", "woff", "ttf", "svg"):

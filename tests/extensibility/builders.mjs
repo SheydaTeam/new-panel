@@ -16,7 +16,7 @@ try {
 	assert.ok(ready, 'The offline reference initialized');
 	const set = (id, value) => read('(() => {const e = document.getElementById(' + JSON.stringify(id) + '); e.value = ' + JSON.stringify(value) + '; e.dispatchEvent(new Event("input",{bubbles:true}));})()');
 	const snippet = () => read("document.getElementById('snippet').textContent");
-	const checkHelp = async () => assert.deepEqual(await read(`Array.from(document.querySelectorAll(':is(#builder, dialog:not(#field-docs)) :is(input, select, textarea, button, summary)'))
+	const checkHelp = async () => assert.deepEqual(await read(`Array.from(document.querySelectorAll(':is(#builder, dialog:not(#field-docs, #icon-picker)) :is(input, select, textarea, button, summary)'))
 		.filter(el => {
 			if (el.labels?.length) {
 				if (!el.readOnly) {
@@ -27,7 +27,7 @@ try {
 				const links = el.labels[0].querySelectorAll('.field-link');
 				if (links.length !== 1 || !document.getElementById(links[0].hash.slice(1))) return true;
 			}
-			const excluded = el.matches('.option-row > button, .option-row > label:nth-child(-n+2) > input, #component-fields > details > summary, [name=autocomplete], [name=placeholder]');
+			const excluded = el.matches('.icon-open, .option-row > button, .option-row > label:nth-child(-n+2) > input, .option-row > .icon-field:first-child input, #component-fields > details > summary, [name=autocomplete], [name=placeholder]');
 			const icon = (el.labels?.[0] || el).querySelector(':scope > .help-icon');
 			return !el.ariaDescription?.trim() || Boolean(icon) === excluded;
 		}).map(el => el.name || el.id || el.outerHTML)`), []);
@@ -56,16 +56,67 @@ try {
 	}
 	await set('panel-logo', '');
 	assert.doesNotMatch(await snippet(), /'logo' =>/);
+	const click = selector => read(`document.querySelector(${JSON.stringify(selector)}).click()`);
+	await click('#panel-menu-icon + .icon-open');
+	assert.equal(await read('document.activeElement.id'), 'icon-search');
+	assert.deepEqual(await read('Array.from(document.querySelectorAll("#icon-categories button"), b => b.textContent)'),
+		['Sheyda icons', 'FontAwesome icons', 'Dashicons']);
+	await command('Emulation.setDeviceMetricsOverride', {width: 320, height: 580, deviceScaleFactor: 1, mobile: false});
+	assert.ok(await read(`['icon-picker', 'icon-categories', 'icon-results'].every(id => {
+		const el = document.getElementById(id);
+		return el.scrollWidth <= el.clientWidth && el.getBoundingClientRect().right <= innerWidth;
+	})`), 'Icon libraries and results fit on a narrow screen');
+	for (const [key, code] of [['ArrowDown', 40], ['ArrowRight', 39]]) {
+		await command('Input.dispatchKeyEvent', {type: 'keyDown', key, windowsVirtualKeyCode: code});
+	}
+	assert.ok(await read('document.activeElement.matches("#icon-results button:nth-child(2)")'));
+	await command('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Escape', windowsVirtualKeyCode: 27});
+	assert.ok(await read('!document.querySelector("#icon-picker").open && !document.querySelector("#panel-menu-icon").value'));
+	await command('Emulation.clearDeviceMetricsOverride');
+	await set('panel-menu-icon', 'https://example.com/menu.svg');
+	await click('#panel-menu-icon + .icon-open');
+	await click('#icon-close');
+	assert.match(await snippet(), /'menu_icon' => 'https:\/\/example.com\/menu.svg'/);
+	await click('#panel-menu-icon + .icon-open');
+	await click('#icon-next');
+	assert.equal(await read('document.querySelector("#icon-previous").disabled'), false);
+	await set('icon-search', 'missing-icon-xyz');
+	assert.equal(await read('document.querySelector("#icon-count").textContent'), 'No icons found');
+	await set('icon-search', 'add circle');
+	await click('#icon-results [value="sheyda-icon-add-circle"]');
+	assert.match(await snippet(), /'menu_icon' => 'data:image\/svg\+xml;base64,/);
+	assert.ok(await read('document.activeElement.matches("#panel-menu-icon + .icon-open")'));
+	await click('#panel-menu-icon + .icon-open');
+	assert.equal(await read('document.querySelector("#icon-results [aria-pressed=true]").value'), 'sheyda-icon-add-circle');
+	await click('#icon-categories [value=dashicons]');
+	await set('icon-search', 'admin-home');
+	await click('#icon-results button');
+	assert.match(await snippet(), /'menu_icon' => 'dashicons-admin-home'/);
 	registration.push(await snippet());
 	await build('Section', 'main', 'Main');
+	await click('#section-icon + .icon-open');
+	await click('#icon-categories [value=fontawesome]');
+	await set('icon-search', 'github');
+	await click('#icon-results [value="fa-brands fa-github"]');
+	assert.match(await snippet(), /'icon' => 'fa-brands fa-github'/);
+	assert.match(await snippet(), /assets\/libs\/fontawesome\/css\/all.min.css/);
 	registration.push(await snippet());
 	await build('Page', 'help', '<Help>');
 	await set('mode', 'custom');
 	registration.push(await snippet());
 	await build('Page', 'settings', 'Settings');
 	await set('mode', 'automatic');
+	await click('#page-icon + .icon-open');
+	await set('icon-search', 'call-chat');
+	await click('#icon-results [value="sheyda-icon-call-chat"]');
+	assert.match(await snippet(), /'icon' => 'sheyda-icon-call-chat'/);
+	assert.doesNotMatch(await snippet(), /fontawesome/);
 	registration.push(await snippet());
 	await build('Page Part', 'brand', 'Brand');
+	await click('#icon + .icon-open');
+	await set('icon-search', 'star');
+	await click('#icon-close');
+	assert.match(await snippet(), /'icon' => 'dashicons dashicons-admin-settings'/);
 	registration.push(await snippet());
 	await build('Component', 'invalid.path', 'Title');
 	assert.equal(await snippet(), '');
@@ -131,7 +182,7 @@ try {
 		const order = leading[type] || leading[aliases[type]];
 		const expected = [...(order ? order.split(' ') : []), ...primary];
 		const actual = await read(`Array.from(document.querySelector('#component-options > div').querySelectorAll(
-			':scope > label > :is(input,select), :scope > button, .date-bound input, .image-size input, .library-actions input'),
+			':scope > label > :is(input,select), :scope > .icon-field input, :scope > button, .date-bound input, .image-size input, .library-actions input'),
 			el => el.name || (el.tagName === 'BUTTON' ? el.textContent.slice(4) : el.ariaLabel.replaceAll(' ', '-')))`);
 		assert.deepEqual(actual.slice(0, expected.length), expected, type);
 		await set('identity', 'example_' + type);
@@ -146,7 +197,6 @@ try {
 		input.value = ${JSON.stringify(value)};
 		input.dispatchEvent(new Event('input', {bubbles: true}));
 	})()`);
-	const click = selector => read(`document.querySelector(${JSON.stringify(selector)}).click()`);
 	async function openDocs(selector, heading) {
 		const before = await snippet();
 		await read(`document.querySelector('${selector}').focus()`);
@@ -336,6 +386,19 @@ try {
 		if (type === 'icon_picker') {
 			await openDocs('.option-row label .field-link', /Key — Icon Picker/);
 			assert.match(await read("document.querySelector('#docs-content').textContent"), /dashicons dashicons-admin-home/);
+			await click('.option-row .icon-open');
+			await set('icon-search', 'close');
+			await click('#icon-results [value="sheyda-icon-cross"]');
+			assert.match(await snippet(), /'sheyda-icon-cross' => 'Close'/);
+			assert.match(await snippet(), /'file_url' => 'assets\/css\/iconly.min.css'/);
+			await click('.icon-field:has([name=default]) .icon-open');
+			await click('#icon-categories [value=fontawesome]');
+			await set('icon-search', 'regular heart');
+			await click('#icon-results [value="fa-regular fa-heart"]');
+			assert.match(await snippet(), /'file_url' => 'assets\/libs\/fontawesome\/css\/all.min.css'/);
+			assert.match(await snippet(), /'default' => 'fa-regular fa-heart'/);
+			assert.match(await snippet(), /'fa-regular fa-heart' => 'Heart'/);
+			await edit('[name=default]', '');
 			await edit('.option-row input', 'dashicons dashicons-admin-home');
 			await edit('.option-row label:nth-child(2) input', 'Home');
 			assert.match(await snippet(), /'dashicons dashicons-admin-home' => 'Home'/);
@@ -351,13 +414,19 @@ try {
 		assert.equal(await read("document.querySelectorAll('.option-row .field-status.required').length"), 2);
 		await edit('.option-row label:nth-child(2) input', "Editor's choice");
 		assert.ok((await snippet()).includes("Editor\\'s choice"), type);
+		if (type === 'button_set') {
+			await click('.option-row .icon-open');
+			await set('icon-search', 'eye');
+			await click('#icon-results [value="sheyda-icon-eye"]');
+			assert.match(await snippet(), /'options' => array\([\s\S]*'icon' => 'sheyda-icon-eye'/);
+		}
 		await click(form + ' > button:not([name])');
 		await edit('.option-row:last-child input', 'first');
 		await edit('.option-row:last-child label:nth-child(2) input', 'Second');
 		assert.equal(await snippet(), '');
 		await edit('.option-row:last-child input', 'second');
 		assert.match(await snippet(), /Second/);
-		await click('.option-row:last-child button');
+		await click('.option-row:last-child > button');
 		assert.doesNotMatch(await snippet(), /Second/);
 	}
 	await set('type', 'repeater');

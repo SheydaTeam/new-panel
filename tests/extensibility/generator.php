@@ -55,9 +55,11 @@ $check( false !== strpos( $single, 'name="story[byline]"' ) && false !== strpos(
 
 $panel = Application::instance()->panel_manager()->get( 'site_settings' );
 $check( null !== $panel && 2 === count( $panel->get_sections() ) && 2 === count( $panel->get_pages() ), 'Generated Panel hierarchy' );
+$check( ! isset( Application::instance()->assets()->records()['sheyda-panel-fontawesome'] ), 'Font Awesome stays scoped to the rendered Panel' );
 ob_start();
 $panel->render();
 $html = ob_get_clean();
+$check( false !== strpos( $html, 'fa-solid fa-house' ) && isset( Application::instance()->assets()->records()['sheyda-panel-fontawesome'] ), 'Panel rendered the selected Section icon and collected its local stylesheet' );
 $check( 1 === substr_count( $html, '<form ' ) && false !== strpos( $html, 'name="sheyda_panel_submission[pages][details][theme]"' ), 'Generated Panel rendered its shared form' );
 $result = $panel->submission_processor()->submit(
 	array(
@@ -88,6 +90,7 @@ do_action( 'add_meta_boxes_page', $fixture_post );
 ob_start();
 do_meta_boxes( 'page', 'advanced', $fixture_post );
 $box = ob_get_clean();
+$check( false !== strpos( $box, 'sheyda-icon-letter' ) && isset( Application::instance()->assets()->records()['sheyda-panel-icons'] ), 'Meta Box rendered the selected input icon with the local icon stylesheet' );
 $check( false !== strpos( $box, 'name="sheyda_box_post_details[email]"' ) && false !== strpos( $box, 'sheyda_box_post_details_nonce' ), 'Native Meta Box on selected post type' );
 $_POST['sheyda_box_post_details'] = array(
 	'credit' => 'Alice',

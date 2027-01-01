@@ -2,11 +2,13 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sheyda Panel · Developer reference</title><link rel="stylesheet" href="reference.css">
 <link rel="stylesheet" href="field-help.css">
+<link rel="stylesheet" href="../tools/icon-picker.css">
 <link rel="stylesheet" href="../assets/libs/persian-datepicker/persian-datepicker.min.css">
 <script defer src="jquery.min.js"></script>
 <script defer src="../assets/libs/persian-date/persian-date.min.js"></script>
 <script defer src="../assets/libs/persian-datepicker/persian-datepicker.min.js"></script>
 <script defer src="../tools/date-calendar.js"></script>
+<script defer src="../assets/libs/icons/catalog.js"></script><script defer src="../tools/icon-picker.js"></script>
 <script defer src="../tools/component-catalog.js"></script><script defer src="../tools/registration.js"></script><script defer src="../tools/generator-source.js"></script><script defer src="../tools/condition-editor.js"></script><script defer src="field-help.js"></script><script defer src="builders.js"></script></head>
 <body><header><a href="#builder">Sheyda Panel</a><nav aria-label="Reference navigation"><a href="../tools/generator.html">Generator</a><a href="#builder">Snippet builder</a><a href="#topics">API reference</a><a href="#signatures">Methods</a><a href="#examples">Examples</a></nav></header>
 <main><h1>Developer reference</h1><section id="builder"><h2>Registration builder</h2>
@@ -35,7 +37,8 @@
 <label><input type="checkbox" id="panel-admin-bar"> Add an admin bar link</label>
 <label for="panel-i18n">Panel i18n overrides (JSON object)</label><textarea id="panel-i18n" rows="3" spellcheck="false">{}</textarea>
 </div>
-<div id="page-fields" hidden><label for="mode">Page type</label><select id="mode"><option>automatic</option><option>custom</option></select></div>
+<div id="section-fields" hidden><label for="section-icon">Section icon</label><input id="section-icon"></div>
+<div id="page-fields" hidden><label for="mode">Page type</label><select id="mode"><option>automatic</option><option>custom</option></select><label for="page-icon">Page icon</label><input id="page-icon"></div>
 <div id="part-fields" hidden><label for="icon">Icon class</label><input id="icon" value="dashicons dashicons-admin-settings"><label for="subtitle">Subtitle</label><input id="subtitle" value="Configure this group"><label><input type="checkbox" id="enabled" checked> Enable this Part by default</label></div>
 <div id="component-fields" hidden><label for="type">Registered type</label><select id="type"></select>
 <div id="component-options"></div>
@@ -1779,7 +1782,8 @@ function my_css_callback( $value, $args, $context, $base_rules ) {
 <li id="guide-ace_editor-settings"><code>settings</code>: array of Ace Editor options.</li>
 </ul>
 <p>Use lazy initialization and store the Ace instance in the Component element's data. Validate and sanitize according to the configured language/use case; never assume that PHP, JavaScript, HTML, or CSS editor contents are safe merely because they came from an editor.</p></section>
-<section id="guide-icon_picker"><h2>Icon Picker</h2><p><strong>Options</strong> lists the icons available in the <strong>Select icon</strong> dialog. Each row adds one icon to a group named after the component label. For example, enter <code>dashicons dashicons-admin-home</code> as <strong>Key</strong> (<strong>Value</strong> in the generator) and <code>Home</code> as <strong>Label</strong>. The picker uses “Home” as the icon’s tooltip and accessible name, and saves <code>dashicons dashicons-admin-home</code> when selected. Search by label, CSS class or group. Use space-separated CSS classes without leading dots. The builders use WordPress Dashicons by default. To preselect an icon, set <strong>Default</strong> to its exact key.</p>
+<section id="guide-icon_picker"><h2>Icon Picker</h2><p>In either offline builder, select <strong>Choose</strong> beside an icon field to browse Sheyda icons, FontAwesome icons or Dashicons. Search by name or CSS class. Selecting an icon fills in the field, and you can still type a custom value. For the WordPress menu, the builders export a Dashicon name or an embedded SVG.</p>
+<p><strong>Options</strong> lists the icons available in the component’s <strong>Select icon</strong> dialog. Each row adds one icon to a group named after the component label. For example, enter <code>dashicons dashicons-admin-home</code> as <strong>Key</strong> (<strong>Value</strong> in the generator) and <code>Home</code> as <strong>Label</strong>. The picker uses “Home” as the icon’s tooltip and accessible name, and saves <code>dashicons dashicons-admin-home</code> when selected. Use space-separated CSS classes without leading dots. To preselect an icon, set <strong>Default</strong> to its exact key. The builders include catalog icons chosen for <strong>Default</strong> or <strong>Value</strong> in the generated library automatically.</p>
 <ul>
 <li id="guide-icon_picker-name"><code>name</code></li>
 <li id="guide-icon_picker-file_url"><code>file_url</code>: must resolve to a local/bundled stylesheet or an explicitly registered local asset. Do not load an external stylesheet URL.</li>
@@ -1866,6 +1870,7 @@ final class MixedPanel {
 			array(
 				&#x27;id&#x27;    =&gt; &#x27;brand&#x27;,
 				&#x27;label&#x27; =&gt; __( &#x27;Brand&#x27;, &#x27;sheyda-panel&#x27; ),
+				&#x27;icon&#x27;	=&gt; &#x27;sheyda-icon-call-chat&#x27;
 			)
 		);
 		$appearance = $brand-&gt;add_page(

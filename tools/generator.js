@@ -4,6 +4,7 @@
 	const $ = id => document.getElementById(id);
 	const catalog = window.SheydaComponentCatalog;
 	const generator = window.SheydaGenerator;
+	const picker = window.SheydaIconPicker;
 	const nativeTypes = ['input', 'textarea', 'switch', 'select', 'checkbox', 'radio', 'button_set', 'image_select', 'color', 'text_editor', 'image', 'divider', 'notice'];
 	const field = (id, label) => ({kind: 'Component', id, label, type: 'input', settings: {}, choices: [], children: []});
 	const branch = (kind, id, label, children=[]) => ({kind, id, label, children, settings: {}});
@@ -204,6 +205,7 @@
 		const required = ['node-label', 'node-id', 'post-type', 'field-type', 'attr-name'].includes(id)
 			|| /^choice-\d+-(value|label)$/.test(id) || Boolean(options.required);
 		window.SheydaRegistration.markField(el, required, caption);
+		if (options.icon) picker.attach(el, label);
 		return wrap;
 	}
 	const friendly = key => key.charAt(0).toUpperCase() + key.slice(1).replaceAll('_', ' ');
@@ -211,7 +213,7 @@
 		const settings = node.settings;
 		host.append(element('h3', 'Panel arguments'));
 		const text = (key, label, placeholder = '') => host.append(control(label, 'panel-' + key.replaceAll('_', '-'),
-			settings[key] ?? '', v => {settings[key] = v; preview();}, {placeholder}));
+			settings[key] ?? '', v => {settings[key] = v; preview();}, {placeholder, icon: key === 'menu_icon'}));
 		const number = (key, label, placeholder = '') => host.append(control(label, 'panel-' + key.replaceAll('_', '-'),
 			settings[key] ?? '', v => {settings[key] = v; preview();}, {number: true, placeholder}));
 		const toggle = (key, label, fallback) => host.append(control(label, 'panel-' + key.replaceAll('_', '-'),
@@ -256,7 +258,7 @@
 			if (key.endsWith('_callback')) phpHint(host, id, 'callback-hint');
 		}
 		if (kind === 'Page') option('label', 'Sidebar label', {placeholder: 'Defaults to the page title'});
-		option('icon', 'Icon', {required: part, placeholder: 'dashicons dashicons-admin-settings'});
+		option('icon', 'Icon', {icon: true, required: part, placeholder: 'dashicons dashicons-admin-settings'});
 		if (kind !== 'Page') option('classes', 'CSS classes');
 		if (part) {
 			option('subtitle', 'Subtitle');
@@ -276,16 +278,25 @@
 	function choicesUI(node, host) {
 		host.append(element('h3', 'Options'));
 		if (node.type === 'icon_picker') {
-			host.append(element('p', 'Each choice adds one icon to the Select icon dialog. Enter its CSS classes as Value (e.g. dashicons dashicons-admin-home) and its searchable name as Label (e.g. Home). Selecting the icon saves the class list.'));
+			host.append(element('p', 'Choose an icon or enter its CSS classes and label. A default or value chosen from the catalog is also included in the library.'));
 		}
 		node.choices.forEach((choice, index) => {
 			const row = element('div', undefined, 'row');
 			for (const key of ['value', 'label', ...(node.type === 'image_select' ? ['url'] : [])]) {
 				row.append(control(friendly(key), `choice-${index}-${key}`, choice[key] || '', v => {choice[key] = v; preview();}));
 			}
-			if (node.type !== 'icon_picker') {
+			if (node.type === 'icon_picker') {
+				const [value, label] = row.querySelectorAll('input');
+				picker.attach(value, `Choice ${index + 1}`, label);
+			} else {
 				const more = element('details');
-				more.append(element('summary', 'Choice settings'), control('Extra options (JSON object)', `choice-${index}-extra`, choice.extra || '',
+				more.append(element('summary', 'Choice settings'));
+				if (node.type === 'button_set') more.append(control('Icon', `choice-${index}-icon`, choice.icon || '', v => {
+					if (v) choice.icon = v;
+					else delete choice.icon;
+					preview();
+				}, {icon: true}));
+				more.append(control('Extra options (JSON object)', `choice-${index}-extra`, choice.extra || '',
 					v => {choice.extra = v; preview();}, {multiline: true, placeholder: '{"disabled":true,"group":"More"}'}));
 				row.append(more);
 			}
@@ -295,7 +306,7 @@
 		host.append(button('Add choice', () => {
 			let i = 1;
 			while (node.choices.some(c => c.value === 'option_' + i)) i++;
-			node.choices.push({value: 'option_' + i, label: 'Option ' + i});
+			node.choices.push(node.type === 'icon_picker' ? {value: '', label: ''} : {value: 'option_' + i, label: 'Option ' + i});
 			refresh();
 		}));
 	}
@@ -453,6 +464,7 @@
 			const type = attributeType(key);
 			const bool = type === 'boolean';
 			const opts = {
+				icon: picker.isField(key, node.type),
 				required: ['integer', 'number'].includes(type) || (['default', 'value'].includes(key) && ['array', 'object'].includes(type)),
 				items: bool ? ['true', 'false'] : Array.isArray(rule) ? rule : undefined,
 				number: ['integer', 'number'].includes(type),
@@ -565,7 +577,7 @@
 		if (['Section', 'Page', 'Page Part'].includes(node.kind)) branchUI(node, host);
 		if (node.kind === 'Tab') {
 			const settings = node.settings;
-			host.append(control('Icon', 'tab-icon', settings.icon ?? '', v => {settings.icon = v; preview();}),
+			host.append(control('Icon', 'tab-icon', settings.icon ?? '', v => {settings.icon = v; preview();}, {icon: true}),
 				control('Icon alignment', 'tab-icon-align', settings.icon_align ?? 'start', v => {settings.icon_align = v; preview();}, {items: ['start', 'end']}),
 				control('Disabled', 'tab-disabled', String(settings.disabled ?? false), v => {settings.disabled = v === 'true'; preview();}, {items: ['true', 'false']}));
 			for (const key of ['condition', 'disabled_condition']) conditions(host, key, null, settings[key], saved => {

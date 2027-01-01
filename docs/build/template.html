@@ -2,11 +2,13 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sheyda Panel · Developer reference</title><link rel="stylesheet" href="reference.css">
 <link rel="stylesheet" href="field-help.css">
+<link rel="stylesheet" href="../tools/icon-picker.css">
 <link rel="stylesheet" href="../assets/libs/persian-datepicker/persian-datepicker.min.css">
 <script defer src="jquery.min.js"></script>
 <script defer src="../assets/libs/persian-date/persian-date.min.js"></script>
 <script defer src="../assets/libs/persian-datepicker/persian-datepicker.min.js"></script>
 <script defer src="../tools/date-calendar.js"></script>
+<script defer src="../assets/libs/icons/catalog.js"></script><script defer src="../tools/icon-picker.js"></script>
 <script defer src="../tools/component-catalog.js"></script><script defer src="../tools/registration.js"></script><script defer src="../tools/generator-source.js"></script><script defer src="../tools/condition-editor.js"></script><script defer src="field-help.js"></script><script defer src="builders.js"></script></head>
 <body><header><a href="#builder">Sheyda Panel</a><nav aria-label="Reference navigation"><a href="../tools/generator.html">Generator</a><a href="#builder">Snippet builder</a><a href="#topics">API reference</a><a href="#signatures">Methods</a><a href="#examples">Examples</a></nav></header>
 <main><h1>Developer reference</h1><section id="builder"><h2>Registration builder</h2>
@@ -35,7 +37,8 @@
 <label><input type="checkbox" id="panel-admin-bar"> Add an admin bar link</label>
 <label for="panel-i18n">Panel i18n overrides (JSON object)</label><textarea id="panel-i18n" rows="3" spellcheck="false">{}</textarea>
 </div>
-<div id="page-fields" hidden><label for="mode">Page type</label><select id="mode"><option>automatic</option><option>custom</option></select></div>
+<div id="section-fields" hidden><label for="section-icon">Section icon</label><input id="section-icon"></div>
+<div id="page-fields" hidden><label for="mode">Page type</label><select id="mode"><option>automatic</option><option>custom</option></select><label for="page-icon">Page icon</label><input id="page-icon"></div>
 <div id="part-fields" hidden><label for="icon">Icon class</label><input id="icon" value="dashicons dashicons-admin-settings"><label for="subtitle">Subtitle</label><input id="subtitle" value="Configure this group"><label><input type="checkbox" id="enabled" checked> Enable this Part by default</label></div>
 <div id="component-fields" hidden><label for="type">Registered type</label><select id="type"></select>
 <div id="component-options"></div>

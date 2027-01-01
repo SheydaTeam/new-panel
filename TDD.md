@@ -2333,7 +2333,9 @@ Use lazy initialization and store the Ace instance in the Component element's da
 
 ### 13.21. Icon Picker
 
-**Options** lists the icons available in the **Select icon** dialog. Each row adds one icon to a group named after the component label. For example, enter `dashicons dashicons-admin-home` as **Key** (**Value** in the generator) and `Home` as **Label**. The picker uses “Home” as the icon’s tooltip and accessible name, and saves `dashicons dashicons-admin-home` when selected. Search by label, CSS class or group. Use space-separated CSS classes without leading dots. The builders use WordPress Dashicons by default. To preselect an icon, set **Default** to its exact key.
+In either offline builder, select **Choose** beside an icon field to browse Sheyda icons, FontAwesome icons or Dashicons. Search by name or CSS class. Selecting an icon fills in the field, and you can still type a custom value. For the WordPress menu, the builders export a Dashicon name or an embedded SVG.
+
+**Options** lists the icons available in the component’s **Select icon** dialog. Each row adds one icon to a group named after the component label. For example, enter `dashicons dashicons-admin-home` as **Key** (**Value** in the generator) and `Home` as **Label**. The picker uses “Home” as the icon’s tooltip and accessible name, and saves `dashicons dashicons-admin-home` when selected. Use space-separated CSS classes without leading dots. To preselect an icon, set **Default** to its exact key. The builders include catalog icons chosen for **Default** or **Value** in the generated library automatically.
 
 - `name`
 - `file_url`: must resolve to a local/bundled stylesheet or an explicitly registered local asset. Do not load an external stylesheet URL.

@@ -3,6 +3,7 @@
 	'use strict';
 	const node = (id) => document.getElementById(id);
 	const catalog = window.SheydaComponentCatalog;
+	const picker = window.SheydaIconPicker;
 	const reserved = ['__sheyda_panel_meta', '_page_parts', '__page_present', '__sheyda_panel_order'];
 	const destinations = {
 		Panel: 'Place this in a WordPress init callback (default priority 10). Build translated labels inside that callback.',
@@ -22,7 +23,7 @@
 		optional(node('panel-menu-title').value, 'menu_title', args);
 		optional(node('panel-menu-slug').value, 'menu_slug', args);
 		optional(node('panel-menu-parent').value, 'menu_parent', args);
-		optional(node('panel-menu-icon').value, 'menu_icon', args);
+		optional(picker.menuValue(node('panel-menu-icon').value), 'menu_icon', args);
 		const position = node('panel-menu-position').value;
 		if (position.trim() !== '') {
 			const parsed = Number(position);
@@ -57,7 +58,7 @@
 		if (Object.hasOwn(panel, 'logo')) panel.logo = new PhpExpression(panel.logo);
 		return literal(panel);
 	}
-	const {fieldConfig, valueType, builderSchema, afterType, primary, autocompleteTokens} = window.SheydaGenerator;
+	const {fieldConfig, valueType, builderSchema, afterType, primary, autocompleteTokens, panelIconStyle} = window.SheydaGenerator;
 	const shared = Object.keys(catalog.divider.schema);
 	const {registrationHelp, attributeHelp, typeHelp, rowHelp, rowGuides, attributeGuides, componentGuide, describe, documentation} = window.SheydaFieldHelp;
 	function setupHelp() {
@@ -72,6 +73,9 @@
 			documentation(field, 'panel-settings', field.id === 'option' ? 'options_name' : field.id.slice(6).replaceAll('-', '_'));
 		}
 		for (const key of ['icon', 'subtitle', 'enabled']) documentation(node(key), 'guide-part', key === 'enabled' ? 'default_enabled' : key);
+		documentation(node('section-icon'), 'guide-section', 'icon');
+		documentation(node('page-icon'), 'guide-page', 'icon');
+		for (const id of ['panel-menu-icon', 'section-icon', 'page-icon', 'icon']) picker.attach(node(id), node(id).ariaLabel);
 		documentation(node('mode'), 'guide-page', 'type');
 		documentation(node('condition-relation'), 'condition-groups');
 		documentation(node('condition-json'), 'condition-groups');
@@ -141,26 +145,33 @@
 		const icons = type === 'icon_picker';
 		const keyHelp = 'Key is the CSS class list saved when the icon is selected, for example dashicons dashicons-admin-home (without dots).';
 		const labelHelp = 'Label is the searchable name shown when you hover over the icon, for example Home.';
-		if (icons) element(parent, 'p', `Each row adds one icon to the Select icon dialog. ${keyHelp} ${labelHelp} Dashicons is the default library.`);
+		if (icons) element(parent, 'p', 'Choose an icon or enter its CSS classes and label. A default or value chosen from the catalog is also included in the library.');
 		return list(parent, 'option', row => {
 			const key = control(row, 'Key', null, icons ? keyHelp : undefined);
 			const label = control(row, 'Label', null, icons ? labelHelp : undefined);
+			const icon = type === 'button_set' ? control(row, 'Icon', null, attributeHelp.icon) : null;
+			if (icon) {
+				documentation(icon, 'guide-button_set', 'icon');
+				picker.attach(icon, 'Button Set option');
+			}
 			if (icons) {
 				key.placeholder = 'dashicons dashicons-admin-home';
 				label.placeholder = 'Home';
+				picker.attach(key, 'Option key', label);
 			}
 			const url = type === 'image_select' ? control(row, 'Image URL') : null;
 			row.addEventListener('input', () => {
-				const started = Boolean(key.value || label.value || url?.value);
+				const started = Boolean(key.value || label.value || url?.value || icon?.value);
 				markField(key, started);
 				markField(label, started);
 			});
 			for (const field of [key, label, url]) if (field) documentation(field, componentGuide(type), icons ? 'library' : 'options');
 			return () => {
-				if (!key.value && !label.value && !url?.value) return null;
+				if (!key.value && !label.value && !url?.value && !icon?.value) return null;
 				if (!key.value.trim()) invalid(key, 'Enter an option key.');
 				if (!label.value.trim()) invalid(label, 'Enter an option label.');
 				const choice = {value: key.value, label: label.value};
+				if (icon?.value) choice.icon = icon.value;
 				if (url?.value) choice.url = url.value;
 				return choice;
 			};
@@ -199,10 +210,13 @@
 		return list(parent, 'tab', row => {
 			const key = control(row, 'Tab key');
 			const label = control(row, 'Tab label');
+			const icon = control(row, 'Icon', null, attributeHelp.icon);
+			documentation(icon, 'guide-tab', 'icon');
+			picker.attach(icon, 'Tab');
 			markField(key, true);
 			markField(label, true);
 			const children = components(row);
-			return () => ({kind: 'Tab', id: key.value, label: label.value, children: children()});
+			return () => ({kind: 'Tab', id: key.value, label: label.value, settings: icon.value ? {icon: icon.value} : {}, children: children()});
 		});
 	}
 	function listAttribute(parent, key) {
@@ -213,8 +227,11 @@
 				markField(id, true);
 				markField(label, true);
 				const url = control(row, 'Button URL');
+				const icon = control(row, 'Icon', null, attributeHelp.icon);
+				documentation(icon, 'guide-button', 'icon');
+				picker.attach(icon, 'Button');
 				return () => ({kind: 'Button', type: 'button', id: id.value, label: label.value,
-					settings: url.value ? {url: url.value} : {}, choices: [], children: []});
+					settings: {...(url.value && {url: url.value}), ...(icon.value && {icon: icon.value})}, choices: [], children: []});
 			});
 			return field => { field.buttons = buttons(); };
 		}
@@ -589,6 +606,7 @@
 		input.name = key;
 		const guide = shared.includes(key) ? 'guide-' + (attributeGuides[key] || 'common') : componentGuide(type);
 		documentation(input, guide, key === 'title' ? 'label' : key);
+		if (picker.isField(key, type)) picker.attach(input, label);
 		if (choices) input.options[0].text = fallback === undefined ? 'Default' : `Default (${fallback})`;
 		else if (rule === 'number' || rule === 'integer') {
 			input.type = 'number';
@@ -736,19 +754,24 @@
 				return '$panel = new \\Sheyda\\Panel\\Panel\\Panel( ' + panelLiteral(panel) +
 					' );\n$owner = \\Sheyda\\Panel\\Core\\Application::instance()->panel_manager()->register( $panel );\nif ( is_wp_error( $owner ) ) {\n    return;\n}';
 			}
-			case 'Section': return '$section = $panel->add_section( ' + literal({id, label: title}) + ' );';
+			case 'Section': {
+				const section = {id, label: title};
+				optional(node('section-icon').value, 'icon', section);
+				return '$section = $panel->add_section( ' + literal(section) + ' );' + panelIconStyle(section);
+			}
 			case 'Page': {
 				args.type = node('mode').value;
+				optional(node('page-icon').value, 'icon', args);
 				let definition = literal(args);
 				if (args.type === 'custom') {
 					definition = definition.slice(0, -1) + "    'render_callback' => static function ( $panel, $page, $context ): string {\n        return '<p>' . esc_html( $page->get_title() ) . '</p>';\n    },\n)";
 				}
-				return '$page = $section->add_page( ' + definition + ' );';
+				return '$page = $section->add_page( ' + definition + ' );' + panelIconStyle(args);
 			}
 			case 'Page Part':
 				if (!node('icon').value.trim()) throw Error('Enter the Page Part icon class.');
 				Object.assign(args, {icon: node('icon').value, subtitle: node('subtitle').value, toggle: true, default_enabled: node('enabled').checked});
-				return '$part = $page->add_part( ' + literal(args) + ' );';
+				return '$part = $page->add_part( ' + literal(args) + ' );' + panelIconStyle(args);
 			case 'Component': {
 				const {type, args} = fieldConfig(readComponent(id, title), new Set());
 				const extra = JSON.parse(node('attributes').value.trim() || '{}');
@@ -760,7 +783,7 @@
 					const rule = catalog[type].schema[key];
 					if (!accepts(rule.type || rule, value)) throw Error('Check the type or choices for ' + key + '.');
 				}
-				return '$field = $page->add_component( ' + quote(type) + ', ' + literal({...args, ...extra}) + ' );';
+				return '$field = $page->add_component( ' + quote(type) + ', ' + literal({...args, ...extra}) + ' );' + panelIconStyle({...args, ...extra});
 			}
 		}
 	}
@@ -793,7 +816,7 @@
 			field.removeAttribute('aria-describedby');
 		}
 		const entity = node('entity').value;
-		for (const [group, kind] of Object.entries({'panel-fields': 'Panel', 'page-fields': 'Page', 'part-fields': 'Page Part', 'component-fields': 'Component', catalog: 'Component'})) {
+		for (const [group, kind] of Object.entries({'panel-fields': 'Panel', 'section-fields': 'Section', 'page-fields': 'Page', 'part-fields': 'Page Part', 'component-fields': 'Component', catalog: 'Component'})) {
 			node(group).hidden = entity !== kind;
 		}
 		node('placement').textContent = destinations[entity];

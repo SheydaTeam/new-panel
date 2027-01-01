@@ -1,5 +1,11 @@
 # Verification matrix
 
+## Offline icon picker · 2027-01-02
+
+- `npm --prefix assets/libs ci --ignore-scripts --no-audit --no-fund`, `npm --prefix assets/libs run build` and `python3 tools/package.py` passed. Chrome decoded all 3,151 previews: 749 Sheyda SVGs, 2,060 Font Awesome Free variants and 342 Dashicons. Python `zipfile` inspection verified the packaged SVGs against the catalog, unique values, matching CSS classes and bundled license notices.
+- `python3 tests/core/run.py --php php8.5 --package dist/sheyda-panel.zip --browser google-chrome` passed on WordPress 7.2 and PHP 8.5.14, including Multisite. The reference and packaged generator checks covered library selection, search, pagination, keyboard navigation, cancellation, 320 px layout, menu icon conversion, nested Tab and Button Set icons, and PHP/JSON output. WordPress rendered the generated Panel and Meta Box icons and collected local stylesheets.
+- `python3 docs/build/generate.py --check`, `npm --prefix tests/release run lint`, `node tests/components/parity.js`, `git diff --check` and `php8.5 -d error_reporting=-1 -d display_errors=stderr -d log_errors=0 -l tests/extensibility/generator.php` passed. The additional PHP 7.4 lint check could not run because `php7.4` was unavailable.
+
 ## Legacy backend script removal · 2027-01-02
 
 - `python3 tests/core/run.py --php php8.5 --browser google-chrome` reproduced two failures in the new Component checks: the slider handle was missing from its track, and spinner clicks did not emit `change` events.

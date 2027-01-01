@@ -3,6 +3,8 @@ window.SheydaGenerator = (function () {
 	'use strict';
 	const { literal, quote } = window.SheydaRegistration;
 	const catalog = window.SheydaComponentCatalog;
+	const picker = window.SheydaIconPicker;
+	const awesomeCSS = 'assets/libs/fontawesome/css/all.min.css';
 	const primary = ['name', 'value', 'classes', 'wrap_classes', 'conditions', 'disabled_conditions', 'readonly_conditions', 'custom_attrs'];
 	const afterType = {
 		ace_editor: ['language', 'theme'],
@@ -170,19 +172,29 @@ window.SheydaGenerator = (function () {
 		for (const key of ['step', 'columns', 'rows']) if (args[key] <= 0) throw Error(`${field.label}: ${key} must be positive.`);
 		if (args.min > args.max) throw Error(`${field.label}: minimum exceeds maximum.`);
 		for (const key of ['min', 'max', 'max_size', 'max_file_upload']) if (args[key] < 0 && (key.startsWith('max_') || ['repeater', 'multi_text'].includes(type))) throw Error(`${field.label}: ${key} cannot be negative.`);
-		if (field.choices.length && !(type === 'select' && args.data)) {
+		const entries = [...field.choices];
+		if (type === 'icon_picker') {
+			// The runtime accepts only keys present in the configured library.
+			for (const value of [args.default, args.value]) {
+				const icon = picker.lookup(value);
+				if (icon && !entries.some(choice => choice.value === value)) entries.push({value, label: icon.label});
+			}
+		}
+		if (entries.length && !(type === 'select' && args.data)) {
 			const values = new Set();
-			const choices = field.choices.map(choice => {
+			const choices = entries.map(choice => {
 				if (!choice.value.trim() || !choice.label.trim() || values.has(choice.value)) throw Error(`${field.label}: give each choice a unique value and a caption.`);
 				values.add(choice.value);
 				const {extra, ...base} = choice;
 				if (!extra?.trim()) return base;
 				const options = jsonObject(extra, 'Choice settings');
+				if (base.icon && Object.hasOwn(options, 'icon')) throw Error('Set the choice icon in the field or JSON only once.');
 				if (['value', 'label', 'url', 'options'].some(key => Object.hasOwn(options, key))) throw Error('Use the choice fields for values, labels and URLs.');
 				return {...base, ...options};
 			});
 			if (type === 'icon_picker') {
-				args.file_url ??= 'dashicons';
+				const groups = choices.map(c => picker.lookup(c.value)?.group);
+				args.file_url ??= groups.includes('fontawesome') ? awesomeCSS : groups.includes('sheyda') ? 'assets/css/iconly.min.css' : 'dashicons';
 				args.library = [{label: field.label, icons: Object.fromEntries(choices.map(c => [c.value, c.label]))}];
 			} else {
 				args[type === 'image_select' ? 'items' : 'options'] = choices;
@@ -246,6 +258,7 @@ defined( 'ABSPATH' ) || exit;
 		for (const key of ['menu_parent', 'menu_slug', 'menu_icon', 'logo', 'menu_capability', 'version', 'css_path', 'css_filename', 'default_page']) {
 			if (settings[key] !== undefined && settings[key] !== '') args[key] = settings[key];
 		}
+		if (args.menu_icon) args.menu_icon = picker.menuValue(args.menu_icon);
 		if (settings.menu_position !== undefined && settings.menu_position !== '') {
 			const position = Number(settings.menu_position);
 			if (!Number.isFinite(position)) throw Error('Enter a finite number for Panel menu_position.');
@@ -284,11 +297,34 @@ ${content.join('\n')}
             return $html;
         }`);
 	}
+	// WordPress admin provides Dashicons. Panels also load Iconly, while a
+	// generated Meta Box must request its own styles when the box renders.
+	function usesIcons(args, group) {
+		return Object.entries(args).some(([key, value]) => value && typeof value === 'object' ? usesIcons(value, group) :
+			picker.isField(key) && picker.lookup(value)?.group === group);
+	}
+	function iconAssets(args, indent, metaBox = false) {
+		const assets = [];
+		if (usesIcons(args, 'fontawesome')) assets.push(`'sheyda-panel-fontawesome', '${awesomeCSS}', 'style', '6.7.2'`);
+		if (metaBox && usesIcons(args, 'sheyda')) assets.push("'sheyda-panel-icons', 'assets/css/iconly.min.css', 'style', SHEYDA_PANEL_VERSION");
+		if (!assets.length) return '';
+		return `\n${indent}\\Sheyda\\Panel\\Core\\Application::instance()->assets()->collect( array(\n` +
+			assets.map(asset => `${indent}    \\Sheyda\\Panel\\Panel\\Assets\\Libraries::asset( ${asset} ),\n`).join('') + `${indent}) );`;
+	}
+	function panelIconStyle(args, indent = '') {
+		const styles = iconAssets(args, indent + '    ');
+		return styles ? `\n${indent}add_action( 'sheyda/panel/' . $panel->get_name() . '/before_render', static function () {${styles}\n${indent}} );` : '';
+	}
 	function panelSource(root) {
 		identify(root, new Set());
 		if (!root.children.length) throw Error('Add a Section to the Panel.');
 		const sections = new Set(), pages = new Set();
 		const body = [];
+		const registrations = [];
+		function argumentsPHP(args) {
+			registrations.push(args);
+			return literal(args, '    ');
+		}
 		const panelArgs = panelArguments(root);
 		if (panelArgs.logo?.trim()) panelArgs.logo = new window.SheydaRegistration.PhpExpression(panelArgs.logo);
 		else delete panelArgs.logo;
@@ -300,7 +336,7 @@ ${content.join('\n')}
 		for (const section of root.children) {
 			identify(section, sections);
 			if (!section.children.length) throw Error(`Add a Page to ${section.label}.`);
-			body.push('', '    $section = $panel->add_section( ' + literal(branchArgs(section, {id: section.id, label: section.label}), '    ') + ' );');
+			body.push('', '    $section = $panel->add_section( ' + argumentsPHP(branchArgs(section, {id: section.id, label: section.label})) + ' );');
 			for (const page of section.children) {
 				identify(page, pages);
 				const pageArgs = branchArgs(page, {id: page.id, title: page.label, type: page.type ?? 'automatic'});
@@ -312,18 +348,18 @@ ${content.join('\n')}
 					}
 					pageArgs.render_callback ??= customRenderer(page);
 				}
-				body.push('    $page = $section->add_page( ' + literal(pageArgs, '    ') + ' );');
+				body.push('    $page = $section->add_page( ' + argumentsPHP(pageArgs) + ' );');
 				const ids = new Set(), parts = new Set();
 				function register(field, owner) {
 					const {type, args} = fieldConfig(field, ids);
-					body.push(`    ${owner}->add_component( ` + quote(type) + ', ' + literal(args, '    ') + ' );');
+					body.push(`    ${owner}->add_component( ` + quote(type) + ', ' + argumentsPHP(args) + ' );');
 				}
 				for (const item of page.children) {
 					if (item.kind !== 'Page Part') register(item, '$page');
 					else {
 						identify(item, parts);
 						const args = branchArgs(item, {id: item.id, title: item.label});
-						body.push('    $part = $page->add_part( ' + literal(args, '    ') + ' );');
+						body.push('    $part = $page->add_part( ' + argumentsPHP(args) + ' );');
 						for (const field of item.children) register(field, '$part');
 					}
 				}
@@ -334,7 +370,7 @@ ${content.join('\n')}
     if ( ! defined( 'SHEYDA_PANEL_FILE' ) ) {
         return;
     }
-${body.join('\n')}
+${body.join('\n')}${panelIconStyle(registrations, '    ')}
 } );
 `;
 	}
@@ -344,8 +380,10 @@ ${body.join('\n')}
 		if (!root.children.length) throw Error('Add a Component to the Meta Box.');
 		const ids = new Set();
 		const group = 'sheyda_box_' + root.id;
+		const registrations = [];
 		const fields = root.children.map(field => {
 			const {type, args} = fieldConfig(field, ids);
+			registrations.push(args);
 			args.name = group + '[' + field.id + ']';
 			if (type === 'select') args.select2 = false;
 			return '        $form->fields()->register( ' + quote(type) + ', ' + literal(args, '        ') + ' );';
@@ -374,7 +412,7 @@ ${fields.join('\n')}
         return 'sheyda_box_error_' . md5( self::GROUP . ':' . $post_id . ':' . get_current_user_id() );
     }
 
-    public function render( $post ): void {
+    public function render( $post ): void {${iconAssets(registrations, '        ', true)}
         $key = $this->error_key( $post->ID );
         if ( get_transient( $key ) ) {
             delete_transient( $key );
@@ -447,5 +485,5 @@ add_action( 'init', static function () use ( $box ) {
 		const end = record(22, 0x06054b50, [[8, 1], [10, 1]], [[12, centralSize], [16, localSize]]);
 		return new Blob([local, path, content, central, path, end], {type: 'application/zip'});
 	}
-	return {build, pluginZip, valueType, fieldConfig, builderSchema, dependentField, afterType, primary, autocompleteTokens, inputOptions};
+	return {build, pluginZip, valueType, fieldConfig, builderSchema, dependentField, afterType, primary, autocompleteTokens, inputOptions, panelIconStyle};
 })();
