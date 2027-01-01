@@ -42,7 +42,6 @@
 @include yekan-bakh.font-faces();
 
 // Disable style
-.shp_disabled:has(:not(> *:disabled)),
 .shp_disabled *:not(:disabled),
 *:disabled,
 .shp_page_part-body-disabled {

@@ -1779,11 +1779,15 @@ function my_css_callback( $value, $args, $context, $base_rules ) {
 <li id="guide-ace_editor-settings"><code>settings</code>: array of Ace Editor options.</li>
 </ul>
 <p>Use lazy initialization and store the Ace instance in the Component element's data. Validate and sanitize according to the configured language/use case; never assume that PHP, JavaScript, HTML, or CSS editor contents are safe merely because they came from an editor.</p></section>
-<section id="guide-icon_picker"><h2>Icon Picker</h2><p><strong>Options</strong> lists the icons available in the <strong>Select icon</strong> dialog. Each row adds one icon to a group named after the component label. For example, enter <code>dashicons dashicons-admin-home</code> as <strong>Key</strong> (<strong>Value</strong> in the generator) and <code>Home</code> as <strong>Label</strong>. The picker shows the home icon beside “Home” and saves <code>dashicons dashicons-admin-home</code> when selected. Use space-separated CSS classes without leading dots. The builders use WordPress Dashicons by default. To preselect an icon, set <strong>Default</strong> to its exact key.</p>
+<section id="guide-icon_picker"><h2>Icon Picker</h2><p><strong>Options</strong> lists the icons available in the <strong>Select icon</strong> dialog. Each row adds one icon to a group named after the component label. For example, enter <code>dashicons dashicons-admin-home</code> as <strong>Key</strong> (<strong>Value</strong> in the generator) and <code>Home</code> as <strong>Label</strong>. The picker uses “Home” as the icon’s tooltip and accessible name, and saves <code>dashicons dashicons-admin-home</code> when selected. Search by label, CSS class or group. Use space-separated CSS classes without leading dots. The builders use WordPress Dashicons by default. To preselect an icon, set <strong>Default</strong> to its exact key.</p>
 <ul>
 <li id="guide-icon_picker-name"><code>name</code></li>
 <li id="guide-icon_picker-file_url"><code>file_url</code>: must resolve to a local/bundled stylesheet or an explicitly registered local asset. Do not load an external stylesheet URL.</li>
 <li id="guide-icon_picker-enqueue_frontend"><code>enqueue_frontend</code>: Boolean. When true, collect the required icon library files and enqueue each file only once on the frontend.</li>
+<li id="guide-icon_picker-select_button_text"><code>select_button_text</code>: label when the field is empty. Defaults to “Select icon”.</li>
+<li id="guide-icon_picker-change_button_text"><code>change_button_text</code>: label beside the selected icon. Defaults to “Change icon”.</li>
+<li id="guide-icon_picker-remove_button_text"><code>remove_button_text</code>: label for clearing the selection. Defaults to “Remove icon”.</li>
+<li id="guide-icon_picker-popup_title"><code>popup_title</code>: dialog heading. Defaults to the component label or the select button text if the label is empty.</li>
 <li id="guide-icon_picker-library"><code>library</code>: array of icon groups. The first level contains group information; the key is the group ID. Group arguments:</li>
 <li id="guide-icon_picker-label"><code>label</code> (string)</li>
 <li id="guide-icon_picker-icons"><code>icons</code> (array)<ul>

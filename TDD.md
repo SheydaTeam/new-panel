@@ -2333,11 +2333,15 @@ Use lazy initialization and store the Ace instance in the Component element's da
 
 ### 13.21. Icon Picker
 
-**Options** lists the icons available in the **Select icon** dialog. Each row adds one icon to a group named after the component label. For example, enter `dashicons dashicons-admin-home` as **Key** (**Value** in the generator) and `Home` as **Label**. The picker shows the home icon beside “Home” and saves `dashicons dashicons-admin-home` when selected. Use space-separated CSS classes without leading dots. The builders use WordPress Dashicons by default. To preselect an icon, set **Default** to its exact key.
+**Options** lists the icons available in the **Select icon** dialog. Each row adds one icon to a group named after the component label. For example, enter `dashicons dashicons-admin-home` as **Key** (**Value** in the generator) and `Home` as **Label**. The picker uses “Home” as the icon’s tooltip and accessible name, and saves `dashicons dashicons-admin-home` when selected. Search by label, CSS class or group. Use space-separated CSS classes without leading dots. The builders use WordPress Dashicons by default. To preselect an icon, set **Default** to its exact key.
 
 - `name`
 - `file_url`: must resolve to a local/bundled stylesheet or an explicitly registered local asset. Do not load an external stylesheet URL.
 - `enqueue_frontend`: Boolean. When true, collect the required icon library files and enqueue each file only once on the frontend.
+- `select_button_text`: label when the field is empty. Defaults to “Select icon”.
+- `change_button_text`: label beside the selected icon. Defaults to “Change icon”.
+- `remove_button_text`: label for clearing the selection. Defaults to “Remove icon”.
+- `popup_title`: dialog heading. Defaults to the component label or the select button text if the label is empty.
 - `library`: array of icon groups. The first level contains group information; the key is the group ID. Group arguments:
   - `label` (string)
   - `icons` (array)

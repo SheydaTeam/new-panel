@@ -48,12 +48,150 @@
 			},
 		};
 	}
+	function iconPicker(el, input) {
+		const dialog = el.querySelector('dialog');
+		const opener = el.querySelector('[data-sheyda-action="icon-open"]');
+		const clear = el.querySelector('[data-sheyda-action="icon-clear"]');
+		const expand = dialog.querySelector('[data-sheyda-action="icon-fullscreen"]');
+		const search = dialog.querySelector('.shp_searchbox-input');
+		const content = dialog.querySelector('.shp_icon-picker-popup-body-content-wrap');
+		const empty = content.querySelector('[role=status]');
+		const groups = [...dialog.querySelectorAll('[data-sheyda-action="icon-category"]')].map((button) => {
+			const section = document.getElementById(button.getAttribute('aria-controls'));
+			const icons = [...section.querySelectorAll('[data-sheyda-icon]')];
+			return { button, section, icons, name: button.textContent.toLocaleLowerCase() };
+		});
+		let current, selected, active, jumpPosition;
+
+		// Also synchronize values copied into a newly created Repeater row.
+		function sync() {
+			if (current === input.value) return;
+			current = input.value;
+			selected = null;
+			for (const group of groups) {
+				for (const icon of group.icons) {
+					const match = current !== '' && icon.dataset.sheydaIcon === current;
+					if (icon.getAttribute('aria-pressed') !== String(match)) {
+						icon.setAttribute('aria-pressed', String(match));
+						icon.firstElementChild.classList.toggle('selected', match);
+					}
+					if (match && !selected) selected = icon;
+				}
+			}
+			const text = current ? opener.dataset.changeText : opener.dataset.selectText;
+			opener.querySelector('.shp_button-text').textContent = text;
+			opener.setAttribute('aria-label', current ? `${text}: ${selected?.title || current}` : text);
+			clear.hidden = !current;
+			const preview = opener.querySelector('i');
+			if (current) {
+				const icon = preview || document.createElement('i');
+				icon.className = 'shp_button-icon shp_button-icon-start ' + current;
+				icon.setAttribute('aria-hidden', 'true');
+				if (!preview) opener.prepend(icon);
+			} else preview?.remove();
+		}
+		function highlight(group) {
+			active = group;
+			for (const { button } of groups) {
+				button.classList.toggle('selected', button === group?.button);
+				button.setAttribute('aria-current', String(button === group?.button));
+			}
+			group?.button.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+		}
+		function jump(group) {
+			highlight(group);
+			if (group) group.section.scrollIntoView({ block: 'start' });
+			else content.scrollTop = 0;
+			// A short last section may share the viewport with the preceding category.
+			jumpPosition = content.scrollTop;
+		}
+		content.onscroll = () => {
+			if (content.scrollTop === jumpPosition) return;
+			jumpPosition = null;
+			const visible = groups.filter((g) => !g.button.hidden);
+			const bottom = content.scrollTop + content.clientHeight >= content.scrollHeight - 1;
+			const group = bottom ? visible.at(-1) : visible.find(
+				({ section }) => section.offsetTop + section.offsetHeight > content.scrollTop,
+			);
+			if (group !== active) highlight(group);
+		};
+		function filter(preferred) {
+			const term = search.value.trim().toLocaleLowerCase();
+			for (const { button, section, icons, name } of groups) {
+				const category = name.includes(term);
+				for (const icon of icons) {
+					const hidden = !category && !`${icon.title} ${icon.dataset.sheydaIcon}`.toLocaleLowerCase().includes(term);
+					if (icon.hidden !== hidden) icon.hidden = hidden;
+				}
+				section.hidden = button.hidden = !icons.some((icon) => !icon.hidden);
+			}
+			const first = groups.find((g) => !g.button.hidden);
+			empty.hidden = !!first;
+			jump(preferred || first);
+		}
+		search.oninput = () => filter();
+		search.onkeydown = (event) => {
+			if (event.key === 'Enter' || event.key === 'ArrowDown') {
+				event.preventDefault(); // Never submit the Panel form from the search box.
+				content.querySelector('[data-sheyda-icon]:not([hidden])')?.focus();
+			}
+		};
+		function fullscreen(enabled) {
+			dialog.classList.toggle('is-fullscreen', enabled);
+			expand.setAttribute('aria-pressed', String(enabled));
+			expand.firstElementChild.classList.toggle('sheyda-icon-full-screen', !enabled);
+			expand.firstElementChild.classList.toggle('sheyda-icon-quit-full-screen', enabled);
+		}
+		function action(button) {
+			switch (button.dataset.sheydaAction) {
+				case 'icon-open':
+					sync();
+					fullscreen(false);
+					search.value = '';
+					dialog.showModal();
+					filter(groups.find((g) => g.section.contains(selected)));
+					if (selected) {
+						selected.scrollIntoView({ block: 'nearest' });
+						jumpPosition = content.scrollTop;
+					}
+					return;
+				case 'icon-close':
+					dialog.close();
+					return;
+				case 'icon-fullscreen':
+					fullscreen(!dialog.classList.contains('is-fullscreen'));
+					return;
+				case 'icon-category':
+					jump(groups.find((g) => g.button === button));
+					return;
+			}
+			if (button !== clear && (!dialog.open || !button.dataset.sheydaIcon)) return;
+			input.value = button.dataset.sheydaIcon || '';
+			sync();
+			dialog.close();
+			opener.focus({ preventScroll: true });
+			input.dispatchEvent(new Event('change', { bubbles: true }));
+		}
+		sync();
+		$(input).on('change.sheydaIcon', sync);
+		return {
+			instance: dialog,
+			action,
+			destroy() {
+				dialog.close();
+				$(input).off('change.sheydaIcon', sync);
+				search.oninput = search.onkeydown = content.onscroll = null;
+			},
+		};
+	}
 	function initialize(el, meta) {
 		const a = meta.args,
 			input = own(el, '[data-sheyda-input]')[0];
 		// A custom Select can register its own type while inheriting the Panel control.
 		const widget = input?.matches('select.sheyda-select') ? 'select' : meta.type;
 		switch (widget) {
+			case 'icon_picker':
+				return iconPicker(el, input);
 			case 'select': {
 				if (!a.select2 || !$.fn.select2) return;
 				const options = { ...a.select2_options };

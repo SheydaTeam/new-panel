@@ -40,6 +40,8 @@ def distribution():
         add("tools/" + name)
     for name in ("css", "scss", "js/backend"):
         tree("assets/" + name, lambda path: path.suffix in {".scss", ".js", ".css", ".map"})
+    for extension in ("eot", "woff2", "woff", "ttf", "svg"):
+        add("assets/fonts/icon/iconly." + extension)
     for name in ("package.json", "package-lock.json", "build.mjs", "COMPONENT-LIBRARIES.md",
                  "licenses/persian-datepicker.txt"):
         add("assets/libs/" + name)

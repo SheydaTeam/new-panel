@@ -165,9 +165,31 @@ $html  .= $engine->render_many(
 			'library' => array(
 				array(
 					'label' => 'Local icons',
-					'icons' => array( 'dashicons-star-filled' => 'Star' ),
+					'icons' => array( 'sheyda-icon-cup-star' => 'Award' ),
+				),
+				array(
+					'label' => 'Navigation',
+					'icons' => array( 'dashicons dashicons-admin-home' => 'Home', 'dashicons-arrow-left' ),
 				),
 			),
+		),
+		array(
+			'id'                  => 'saved_icon',
+			'type'                => 'icon_picker',
+			'popup_title'         => 'Choose <badge>',
+			'select_button_text'  => 'Pick badge',
+			'change_button_text'  => 'Edit badge',
+			'remove_button_text'  => 'Clear badge',
+			'default'             => 'sheyda-icon-shop',
+			'library'             => array( 'Stores' => array( 'icons' => array( 'sheyda-icon-shop' ) ) ),
+			'disabled_conditions' => $locked,
+		),
+		array(
+			'id'       => 'readonly_icon',
+			'type'     => 'icon_picker',
+			'readonly' => true,
+			'default'  => 'sheyda-icon-shop',
+			'library'  => array( array( 'icons' => array( 'sheyda-icon-shop' ) ) ),
 		),
 		array(
 			'id'    => 'contacts',
@@ -197,6 +219,11 @@ $html  .= $engine->render_many(
 				array(
 					'id'   => 'caption',
 					'type' => 'input',
+				),
+				array(
+					'id'      => 'badge',
+					'type'    => 'icon_picker',
+					'library' => array( 'Badges' => array( 'icons' => array( 'sheyda-icon-cup-star' ) ) ),
 				),
 			),
 		),

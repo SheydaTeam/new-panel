@@ -140,7 +140,7 @@
 		element(parent, 'h3', 'Options');
 		const icons = type === 'icon_picker';
 		const keyHelp = 'Key is the CSS class list saved when the icon is selected, for example dashicons dashicons-admin-home (without dots).';
-		const labelHelp = 'Label is the text shown beside the icon, for example Home.';
+		const labelHelp = 'Label is the searchable name shown when you hover over the icon, for example Home.';
 		if (icons) element(parent, 'p', `Each row adds one icon to the Select icon dialog. ${keyHelp} ${labelHelp} Dashicons is the default library.`);
 		return list(parent, 'option', row => {
 			const key = control(row, 'Key', null, icons ? keyHelp : undefined);

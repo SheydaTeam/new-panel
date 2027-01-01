@@ -95,13 +95,80 @@ addEventListener('load', () =>
 			check(!!document.querySelector('.select2-container--open .select2-dropdown'), 'keyboard opens Select2');
 			await press('Escape');
 			check(!document.querySelector('.select2-dropdown') && document.activeElement === select, 'Select2 restores keyboard focus');
-			const opener = field('icons').querySelector('[data-sheyda-action=icon-open]');
+			const icons = field('icons');
+			const opener = icons.querySelector('.shp_icon-picker-add-button');
+			const remove = icons.querySelector('.shp_icon-picker-remove-button');
+			const iconValue = icons.querySelector('.shp_icon_picker-input');
+			const dialog = icons.querySelector('dialog');
+			const search = dialog.querySelector('.shp_searchbox-input');
+			const categories = dialog.querySelectorAll('.shp_icon-picker-popup-body-menu-item');
+			const [award, home, arrow] = dialog.querySelectorAll('[data-sheyda-icon]');
+			const saved = field('saved_icon');
+			const readonly = field('readonly_icon');
+			const formData = () => new FormData(document.querySelector('#form'));
+			check(!dialog.getClientRects().length && !remove.getClientRects().length && !opener.querySelector('i') &&
+				opener.textContent === 'Select icon' && icons.querySelector('label').control === opener, 'empty icon picker');
+			check(saved.querySelector('[data-sheyda-input]').disabled && saved.querySelector('.shp_icon-picker-add-button:disabled .sheyda-icon-shop') &&
+				saved.querySelector('.shp_icon-picker-remove-button:disabled').textContent === 'Clear badge', 'disabled preselected icon');
+			check(readonly.querySelector('.shp_icon-picker-add-button').disabled &&
+				formData().get(readonly.querySelector('input').name) === 'sheyda-icon-shop', 'readonly icon stays in form');
+			lock.click();
+			api.refresh();
+			click(saved, 'icon-open');
+			check(saved.querySelector('dialog').open && saved.querySelector('.shp_icon-picker-popup-header-title').textContent === 'Choose <badge>' &&
+				saved.querySelector('[data-sheyda-icon] i.selected') && saved.querySelector('.shp_icon-picker-add-button').textContent === 'Edit badge', 'unlocked icon picker uses configured text');
+			saved.querySelector('.shp_overlay').click();
+			check(!saved.querySelector('dialog').open, 'overlay dismisses popup');
+			click(saved, 'icon-clear');
+			check(saved.querySelector('.shp_icon-picker-add-button').textContent === 'Pick badge', 'custom select text restored');
+			let changes = 0;
+			iconValue.addEventListener('change', () => changes++);
 			opener.focus();
 			await press('Enter');
-			const dialog = field('icons').querySelector('dialog');
-			check(dialog.open && dialog.contains(document.activeElement) && !!dialog.getAttribute('aria-label'), 'labelled icon dialog receives keyboard focus (open=' + dialog.open + ', focus=' + document.activeElement.tagName + ')');
+			check(dialog.open && document.activeElement === search && dialog.getAttribute('aria-label') === 'Choose icon', 'icon dialog focuses search');
+			const popup = dialog.querySelector('.shp_icon-picker-popup-wrap');
+			check(popup.offsetWidth < innerWidth && popup.offsetWidth > 0 && (await document.fonts.load('16px sheyda')).length, 'packaged popup styles and icon font load');
+			click(dialog, 'icon-fullscreen');
+			check(popup.offsetWidth === innerWidth && dialog.querySelector('.sheyda-icon-quit-full-screen'), 'expand icon picker');
+			click(dialog, 'icon-fullscreen');
+			categories[1].click();
+			check(categories[1].classList.contains('selected') && !categories[0].classList.contains('selected'), 'category navigation');
+			const filter = (term) => {
+				search.value = term;
+				search.dispatchEvent(new Event('input', { bubbles: true }));
+			};
+			filter('AWARD');
+			check(!award.hidden && home.hidden && categories[1].hidden && !icons.dataset.sheydaEdited, 'label filter is independent of field value');
+			filter('absent');
+			check(!dialog.querySelector('[role=status]').hidden && !dialog.querySelector('[data-sheyda-icon]:not([hidden])'), 'no icons found');
+			filter('navigation');
+			check(!home.hidden && !arrow.hidden && arrow.title === 'Dashicons Arrow Left' && award.hidden, 'category filter and generated name');
+			filter('admin-home');
+			check(!home.hidden && arrow.hidden && !search.name && !changes, 'CSS class search stays out of submission');
+			await press('Enter');
+			check(document.activeElement === home, 'Enter moves to first matching icon');
+			await press('Enter');
+			check(!dialog.open && document.activeElement === opener && formData().get(iconValue.name) === 'dashicons dashicons-admin-home' &&
+				opener.querySelector('i.shp_button-icon-start.dashicons.dashicons-admin-home') && opener.textContent === 'Change icon' && !remove.hidden && changes === 1, 'keyboard selection updates the value and actions');
+			opener.click();
+			check(!search.value && !award.hidden && home.querySelector('i.selected') && categories[1].ariaCurrent === 'true', 'reopen highlights the selection');
 			await press('Escape');
-			check(!dialog.open && document.activeElement === opener, 'Escape returns focus to the icon control');
+			check(!dialog.open && document.activeElement === opener && changes === 1, 'Escape restores focus without editing');
+			opener.click();
+			award.querySelector('i').click();
+			check(iconValue.value === 'sheyda-icon-cup-star' && !home.querySelector('i.selected') && opener.querySelector('.sheyda-icon-cup-star'), 'replace selection');
+			remove.click();
+			check(iconValue.value === '' && remove.hidden && !opener.querySelector('i') && opener.textContent === 'Select icon' && changes === 3, 'clear icon');
+			opener.click();
+			click(dialog, 'icon-close');
+			check(!dialog.open && !dialog.querySelector('i.selected'), 'close empty picker');
+			const badge = field('badge', titled);
+			click(badge, 'icon-open');
+			badge.querySelector('[data-sheyda-icon]').click();
+			click(titled, 'row-copy');
+			const badgeCopy = field('badge', titled.querySelectorAll('[data-row]')[1]);
+			check(badgeCopy.querySelector('.shp_icon-picker-add-button .sheyda-icon-cup-star') &&
+				badgeCopy.querySelector('dialog').id !== badge.querySelector('dialog').id, 'duplicating a row copies the preview and assigns unique popup IDs');
 			check(api.instance(field('picker')).setDate, 'actual persian-datepicker API');
 			check(
 				api.instance(field('range')).length === 2 && api.instance(field('code')).session,

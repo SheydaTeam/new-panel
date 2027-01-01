@@ -276,7 +276,7 @@
 	function choicesUI(node, host) {
 		host.append(element('h3', 'Options'));
 		if (node.type === 'icon_picker') {
-			host.append(element('p', 'Each choice adds one icon to the Select icon dialog. Enter its CSS classes as Value (e.g. dashicons dashicons-admin-home) and the text shown beside it as Label (e.g. Home). Selecting the icon saves the class list.'));
+			host.append(element('p', 'Each choice adds one icon to the Select icon dialog. Enter its CSS classes as Value (e.g. dashicons dashicons-admin-home) and its searchable name as Label (e.g. Home). Selecting the icon saves the class list.'));
 		}
 		node.choices.forEach((choice, index) => {
 			const row = element('div', undefined, 'row');

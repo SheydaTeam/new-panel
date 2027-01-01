@@ -137,14 +137,18 @@
 			else link.removeAttribute('href');
 			link.setAttribute('aria-disabled', String(!enabled));
 		}
-		for (const n of controls(el, 'input,select,textarea,button')) {
+		// The closed modal is inert. Only the field and its two actions need live locks.
+		const picker = meta(el).type === 'icon_picker';
+		if (picker && !s.editable) el.querySelector('dialog[open]')?.close();
+		const query = picker ? '.shp_icon-picker-wrap > :is(input,button)' : 'input,select,textarea,button';
+		for (const n of controls(el, query)) {
 			if (!n.hasAttribute('data-sheyda-lock-base')) {
 				n.dataset.sheydaLockBase = String(
 					n.hasAttribute('data-option-disabled') ||
 						(meta(el).type === 'switch' && meta(el).args.state === 'always_on' && n.type === 'checkbox'),
 				);
 			}
-			n.disabled = s.disabled || n.dataset.sheydaLockBase === 'true';
+			n.disabled = s.disabled || (picker && s.readonly && n.type === 'button') || n.dataset.sheydaLockBase === 'true';
 			if (n.matches('input,textarea')) n.readOnly = s.readonly;
 			n.setAttribute('aria-readonly', String(s.readonly));
 		}
@@ -390,6 +394,10 @@
 				rows.action(a, button, api);
 				return;
 			}
+			if (m.type === 'icon_picker') {
+				if (states.get(el)?.editable) instances.get(el)?.action(button);
+				return;
+			}
 			switch (a) {
 				case 'tab':
 					for (const t of controls(el, '[role=tab]'))
@@ -426,23 +434,6 @@
 					break;
 				case 'media':
 					instances.get(el)?.open?.();
-					break;
-				case 'icon-open':
-					controls(el, 'dialog')[0].showModal();
-					break;
-				case 'icon-close':
-					controls(el, 'dialog')[0].close();
-					break;
-				case 'icon-clear':
-					input.value = '';
-					controls(el, '[data-sheyda-icon-preview]')[0].className = '';
-					break;
-				default:
-					if (button.dataset.sheydaIcon) {
-						input.value = button.dataset.sheydaIcon;
-						controls(el, '[data-sheyda-icon-preview]')[0].className = input.value;
-						controls(el, 'dialog')[0].close();
-					}
 					break;
 			}
 			schedule();
@@ -490,6 +481,7 @@
 		);
 	$(document)
 		.on('input.sheydaPanel change.sheydaPanel', (event) => {
+			if (event.target.closest('.shp_icon-picker-popup')) return;
 			const el = event.target.closest(selector);
 			if (el) el.dataset.sheydaEdited = '1';
 			schedule();

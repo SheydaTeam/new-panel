@@ -223,6 +223,12 @@ window.SheydaFieldHelp = (function () {
 		input: {state: 'Optional state string for a custom input renderer. Use Disabled or Readonly to control editing.'},
 		notice: {buttons: 'Enter a JSON list of button definitions to display in the notice.'},
 		image: {url: 'The URL of the image to display.'},
+		icon_picker: {
+			select_button_text: 'Button label when no icon is selected.',
+			change_button_text: 'Button label beside the selected icon.',
+			remove_button_text: 'Button label for clearing the selected icon.',
+			popup_title: 'Heading for the icon picker. Defaults to the component label.'
+		},
 		date_range: {format: 'The date format for the start and end dates.'},
 		datetime_picker: {format: 'The format for the selected date and time.'},
 		repeater: rowLimits, multi_text: rowLimits

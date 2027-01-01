@@ -173,7 +173,7 @@ final class Schema {
 	 * @param array $overrides Overrides.
 	 */
 	private static function translate( array $args, array $overrides ): array {
-		foreach ( array( 'title', 'label', 'subtitle', 'description', 'tooltip', 'placeholder', 'start_placeholder', 'end_placeholder', 'alt', 'text', 'start_text', 'end_text', 'add_button_text', 'remove_button_text', 'title_field', 'unit_label' ) as $key ) {
+		foreach ( array( 'title', 'label', 'subtitle', 'description', 'tooltip', 'placeholder', 'start_placeholder', 'end_placeholder', 'alt', 'text', 'start_text', 'end_text', 'add_button_text', 'select_button_text', 'change_button_text', 'remove_button_text', 'popup_title', 'title_field', 'unit_label' ) as $key ) {
 			if ( isset( $overrides[ $key ] ) && is_string( $overrides[ $key ] ) ) {
 				$args[ $key ] = $overrides[ $key ];
 			}

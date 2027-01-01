@@ -13,7 +13,7 @@ window.SheydaGenerator = (function () {
 		date_range: ['format', 'range_separator', 'time_picker', 'min_date', 'max_date', 'start_placeholder', 'end_placeholder', 'settings'],
 		datetime_picker: ['format', 'time_picker', 'min_date', 'max_date', 'placeholder', 'settings'],
 		file_selector: ['library', 'multiple', 'max_size', 'max_file_upload', 'preview', 'dropzone', 'dropzone_options'],
-		icon_picker: ['file_url', 'enqueue_frontend', 'library'],
+		icon_picker: ['file_url', 'enqueue_frontend', 'library', 'select_button_text', 'change_button_text', 'remove_button_text', 'popup_title'],
 		image: ['url', 'alt', 'size'],
 		image_select: ['items'],
 		input: ['input_type', 'default', 'placeholder', 'unit_label', 'show_icon', 'hide_icon', 'min', 'max', 'step', 'arrows', 'icon', 'max_length', 'autocomplete'],
