@@ -1,5 +1,7 @@
 {
   "dependencies": {
+    "@fortawesome/fontawesome-free": "6.7.2",
+    "@iconify-json/dashicons": "1.2.1",
     "@melloware/coloris": "0.25.2",
     "ace-builds": "1.39.1",
     "dropzone": "6.3.5",
